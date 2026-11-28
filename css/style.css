@@ -565,7 +565,7 @@ main h2 {
   .reel-title { font-size: 15px; }
 }
 
-/* A picture in written text (thoughts: the World Seed) */
+/* A picture in written text (a { image } block in a section's body) */
 .prose-image {
   display: block;
   width: 100%;

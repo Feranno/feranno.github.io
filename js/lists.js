@@ -101,7 +101,7 @@ export function placeLists(sections) {
       { text: ["Things I keep coming back to: ", { text: "lists", href: "lists/" }, "."] }];
   }
   if (draft === "thoughts" && thoughts) {
-    // Right under the text, above any picture (the World Seed), so it's seen first
+    // Right under the text, above any picture, so it's seen first
     const body = [...(thoughts.body ?? [])];
     const firstImage = body.findIndex((block) => block.image);
     body.splice(firstImage === -1 ? body.length : firstImage, 0, { links: true });

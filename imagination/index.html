@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<!--
+  Imagination: wallpapers and photos that inspire me. DRAFT C · FIELD (live,
+  chosen 2026-11-28). Two ways to look: the Wall
+  (flowing columns) and the Field, a map where every thread is a place and
+  each picture sits between the threads it carries, with a line to each.
+  Pictures that mean similar things end up near each other on their own, so
+  clusters and gaps in what inspires me become visible. Point at a picture
+  or a thread to trace its lines. Alternates: practice/imagination/ (A · Drift,
+  B · Threads). Data: ../js/imagination.js; pictures go in images/imagination/.
+  Add ?demo to see it filled with stand-ins. Linked from lists/.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>imagination</title>
+  <meta name="description" content="Wallpapers and photos that inspire Feranno, mapped by the ideas they carry.">
+  <script src="../js/page-theme.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=Spectral:ital@0;1&display=swap">
+  <link rel="stylesheet" href="imagination.css">
+  <style>
+    .views { display: inline-flex; margin-top: 24px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+    .views button { padding: 5px 16px; border: none; border-radius: 999px; background: none; color: var(--muted); font: 13px var(--font-body); cursor: pointer; }
+    .views button[aria-pressed="true"] { background: var(--pressed); color: var(--text); }
+    .hint { margin: 12px 0 0; color: var(--faint); font: 12px/1.5 var(--font-body); min-height: 1.5em; }
+
+    .wall { max-width: 1400px; margin: 0 auto; padding: 32px 24px 120px; columns: 4 260px; column-gap: 14px; }
+    .wall .card { display: block; width: 100%; margin: 0 0 14px; padding: 0; border: none; border-radius: 12px; overflow: hidden; background: var(--raised); cursor: zoom-in; break-inside: avoid; }
+    .wall .card img, .wall .card .stand-in { display: block; width: 100%; height: auto; }
+
+    /* The field */
+    .field { position: relative; max-width: 1200px; margin: 24px auto 120px; }
+    .field svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .field line { stroke: var(--stroke); stroke-width: 1; transition: stroke 0.25s, opacity 0.25s; }
+    .field.tracing line { opacity: 0.25; }
+    .field.tracing line.lit { opacity: 1; stroke: var(--stroke-lit); }
+    .node {
+      position: absolute; padding: 0; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden;
+      background: var(--raised); cursor: zoom-in; transform: translate(-50%, -50%);
+      transition: opacity 0.3s, transform 0.3s, border-color 0.3s, left 0.6s ease, top 0.6s ease;
+    }
+    .node img, .node .stand-in { display: block; width: 100%; height: 100%; aspect-ratio: auto !important; object-fit: cover; }
+    .field.tracing .node { opacity: 0.2; }
+    .field.tracing .node.kin { opacity: 0.9; }
+    .field.tracing .node.here { opacity: 1; border-color: var(--accent); transform: translate(-50%, -50%) scale(1.12); z-index: 2; }
+    .place {
+      position: absolute; transform: translate(-50%, -50%); padding: 2px 8px; border: none; background: var(--bg);
+      color: var(--muted); font: italic 22px/1 var(--font-display); white-space: nowrap; cursor: pointer; z-index: 3;
+      transition: color 0.25s;
+    }
+    .place:hover, .place.lit { color: var(--accent); }
+    .place .n { margin-left: 4px; color: var(--faint); font: 11px var(--font-body); font-style: normal; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) { .wall { columns: 2 140px; column-gap: 8px; padding: 24px 16px 80px; } .wall .card { margin-bottom: 8px; } .place { font-size: 17px; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../lists/index.html">← lists</a>
+    <h1>imagination</h1>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-view="field">Field</button>
+      <button type="button" data-view="wall">Wall</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </header>
+  <main>
+    <div class="field" id="field"><svg aria-hidden="true"></svg></div>
+    <div class="wall" id="wall" hidden></div>
+  </main>
+
+  <script src="../js/imagination.js"></script>
+  <script>
+    (() => {
+    const { piecesFor, threadsOf, connectionsOf, pictureOf, makeLightbox } = window.Imagination;
+
+    const pieces = piecesFor();
+    const threads = threadsOf(pieces);
+    const field = document.querySelector("#field");
+    const svg = field.querySelector("svg");
+    const wall = document.querySelector("#wall");
+    const hint = document.querySelector("#hint");
+    const NS = "http://www.w3.org/2000/svg";
+    const lightbox = makeLightbox(pieces, { connections: true, onThread: (name) => { setView("field"); pin(name); } });
+
+    // ---- Wall ----
+    wall.replaceChildren(...pieces.map((piece, i) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "card";
+      card.setAttribute("aria-label", piece.title);
+      card.append(pictureOf(piece, { eager: i < 8 }));
+      card.addEventListener("click", () => lightbox.open(i));
+      return card;
+    }));
+
+    // ---- Field: threads are places, pictures sit between theirs ----
+    const places = new Map(threads.map((t) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "place";
+      b.innerHTML = `<span></span><span class="n"></span>`;
+      b.firstChild.textContent = t.name;
+      b.lastChild.textContent = t.count;
+      b.addEventListener("pointerenter", () => traceThread(t.name));
+      b.addEventListener("focus", () => traceThread(t.name));
+      b.addEventListener("pointerleave", untrace);
+      b.addEventListener("blur", untrace);
+      b.addEventListener("click", () => pin(pinned === t.name ? null : t.name));
+      return [t.name, b];
+    }));
+    const nodes = pieces.map((piece, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "node";
+      b.setAttribute("aria-label", `${piece.title}. Threads: ${(piece.threads ?? []).join(", ")}`);
+      b.append(pictureOf(piece));
+      b.addEventListener("pointerenter", () => tracePiece(i));
+      b.addEventListener("focus", () => tracePiece(i));
+      b.addEventListener("pointerleave", untrace);
+      b.addEventListener("blur", untrace);
+      b.addEventListener("click", () => lightbox.open(i));
+      return b;
+    });
+    const lines = pieces.map((piece) => (piece.threads ?? []).map((t) => {
+      const l = document.createElementNS(NS, "line");
+      l.dataset.thread = t;
+      svg.appendChild(l);
+      return l;
+    }));
+    field.append(...nodes, ...places.values());
+
+    // Place everything for the current width. Deterministic: the same
+    // pictures always land in the same spots.
+    function layout() {
+      const W = field.clientWidth;
+      const narrow = W < 640;
+      // Pictures shrink as there are more of them, and the map grows taller
+      // so they still fit without piling up.
+      const n = pieces.length;
+      const size = Math.round(Math.max(narrow ? 30 : 40, Math.min(118, W / (narrow ? 6 : 11), Math.sqrt((W * W * 0.5) / Math.max(n, 1)))));
+      const fit = Math.ceil((n * (size * 1.12) ** 2) / (W * 0.55));
+      const H = Math.max(fit, narrow ? Math.round(W * 1.35) : Math.round(Math.min(860, Math.max(560, W * 0.68))));
+      field.style.height = `${H}px`;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const cx = W / 2, cy = H / 2, rx = W * (narrow ? 0.36 : 0.42), ry = H * 0.42;
+
+      const anchor = new Map(threads.map((t, i) => {
+        const a = -Math.PI / 2 + (i * 2 * Math.PI) / threads.length;
+        return [t.name, { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) }];
+      }));
+
+      // Start each picture at the middle of its threads, pulled toward the center
+      const pos = pieces.map((piece, i) => {
+        const own = (piece.threads ?? []).map((t) => anchor.get(t));
+        const mx = own.length ? own.reduce((s, p) => s + p.x, 0) / own.length : cx;
+        const my = own.length ? own.reduce((s, p) => s + p.y, 0) / own.length : cy;
+        const a = i * 2.39996, r = 18 + (i % 5) * 6;   // golden-angle nudge, so twins don't stack
+        const p = { x: cx + (mx - cx) * 0.62 + r * Math.cos(a), y: cy + (my - cy) * 0.62 + r * Math.sin(a) };
+        return { ...p, home: { ...p } };
+      });
+
+      // Relax: push overlapping pictures apart, keep each near home and off the place names
+      const gap = size * 1.12;
+      const steps = n > 200 ? 90 : 220;              // fewer passes when there are hundreds
+      for (let step = 0; step < steps; step++) {
+        for (let i = 0; i < pos.length; i++) {
+          const p = pos[i];
+          for (let j = i + 1; j < pos.length; j++) {
+            const q = pos[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 0.01;
+            if (d < gap) { const push = (gap - d) / 2, ux = dx / d, uy = dy / d; p.x -= ux * push; p.y -= uy * push; q.x += ux * push; q.y += uy * push; }
+          }
+          for (const a of anchor.values()) {
+            const dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy) || 0.01, keep = size * 0.95;
+            if (d < keep) { p.x += (dx / d) * (keep - d); p.y += (dy / d) * (keep - d); }
+          }
+          p.x += (p.home.x - p.x) * 0.02;
+          p.y += (p.home.y - p.y) * 0.02;
+          p.x = Math.max(size / 2, Math.min(W - size / 2, p.x));
+          p.y = Math.max(size / 2, Math.min(H - size / 2, p.y));
+        }
+      }
+
+      nodes.forEach((n, i) => {
+        Object.assign(n.style, { left: `${pos[i].x}px`, top: `${pos[i].y}px`, width: `${size}px`, height: `${size}px` });
+        lines[i].forEach((l) => {
+          const a = anchor.get(l.dataset.thread);
+          l.setAttribute("x1", pos[i].x); l.setAttribute("y1", pos[i].y);
+          l.setAttribute("x2", a.x); l.setAttribute("y2", a.y);
+        });
+      });
+      for (const [name, b] of places) Object.assign(b.style, { left: `${anchor.get(name).x}px`, top: `${anchor.get(name).y}px` });
+    }
+
+    // ---- Tracing ----
+    let pinned = null;
+    function light({ here = -1, names }) {
+      field.classList.add("tracing");
+      nodes.forEach((n, i) => {
+        n.classList.toggle("here", i === here);
+        n.classList.toggle("kin", (pieces[i].threads ?? []).some((t) => names.has(t)));
+      });
+      lines.forEach((ls, i) => ls.forEach((l) => l.classList.toggle("lit", (here === -1 || i === here) && names.has(l.dataset.thread))));
+      for (const [name, b] of places) b.classList.toggle("lit", names.has(name));
+    }
+    function tracePiece(i) {
+      const piece = pieces[i];
+      light({ here: i, names: new Set(piece.threads ?? []) });
+      const n = connectionsOf(piece, pieces).length;
+      hint.textContent = `${piece.title} sits between ${(piece.threads ?? []).join(", ")}${n ? `, near ${n} other${n === 1 ? "" : "s"}` : ""}.`;
+    }
+    function traceThread(name) {
+      light({ names: new Set([name]) });
+      const n = pieces.filter((p) => (p.threads ?? []).includes(name)).length;
+      hint.textContent = `“${name}” runs through ${n} picture${n === 1 ? "" : "s"}.`;
+    }
+    function untrace() {
+      if (pinned) return traceThread(pinned);
+      field.classList.remove("tracing");
+      for (const b of places.values()) b.classList.remove("lit");
+      hint.textContent = view === "field" ? "Point at a picture or a thread to trace its lines. Click a thread to hold it." : "";
+    }
+    function pin(name) { pinned = name; untrace(); }
+
+    // ---- Views ----
+    let view = new URLSearchParams(location.search).get("view") === "wall" ? "wall" : "field";
+    function setView(v) {
+      view = v;
+      field.hidden = v !== "field";
+      wall.hidden = v !== "wall";
+      for (const b of document.querySelectorAll(".views button")) b.setAttribute("aria-pressed", String(b.dataset.view === v));
+      const url = new URL(location.href);
+      v === "wall" ? url.searchParams.set("view", "wall") : url.searchParams.delete("view");
+      history.replaceState(null, "", url);
+      if (v === "field") layout();
+      untrace();
+    }
+    for (const b of document.querySelectorAll(".views button")) b.addEventListener("click", () => setView(b.dataset.view));
+    new ResizeObserver(() => { if (view === "field") layout(); }).observe(field);
+    setView(view);
+    // ?thread=NAME opens the map holding that thread, e.g. ?thread=to%20review
+    const askedThread = new URLSearchParams(location.search).get("thread");
+    if (askedThread && places.has(askedThread)) pin(askedThread);
+    })();
+  </script>
+</body>
+</html>

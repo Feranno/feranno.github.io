@@ -1,0 +1,99 @@
+/* Shared by the three imagination drafts: the site's midnight colors and
+   fonts (same as lists/), the page header, stand-in cards, thread chips and
+   the lightbox. Each draft adds its own wall on top. */
+
+:root {
+  --bg: #0b0d17; --raised: #12152a; --text: #e8e8ef; --muted: #8a8fa3; --faint: #5d6177;
+  --line: rgba(255, 255, 255, 0.09); --accent: #f0abfc;
+  --font-body: "Inter", sans-serif; --font-display: "Instrument Serif", serif; --font-prose: "Spectral", Times, serif;
+  --veil: rgba(6, 7, 14, 0.94);                    /* behind the lightbox */
+  --chip-lit: rgba(240, 171, 252, 0.55);
+  --stroke: rgba(255, 255, 255, 0.09); --stroke-lit: rgba(240, 171, 252, 0.7);   /* field lines */
+  --edge: rgba(255, 255, 255, 0.12); --pressed: rgba(255, 255, 255, 0.08);
+  --stand-base: 12%; --stand-glow: 42%;           /* stand-in lightness */
+  color-scheme: dark;
+}
+/* Light mode (the ☀ button, js/page-theme.js): the home page's light colors,
+   with a deeper pink so it still reads on white */
+:root[data-theme="light"] {
+  --bg: #ffffff; --raised: #f2f2f0; --text: #171717; --muted: #6b6b6b; --faint: #a3a3a3;
+  --line: rgba(0, 0, 0, 0.1); --accent: #c026d3;
+  --veil: rgba(255, 255, 255, 0.95);
+  --chip-lit: rgba(192, 38, 211, 0.5);
+  --stroke: rgba(0, 0, 0, 0.1); --stroke-lit: rgba(192, 38, 211, 0.75);
+  --edge: rgba(0, 0, 0, 0.1); --pressed: rgba(0, 0, 0, 0.06);
+  --stand-base: 88%; --stand-glow: 70%;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.top { max-width: 880px; margin: 0 auto; padding: 80px 24px 0; }
+.home { display: inline-block; margin-bottom: 28px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: 13px var(--font-body); text-decoration: none; }
+.home:hover { color: var(--text); border-color: var(--text); }
+h1 { margin: 0 0 14px; font: 400 64px/1 var(--font-display); }
+.lede { margin: 0; color: var(--muted); font: italic 16px/1.5 var(--font-prose); }
+.lede .count { font-style: normal; font: 13px var(--font-body); color: var(--faint); margin-left: 6px; }
+
+/* A stand-in for a picture (only with ?demo): a soft gradient, labelled */
+.stand-in {
+  width: 100%;
+  background:
+    radial-gradient(120% 80% at 30% 20%, hsl(var(--hue) 55% var(--stand-glow) / 0.55), transparent 60%),
+    radial-gradient(90% 70% at 80% 90%, hsl(calc(var(--hue) + 40) 50% calc(var(--stand-glow) - 12%) / 0.6), transparent 65%),
+    hsl(var(--hue) 30% var(--stand-base));
+}
+
+/* A thread, e.g. "light": a quiet pill */
+.thread {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px;
+  background: none; color: var(--muted); font: 12px/1.5 var(--font-body); letter-spacing: 0.02em;
+  cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.thread:hover:not(:disabled), .thread.lit { color: var(--text); border-color: var(--chip-lit); }
+.thread[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.thread:disabled { cursor: default; }
+.thread .n { color: var(--faint); font-variant-numeric: tabular-nums; }
+.thread[aria-pressed="true"] .n { color: inherit; opacity: 0.65; }
+
+/* The lightbox */
+.lightbox {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; grid-template-columns: 56px 1fr 56px; align-items: center;
+  background: var(--veil); backdrop-filter: blur(6px);
+}
+.lightbox[hidden] { display: none; }
+.lb-close { position: absolute; top: 14px; right: 18px; width: 40px; height: 40px; border: none; background: none; color: var(--muted); font-size: 30px; line-height: 1; cursor: pointer; }
+.lb-step { height: 64px; border: none; background: none; color: var(--faint); font-size: 40px; cursor: pointer; }
+.lb-close:hover, .lb-step:hover { color: var(--text); }
+.lb-figure { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 36px; align-items: center; max-height: 100vh; padding: 48px 0; }
+.lb-media { display: flex; justify-content: center; min-width: 0; }
+.lb-media img, .lb-media .stand-in { max-width: 100%; max-height: calc(100vh - 96px); width: auto; border-radius: 10px; object-fit: contain; }
+.lb-media .stand-in { height: calc(100vh - 160px); max-height: 640px; }
+.lb-text { align-self: center; }
+.lb-meta { margin: 0 0 10px; color: var(--faint); font: 12px var(--font-body); font-variant-numeric: tabular-nums; }
+.lb-source { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.lb-source:hover { color: var(--accent); }
+.lb-title { margin: 0 0 12px; font: 400 36px/1.05 var(--font-display); }
+.lb-note { margin: 0 0 16px; color: var(--muted); font: 16px/1.55 var(--font-prose); }
+.lb-threads { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+.lb-links-head { margin: 0 0 10px; color: var(--faint); font: 500 11px/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; }
+.lb-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.lb-link { display: grid; gap: 4px; padding: 0; border: none; background: none; cursor: pointer; text-align: left; }
+.lb-link img, .lb-link .stand-in { width: 100%; aspect-ratio: 1 !important; object-fit: cover; border-radius: 6px; opacity: 0.8; transition: opacity 0.2s; }
+.lb-link:hover img, .lb-link:hover .stand-in { opacity: 1; }
+.lb-link span { color: var(--faint); font: 10px/1.3 var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  h1 { font-size: 48px; }
+  .top { padding-top: 56px; padding-inline: 16px; }
+  .lightbox { grid-template-columns: 1fr; overflow-y: auto; align-items: start; }
+  .lb-step { display: none; }
+  .lb-figure { grid-template-columns: 1fr; gap: 20px; padding: 64px 16px 32px; }
+  .lb-media img { max-height: 70vh; }
+  .lb-media .stand-in { height: 60vh; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

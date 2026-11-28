@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<!--
+  Imagination: wallpapers and photos that inspire me, in flowing columns.
+  DRAFT B · THREADS (alternate). Each picture carries a few "threads", the ideas
+  in it. Point at a picture and the ones that share a thread with it stay
+  lit while the rest fade, so the wall shows what keeps pulling at me, not
+  just what I saved. Pick a thread above the wall to see only its pictures.
+  Live draft: ../../imagination/ (C · Field). Data: ../../js/imagination.js.
+  Add ?demo to the address to see it filled.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>imagination · threads</title>
+  <meta name="description" content="Wallpapers and photos that inspire Feranno, and the ideas that connect them.">
+  <script src="../../js/page-theme.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&family=Spectral:ital@0;1&display=swap">
+  <link rel="stylesheet" href="../../imagination/imagination.css">
+  <style>
+    .threads { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 28px 0 0; }
+    .threads-label { margin-right: 6px; color: var(--faint); font: 500 11px/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; }
+    .hint { margin: 12px 0 0; color: var(--faint); font: 12px/1.5 var(--font-body); min-height: 1.5em; }
+
+    /* The wall: columns that flow like a pinboard */
+    .wall { max-width: 1400px; margin: 0 auto; padding: 32px 24px 120px; columns: 4 260px; column-gap: 14px; }
+    .card {
+      position: relative; display: block; width: 100%; margin: 0 0 14px; padding: 0;
+      break-inside: avoid; border: none; border-radius: 12px; overflow: hidden;
+      background: var(--raised); cursor: zoom-in; text-align: left;
+      transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease;
+    }
+    .card img, .card .stand-in { display: block; width: 100%; height: auto; }
+    .card[hidden] { display: none; }
+
+    /* Pointing at a picture: its kin stay, the rest step back */
+    .wall.tracing .card { opacity: 0.18; filter: saturate(0.4); }
+    .wall.tracing .card.kin { opacity: 0.9; filter: none; }
+    .wall.tracing .card.here { opacity: 1; filter: none; transform: translateY(-2px); }
+
+    .card .cap {
+      position: absolute; inset: auto 0 0 0; padding: 32px 14px 12px;
+      background: linear-gradient(transparent, rgba(6, 7, 14, 0.85));
+      opacity: 0; transition: opacity 0.25s;
+    }
+    .card:hover .cap, .card:focus-visible .cap { opacity: 1; }
+    .cap { color: #fff; }
+    .cap b { display: block; font: 400 20px/1.1 var(--font-display); }
+    .cap span { color: rgba(255, 255, 255, 0.7); font: 11px/1.6 var(--font-body); }
+
+    @media (max-width: 760px) {
+      .wall { columns: 2 140px; column-gap: 8px; padding: 24px 16px 80px; }
+      .card { margin-bottom: 8px; border-radius: 8px; }
+      .card .cap { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../../lists/index.html">← lists</a>
+    <h1>imagination</h1>
+    <p class="lede">Wallpapers and photos I keep, and the ideas that tie them together.<span class="count" id="count"></span></p>
+    <div class="threads" id="threads" role="group" aria-label="Threads"></div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </header>
+  <main class="wall" id="wall"></main>
+
+  <script src="../../js/imagination.js"></script>
+  <script>
+    (() => {
+    const { piecesFor, threadsOf, connectionsOf, pictureOf, makeLightbox } = window.Imagination;
+
+    const pieces = piecesFor();
+    const wall = document.querySelector("#wall");
+    const threadsEl = document.querySelector("#threads");
+    const hint = document.querySelector("#hint");
+    const threads = threadsOf(pieces);
+    let chosen = new URLSearchParams(location.search).get("thread");
+    if (!threads.some((t) => t.name === chosen)) chosen = null;
+
+    document.querySelector("#count").textContent = `${pieces.length} picture${pieces.length === 1 ? "" : "s"}`;
+    const lightbox = makeLightbox(pieces, { connections: true, onThread: choose });
+
+    // The cards
+    const cards = pieces.map((piece, i) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "card";
+      card.setAttribute("aria-label", `${piece.title}. Threads: ${(piece.threads ?? []).join(", ")}`);
+      const cap = document.createElement("div");
+      cap.className = "cap";
+      const title = document.createElement("b");
+      title.textContent = piece.title;
+      const links = connectionsOf(piece, pieces).length;
+      const sub = document.createElement("span");
+      sub.textContent = [(piece.threads ?? []).join(" · "), links ? `↔ ${links}` : ""].filter(Boolean).join("   ");
+      cap.append(title, sub);
+      card.append(pictureOf(piece, { eager: i < 8 }), cap);
+      card.addEventListener("click", () => lightbox.open(i));
+      card.addEventListener("pointerenter", () => trace(piece, card));
+      card.addEventListener("focus", () => trace(piece, card));
+      card.addEventListener("pointerleave", untrace);
+      card.addEventListener("blur", untrace);
+      card.piece = piece;
+      return card;
+    });
+    wall.replaceChildren(...cards);
+
+    // The thread bar: "all", then each thread with how many pictures carry it
+    const chips = new Map();
+    const all = chip("all", pieces.length, null);
+    threadsEl.append(Object.assign(document.createElement("span"), { className: "threads-label", textContent: "Threads" }), all);
+    for (const t of threads) threadsEl.append(chips.set(t.name, chip(t.name, t.count, t.name)).get(t.name));
+
+    function chip(label, n, name) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "thread";
+      b.innerHTML = `<span></span><span class="n"></span>`;
+      b.firstChild.textContent = label;
+      b.lastChild.textContent = n;
+      b.addEventListener("click", () => choose(name === chosen ? null : name));
+      b.addEventListener("pointerenter", () => { if (name) highlight(new Set([name])); });
+      b.addEventListener("pointerleave", untrace);
+      return b;
+    }
+
+    // Show only one thread's pictures (or all), and keep it in the address
+    function choose(name) {
+      chosen = name;
+      all.setAttribute("aria-pressed", String(!name));
+      for (const [n, b] of chips) b.setAttribute("aria-pressed", String(n === name));
+      for (const card of cards) card.hidden = !!name && !(card.piece.threads ?? []).includes(name);
+      const url = new URL(location.href);
+      name ? url.searchParams.set("thread", name) : url.searchParams.delete("thread");
+      history.replaceState(null, "", url);
+      untrace();
+    }
+
+    // Pointing at a picture: light it and everything that shares a thread
+    function trace(piece, card) {
+      if (lightbox.isOpen()) return;
+      const mine = new Set(piece.threads ?? []);
+      highlight(mine, card);
+      const n = connectionsOf(piece, pieces).filter((c) => !cards[pieces.indexOf(c.piece)].hidden).length;
+      hint.textContent = n
+        ? `${piece.title} shares ${[...mine].join(", ")} with ${n} other${n === 1 ? "" : "s"}.`
+        : `${piece.title}: ${[...mine].join(", ")}. Nothing else carries these yet.`;
+    }
+    function highlight(names, here = null) {
+      wall.classList.add("tracing");
+      for (const card of cards) {
+        card.classList.toggle("here", card === here);
+        card.classList.toggle("kin", (card.piece.threads ?? []).some((t) => names.has(t)));
+      }
+      for (const [n, b] of chips) b.classList.toggle("lit", names.has(n));
+    }
+    function untrace() {
+      wall.classList.remove("tracing");
+      for (const b of chips.values()) b.classList.remove("lit");
+      hint.textContent = chosen
+        ? `Showing the ${cards.filter((c) => !c.hidden).length} carrying “${chosen}”. Click it again to see all.`
+        : "Point at a picture to see what it connects to.";
+    }
+
+    choose(chosen);
+    })();
+  </script>
+</body>
+</html>

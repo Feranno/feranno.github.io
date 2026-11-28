@@ -508,7 +508,6 @@ export const SECTIONS = [
         " and ",
         { text: "character analysis", href: "2026/letters.html" },
       ] },
-      { image: "images/world-seed.jpg", alt: "Two hands holding a glowing golden egg: the World Seed" },
     ],
   },
 ];

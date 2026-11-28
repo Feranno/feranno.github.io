@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imagination studies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<!--
+  IMAGINATION STUDIES
+  Three drafts of a Pinterest-like wall of wallpapers and photos, linked
+  from lists/. All three read the same data, js/imagination.js, and are live
+  in the frames below (filled with ?demo stand-ins so the flow can be seen):
+    A  a.html                      Drift: the quietest, a slow "sit with one" mode
+    B  b.html                      Threads: hover traces shared ideas (was recommended)
+    C  ../../imagination/          Field: a map of pictures between their threads (live)
+  CHOSEN: C · Field (2026-11-28). A and B are kept as alternates.
+-->
+<style>
+:root { --page: #f4f4f2; --ink: #171717; --muted: #6b6b6b; --rule: #dcdcd8; --pick: #1f7a4d; }
+@media (prefers-color-scheme: dark) {
+  :root { --page: #05060c; --ink: #e8e8ee; --muted: #8a8fa8; --rule: #23263a; --pick: #34d399; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 15px/1.55 "Inter", system-ui, sans-serif; padding: 48px max(16px, 4vw) 80px; }
+h1, h2 { font-family: "Times New Roman", Times, serif; font-weight: 400; margin: 0; }
+h1 { font-size: 40px; line-height: 1.1; }
+.intro { max-width: 48em; color: var(--muted); margin: 12px 0 40px; }
+.intro b { color: var(--ink); font-weight: 500; }
+.study { display: grid; grid-template-columns: minmax(240px, 330px) 1fr; gap: 28px; padding: 32px 0; border-top: 1px solid var(--rule); }
+.study h2 { font-size: 30px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.badge { font: 500 11px/1 "Inter", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--pick); color: var(--pick); }
+.badge.second { border-color: var(--muted); color: var(--muted); }
+.axis { margin: 6px 0 0; color: var(--muted); }
+.notes dt { margin-top: 14px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.notes dd { margin: 4px 0 0; }
+.open { display: inline-block; margin: 18px 14px 0 0; color: var(--muted); font-size: 13px; }
+.open:hover { color: var(--ink); }
+.frame { position: relative; width: 100%; aspect-ratio: 1280 / 800; overflow: hidden; border-radius: 10px; border: 1px solid var(--rule); background: #0b0d17; }
+.frame iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; }
+.questions { border-top: 1px solid var(--rule); padding-top: 32px; max-width: 48em; }
+.questions h2 { font-size: 30px; margin-bottom: 10px; }
+.questions li { margin: 0 0 10px; }
+@media (max-width: 860px) { .study { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<h1>Imagination studies</h1>
+<p class="intro">
+  A wall for wallpapers and photos, reached from <b>lists</b> (“Pictures, not links: imagination”). The World Seed is the first and only real picture so far;
+  the frames add <b>14 stand-ins</b> shaped like phone and desktop wallpapers so you can judge the flow.
+  The systems-thinking part is the same data in all three: each picture carries a few <b>threads</b> (the ideas in it), and the drafts differ in how much they make those connections visible.
+  The frames are live: point, click, press ← →.
+</p>
+
+<section class="study">
+  <div>
+    <h2>A · Drift</h2>
+    <p class="axis">Maximizes attention. The pictures, nothing else.</p>
+    <dl class="notes">
+      <dt>Design</dt>
+      <dd>Edge-to-edge columns with 6px gaps and small corners, pictures slightly dimmed until you point at one. No labels on the wall. “Sit with one” shows one picture at a time, a new one every 12 seconds, with a hairline timer.</dd>
+      <dt>Why yours</dt>
+      <dd>It's the most like Pinterest and the most like a mood board: the fastest to scan and the calmest to be in. Thinking happens in your head, not on the page.</dd>
+      <dt>Risk</dt>
+      <dd>The threads are there but invisible on the wall, so it's a gallery, not a system. Nothing shows why these pictures belong together.</dd>
+    </dl>
+    <a class="open" href="a.html?demo" target="_blank">open with stand-ins ↗</a><a class="open" href="a.html" target="_blank">as it is today ↗</a>
+  </div>
+  <div class="frame"><iframe loading="lazy" title="A: Drift" src="a.html?demo"></iframe></div>
+</section>
+
+<section class="study">
+  <div>
+    <h2>B · Threads <span class="badge second">recommended</span></h2>
+    <p class="axis">Maximizes connection, without changing the wall.</p>
+    <dl class="notes">
+      <dt>Design</dt>
+      <dd>A pinboard with roomier gaps and soft corners. Point at a picture and everything that shares a thread with it stays lit while the rest fades; a line under the title says what it shares and with how many. The thread bar shows how often each idea recurs; click one to see only those (it's kept in the address, so a link to one thread is shareable). Opening a picture lists what it's connected to, so you can walk from one to the next.</dd>
+      <dt>Why yours</dt>
+      <dd>It stays a calm Pinterest wall at first glance, and the system shows up as soon as you point at something. The counts are the interesting part: over time they tell you which ideas you keep coming back to.</dd>
+      <dt>Risk</dt>
+      <dd>It's only as good as the threads. You'd add one to three words with every picture, and the vocabulary should stay small, or nothing connects.</dd>
+    </dl>
+    <a class="open" href="b.html?demo" target="_blank">open with stand-ins ↗</a><a class="open" href="b.html" target="_blank">as it is today ↗</a>
+  </div>
+  <div class="frame"><iframe loading="lazy" title="B: Threads" src="b.html?demo"></iframe></div>
+</section>
+
+<section class="study">
+  <div>
+    <h2>C · Field <span class="badge">chosen · live</span></h2>
+    <p class="axis">Maximizes structure. The map of what inspires you.</p>
+    <dl class="notes">
+      <dt>Design</dt>
+      <dd>Opens as a map: each thread is a place around the edge, and each picture sits between the threads it carries, with a line to each one. Pictures that mean similar things cluster on their own. Point at a picture or a place to trace its lines; click a place to hold it. “Wall” switches to plain columns.</dd>
+      <dt>Why yours</dt>
+      <dd>The most literally systems-thinking: clusters, gaps and lonely ideas are visible at a glance, the way a causal-loop diagram shows a system.</dd>
+      <dt>Risk</dt>
+      <dd>It isn't really a wallpaper wall anymore: pictures are small squares, cropped. Past about 60 pictures the map gets dense, and on a phone it's cramped.</dd>
+    </dl>
+    <a class="open" href="../../imagination/index.html?demo" target="_blank">open with stand-ins ↗</a><a class="open" href="../../imagination/index.html" target="_blank">as it is today ↗</a>
+  </div>
+  <div class="frame"><iframe loading="lazy" title="C: Field" src="../../imagination/index.html?demo"></iframe></div>
+</section>
+
+<section class="questions">
+  <h2>What I'd like to know</h2>
+  <ol>
+        <li>The World Seed's threads are placeholders: <i>origin, light, care</i>. What words would you use?</li>
+    <li>Should each picture have a short note (“why it stays with me”)? The lightbox already shows one if you write it.</li>
+  </ol>
+</section>
+
+<script>
+  const fit = () => document.querySelectorAll(".frame").forEach((frame) => {
+    frame.querySelector("iframe").style.transform = `scale(${frame.clientWidth / 1280})`;
+  });
+  addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

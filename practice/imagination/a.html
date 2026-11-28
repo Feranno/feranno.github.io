@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!--
+  Imagination, DRAFT A · DRIFT (alternate). The quietest one: edge-to-edge
+  columns, thin gaps, no labels on the wall. Nothing competes with the
+  pictures. "Sit with one" opens a single picture at random and moves on
+  every 12 seconds, like a slow screensaver, for looking longer than a
+  scroll allows. Live draft: ../../imagination/ (B). Data: ../../js/imagination.js.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>imagination · drift</title>
+  <script src="../../js/page-theme.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&family=Spectral:ital@0;1&display=swap">
+  <link rel="stylesheet" href="../../imagination/imagination.css">
+  <style>
+    .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; max-width: none; padding-inline: 28px; }
+    .top h1 { margin-bottom: 8px; }
+    .sit { padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font: 13px var(--font-body); cursor: pointer; }
+    .sit:hover { color: var(--text); border-color: var(--accent); }
+    .sit[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+
+    .wall { padding: 36px 6px 6px; columns: 5 240px; column-gap: 6px; }
+    .card { display: block; width: 100%; margin: 0 0 6px; padding: 0; border: none; border-radius: 4px; overflow: hidden; background: var(--raised); cursor: zoom-in; break-inside: avoid; }
+    .card img, .card .stand-in { display: block; width: 100%; height: auto; filter: brightness(0.82); transition: filter 0.6s ease, transform 1.2s ease; }
+    .card:hover img, .card:hover .stand-in, .card:focus-visible img, .card:focus-visible .stand-in { filter: none; transform: scale(1.015); }
+    .card { opacity: 0; animation: rise 0.9s ease-out forwards; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    /* While sitting: a hairline at the bottom shows time until the next one */
+    .clock { position: fixed; left: 0; bottom: 0; z-index: 60; height: 2px; width: 0; background: var(--accent); opacity: 0.6; }
+    @media (max-width: 760px) { .wall { columns: 2 140px; column-gap: 4px; padding: 24px 4px 4px; } .card { margin-bottom: 4px; } .top { padding-inline: 16px; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <a class="home" href="../../lists/index.html">← lists</a>
+      <h1>imagination</h1>
+      <p class="lede">Wallpapers and photos I keep.<span class="count" id="count"></span></p>
+    </div>
+    <button class="sit" id="sit" type="button" aria-pressed="false">Sit with one</button>
+  </header>
+  <main class="wall" id="wall"></main>
+  <div class="clock" id="clock" hidden></div>
+
+  <script src="../../js/imagination.js"></script>
+  <script>
+    (() => {
+    const { piecesFor, pictureOf, makeLightbox, prefersLessMotion } = window.Imagination;
+
+    const pieces = piecesFor();
+    const wall = document.querySelector("#wall");
+    document.querySelector("#count").textContent = `${pieces.length} picture${pieces.length === 1 ? "" : "s"}`;
+    const lightbox = makeLightbox(pieces);
+
+    wall.replaceChildren(...pieces.map((piece, i) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "card";
+      card.style.animationDelay = `${Math.min(i, 20) * 60}ms`;
+      card.setAttribute("aria-label", piece.title);
+      card.append(pictureOf(piece, { eager: i < 10 }));
+      card.addEventListener("click", () => lightbox.open(i));
+      return card;
+    }));
+
+    // Sit with one: a random picture, then the next every 12 seconds
+    const sit = document.querySelector("#sit");
+    const clock = document.querySelector("#clock");
+    const STAY = 12000;
+    let timer = null, at = 0;
+    function next() {
+      at = (at + 1) % pieces.length;
+      lightbox.open(at);
+      if (!prefersLessMotion()) clock.animate([{ width: "0%" }, { width: "100%" }], { duration: STAY, easing: "linear" });
+    }
+    function stop() { clearInterval(timer); timer = null; clock.hidden = true; sit.setAttribute("aria-pressed", "false"); }
+    sit.addEventListener("click", () => {
+      at = Math.floor(Math.random() * pieces.length) - 1;
+      clock.hidden = false;
+      sit.setAttribute("aria-pressed", "true");
+      next();
+      if (pieces.length > 1) timer = setInterval(() => lightbox.isOpen() ? next() : stop(), STAY);
+    });
+    // Closing the lightbox ends the sitting
+    new MutationObserver(() => { if (!lightbox.isOpen()) stop(); })
+      .observe(document.querySelector(".lightbox"), { attributes: true, attributeFilter: ["hidden"] });
+    })();
+  </script>
+</body>
+</html>
