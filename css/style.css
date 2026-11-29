@@ -1345,7 +1345,31 @@ video.detail-media {
   color: var(--soft);
   font-size: 18px;
   line-height: 1.6;
-  white-space: pre-line;             /* "\n\n" in a note starts a new paragraph */
+  white-space: pre-line;             /* "\n" in a note paragraph breaks the line */
+}
+
+/* Note paragraphs, subheadings ("## " in content.js) and bold run-in
+   labels ("**Label.**"); built by noteBlocks() in panel.js */
+#popup-note p {
+  margin: 0 0 1.6em;
+}
+#popup-note p:last-child {
+  margin-bottom: 0;
+}
+#popup-note .note-heading {
+  margin: 2.2em 0 0.5em;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+#popup-note .note-heading:first-child {
+  margin-top: 0;
+}
+#popup-note strong {
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* A note that links to something I wrote (noteHref in content.js) */

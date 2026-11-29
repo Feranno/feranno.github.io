@@ -632,9 +632,34 @@ const dim = () => getComputedStyle(document.documentElement).getPropertyValue("-
 let openedFrom = null;           // the card the open poster came from
 let closing = false;
 
+// A note is plain text split into paragraphs by "\n\n" (see content.js).
+// A paragraph starting with "## " is a subheading; one starting with
+// "**Label.**" opens with that label in bold. A single "\n" breaks the line.
+function noteBlocks(note) {
+  if (!note) return [];
+  return note.split("\n\n").map((para) => {
+    if (para.startsWith("## ")) {
+      const h = document.createElement("h4");
+      h.className = "note-heading";
+      h.textContent = para.slice(3);
+      return h;
+    }
+    const p = document.createElement("p");
+    const label = para.match(/^\*\*(.+?)\*\*\s*/s);
+    if (label) {
+      const b = document.createElement("strong");
+      b.textContent = label[1];
+      p.append(b, " " + para.slice(label[0].length));
+    } else {
+      p.textContent = para;
+    }
+    return p;
+  });
+}
+
 async function openPopup(item, card) {
   popupTitle.textContent = item.title;
-  popupNote.textContent = item.note ?? "";         // empty if there's no note
+  popupNote.replaceChildren(...noteBlocks(item.note)); // empty if there's no note
   if (item.note && item.noteHref) {               // a note can link to something I wrote
     const a = document.createElement("a");
     a.href = item.noteHref;

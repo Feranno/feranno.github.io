@@ -21,7 +21,8 @@
 //             gallery          [{ src, caption }], click to enlarge
 //             diagram: "sap1"  boxes over the video and the clock stepper
 //                              under it (js/sap1.js)
-//           In a note, "\n\n" starts a new paragraph.
+//           In a note, "\n\n" starts a new paragraph, "## " a subheading,
+//           and "**Label.**" a paragraph that opens with a bold label.
 //   columns how many columns the cards stack in (3 on small screens)
 //   tabs    optional filters above the cards; each item picks one with `tab`
 //   layout  optional. "photos" shows items as { image, caption } photos
@@ -75,8 +76,8 @@ export const SECTIONS = [
         subtitle: "There Is No Magic: Building an 8-Bit Computer from TTL Logic",
         diagram: "sap1",
         // One paragraph per array entry; they're joined with a blank line between them.
-        // The note is plain text: headings are their own short paragraphs, and
-        // "\n" inside an entry breaks the line (used for the bullet lists).
+        // "## " starts a subheading, "**Label.**" opens a paragraph with a bold
+        // label, and "\n" inside an entry breaks the line (the bullet lists).
         note: [
           "In the beginning, all I wanted were results. I wanted to understand how " +
           "computers work. How do computational primitives come together to form the " +
@@ -97,7 +98,7 @@ export const SECTIONS = [
           "until the zero flag sets, so it exercises the ALU, both flags and both " +
           "conditional jumps.",
 
-          "How it executes an instruction",
+          "## How it executes an instruction",
 
           "Program and data share one memory; that is the von Neumann design. I load a " +
           "program in program mode, then switch to run mode. A microstep counter steps " +
@@ -119,7 +120,7 @@ export const SECTIONS = [
           "or change an instruction by reprogramming two chips instead of rewiring the " +
           "board.",
 
-          "Memory is just state",
+          "## Memory is just state",
 
           "The first time I read how a D flip-flop is built, I felt I had unlocked a " +
           "world that had stood in front of me for years. A flip-flop stores one bit of " +
@@ -130,7 +131,7 @@ export const SECTIONS = [
           "everything the computer \"knows\" is state, moved across a bus one clock edge " +
           "at a time.",
 
-          "Why generality matters",
+          "## Why generality matters",
 
           "A flags register latches the ALU's carry and zero bits, and JC and JZ branch " +
           "on them. With conditional jumps, the machine is Turing complete apart from its " +
@@ -140,7 +141,7 @@ export const SECTIONS = [
           "differential-equation solver or a human interface, depending on the program " +
           "loaded into it.",
 
-          "Process: question the requirement, then build modules, then integrate",
+          "## Process: question the requirement, then build modules, then integrate",
 
           "I built and tested each module on its own before connecting it to the bus: " +
           "clock, A and B registers, ALU (two 74LS283 4-bit adders, with XOR gates " +
@@ -156,7 +157,7 @@ export const SECTIONS = [
           "each added instruction would have meant up to five more microsteps to write " +
           "and verify for every flag combination.",
 
-          "Setbacks, debugged as hypotheses",
+          "## Setbacks, debugged as hypotheses",
 
           "A breadboard has no console. A crash shows up as a jumbled mess of " +
           "control-signal LEDs, each fault throwing the next into chaos. Because failures " +
@@ -164,7 +165,7 @@ export const SECTIONS = [
           "hypotheses, ranked them by likelihood and cost to test, and eliminated them " +
           "one at a time.",
 
-          "Random flickering and corrupted values. The instruction register latched " +
+          "**Random flickering and corrupted values.** The instruction register latched " +
           "wrong values, and LEDs flickered at random.",
 
           "• Miswired input? I traced 200+ wires. Rejected.\n" +
@@ -179,7 +180,7 @@ export const SECTIONS = [
           "I fixed it by buffering and inverting the clock before it reached the " +
           "instruction register.",
 
-          "Wrong control signals on LDA and STA. After I flashed new microcode, the load " +
+          "**Wrong control signals on LDA and STA.** After I flashed new microcode, the load " +
           "and store instructions asserted the wrong control lines. I checked the " +
           "likeliest causes first: control wiring, short circuits, program entry. Only " +
           "after ruling those out did I check the microcode, where I had shifted a bit " +
@@ -190,7 +191,7 @@ export const SECTIONS = [
           "had no record of which layers I had already verified. If I had kept one, I " +
           "could have started at the microcode.",
 
-          "What abstraction is worth",
+          "## What abstraction is worth",
 
           "Abstraction puts things in neat boxes and lets you focus on inputs and " +
           "outputs. As a software engineer, I never see parasitic capacitance, short " +
@@ -213,7 +214,7 @@ export const SECTIONS = [
           "innovation. There is no magic, only a chain of hardware and software " +
           "decisions, each chosen after hundreds, if not thousands, of trials and errors.",
 
-          "What a toy model can't teach",
+          "## What a toy model can't teach",
 
           "• Scale. Sixteen bytes and hand-entered programs. How does an operating " +
           "system allocate resources and virtualize itself? How does a compiler lower a " +
@@ -234,7 +235,7 @@ export const SECTIONS = [
           "fast as I learn. Any pursuit, however novel, has diminishing returns once " +
           "you've internalized it, so I've moved on to the next layer.",
 
-          "From results to control",
+          "## From results to control",
 
           "In the beginning, all I wanted were results. In the end, all I want is " +
           "control: the ability to pinpoint each piece of the puzzle precisely enough to " +
