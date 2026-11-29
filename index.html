@@ -40,7 +40,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-11-28ze">
+  <link rel="stylesheet" href="css/style.css?v=2026-11-28zg">
 
   <!-- The site always opens in midnight (dark); the light switch lasts for
        the visit only. js/theme.js. -->
@@ -53,23 +53,23 @@
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "./js/main.js": "./js/main.js?v=2026-11-28ze",
-      "./js/panel.js": "./js/panel.js?v=2026-11-28ze",
-      "./js/scene.js": "./js/scene.js?v=2026-11-28ze",
-      "./js/input.js": "./js/input.js?v=2026-11-28ze",
-      "./js/audio.js": "./js/audio.js?v=2026-11-28ze",
-      "./js/chopin.js": "./js/chopin.js?v=2026-11-28ze",
-      "./js/config.js": "./js/config.js?v=2026-11-28ze",
-      "./js/content.js": "./js/content.js?v=2026-11-28ze",
-      "./js/state.js": "./js/state.js?v=2026-11-28ze",
-      "./js/theme.js": "./js/theme.js?v=2026-11-28ze",
-      "./js/sap1.js": "./js/sap1.js?v=2026-11-28ze",
-      "./js/lists.js": "./js/lists.js?v=2026-11-28ze",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-11-28ze"
+      "./js/main.js": "./js/main.js?v=2026-11-28zg",
+      "./js/panel.js": "./js/panel.js?v=2026-11-28zg",
+      "./js/scene.js": "./js/scene.js?v=2026-11-28zg",
+      "./js/input.js": "./js/input.js?v=2026-11-28zg",
+      "./js/audio.js": "./js/audio.js?v=2026-11-28zg",
+      "./js/chopin.js": "./js/chopin.js?v=2026-11-28zg",
+      "./js/config.js": "./js/config.js?v=2026-11-28zg",
+      "./js/content.js": "./js/content.js?v=2026-11-28zg",
+      "./js/state.js": "./js/state.js?v=2026-11-28zg",
+      "./js/theme.js": "./js/theme.js?v=2026-11-28zg",
+      "./js/sap1.js": "./js/sap1.js?v=2026-11-28zg",
+      "./js/lists.js": "./js/lists.js?v=2026-11-28zg",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-11-28zg"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-11-28ze"></script>
+  <script type="module" src="js/main.js?v=2026-11-28zg"></script>
   <!-- Opened straight from disk (file://), browsers refuse to run the modules
        above. If they didn't start, load js/bundle.js instead: the same code in
        one plain script. Rebuild it after editing js/: sh tools/build-file-bundle.sh -->
@@ -77,7 +77,7 @@
     if (location.protocol === "file:") addEventListener("load", () => {
       if (document.documentElement.dataset.started) return;   // this browser ran the modules after all
       const fallback = document.createElement("script");
-      fallback.src = "js/bundle.js?v=2026-11-28ze";
+      fallback.src = "js/bundle.js?v=2026-11-28zg";
       document.head.appendChild(fallback);
     });
   </script>
@@ -102,7 +102,7 @@
          the page as the main heading for screen readers and search engines. -->
     <h1 class="visually-hidden">Feranno Liu</h1>
     <!-- Set like a dictionary entry: headword, pronunciation, part of speech, sense -->
-    <!-- <p class="motto"><span class="motto-word">Thauma</span> <span class="motto-quiet">(θαῦμα)</span> <i class="motto-quiet">n.</i> wonder</p> -->
+    <p class="motto"><span class="motto-word">Thauma</span> <span class="motto-quiet">(θαῦμα)</span> <i class="motto-quiet">n.</i> wonder</p>
   </header>
 
   <!-- Switches between midnight (dark) and light, top-right. See js/theme.js.

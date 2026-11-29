@@ -347,6 +347,23 @@ function buildBlock(block, index) {
   if (block.list) list("ul", block.list);          // one bullet per line
   if (block.inline) list("ul", [block.inline.join(", ")]);   // one bullet, items separated by commas
   if (block.numbered) list("ol", block.numbered);
+  if (block.heading) {                             // a small label over a group, e.g. "Writing"
+    const h = document.createElement("p");
+    h.className = "prose-heading";
+    h.textContent = block.heading;
+    el.appendChild(h);
+  }
+  if (block.collections) {                         // a link, with a quieter line under it
+    for (const item of block.collections) {
+      const p = document.createElement("p");
+      p.className = "collection";
+      fill(p, { text: item.text, href: item.href });
+      const sub = document.createElement("p");
+      sub.className = "margin-list-sub";
+      sub.textContent = item.sub;
+      el.append(p, sub);
+    }
+  }
   if (block.links) el.appendChild(buildMarginList()); // lists draft "thoughts"
   if (block.image) {                               // a picture, the full width of the text
     const img = document.createElement("img");

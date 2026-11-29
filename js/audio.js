@@ -5,8 +5,9 @@
 // fills as the track plays. Clicking the name opens the playlist (titles
 // only); pick a track there to jump to it.
 // The spacebar plays and pauses.
-// Nothing plays until the visitor presses play (browsers block sound before
-// that anyway), and nothing downloads until then either.
+// Nothing plays on landing (browsers block sound before a click anyway),
+// and nothing downloads until then either. It starts when the visitor
+// presses play, or clicks any of the spheres (startMusic, from js/input.js).
 //
 // The tracks are in js/chopin.js and stream from archive.org. When one ends,
 // the next starts; after the last, it goes back to the first.
@@ -36,6 +37,11 @@ function load() {
 function save(n) {
   try { localStorage.setItem(SAVE_KEY, String(n)); } catch {}
 }
+
+// Start the music if it isn't already playing. Called when a sphere is
+// clicked; it never pauses or restarts what's playing.
+let startHook = () => {};
+export const startMusic = () => startHook();
 
 // ---------- Setup (called once from main.js) ----------
 
@@ -152,6 +158,12 @@ export function initAudio() {
   document.addEventListener("pointerdown", (e) => {
     if (!list.hidden && !root.contains(e.target)) openList(false);
   });
+
+  startHook = () => {
+    if (music && !music.paused) return;            // already playing: leave it alone
+    if (music && music.src) music.play().catch(() => setPlaying(false));
+    else go(index);
+  };
 
   show();
 }

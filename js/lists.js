@@ -23,6 +23,9 @@
 // To preview another without editing: add ?lists=thoughts to the address.
 // ================================================================
 
+import { DAILY } from "./daily-notes.js";
+export { DAILY };
+
 export const LISTS_DRAFT = "thoughts";          // chosen 2026-11-28 (B · Margin)
 
 export const LINKS = [
@@ -625,6 +628,114 @@ export const LINKS = [
 ];
 
 
+// ---------- Kinds: the tabs on the lists page ----------
+// Every link gets one kind, worked out from who made it, its title and its
+// site (no need to tag links by hand). To move one, give it `kind: "…"`.
+export const KINDS = [
+  { id: "essays", label: "Anime essays" },
+  { id: "craft", label: "Film & craft" },
+  { id: "scenes", label: "Scenes" },
+  { id: "music", label: "Music" },
+  { id: "voices", label: "Voice actors" },
+  { id: "learning", label: "Learning" },
+  { id: "life", label: "Life" },
+];
+
+const BY = {
+  scenes: ["isekai", "DeusExMakina", "Crunchyroll", "Crunchyroll Dubs", "thefanvideoer2", "xxpauloxx31",
+    "Sami Abdulrahman Almufti", "Miramax", "StarAD", "DeathNoteClips", "fckuen", "AnimeSceneCuts", "Impassionate",
+    "filip cok umek", "simplerealistic", "OfficialVatih", "Cameron Parker", "DuckChimera", "yankeesfan22vt",
+    "I'm lovin' it ALL", "John"],
+  life: ["Karl Yang"],
+  essays: ["Sword Art Online Wiki", "Aleczandxr", "Kyle Robes", "Mathwiz", "Pause and Select", "OniMaru", "Scamboli Reviews", "Glass Reflection",
+    "Mother's Basement", "Anime Everyday", "lines in motion", "zachargkna", "1C2", "Super Eyepatch Wolf", "Bonsai Pop",
+    "The Beauty Of", "Anime Culture Corner", "Alec's Scattered Thoughts", "Hiding in Private", "karu", "Anime Rants",
+    "S.Yushan", "Spikima Movies", "ELLIOTT", "Beyond Ghibli", "Pause Between Panels", "Asher Kaye", "Noisy Cricket",
+    "Hello Future Me", "Dougurasufilm"],
+  craft: ["Still Watching Netflix", "Any-mation", "Every Frame a Painting", "The House of Tabula", "Tony Zhou", "John August", "Behind the Curtain",
+    "HaPe Channel", "Drew Malou", "Archipel", "Hobbes Sakuga", "Louisiana Channel", "Independent Film Company",
+    "theoffcamerashow", "ARTEnet", "fartfx4", "Anthony Salter", "Osro", "Sheya Chen", "Puuung 퍼엉", "Phil Gyford",
+    "lemoncholy", "WattKeys", "TwoSetViolin"],
+  voices: ["AniFraze", "koemonogatari", "BTmonster", "Benc", "satsumaimo", "An7me", "Saikouh Translations", "Xinちゃん",
+    "Raku Fansubs 2.0", "momo subs", "Aoi Subs", "Lost Subs", "BanSubs", "Poyo's Subs", "Pochi Subs", "RF Subs",
+    "Taso Subs", "Yalu Subs", "Kaiki Subs", "JuJu Subs"],
+  learning: ["Nathan Chen", "UC Berkeley", "csdiy.wiki", "Martin Aigner and Günter M. Ziegler", "Albert Gu, Goomba Lab",
+    "Quant Memo", "Po-Shen Loh, Carnegie Mellon", "Stanford Online", "Gergely Orosz", "Hwang, Wang and Gu", "Aleksa Gordić",
+    "Python Tutor", "Robert J. Lang", "The Plant Psychologist", "Brian Chan", "EG", "UCLA", "tianweigong.github.io",
+    "Causality in Cognition Lab", "explorabl.es", "MIT OpenCourseWare", "LIVE by Po-Shen Loh", "This Place", "Grace Gong",
+    "Caltech Oral Histories", "Gregory Barber, The New York Times"],
+  music: ["TOHO animation チャンネル", "Nujabes", "AnimeNInja9381", "MAPPA CHANNEL", "Cateen かてぃん", "Ado", "Riot Games Music", "ChristianLiVEVO", "Rousseau", "Tranquility", "周杰倫 Jay Chou",
+    "1MILLION Dance Studio", "URBAN DANCE CAMP", "Animenz Piano Sheets", "YOASOBI", "The Cliburn", "Tiffany Poon",
+    "Chloe Chua - Classical Violinist", "Amadeus TV", "Kassia", "The Great Repertoire", "France Musique concerts",
+    "THE FIRST TAKE", "Kevin Loh", "An Coong Piano", "Kenshi Yonezu  米津玄師", "まふまふちゃんねる", "HuXiaVEVO",
+    "CianDucrotVEVO", "Young Pilgrim Music", "Angelic Music World", "添翼音樂 TEAM EAR MUSIC", "玉春雷娛樂文創",
+    "菲道尔 Firdhaus", "Sony Music China索尼音樂中國", "Recipher", "thermosento", "1171dominoV2", "yotsu", "BlackBird",
+    "kreepster05", "ChilledHipHop", "chakabantou", "GonDonOOO", "My Anime Music", "takanuva456", "Kiranime",
+    "Mantis: Mega Outlaw Studios", "RandomnessMaster", "hitorae", "Anime MV Sensei", "Tsurreal"],
+};
+// Videos: anything on YouTube or Vimeo. Everything else is reading.
+export const isVideo = (link) => /youtube\.com|youtu\.be|vimeo\.com/.test(link.url);
+
+const ANY = (s, re) => re.test(s || "");
+export function kindOf(link) {
+  if (link.kind) return link.kind;
+  for (const [kind, names] of Object.entries(BY)) if (names.includes(link.by)) return kind;
+  const t = link.title, by = link.by;
+  if (ANY(by, / - Topic$|VEVO$|Music$/) || ANY(t, /Official (Music )?Video|Official MV|\bMV\b|\bOST\b|Soundtrack|Piano|Opening\b|Choreography|\bAMV\b|Lyric/i)) return "music";
+  if (ANY(t, /Subs?\]|\[Eng Sub\]|ENG SUB|Seiyuu|Matsuoka|Kayano|Sugita/i) || ANY(by, /Subs$/)) return "voices";
+  if (ANY(t, /scene|clip|fight|moment|Sakuga|vs\.?|\| (Hunter X Hunter|Attack on Titan)/i)) return "scenes";
+  return "life";
+}
+
+// ---------- Today's link: one a day, like Wikipedia's featured article ----------
+// Only things a person made to teach or argue something (essays, craft,
+// learning, life), not music, clips, homepages or tools. Every day gets the
+// next one in a fixed shuffled order, the same for everyone, so nothing
+// repeats until the whole pool has had its day.
+const NOT_DAILY = new Set([
+  "https://nat.org/", "https://jsomers.net/", "https://cicl.stanford.edu/", "https://pythontutor.com/",
+  "https://cs61a.org/fa26/", "https://csdiy.wiki/en/", "https://explorabl.es/all/", "https://quantmemo.com/sheets/cp-ladder",
+  "https://bayes.cs.ucla.edu/jp_home.html", "https://tianweigong.github.io/personal.html", "https://bdhamilton.com/writing/",
+  "https://web.mit.edu/chosetec/www/", "https://www.goodreads.com/book/show/136219.Origami_Design_Secrets",
+  "https://www.math.cmu.edu/~ploh/2026-putnam.shtml", "https://swordartonline.fandom.com/wiki/Sword_Art_Online_Timeline",
+]);
+// From Life, only writing and these talks (vlogs and shorts are lovely but
+// aren't something to learn from on a given morning)
+const LIFE_TALKS = ["Randy Pausch", "David Foster Wallace", "Conan's Full Q&A", "Hikikomori", "Life After Graduating", "4 Things I WISH"];
+const teaches = (l) => ["essays", "craft", "learning"].includes(kindOf(l)) ||
+  (kindOf(l) === "life" && (!isVideo(l) || LIFE_TALKS.some((t) => l.title.includes(t))));
+// …and only picks with a picture and the creator's own words (js/daily-notes.js)
+export const dailyPool = () => LINKS
+  .filter((l) => teaches(l) && !NOT_DAILY.has(l.url) && !/Sakuga MAD/.test(l.title) && DAILY[l.url])
+  .map((l, i) => ({ l, k: hash(l.url) }))
+  .sort((a, b) => a.k - b.k)
+  .map(({ l }) => l);
+
+// A small stable hash, so the shuffle is the same on every visit
+function hash(text) {
+  let h = 2166136261;
+  for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+// Days since 1 Jan 2026 in your own time zone (a new link at local midnight)
+export function dayNumber(date = new Date()) {
+  const local = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  return Math.floor((local - Date.UTC(2026, 0, 1)) / 86400000);
+}
+
+// Today's pick: the pool's entry for today. With `skip`, the first one at or
+// after today that `skip(link)` doesn't rule out (e.g. already read).
+export function dailyLink({ date = new Date(), offset = 0, skip = () => false } = {}) {
+  const pool = dailyPool();
+  const start = (((dayNumber(date) + offset) % pool.length) + pool.length) % pool.length;
+  for (let i = 0; i < pool.length; i++) {
+    const link = pool[(start + i) % pool.length];
+    if (!skip(link)) return { link, index: (start + i) % pool.length, size: pool.length, isToday: i === 0 && offset === 0 };
+  }
+  return { link: pool[start], index: start, size: pool.length, isToday: offset === 0 };
+}
+
 // ---------- Helpers, shared by every way of showing the list ----------
 
 // The date a link sorts by: when it was published, else when I shared it
@@ -681,7 +792,8 @@ export function placeLists(sections) {
     thoughts.body = [...(thoughts.body ?? []),
       { text: ["Things I keep coming back to: ", { text: "lists", href: "lists/" }, "."] }];
   }
-  if (draft === "thoughts" && thoughts) {
+  // Thoughts already links to lists itself (its Collections), so skip it
+  if (draft === "thoughts" && thoughts && !(thoughts.body ?? []).some((block) => block.collections)) {
     // Right under the text, above any picture, so it's seen first
     const body = [...(thoughts.body ?? [])];
     const firstImage = body.findIndex((block) => block.image);

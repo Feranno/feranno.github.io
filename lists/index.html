@@ -56,6 +56,52 @@
     td.link .by::before { content: " — "; }
     tr:hover td { background: var(--row-hover); }
 
+    /* Made in Abyss stills fanned beside the imagination link: they shuffle
+       slowly, and spread out when you point at them */
+    .elsewhere { display: flex; align-items: center; gap: 22px; }
+    .abyss { position: relative; display: block; width: 104px; height: 58px; flex: none; }
+    .abyss img { position: absolute; inset: 0; width: 104px; height: 58px; object-fit: cover; border-radius: 6px;
+      border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transform: rotate(var(--r)) translate(var(--x), 0); transition: transform 0.5s cubic-bezier(.2,.8,.2,1), opacity 0.5s; }
+    .abyss:hover img, .abyss:focus-visible img { transform: rotate(calc(var(--r) * 0.4)) translate(calc(var(--x) * 28), -6px); }
+    @media (prefers-reduced-motion: reduce) { .abyss img { transition: none; } }
+
+    /* Today's link: a picture, the creator's own words, and where it's from */
+    .today { display: grid; grid-template-columns: minmax(0, 44%) 1fr; gap: 22px; align-items: center; margin: 0 0 40px; }
+    .today .pic { display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--line); }
+    .today .pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+    .today .pic:hover img { transform: scale(1.03); }
+    .today blockquote { margin: 0 0 12px; padding-left: 12px; border-left: 2px solid var(--accent); color: var(--text); font: italic 15px/1.55 var(--font-prose); }
+    .today .title { display: inline; color: var(--text); font: 400 19px/1.25 var(--font-display); text-decoration: none; }
+    .today .title:hover { color: var(--accent); }
+    .today .meta { margin: 6px 0 0; color: var(--muted); font: 12px/1.5 var(--font-body); }
+    .today .random { margin-top: 12px; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font: 12px var(--font-body); cursor: pointer; }
+    .today .random:hover { color: var(--text); border-color: var(--accent); }
+    @media (max-width: 640px) { .today { grid-template-columns: 1fr; gap: 14px; } }
+
+    /* Tabs: one per kind of link, with a count */
+    .tabs { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); margin: 0 0 14px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { flex: none; padding: 9px 0 11px; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: 14px var(--font-body); white-space: nowrap; cursor: pointer; }
+    .tabs button:hover { color: var(--text); }
+    .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+    .tabs .n, .chip .n { margin-left: 5px; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    /* Format: all, videos only, reading only */
+    .formats { display: flex; gap: 6px; margin: 0 0 18px; }
+    .chip { padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font: 13px var(--font-body); cursor: pointer; }
+    .chip:hover { color: var(--text); }
+    .chip[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
+
+    /* Pages, like anniehu.com/lists: arrows and numbers under the table */
+    .pages { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 28px 0 0; flex-wrap: wrap; }
+    .pages button { min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--muted); font: 14px var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; }
+    .pages button:hover:not(:disabled) { color: var(--text); border-color: var(--line); }
+    .pages button[aria-current="page"] { color: var(--text); border-color: var(--accent); }
+    .pages button:disabled { opacity: 0.3; cursor: default; }
+    .pages .of { margin-left: 10px; color: var(--faint); font: 12px var(--font-body); }
+    .empty { padding: 24px 14px; color: var(--muted); font: italic 15px var(--font-prose); }
+
     @media (max-width: 640px) {
       h1 { font-size: 48px; }
       th.date-head { display: none; }
@@ -69,21 +115,156 @@
   <main>
     <a class="home" href="../?open=thoughts">← home</a>
     <h1>lists</h1>
-    <p class="elsewhere"><a href="../imagination/index.html">imagination</a></p>
+    <p class="elsewhere"><a href="../imagination/index.html">imagination</a>
+      <a class="abyss" id="abyss" href="../imagination/index.html?view=wall&amp;by=idea&amp;group=abyss" aria-label="Made in Abyss pictures in imagination"></a></p>
+
+    <section class="today" id="today" aria-label="Today's pick from the list"></section>
 
     <h2>Links <small id="count"></small></h2>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Kind of link"></nav>
+    <div class="formats" id="formats" role="group" aria-label="Format"></div>
     <table>
       <thead><tr><th class="date-head">Date</th><th>Link</th></tr></thead>
       <tbody id="links"></tbody>
     </table>
+    <nav class="pages" id="pages" aria-label="Pages"></nav>
   </main>
 
   <script type="module">
-    import { newestFirst, dateOf, formatDate } from "../js/lists.js";
+    import { newestFirst, dateOf, formatDate, formatMinutes, KINDS, kindOf, isVideo, dailyLink, dailyPool, DAILY } from "../js/lists.js";
 
-    const links = newestFirst();
-    document.querySelector("#count").textContent = `(${links.length})`;
-    document.querySelector("#links").replaceChildren(...links.map((link) => {
+    // ---- Today's link ----
+    // The same pick for everyone each day. This browser remembers which links
+    // you've opened from this page, so if you've read today's, it offers the
+    // next one you haven't. (Kept only here; it never leaves the browser.)
+    const READ_KEY = "lists-read";
+    const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]")); } catch { return new Set(); } };
+    const markRead = (url) => { try { const r = readSet(); r.add(url); localStorage.setItem(READ_KEY, JSON.stringify([...r])); } catch {} };
+    document.addEventListener("click", (e) => { const a = e.target.closest("a[data-url]"); if (a) markRead(a.dataset.url); });
+
+    // Today's pick, or a random unread one after "Random"
+    let picked = null;
+    function renderToday() {
+      const read = readSet();
+      const link = picked ?? dailyLink({ skip: (l) => read.has(l.url) }).link;
+      const note = DAILY[link.url];
+      const kind = KINDS.find((k) => k.id === kindOf(link))?.label;
+      const el = document.querySelector("#today");
+      el.innerHTML = `<a class="pic" target="_blank" rel="noopener noreferrer"><img alt="" loading="eager"></a>
+        <div><blockquote></blockquote><a class="title" target="_blank" rel="noopener noreferrer"></a>
+        <p class="meta"></p><button class="random" type="button">Random</button></div>`;
+      for (const a of el.querySelectorAll("a")) { a.href = link.url; a.dataset.url = link.url; }
+      el.querySelector("img").src = note.image;
+      el.querySelector("blockquote").textContent = note.snippet;   // the creator's own words
+      el.querySelector(".title").textContent = link.title;
+      el.querySelector(".meta").textContent = [link.by, kind, formatDate(dateOf(link)), formatMinutes(link.seconds)].filter(Boolean).join(" · ");
+      el.querySelector(".random").onclick = () => {
+        const unread = dailyPool().filter((l) => !readSet().has(l.url) && l.url !== link.url);
+        const from = unread.length ? unread : dailyPool().filter((l) => l.url !== link.url);
+        picked = from[Math.floor(Math.random() * from.length)];
+        renderToday();
+      };
+    }
+
+    // Tabs by kind, a Videos / Reading filter, and pages of 15 with arrows
+    // and numbers (like anniehu.com/lists) instead of one long scroll.
+    // All three are kept in the address: ?kind=music&format=videos&page=2
+    const PER_PAGE = 15;
+    const all = newestFirst();
+    const params = new URLSearchParams(location.search);
+    const state = {
+      kind: KINDS.some((k) => k.id === params.get("kind")) ? params.get("kind") : null,
+      format: ["videos", "reading"].includes(params.get("format")) ? params.get("format") : null,
+      page: Math.max(0, (parseInt(params.get("page"), 10) || 1) - 1),
+    };
+    const fits = (link, s = state) =>
+      (!s.kind || kindOf(link) === s.kind) &&
+      (!s.format || (s.format === "videos") === isVideo(link));
+
+    const button = (label, n, onClick) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = `<span></span><span class="n"></span>`;
+      b.firstChild.textContent = label;
+      b.lastChild.textContent = n;
+      b.addEventListener("click", onClick);
+      return b;
+    };
+    const tabsEl = document.querySelector("#tabs");
+    const formatsEl = document.querySelector("#formats");
+
+    function render() {
+      // Tabs count what's in each kind under the current format, and the
+      // format chips count what's in the current kind, so the numbers always
+      // say what you'll get.
+      tabsEl.replaceChildren(...[{ id: null, label: "All" }, ...KINDS].map((k) => {
+        const b = button(k.label, all.filter((l) => fits(l, { ...state, kind: k.id })).length, () => go({ kind: k.id, page: 0 }));
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", String(state.kind === k.id));
+        return b;
+      }));
+      formatsEl.replaceChildren(...[[null, "All"], ["videos", "Videos"], ["reading", "Reading"]].map(([id, label]) => {
+        const b = button(label, all.filter((l) => fits(l, { ...state, format: id })).length, () => go({ format: id, page: 0 }));
+        b.className = "chip";
+        b.setAttribute("aria-pressed", String(state.format === id));
+        return b;
+      }));
+
+      const links = all.filter((l) => fits(l));
+      const pages = Math.max(1, Math.ceil(links.length / PER_PAGE));
+      state.page = Math.min(state.page, pages - 1);
+      document.querySelector("#count").textContent = `(${links.length})`;
+      const shown = links.slice(state.page * PER_PAGE, (state.page + 1) * PER_PAGE);
+      const body = document.querySelector("#links");
+      if (!shown.length) {
+        const row = document.createElement("tr");
+        row.innerHTML = `<td class="empty" colspan="2">Nothing here yet.</td>`;
+        body.replaceChildren(row);
+      } else body.replaceChildren(...shown.map(rowFor));
+      renderPages(pages);
+
+      const url = new URL(location.href);
+      for (const [k, v] of [["kind", state.kind], ["format", state.format], ["page", state.page ? state.page + 1 : null]])
+        v ? url.searchParams.set(k, v) : url.searchParams.delete(k);
+      history.replaceState(null, "", url);
+    }
+
+    // « ‹ 1 2 3 4 5 › »  with at most 5 numbers, centered on the current page
+    function renderPages(pages) {
+      const el = document.querySelector("#pages");
+      el.hidden = pages < 2;
+      if (pages < 2) return el.replaceChildren();
+      const p = state.page, span = 5;
+      let start = Math.max(0, Math.min(p - 2, pages - span)), end = Math.min(pages - 1, start + span - 1);
+      const arrow = (text, label, to, off) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = text;
+        b.setAttribute("aria-label", label);
+        b.disabled = off;
+        b.addEventListener("click", () => go({ page: to }, true));
+        return b;
+      };
+      const nums = [];
+      for (let i = start; i <= end; i++) {
+        const b = arrow(String(i + 1), `Page ${i + 1}`, i, false);
+        if (i === p) b.setAttribute("aria-current", "page");
+        nums.push(b);
+      }
+      const of = document.createElement("span");
+      of.className = "of";
+      of.textContent = `of ${pages}`;
+      el.replaceChildren(arrow("«", "First page", 0, p === 0), arrow("‹", "Previous page", p - 1, p === 0), ...nums,
+        arrow("›", "Next page", p + 1, p === pages - 1), arrow("»", "Last page", pages - 1, p === pages - 1), of);
+    }
+
+    function go(change, toTop = false) {
+      Object.assign(state, change);
+      render();
+      if (toTop) document.querySelector("h2").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function rowFor(link) {
       const row = document.createElement("tr");
       const date = document.createElement("td");
       date.className = "date";
@@ -98,6 +279,7 @@
       a.href = link.url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
+      a.dataset.url = link.url;                    // remembered as read when opened
       a.textContent = link.title;                  // textContent, never innerHTML
       const by = document.createElement("span");
       by.className = "by";
@@ -105,7 +287,37 @@
       cell.append(a, by);
       row.append(date, cell);
       return row;
-    }));
+    }
+
+    render();
+    renderToday();
+
+    // ---- Made in Abyss stills beside "imagination" ----
+    // A small hand of cards; every few seconds the back card comes to the front.
+    const ABYSS = ["made-in-abyss-tomorrow", "made-in-abyss-riko-reg-see-sunrise", "made-in-abyss-reg-enters-flower-field",
+      "made-in-abyss-nanachi-childhood", "made-in-abyss-flower-field", "curse-of-the-abyss-layer1"];
+    const hand = document.querySelector("#abyss");
+    const cards = ABYSS.map((name) => {
+      const img = document.createElement("img");
+      img.src = `../images/imagination/thumbs/${name}.jpg`;
+      img.alt = "";
+      img.decoding = "async";
+      return img;
+    });
+    function deal() {
+      cards.forEach((img, i) => {
+        const fromTop = cards.length - 1 - i;              // 0 = the card in front
+        img.style.zIndex = String(i + 1);
+        img.style.setProperty("--r", `${(fromTop - 1.5) * 4}deg`);
+        img.style.setProperty("--x", `${fromTop * 2}px`);
+        img.style.opacity = fromTop > 3 ? "0" : "1";        // show four at a time
+      });
+    }
+    hand.replaceChildren(...cards);
+    deal();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setInterval(() => { if (!hand.matches(":hover")) { cards.unshift(cards.pop()); hand.prepend(cards[0]); deal(); } }, 3500);
+    }
   </script>
 </body>
 </html>

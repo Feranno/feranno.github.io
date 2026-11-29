@@ -503,7 +503,16 @@ export const SECTIONS = [
     items: [],
     body: [
       { text: ["I am obsessed with ", { text: "character analysis", href: "2026/article.html" }] },
-      { list: [{ text: "Ging's Unrivaled Genius", href: "2026/gings-unrivaled-genius.html" }] },
+      { heading: "Writing" },
+      { list: [
+        { text: "Ging's Unrivaled Genius", href: "2026/gings-unrivaled-genius.html" },
+        { text: "Letters to Yvonne", href: "2026/letters.html" },
+      ] },
+      { heading: "Collections" },
+      { collections: [
+        { text: "Lists", href: "lists/", sub: "things I like" },
+        { text: "Imagination", href: "imagination/", sub: "pictures that stay with me" },
+      ] },
     ],
   },
 ];
