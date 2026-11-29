@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imagination ideas studies</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<!--
+  IMAGINATION IDEAS STUDIES
+  Three drafts of grouping imagination's pictures by idea instead of by show.
+  All read IDEAS in ../../js/imagination.js and are live in the frames:
+    A  ?view=wall&by=idea&ideas=a   Tabs
+    B  ?view=wall&by=idea&ideas=b   Chapters (was recommended)
+    C  ?by=idea&ideas=c             Map
+  CHOSEN: C · Map (2026-11-28). A and B are kept as alternates. The live default is IDEAS_DRAFT in
+  imagination/index.html.
+-->
+<style>
+:root { --page: #f4f4f2; --ink: #171717; --muted: #6b6b6b; --rule: #dcdcd8; --pick: #1f7a4d; }
+@media (prefers-color-scheme: dark) {
+  :root { --page: #05060c; --ink: #e8e8ee; --muted: #8a8fa8; --rule: #23263a; --pick: #34d399; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 15px/1.55 "Inter", system-ui, sans-serif; padding: 48px max(16px, 4vw) 80px; }
+h1, h2 { font-family: "Times New Roman", Times, serif; font-weight: 400; margin: 0; }
+h1 { font-size: 40px; line-height: 1.1; }
+.intro { max-width: 50em; color: var(--muted); margin: 12px 0 40px; }
+.intro b { color: var(--ink); font-weight: 500; }
+.study { display: grid; grid-template-columns: minmax(240px, 330px) 1fr; gap: 28px; padding: 32px 0; border-top: 1px solid var(--rule); }
+.study h2 { font-size: 30px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.badge { font: 500 11px/1 "Inter", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--pick); color: var(--pick); }
+.badge.second { border-color: var(--muted); color: var(--muted); }
+.axis { margin: 6px 0 0; color: var(--muted); }
+.notes dt { margin-top: 14px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.notes dd { margin: 4px 0 0; }
+.open { display: inline-block; margin-top: 18px; color: var(--muted); font-size: 13px; }
+.open:hover { color: var(--ink); }
+.frame { position: relative; width: 100%; aspect-ratio: 1280 / 800; overflow: hidden; border-radius: 10px; border: 1px solid var(--rule); background: #0b0d17; }
+.frame iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; }
+table { border-collapse: collapse; margin: 8px 0 0; font-size: 14px; }
+td, th { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 500; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.questions { border-top: 1px solid var(--rule); padding-top: 32px; max-width: 52em; }
+.questions h2 { font-size: 30px; margin-bottom: 10px; }
+.questions li { margin: 0 0 10px; }
+@media (max-width: 860px) { .study { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<h1>Imagination: by idea</h1>
+<p class="intro">
+  Next to <b>By show</b>, imagination now has <b>By idea</b>: 12 ideas, each titled the way Aleczandxr titles an essay.
+  One character's inner logic is stated as a claim, using his patterns: <i>Character: Show's Lesson</i>, <i>The Superlative in Show</i>,
+  <i>The Abstract of Character</i>, <i>Character's Reason</i>. Each idea has a one-line thesis, taken from your own posts wherever you wrote one.
+  251 of the 410 pictures are in an idea, and some are in more than one; the other 159 (the Lucas Museum, anime moments, Devin Elle Kurtz) aren't forced into one.
+  The frames are live, so click around.
+</p>
+
+<section class="study">
+  <div>
+    <h2>A · Tabs</h2>
+    <p class="axis">The idea as a filter. The least change.</p>
+    <dl class="notes">
+      <dt>Design</dt>
+      <dd>The same tab row as By show, with each idea under a short name ("Meruem's Lesson"). Opening one puts its number, full title and thesis above the wall.</dd>
+      <dt>Why yours</dt>
+      <dd>It's what you have now, just one level deeper: fast to switch, and good for comparing ideas against each other.</dd>
+      <dt>Risk</dt>
+      <dd>The thesis is only visible when you open an idea, so with "All" selected you never see the argument. Short tab names lose some of the framing.</dd>
+    </dl>
+    <a class="open" href="../../imagination/index.html?view=wall&amp;by=idea&amp;ideas=a&amp;group=meruem" target="_blank">open full size ↗</a>
+  </div>
+  <div class="frame"><iframe loading="lazy" title="A: Tabs" src="../../imagination/index.html?view=wall&amp;by=idea&amp;ideas=a&amp;group=meruem"></iframe></div>
+</section>
+
+<section class="study">
+  <div>
+    <h2>B · Chapters <span class="badge second">recommended</span></h2>
+    <p class="axis">The wall as a video essay. The most Aleczandxr.</p>
+    <dl class="notes">
+      <dt>Design</dt>
+      <dd>A numbered table of contents (01–12, with counts), then one chapter per idea: number, serif title, thesis in italics, and its pictures in a tighter grid underneath. A line at the end says what isn't in an idea yet.</dd>
+      <dt>Why yours</dt>
+      <dd>It reads like his videos: a chapter list, then each claim followed by its evidence. Every thesis is visible as you scroll, so the page states what you think instead of only showing what you saved. It also makes a missing or weak idea obvious.</dd>
+      <dt>Risk</dt>
+      <dd>It's long (252 pictures in one scroll), and a picture in two ideas appears twice. Adding an idea means writing a thesis, which is the point, but it's also work.</dd>
+    </dl>
+    <a class="open" href="../../imagination/index.html?view=wall&amp;by=idea&amp;ideas=b" target="_blank">open full size ↗</a>
+  </div>
+  <div class="frame"><iframe loading="lazy" title="B: Chapters" src="../../imagination/index.html?view=wall&amp;by=idea&amp;ideas=b"></iframe></div>
+</section>
+
+<section class="study">
+  <div>
+    <h2>C · Map <span class="badge">chosen</span></h2>
+    <p class="axis">Ideas as places. The most systems.</p>
+    <dl class="notes">
+      <dt>Design</dt>
+      <dd>The Field, with the 12 ideas as its places instead of the shows. A picture in two ideas sits between them with a line to each. Point at an idea to read its title and thesis.</dd>
+      <dt>Why yours</dt>
+      <dd>It's the only draft that shows ideas connecting <i>across</i> shows. "People's Dreams Never End" pulls Blackbeard, Your Name and Whisper of the Heart together, and you can see where your ideas overlap.</dd>
+      <dt>Risk</dt>
+      <dd>Most pictures are in only one idea today, so the map is mostly 12 separate clusters. It gets interesting once ideas cross shows more often.</dd>
+    </dl>
+    <a class="open" href="../../imagination/index.html?by=idea" target="_blank">open full size ↗</a>
+  </div>
+  <div class="frame"><iframe loading="lazy" title="C: Map" src="../../imagination/index.html?by=idea&amp;ideas=c"></iframe></div>
+</section>
+
+<section class="questions">
+  <h2>The type system</h2>
+  <table>
+    <tr><th>What</th><th>Case</th><th>Font</th></tr>
+    <tr><td>Shows, people, places, ideas</td><td>Title Case, small words lower ("Made in Abyss", "Hunter x Hunter")</td><td>Instrument Serif</td></tr>
+    <tr><td>Idea thesis</td><td>Sentence case</td><td>Spectral, italic</td></tr>
+    <tr><td>Picture titles (all 410)</td><td>Title Case</td><td>Instrument Serif (lightbox)</td></tr>
+    <tr><td>UI: Field, Wall, By show, All, counts</td><td>Sentence case</td><td>Inter</td></tr>
+  </table>
+</section>
+
+<section class="questions">
+  <h2>What I'd like to know</h2>
+  <ol>
+    <li>Which draft? Or a mix, for example B's chapters with C as the Field.</li>
+    <li>Which ideas ring true, and which are mine rather than yours? I wrote the theses for Meruem, Kurapika, Gon, Death Note, Made in Abyss, Wolfwood and Takahata. The Grimgar, Kuzan, Lucci and Kayaba ones are close to your own posts.</li>
+    <li>What's missing? The 159 unsorted pictures are mostly the Lucas Museum and the unnamed "anime moments". Is there an idea in them, like "Observing a Man Watching a Painting"?</li>
+  </ol>
+</section>
+
+<script>
+  const fit = () => document.querySelectorAll(".frame").forEach((frame) => {
+    frame.querySelector("iframe").style.transform = `scale(${frame.clientWidth / 1280})`;
+  });
+  addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

@@ -459,6 +459,13 @@ main h2 {
 /* Lists draft "thoughts": links right under the thoughts text. No year
    headings; each row is   Mar 2026 │ title          (a link)
                                      │ channel · 12 min           */
+/* "Things I like", the quieter line under "Lists" */
+.prose .margin-list-sub {
+  margin-top: -0.6em;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
 .margin-list-rows {
   margin: 0;
   padding: 0;

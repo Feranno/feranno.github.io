@@ -8,7 +8,7 @@ import { REDUCED_MOTION } from "./config.js";
 import { state } from "./state.js";
 import { sectionColor, onThemeChange } from "./theme.js";
 import { initSap1 } from "./sap1.js";
-import { newestFirst, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
+import { newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
 // Page elements, looked up once
 const nav = document.querySelector("nav");
@@ -314,25 +314,28 @@ function buildBlock(block, index) {
   el.className = "prose-block";
 
   // text is a string, or a list of strings and { text, href } links
-  const para = (text) => {
-    const p = document.createElement("p");
+  const fill = (parent, text) => {
     for (const part of [].concat(text)) {
       if (typeof part === "string") {
-        p.append(part);
+        parent.append(part);
       } else {
         const a = document.createElement("a");
         a.href = part.href;
         a.textContent = part.text;                 // textContent, never innerHTML
-        p.appendChild(a);
+        parent.appendChild(a);
       }
     }
+  };
+  const para = (text) => {
+    const p = document.createElement("p");
+    fill(p, text);
     el.appendChild(p);
   };
-  const list = (tag, lines) => {
+  const list = (tag, lines) => {                   // each line: text, or a link, or a mix (like para)
     const ul = document.createElement(tag);
     for (const text of lines) {
       const li = document.createElement("li");
-      li.textContent = text;
+      fill(li, text);
       ul.appendChild(li);
     }
     el.appendChild(ul);
@@ -389,9 +392,12 @@ function buildMarginList() {
   const lead = document.createElement("p");
   const page = document.createElement("a");
   page.href = "lists/";
-  page.textContent = "Things I keep coming back to";
+  page.textContent = "Lists";
   lead.appendChild(page);
-  wrap.appendChild(lead);
+  const sub = document.createElement("p");         // a quieter line under it
+  sub.className = "margin-list-sub";
+  sub.textContent = "Things I like";
+  wrap.append(lead, sub);
 
   const rows = document.createElement("ol");
   rows.className = "margin-list-rows";
@@ -399,14 +405,14 @@ function buildMarginList() {
     const row = document.createElement("li");
     const date = document.createElement("span");
     date.className = "margin-list-date";
-    date.textContent = formatMonth(link.published);
+    date.textContent = formatMonth(dateOf(link));
     const meta = document.createElement("span");
     meta.className = "margin-list-meta";
     meta.textContent = [link.by, formatMinutes(link.seconds)].filter(Boolean).join(" · ");
     row.append(date, outLink(link, "margin-list-link"), meta);
     rows.appendChild(row);
   }
-  wrap.appendChild(rows);
+  if (links.length) wrap.appendChild(rows);         // no picks: just the link to the page
   return wrap;
 }
 
@@ -443,7 +449,7 @@ function buildReel() {
     title.textContent = link.title;
     const meta = document.createElement("span");
     meta.className = "reel-meta";
-    meta.textContent = `${link.by} · ${formatDate(link.published)}`;
+    meta.textContent = `${link.by} · ${formatDate(dateOf(link))}`;
     text.append(title, meta);
 
     a.append(thumb, text);

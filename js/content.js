@@ -502,12 +502,8 @@ export const SECTIONS = [
     color: "#f87171",
     items: [],
     body: [
-      { text: [
-        "I am obsessed with ",
-        { text: "media literacy", href: "2026/article.html" },
-        " and ",
-        { text: "character analysis", href: "2026/letters.html" },
-      ] },
+      { text: ["I am obsessed with ", { text: "character analysis", href: "2026/article.html" }] },
+      { list: [{ text: "Ging's Unrivaled Genius", href: "2026/gings-unrivaled-genius.html" }] },
     ],
   },
 ];

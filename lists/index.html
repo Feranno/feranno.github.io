@@ -47,6 +47,8 @@
     th { padding: 10px 14px; text-align: left; font: 500 11px/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); border-bottom: 1px solid var(--line); }
     td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: baseline; }
     td.date { width: 8.5em; white-space: nowrap; color: var(--muted); font: 13px/1.5 var(--font-body); font-variant-numeric: tabular-nums; }
+    td.date.shared { font-style: italic; color: var(--faint); }
+    td.date.shared::after { content: " · shared"; }
     td.link { font: 16px/1.45 var(--font-prose); }
     td.link a { color: var(--text); text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 3px; }
     td.link a:hover { text-decoration-color: var(--accent); }
@@ -67,7 +69,7 @@
   <main>
     <a class="home" href="../?open=thoughts">← home</a>
     <h1>lists</h1>
-    <p class="elsewhere">Pictures, not links: <a href="../imagination/index.html">imagination</a>.</p>
+    <p class="elsewhere"><a href="../imagination/index.html">imagination</a></p>
 
     <h2>Links <small id="count"></small></h2>
     <table>
@@ -77,7 +79,7 @@
   </main>
 
   <script type="module">
-    import { newestFirst, formatDate } from "../js/lists.js";
+    import { newestFirst, dateOf, formatDate } from "../js/lists.js";
 
     const links = newestFirst();
     document.querySelector("#count").textContent = `(${links.length})`;
@@ -85,7 +87,11 @@
       const row = document.createElement("tr");
       const date = document.createElement("td");
       date.className = "date";
-      date.textContent = formatDate(link.published);
+      date.textContent = formatDate(dateOf(link));
+      if (!link.published) {                       // only the date I shared it is known
+        date.classList.add("shared");
+        date.title = "When I shared it. The publish date isn't known.";
+      }
       const cell = document.createElement("td");
       cell.className = "link";
       const a = document.createElement("a");

@@ -9,6 +9,16 @@
   or a thread to trace its lines. Alternates: practice/imagination/ (A · Drift,
   B · Threads). Data: ../js/imagination.js; pictures go in images/imagination/.
   Add ?demo to see it filled with stand-ins. Linked from lists/.
+
+  IDEAS (CHOSEN: C · Map, 2026-11-28; A and B kept as alternates): "By show" groups pictures by the show or
+  place they come from; "By idea" groups them by the ideas in js/imagination.js
+  (IDEAS), framed like Aleczandxr's essays. Three drafts of the idea view,
+  compared in practice/imagination/ideas.html; pick one with ?ideas=a|b|c:
+    a  Tabs      ideas as tabs over the wall, the open one's title and thesis on top
+    b  Chapters  the wall becomes an essay: contents, then one chapter per idea
+    c  Map       ideas become the places on the Field
+  Type: works, people and ideas in Title Case (nameOf in imagination.js);
+  idea titles in Instrument Serif, theses in Spectral italic, UI in Inter.
 -->
 <html lang="en">
 <head>
@@ -25,6 +35,14 @@
     .views button[aria-pressed="true"] { background: var(--pressed); color: var(--text); }
     .hint { margin: 12px 0 0; color: var(--faint); font: 12px/1.5 var(--font-body); min-height: 1.5em; }
 
+    /* Wall tabs: one per thread, to see a single group at a time */
+    .tabs { max-width: 1400px; margin: 8px auto 0; padding: 0 24px; display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { flex: none; padding: 10px 0 12px; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: 14px var(--font-body); white-space: nowrap; cursor: pointer; }
+    .tabs button:hover { color: var(--text); }
+    .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+    .tabs .n { margin-left: 5px; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .wall .card[hidden] { display: none; }
     .wall { max-width: 1400px; margin: 0 auto; padding: 32px 24px 120px; columns: 4 260px; column-gap: 14px; }
     .wall .card { display: block; width: 100%; margin: 0 0 14px; padding: 0; border: none; border-radius: 12px; overflow: hidden; background: var(--raised); cursor: zoom-in; break-inside: avoid; }
     .wall .card img, .wall .card .stand-in { display: block; width: 100%; height: auto; }
@@ -51,8 +69,28 @@
     }
     .place:hover, .place.lit { color: var(--accent); }
     .place .n { margin-left: 4px; color: var(--faint); font: 11px var(--font-body); font-style: normal; }
+    /* Idea header (drafts a, c): which idea is open, and its thesis */
+    .idea-head { max-width: 1400px; margin: 32px auto 0; padding: 0 24px; }
+    .kicker { margin: 0 0 10px; color: var(--faint); font: 500 11px/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; }
+    .kicker b { color: var(--accent); font-weight: 500; }
+    .idea-title { margin: 0 0 12px; font: 400 44px/1.05 var(--font-display); }
+    .thesis { margin: 0; max-width: 42em; color: var(--muted); font: italic 17px/1.6 var(--font-prose); }
+
+    /* Chapters (draft b): contents, then one section per idea */
+    .chapters { max-width: 1400px; margin: 0 auto; padding: 28px 24px 120px; }
+    .toc { margin: 0 0 8px; padding: 0; list-style: none; columns: 2 320px; column-gap: 40px; }
+    .toc li { break-inside: avoid; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .toc a { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 8px; align-items: baseline; color: var(--text); text-decoration: none; font: 400 20px/1.25 var(--font-display); }
+    .toc a:hover .t { color: var(--accent); }
+    .toc .num, .chapter .num { color: var(--faint); font: 500 12px var(--font-body); font-variant-numeric: tabular-nums; }
+    .toc .n { color: var(--faint); font: 12px var(--font-body); }
+    .chapter { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+    .chapter .grid { margin-top: 24px; columns: 5 200px; column-gap: 10px; }
+    .chapter .card { display: block; width: 100%; margin: 0 0 10px; padding: 0; border: none; border-radius: 10px; overflow: hidden; background: var(--raised); cursor: zoom-in; break-inside: avoid; }
+    .chapter .card img { display: block; width: 100%; height: auto; }
+    .leftover { margin-top: 72px; color: var(--faint); font: 13px/1.6 var(--font-body); }
     [hidden] { display: none !important; }
-    @media (max-width: 760px) { .wall { columns: 2 140px; column-gap: 8px; padding: 24px 16px 80px; } .wall .card { margin-bottom: 8px; } .place { font-size: 17px; } }
+    @media (max-width: 760px) { .idea-title { font-size: 32px; } .chapter .grid { columns: 2 120px; } .wall { columns: 2 140px; column-gap: 8px; padding: 24px 16px 80px; } .wall .card { margin-bottom: 8px; } .place { font-size: 17px; } }
   </style>
 </head>
 <body>
@@ -63,20 +101,35 @@
       <button type="button" data-view="field">Field</button>
       <button type="button" data-view="wall">Wall</button>
     </div>
+    <div class="views" id="by" role="group" aria-label="Group">
+      <button type="button" data-by="show">By show</button>
+      <button type="button" data-by="idea">By idea</button>
+    </div>
     <p class="hint" id="hint" aria-live="polite"></p>
   </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Group by thread" hidden></nav>
+  <section class="idea-head" id="idea-head" hidden></section>
   <main>
     <div class="field" id="field"><svg aria-hidden="true"></svg></div>
     <div class="wall" id="wall" hidden></div>
+    <div class="chapters" id="chapters" hidden></div>
   </main>
 
   <script src="../js/imagination.js"></script>
   <script>
     (() => {
-    const { piecesFor, threadsOf, connectionsOf, pictureOf, makeLightbox } = window.Imagination;
+    const { piecesFor, threadsOf, connectionsOf, pictureOf, makeLightbox, IDEAS, ideasOf, nameOf } = window.Imagination;
+    const params = new URLSearchParams(location.search);
+    const IDEAS_DRAFT = "c";                        // chosen 2026-11-28 (C · Map); ?ideas=a|b previews the others
+    const draft = ["a", "b", "c"].includes(params.get("ideas")) ? params.get("ideas") : IDEAS_DRAFT;
+    const by = params.get("by") === "idea" ? "idea" : "show";
 
     const pieces = piecesFor();
     const threads = threadsOf(pieces);
+    // Ideas with their pictures, biggest first
+    const ideas = IDEAS.map((idea) => ({ ...idea, members: pieces.filter((p) => ideasOf(p).includes(idea)) }))
+      .filter((idea) => idea.members.length);
+    const unsorted = pieces.filter((p) => !ideasOf(p).length);
     const field = document.querySelector("#field");
     const svg = field.querySelector("svg");
     const wall = document.querySelector("#wall");
@@ -85,23 +138,111 @@
     const lightbox = makeLightbox(pieces, { connections: true, onThread: (name) => { setView("field"); pin(name); } });
 
     // ---- Wall ----
-    wall.replaceChildren(...pieces.map((piece, i) => {
+    function makeCard(piece, eager = false) {
+      const i = pieces.indexOf(piece);
       const card = document.createElement("button");
       card.type = "button";
       card.className = "card";
       card.setAttribute("aria-label", piece.title);
-      card.append(pictureOf(piece, { eager: i < 8 }));
+      card.append(pictureOf(piece, { eager }));
       card.addEventListener("click", () => lightbox.open(i));
       return card;
-    }));
+    }
+    const cards = pieces.map((piece, i) => makeCard(piece, i < 8));
+    wall.replaceChildren(...cards);
+
+    // Tabs above the wall: All, then each thread (most pictures first).
+    // ?view=wall&group=NAME opens on one of them.
+    const tabsEl = document.querySelector("#tabs");
+    const ideaHead = document.querySelector("#idea-head");
+    const groups = by === "idea"
+      ? [...ideas.map((idea) => ({ name: idea.id, label: idea.short, count: idea.members.length })),
+         { name: "unsorted", label: "Not in an idea yet", count: unsorted.length }]
+      : threads.map((t) => ({ name: t.name, label: nameOf(t.name), count: t.count }));
+    let group = params.get("group");
+    if (!groups.some((t) => t.name === group)) group = null;
+    const tabs = [{ name: null, label: "All", count: pieces.length }, ...groups]
+      .map((t) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("role", "tab");
+        b.innerHTML = `<span></span><span class="n"></span>`;
+        b.firstChild.textContent = t.label;
+        b.lastChild.textContent = t.count;
+        b.addEventListener("click", () => showGroup(t.name));
+        b.group = t.name;
+        return b;
+      });
+    tabsEl.replaceChildren(...tabs);
+    function showGroup(name) {
+      group = name;
+      for (const b of tabs) b.setAttribute("aria-selected", String(b.group === name));
+      const inGroup = (piece) => by === "idea"
+        ? (name === "unsorted" ? !ideasOf(piece).length : ideasOf(piece).some((idea) => idea.id === name))
+        : (piece.threads ?? []).includes(name);
+      cards.forEach((card, i) => { card.hidden = !!name && !inGroup(pieces[i]); });
+      // Drafts a and c: the open idea's title and thesis above the wall
+      const idea = by === "idea" && ideas.find((x) => x.id === name);
+      ideaHead.hidden = !idea || view !== "wall";
+      if (idea) {
+        ideaHead.innerHTML = `<p class="kicker"><b>Idea ${ideas.indexOf(idea) + 1}</b> · <span></span></p><h2 class="idea-title"></h2><p class="thesis"></p>`;
+        ideaHead.querySelector(".kicker span").textContent = `${idea.members.length} pictures`;
+        ideaHead.querySelector(".idea-title").textContent = idea.title;
+        ideaHead.querySelector(".thesis").textContent = idea.thesis;
+        ideaHead.querySelector(".thesis").hidden = !idea.thesis;   // not written yet
+      }
+      const url = new URL(location.href);
+      name ? url.searchParams.set("group", name) : url.searchParams.delete("group");
+      history.replaceState(null, "", url);
+    }
+
+    // ---- Chapters (draft b, by idea): the wall as an essay ----
+    const chapters = document.querySelector("#chapters");
+    if (by === "idea" && draft === "b") {
+      const toc = document.createElement("ol");
+      toc.className = "toc";
+      ideas.forEach((idea, k) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<a><span class="num"></span><span class="t"></span><span class="n"></span></a>`;
+        li.querySelector("a").href = `#${idea.id}`;
+        li.querySelector(".num").textContent = String(k + 1).padStart(2, "0");
+        li.querySelector(".t").textContent = idea.title;
+        li.querySelector(".n").textContent = idea.members.length;
+        toc.appendChild(li);
+      });
+      const sections = ideas.map((idea, k) => {
+        const sec = document.createElement("section");
+        sec.className = "chapter";
+        sec.id = idea.id;
+        sec.innerHTML = `<p class="kicker"><b>${String(k + 1).padStart(2, "0")}</b> · <span></span></p><h2 class="idea-title"></h2><p class="thesis"></p><div class="grid"></div>`;
+        sec.querySelector(".kicker span").textContent = `${idea.members.length} pictures`;
+        sec.querySelector(".idea-title").textContent = idea.title;
+        sec.querySelector(".thesis").textContent = idea.thesis;
+        sec.querySelector(".thesis").hidden = !idea.thesis;
+        sec.querySelector(".grid").append(...idea.members.map((p) => makeCard(p)));
+        return sec;
+      });
+      const rest = document.createElement("p");
+      rest.className = "leftover";
+      rest.textContent = `${unsorted.length} pictures aren't in an idea yet. They're on the Wall under By show.`;
+      chapters.replaceChildren(toc, ...sections, rest);
+    }
 
     // ---- Field: threads are places, pictures sit between theirs ----
-    const places = new Map(threads.map((t) => {
+    // Draft c, by idea: the places are ideas instead of shows, and only
+    // pictures that are in an idea are on the map.
+    const ideaMap = by === "idea" && draft === "c";
+    const mapPieces = ideaMap
+      ? pieces.filter((p) => ideasOf(p).length).map((p) => ({ ...p, orig: p, threads: ideasOf(p).map((x) => x.short) }))
+      : pieces;
+    const mapThreads = ideaMap ? threadsOf(mapPieces) : threads;
+    const label = (name) => ideaMap ? name : nameOf(name);
+    const places = new Map(mapThreads.map((t) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "place";
       b.innerHTML = `<span></span><span class="n"></span>`;
-      b.firstChild.textContent = t.name;
+      b.firstChild.textContent = ideaMap ? t.name : nameOf(t.name);
       b.lastChild.textContent = t.count;
       b.addEventListener("pointerenter", () => traceThread(t.name));
       b.addEventListener("focus", () => traceThread(t.name));
@@ -110,7 +251,7 @@
       b.addEventListener("click", () => pin(pinned === t.name ? null : t.name));
       return [t.name, b];
     }));
-    const nodes = pieces.map((piece, i) => {
+    const nodes = mapPieces.map((piece, i) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "node";
@@ -120,10 +261,10 @@
       b.addEventListener("focus", () => tracePiece(i));
       b.addEventListener("pointerleave", untrace);
       b.addEventListener("blur", untrace);
-      b.addEventListener("click", () => lightbox.open(i));
+      b.addEventListener("click", () => lightbox.open(pieces.indexOf(piece.orig ?? piece)));
       return b;
     });
-    const lines = pieces.map((piece) => (piece.threads ?? []).map((t) => {
+    const lines = mapPieces.map((piece) => (piece.threads ?? []).map((t) => {
       const l = document.createElementNS(NS, "line");
       l.dataset.thread = t;
       svg.appendChild(l);
@@ -138,7 +279,7 @@
       const narrow = W < 640;
       // Pictures shrink as there are more of them, and the map grows taller
       // so they still fit without piling up.
-      const n = pieces.length;
+      const n = mapPieces.length;
       const size = Math.round(Math.max(narrow ? 30 : 40, Math.min(118, W / (narrow ? 6 : 11), Math.sqrt((W * W * 0.5) / Math.max(n, 1)))));
       const fit = Math.ceil((n * (size * 1.12) ** 2) / (W * 0.55));
       const H = Math.max(fit, narrow ? Math.round(W * 1.35) : Math.round(Math.min(860, Math.max(560, W * 0.68))));
@@ -146,13 +287,13 @@
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const cx = W / 2, cy = H / 2, rx = W * (narrow ? 0.36 : 0.42), ry = H * 0.42;
 
-      const anchor = new Map(threads.map((t, i) => {
-        const a = -Math.PI / 2 + (i * 2 * Math.PI) / threads.length;
+      const anchor = new Map(mapThreads.map((t, i) => {
+        const a = -Math.PI / 2 + (i * 2 * Math.PI) / mapThreads.length;
         return [t.name, { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) }];
       }));
 
-      // Start each picture at the middle of its threads, pulled toward the center
-      const pos = pieces.map((piece, i) => {
+      // Start each picture at the middle of its mapThreads, pulled toward the center
+      const pos = mapPieces.map((piece, i) => {
         const own = (piece.threads ?? []).map((t) => anchor.get(t));
         const mx = own.length ? own.reduce((s, p) => s + p.x, 0) / own.length : cx;
         const my = own.length ? own.reduce((s, p) => s + p.y, 0) / own.length : cy;
@@ -199,21 +340,22 @@
       field.classList.add("tracing");
       nodes.forEach((n, i) => {
         n.classList.toggle("here", i === here);
-        n.classList.toggle("kin", (pieces[i].threads ?? []).some((t) => names.has(t)));
+        n.classList.toggle("kin", (mapPieces[i].threads ?? []).some((t) => names.has(t)));
       });
       lines.forEach((ls, i) => ls.forEach((l) => l.classList.toggle("lit", (here === -1 || i === here) && names.has(l.dataset.thread))));
       for (const [name, b] of places) b.classList.toggle("lit", names.has(name));
     }
     function tracePiece(i) {
-      const piece = pieces[i];
+      const piece = mapPieces[i];
       light({ here: i, names: new Set(piece.threads ?? []) });
-      const n = connectionsOf(piece, pieces).length;
-      hint.textContent = `${piece.title} sits between ${(piece.threads ?? []).join(", ")}${n ? `, near ${n} other${n === 1 ? "" : "s"}` : ""}.`;
+      const n = connectionsOf(piece, mapPieces).length;
+      hint.textContent = `${piece.title} sits between ${(piece.threads ?? []).map(label).join(", ")}${n ? `, near ${n} other${n === 1 ? "" : "s"}` : ""}.`;
     }
     function traceThread(name) {
       light({ names: new Set([name]) });
-      const n = pieces.filter((p) => (p.threads ?? []).includes(name)).length;
-      hint.textContent = `“${name}” runs through ${n} picture${n === 1 ? "" : "s"}.`;
+      const n = mapPieces.filter((p) => (p.threads ?? []).includes(name)).length;
+      const idea = ideaMap && ideas.find((x) => x.short === name);
+      hint.textContent = idea ? [idea.title, idea.thesis].filter(Boolean).join(". ") : `“${label(name)}” runs through ${n} picture${n === 1 ? "" : "s"}.`;
     }
     function untrace() {
       if (pinned) return traceThread(pinned);
@@ -228,15 +370,30 @@
     function setView(v) {
       view = v;
       field.hidden = v !== "field";
-      wall.hidden = v !== "wall";
-      for (const b of document.querySelectorAll(".views button")) b.setAttribute("aria-pressed", String(b.dataset.view === v));
+      const chaptered = by === "idea" && draft === "b";
+      wall.hidden = v !== "wall" || chaptered;
+      chapters.hidden = v !== "wall" || !chaptered;
+      tabsEl.hidden = v !== "wall" || chaptered;
+      for (const b of document.querySelectorAll(".views button[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === v));
       const url = new URL(location.href);
       v === "wall" ? url.searchParams.set("view", "wall") : url.searchParams.delete("view");
       history.replaceState(null, "", url);
       if (v === "field") layout();
+      showGroup(group);
       untrace();
     }
-    for (const b of document.querySelectorAll(".views button")) b.addEventListener("click", () => setView(b.dataset.view));
+    for (const b of document.querySelectorAll(".views button[data-view]")) b.addEventListener("click", () => setView(b.dataset.view));
+    // By show / By idea: reloads with ?by=idea (keeps the view and draft)
+    for (const b of document.querySelectorAll("#by button")) {
+      b.setAttribute("aria-pressed", String(b.dataset.by === by));
+      b.addEventListener("click", () => {
+        if (b.dataset.by === by) return;
+        const url = new URL(location.href);
+        b.dataset.by === "idea" ? url.searchParams.set("by", "idea") : url.searchParams.delete("by");
+        url.searchParams.delete("group");
+        location.href = url;
+      });
+    }
     new ResizeObserver(() => { if (view === "field") layout(); }).observe(field);
     setView(view);
     // ?thread=NAME opens the map holding that thread, e.g. ?thread=to%20review
