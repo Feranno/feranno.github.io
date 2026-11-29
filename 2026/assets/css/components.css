@@ -123,3 +123,181 @@
 .letter-body {
   margin-bottom: 2.5em;
 }
+
+/* ---- 4Cs sheets ----------------------------------------------------------
+   The revision sheets on 4cs.html, built from ../js/fourcs-data.js.
+   The page uses a wider column than the others (site-main--wide), so a
+   rule, what to look for and its fix sit side by side.
+   Each "Look for" / "Fix" line has its label in a left column and the
+   text in a right one, so wrapped lines stay aligned.
+   <del> is a cut word, <ins> an added one.
+   ------------------------------------------------------------------------ */
+
+/* A wider text column: up to 760px, keeping clear of the menu on the right */
+.site-main.site-main--wide {
+  width: 760px;
+  max-width: calc(100% - 390px);
+  font-size: 15px;
+}
+
+.site-main--wide p,
+.site-main--wide li {
+  line-height: 1.6;
+}
+
+@media screen and (min-width: 768px) and (max-width: 1024px) {
+  .site-main.site-main--wide {
+    max-width: calc(100% - 260px);
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .site-main.site-main--wide {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.fourcs-sheet p {
+  text-align: left;                 /* no justified gaps in short lines */
+  hyphens: manual;
+}
+
+.fourcs-why {
+  margin: 1.2em 0 0;
+  font-style: italic;
+}
+
+.site-main .fourcs-part {
+  margin: 1.8em 0 0.4em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--color-rule);
+  font-size: 1.15em;
+  font-variant: small-caps;
+  letter-spacing: 1px;
+}
+
+.fourcs-rows {
+  margin: 0;
+}
+
+.fourcs-group {
+  margin: 1.6em 0 0;
+  color: var(--color-accent-dark);
+  font-size: 0.9em;
+  font-variant: small-caps;
+  letter-spacing: 1.5px;
+}
+
+/* One rule: its name, then "Look for", "Fix" and the example */
+.fourcs-row {
+  padding: 1em 0;
+  border-bottom: 1px solid var(--color-surface);
+}
+
+.fourcs-rule {
+  margin-bottom: 0.35em;
+  color: var(--color-heading);
+  font-size: 1.05em;
+  font-weight: bold;
+}
+
+.fourcs-body {
+  margin: 0;
+}
+
+.fourcs-body p {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  column-gap: 1em;
+  margin: 0.2em 0;
+}
+
+.fourcs-label,
+.fourcs-tag {
+  padding-top: 0.1em;
+  color: var(--color-accent);
+  font-size: 0.85em;
+  font-variant: small-caps;
+  letter-spacing: 1px;
+}
+
+/* The example lines up with the text column, set off by a rule */
+.site-main .fourcs-ex {
+  display: block;
+  margin: 0.5em 0 0 6.5em;
+  padding-left: 0.9em;
+  border-left: 2px solid var(--color-rule);
+}
+
+.fourcs-sheet code {
+  display: inline-block;
+  margin: 0 0.15em 0.25em 0;
+  padding: 0 0.35em;
+  border-radius: 3px;
+  background: var(--color-surface);
+  font-family: inherit;
+  font-size: 0.92em;
+  line-height: 1.5;
+}
+
+/* Before → after */
+.fourcs-pairs {
+  display: grid;
+}
+
+.fourcs-pair {
+  padding: 1em 0;
+  border-bottom: 1px solid var(--color-surface);
+}
+
+.fourcs-pair h4 {
+  margin: 0 0 0.4em;
+  color: var(--color-heading);
+  font-size: 1.05em;
+  font-weight: bold;
+}
+
+.fourcs-line {
+  margin: 0.3em 0;
+}
+
+.fourcs-line.has-tag {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  column-gap: 1em;
+}
+
+.fourcs-note {
+  margin: 0.4em 0 0;
+  color: #6b6255;
+  font-size: 0.92em;
+  font-style: italic;
+}
+
+.fourcs-sheet del,
+del.fourcs-key {
+  color: #8a8077;
+  text-decoration-color: var(--color-accent);
+}
+
+.fourcs-sheet ins,
+ins.fourcs-key {
+  color: var(--color-accent-dark);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 3px;
+}
+
+/* Phones: labels shrink, the example starts at the left edge */
+@media screen and (max-width: 767px) {
+  .fourcs-body p,
+  .fourcs-line.has-tag {
+    grid-template-columns: 4.6em minmax(0, 1fr);
+    column-gap: 0.7em;
+  }
+
+  .site-main .fourcs-ex {
+    margin-left: 0;
+  }
+}

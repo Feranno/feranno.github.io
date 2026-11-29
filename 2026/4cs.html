@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  The 4Cs page of "Letter to Yvonne" (the 2026 site): WRIT 340's four Cs
+  as revision sheets. Linked from Thoughts → Collections on the home page.
+
+  The words live in ../js/fourcs-data.js. Each <details> below is filled from it by the script
+  at the bottom. Styles: "4Cs sheets" in assets/css/components.css.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The 4Cs · Letter to Yvonne</title>
+
+  <!-- Google Analytics: Google's loader, then our settings -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-QBD647KJDD"></script>
+  <script src="assets/js/analytics.js"></script>
+
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+  <!-- Site menu: the same on every page. -->
+  <nav class="site-nav" aria-label="Site">
+    <span class="site-nav__title">Letter to Yvonne</span>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="letters.html">Letters</a></li>
+      <li><a href="article.html">Article</a></li>
+      <li><a href="speculative_technology.html">Speculative Technologies</a></li>
+      <li><a href="courses.html">Courses</a></li>
+    </ul>
+  </nav>
+
+  <main class="site-main site-main--wide">
+    <h1>The 4Cs</h1>
+
+    <p class="intro">
+      How I revise. These are the four Cs from WRIT-340, Advancing Writing for Engineers:
+      correctness, concision, cohesion and clarity. Each section lists what to look for in
+      a draft and how to fix it, then shows sentences from the course handout edited in
+      place: <del class="fourcs-key">struck through</del> is cut,
+      <ins class="fourcs-key">underlined</ins> is added.
+    </p>
+
+    <details class="collapsible" id="correctness"><summary><h3>Correctness</h3></summary><div class="collapsible__body"></div></details>
+    <details class="collapsible" id="concision"><summary><h3>Concision</h3></summary><div class="collapsible__body"></div></details>
+    <details class="collapsible" id="cohesion"><summary><h3>Cohesion</h3></summary><div class="collapsible__body"></div></details>
+    <details class="collapsible" id="clarity"><summary><h3>Clarity</h3></summary><div class="collapsible__body"></div></details>
+  </main>
+
+  <script type="module">
+    import { FOURCS, buildSheet } from "../js/fourcs-data.js";
+    for (const page of FOURCS) {
+      document.querySelector(`#${page.id} .collapsible__body`).append(buildSheet(document, page));
+    }
+    // A link like 4cs.html#cohesion opens that section
+    function openFromHash() {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.tagName === "DETAILS") { target.open = true; target.scrollIntoView(); }
+    }
+    openFromHash();
+    addEventListener("hashchange", openFromHash);
+  </script>
+</body>
+</html>

@@ -475,6 +475,7 @@ export const SECTIONS = [
       { collections: [
         { text: "Lists", href: "lists/", sub: "things I like" },
         { text: "Imagination", href: "imagination/", sub: "pictures that stay with me" },
+        { text: "The 4Cs", href: "2026/4cs.html", sub: "how i revise my writing" },
       ] },
     ],
   },
