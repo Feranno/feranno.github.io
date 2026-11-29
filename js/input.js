@@ -9,7 +9,6 @@
 import { DRAG_SPEED, CLICK_TOLERANCE, UI_ELEMENTS } from "./config.js";
 import { state } from "./state.js";
 import { openSection, goHome, sectionFromMenu } from "./panel.js";
-import { startMusic } from "./audio.js";
 
 // `scene` is what createScene() returned. We need its sectionAt() and canvas.
 export function initInput(scene) {
@@ -60,7 +59,6 @@ export function initInput(scene) {
 
     if (!wasTap || onUI(e)) return;                    // a drag, or released over the menu/panel
     const tapped = scene.sectionAt(e.clientX, e.clientY);
-    if (tapped) startMusic();                          // a click on any sphere starts the Chopin
     if (!tapped || tapped === state.current) goHome();   // empty space or the open sphere → home
     else openSection(tapped);
   });

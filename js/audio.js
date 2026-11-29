@@ -6,8 +6,9 @@
 // only); pick a track there to jump to it.
 // The spacebar plays and pauses.
 // Nothing plays on landing (browsers block sound before a click anyway),
-// and nothing downloads until then either. It starts when the visitor
-// presses play, or clicks any of the spheres (startMusic, from js/input.js).
+// and nothing downloads until then either. The visitor's first click
+// anywhere on the site starts it, once; after that only the play button
+// (or the spacebar) plays and pauses.
 //
 // The tracks are in js/chopin.js and stream from archive.org. When one ends,
 // the next starts; after the last, it goes back to the first.
@@ -37,11 +38,6 @@ function load() {
 function save(n) {
   try { localStorage.setItem(SAVE_KEY, String(n)); } catch {}
 }
-
-// Start the music if it isn't already playing. Called when a sphere is
-// clicked; it never pauses or restarts what's playing.
-let startHook = () => {};
-export const startMusic = () => startHook();
 
 // ---------- Setup (called once from main.js) ----------
 
@@ -159,11 +155,16 @@ export function initAudio() {
     if (!list.hidden && !root.contains(e.target)) openList(false);
   });
 
-  startHook = () => {
-    if (music && !music.paused) return;            // already playing: leave it alone
-    if (music && music.src) music.play().catch(() => setPlaying(false));
-    else go(index);
-  };
+  // The first click anywhere starts the music, once. A first click on the
+  // player itself is left to the player (so play doesn't immediately pause).
+  // pointerup, not click: iPhone Safari sends no click for a tap on the canvas.
+  let firstClickDone = false;
+  addEventListener("pointerup", (e) => {
+    if (firstClickDone || !e.isPrimary) return;
+    firstClickDone = true;
+    if (root.contains(e.target) || music) return;  // the player, or already started
+    go(index);
+  });
 
   show();
 }
