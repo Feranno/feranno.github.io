@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<!--
+  Ranking classes: every class I took, ranked by how interesting it was,
+  with the notes worth chewing on. Opened from the "ranking classes" card
+  in Virtual-builds (js/content.js).
+
+  To change the ranking, move a <li> in the list at the top. Each class with
+  notes has a <section> below; its id is the link from the list.
+  Diagrams: a <figure class="sketch" data-diagram="name"> is drawn by
+  diagrams.js (hand-drawn, Excalidraw style) from the drawing of that name.
+  Colors and fonts follow lists/: midnight by default, ☀ light via
+  ../js/page-theme.js.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ranking classes</title>
+  <script src="../js/page-theme.js"></script>
+  <meta name="description" content="Classes Feranno took, ranked by how interesting they were, with notes.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&family=Spectral:ital@0;1&family=Kalam:wght@400&display=swap">
+  <style>
+    :root {
+      --bg: #0b0d17; --text: #e8e8ef; --muted: #8a8fa3; --faint: #5d6177; --line: rgba(255, 255, 255, 0.09);
+      --accent: #a78bfa;                 /* Virtual-builds' color */
+      --underline: rgba(255, 255, 255, 0.25);
+      --font-body: "Inter", sans-serif; --font-display: "Instrument Serif", serif; --font-prose: "Spectral", Times, serif;
+      --font-hand: "Kalam", "Comic Sans MS", cursive;   /* the diagrams */
+      color-scheme: dark;
+    }
+    :root[data-theme="light"] {
+      --bg: #ffffff; --text: #171717; --muted: #6b6b6b; --faint: #a3a3a3; --line: rgba(0, 0, 0, 0.1);
+      --accent: #7c3aed; --underline: rgba(0, 0, 0, 0.25);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+    main { max-width: 760px; margin: 0 auto; padding: 80px 24px 120px; }
+    a { color: var(--text); text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 3px; }
+    a:hover { text-decoration-color: var(--accent); }
+
+    .home { display: inline-block; margin-bottom: 28px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: 13px var(--font-body); text-decoration: none; }
+    .home:hover { color: var(--text); border-color: var(--text); }
+    h1 { margin: 0 0 12px; font: 400 64px/1 var(--font-display); }
+    .lede { margin: 0 0 36px; color: var(--muted); font: italic 16px/1.5 var(--font-prose); }
+
+    /* Cover: Raphael's The School of Athens */
+    .cover { margin: 0 0 40px; }
+    .cover img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 40%; border-radius: 12px; border: 1px solid var(--line); }
+    .cover figcaption { margin-top: 8px; color: var(--faint); font: 12px/1.5 var(--font-body); }
+    .cover figcaption a { color: var(--muted); }
+
+    /* The ranking: number, code, name; classes with notes link down */
+    .ranking { list-style: none; margin: 0 0 72px; padding: 0; counter-reset: rank; border-top: 1px solid var(--line); }
+    .ranking li { counter-increment: rank; display: grid; grid-template-columns: 2.4em 7.5em minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+    .ranking li::before { content: counter(rank); color: var(--faint); font: 22px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .ranking .code { color: var(--muted); font: 12px/1.4 var(--font-body); letter-spacing: 0.04em; }
+    .ranking .name { font: 16px/1.4 var(--font-prose); }
+    .ranking .more { color: var(--muted); font: 12px var(--font-body); text-decoration: none; white-space: nowrap; }
+    .ranking .more:hover { color: var(--accent); }
+
+    /* One class */
+    .class { margin: 0 0 88px; scroll-margin-top: 24px; }
+    .class-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 18px; align-items: end; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+    .class-head .rank { grid-row: span 2; color: var(--accent); font: 400 56px/0.9 var(--font-display); font-variant-numeric: tabular-nums; }
+    .class-head .code { color: var(--muted); font: 12px/1.4 var(--font-body); letter-spacing: 0.06em; }
+    .class-head h2 { margin: 0; font: 400 32px/1.1 var(--font-display); text-wrap: balance; }
+    .docs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 22px; }
+    .docs a { padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: 12px var(--font-body); text-decoration: none; }
+    .docs a:hover { color: var(--text); border-color: var(--accent); }
+
+    .class h3 { margin: 34px 0 10px; font: 400 23px/1.2 var(--font-display); }
+    .class p, .class li { font: 17px/1.65 var(--font-prose); }
+    .class p { margin: 0 0 14px; }
+    .class ul, .class ol { margin: 0 0 16px; padding-left: 1.2em; }
+    .class li { margin-bottom: 4px; }
+    .class li::marker { color: var(--faint); }
+    .class b { font-weight: 600; }
+    .term { color: var(--text); font-weight: 600; }
+    blockquote { margin: 18px 0; padding-left: 16px; border-left: 2px solid var(--accent); font: italic 17px/1.6 var(--font-prose); }
+    blockquote p { margin: 0 0 6px; }
+    blockquote cite { display: block; color: var(--muted); font: normal 13px var(--font-body); }
+
+    /* Acronym cards (Crucial Conversations) */
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 8px 0 18px; }
+    .card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
+    .card h4 { margin: 0 0 8px; font: 500 12px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .card h4 b { color: var(--accent); font-size: 15px; letter-spacing: 0.12em; }
+    .card ol { list-style: none; margin: 0; padding: 0; }
+    .card li { font-size: 15px; line-height: 1.5; }
+    .card li b { color: var(--accent); font-family: var(--font-body); }
+
+    table.gens { width: 100%; border-collapse: collapse; margin: 8px 0 18px; font: 14px/1.45 var(--font-body); }
+    .gens th { padding: 8px 10px; text-align: left; font: 500 11px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); border-bottom: 1px solid var(--line); }
+    .gens td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .gens td:first-child { color: var(--text); white-space: nowrap; }
+    .gens td { color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+
+    /* Hand-drawn diagrams (diagrams.js) */
+    .sketch { margin: 22px 0 26px; }
+    .sketch svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .sketch figcaption { margin-top: 6px; color: var(--muted); font: italic 14px/1.5 var(--font-prose); text-align: center; }
+    .sketch .ink path { stroke: var(--text); }
+    .sketch .soft path { stroke: var(--muted); }
+    .sketch .accent path { stroke: var(--accent); }
+    .sketch .fill path { stroke: var(--accent); opacity: 0.18; }
+    .sketch .fillsoft path { stroke: var(--muted); opacity: 0.25; }
+    .sketch text { font-family: var(--font-hand); fill: var(--text); }
+    .sketch text.soft { fill: var(--muted); }
+    .sketch text.accent { fill: var(--accent); }
+    .sketch text.title { font-weight: 400; }
+
+    @media (max-width: 640px) {
+      h1 { font-size: 48px; }
+      .ranking li { grid-template-columns: 2em minmax(0, 1fr) auto; }
+      .ranking .code { grid-column: 2; grid-row: 1; }
+      .ranking .name { grid-column: 2; }
+      .ranking .more { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+      .class-head .rank { font-size: 44px; }
+      .class-head h2 { font-size: 27px; }
+      .cards { grid-template-columns: 1fr; }
+      /* Diagrams keep a readable size and scroll sideways instead of shrinking */
+      .sketch { overflow-x: auto; }
+      .sketch svg { min-width: 560px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <a class="home" href="../?open=projects">← home</a>
+  <h1>ranking classes</h1>
+  <p class="lede">listing classes based on how interesting they were + notes</p>
+  <figure class="cover">
+    <img src="../projects/classes/cover.jpg" alt="Raphael's fresco The School of Athens: Plato, Aristotle and other philosophers gathered under a vaulted hall." width="1600" height="1241">
+    <figcaption>Raphael, <i>The School of Athens</i>, 1509–1511. Public domain, via <a href="https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg">Wikimedia Commons</a>.</figcaption>
+  </figure>
+
+  <!-- THE RANKING: move a line to re-rank. "notes" links to the section below. -->
+  <ol class="ranking">
+    <li><span class="code">THTR 197</span><span class="name">Comedy and Performance</span><a class="more" href="#thtr-197">notes ↓</a></li>
+    <li><span class="code">WRIT 340</span><span class="name">Advanced Writing for Engineers</span><a class="more" href="#writ-340">notes ↓</a></li>
+    <li><span class="code">MATH 395</span><span class="name">Seminar in Problem Solving</span><a class="more" href="#math-395">notes ↓</a></li>
+    <li><span class="code">MATH 430</span><span class="name">Theory of Numbers</span><span></span></li>
+    <li><span class="code">COLT 101</span><span class="name">Classic Literature</span><span></span></li>
+    <li><span class="code">IR 101</span><span class="name">International Relations</span><a class="more" href="#ir-101">notes ↓</a></li>
+    <li><span class="code">MATH 225</span><span class="name">Linear Algebra</span><span></span></li>
+    <li><span class="code">MATH 226g</span><span class="name">Calculus III</span><span></span></li>
+    <li><span class="code">ECON 351</span><span class="name">Microeconomics for Business</span><a class="more" href="#econ-351">notes ↓</a></li>
+    <li><span class="code">BUAD 310g</span><span class="name">Applied Business Statistics</span><span></span></li>
+    <li><span class="code">BUAD 304</span><span class="name">Organizational Behavior and Leadership</span><span></span></li>
+    <li><span class="code">BUAD 305</span><span class="name">Abridged Core Concepts of Accounting Information</span><a class="more" href="#buad-305">notes ↓</a></li>
+    <li><span class="code">THTR 122</span><span class="name">Improvisation and Theatre Games</span><a class="more" href="#thtr-122">notes ↓</a></li>
+    <li><span class="code">BUAD 307</span><span class="name">Marketing Fundamentals</span><a class="more" href="#buad-307">notes ↓</a></li>
+    <li><span class="code">BUAD 306/308</span><span class="name">Business Finance</span><span></span></li>
+    <li><span class="code">BUAD 302</span><span class="name">Communication Strategy in Business</span><a class="more" href="#buad-302">notes ↓</a></li>
+    <li><span class="code">CSCI 102L/103L</span><span class="name">Fundamentals of / Introduction to Programming</span><span></span></li>
+  </ol>
+
+  <!-- ================= THTR 197 ================= -->
+  <section class="class" id="thtr-197">
+    <header class="class-head"><span class="rank">1</span><span class="code">THTR 197</span><h2>Comedy and Performance</h2></header>
+    <nav class="docs" aria-label="Notes"><a href="https://docs.google.com/document/d/16ya_DMtdqoyb3bEf5kv7F4GdX-4M_3X_smkAyadnEmA/edit?tab=t.0">Notes on Morreall ↗</a><a href="https://docs.google.com/document/d/119WTwEkXw278wTHJ9lx47AcwyR0yVhIFI6vlxZz4jS4/edit?tab=t.0">Brainstorm ↗</a></nav>
+
+    <p>If you were an alien coming down and observing humanity, society’s rules would strike you as odd, and those are the seeds of comedic material. Comedians have that perspective, and they reframe the world through it. Barbie is a good example: she comes from Barbie Land, and we observe our own peculiarities through her. So are Elf and Encino Man, a caveman who was frozen, thawed and brought back to life in Encino, California.</p>
+    <p>These rules are ingrained in us, and when they’re broken, they can turn into comedy. There’s tension, we recognize an imbalance, and we laugh because it’s inappropriate. Mr. Bean doesn’t understand what is expected of him or how he’s supposed to behave.</p>
+    <figure class="sketch" data-diagram="outsider"><svg></svg></figure>
+
+    <h3>See the world through a comedian’s eyes</h3>
+    <ul>
+      <li>The world we live in is ridiculous, bizarre, not normal.</li>
+      <li>A comedian’s goal is to show us how absurd this world is.</li>
+      <li>They don’t explain it. They just point it out.</li>
+    </ul>
+
+    <h3>Three theories of why we laugh</h3>
+    <figure class="sketch" data-diagram="humor"><svg></svg></figure>
+    <p><span class="term">Superiority theory</span> (Plato, Hobbes). Laughter overwhelms the soul with unclean thoughts; it’s anti-social. The purpose of humor is to lift the joke-teller up and put others down. That isn’t a side effect: its actual role is to prove the joke-teller’s wit and point out the misfortune or weakness of someone who isn’t you. <span class="term">Schadenfreude</span> is deriving pleasure from others’ pain.</p>
+    <p><span class="term">Incongruity theory</span> (Henri Bergson). Laughter exposes the rigidity of the mind and helps us adapt to social situations that are continuous and elastic.</p>
+    <p><span class="term">Relief theory</span> (Freud). People laugh to release psychic energy that has been repressed. Some topics are too sad or too big to deal with, or we refuse to talk about them. The urges still exist, but without an outlet like therapy, you repress them. Eventually someone makes a joke, and all that feeling explodes in laughter.</p>
+
+    <h3>Bergson and Negritude</h3>
+    <p>In Africa, Negritude drew on Bergson’s philosophy to dismantle European rationalism, with a lasting impact on Francophone traditions in and outside Europe, from literature and the visual arts to political theory and the sciences. Its proponents (poets, politicians, philosophers and cultural theorists) used Bergson’s distinction between intuition and intelligence. It shatters the notion of races as superior and inferior, fixed and categorized, and proposes them instead as diverse personalities, each emphasizing particular traits drawn from a common stock of values.</p>
+    <figure class="sketch" data-diagram="negritude"><svg></svg></figure>
+    <blockquote>
+      <p>The African does not keep the object at a distance, does not analyze it, but takes the object, all alive, and turns it over and over in his supple hands, touches it, feels it.</p>
+      <p>The European thinker distinguishes himself from the object, keeps it at a distance, immobilizes it outside of time, fixes it and slays it. Armed with precision instruments, he dissects it mercilessly.</p>
+      <cite>Léopold Sédar Senghor</cite>
+    </blockquote>
+    <p>Negritude rejects imperialism and colonialism, but it does so by dismantling the epistemology of scientific reasoning that colonizes reason and universalizes whiteness as the norm of what it means to be human.</p>
+
+    <h3>On clowns</h3>
+    <blockquote><p>It upsets the established order. Every joke is a tiny revolution.</p><cite>George Orwell</cite></blockquote>
+    <blockquote><p>The analyst searches for the True Self by means of material; the clown discovers it by way of spontaneous expression. Whereas most people are encouraged to line up their external chips and let their internal chips fall where they may, the clown lines up the internal chips and lets the external chips fall where they may.</p></blockquote>
+    <p>The author’s three-year-old called someone beautiful. Asked what she meant, she replied, “Beautiful means the most self.” Christopher Bayes comments: “You know the clown is most present when you no longer see the nose.”</p>
+  </section>
+
+  <!-- ================= WRIT 340 ================= -->
+  <section class="class" id="writ-340">
+    <header class="class-head"><span class="rank">2</span><span class="code">WRIT 340</span><h2>Advanced Writing for Engineers</h2></header>
+    <nav class="docs" aria-label="Notes"><a href="https://docs.google.com/document/d/1je2XZ0NBmO5eXyfr4YtMkZlODlWn2km2ifN0PskxC1Y/edit?tab=t.0">4Cs ↗</a><a href="../2026/4cs.html">The 4Cs, as revision sheets</a></nav>
+  </section>
+
+  <!-- ================= MATH 395 ================= -->
+  <section class="class" id="math-395">
+    <header class="class-head"><span class="rank">3</span><span class="code">MATH 395</span><h2>Seminar in Problem Solving</h2></header>
+    <nav class="docs" aria-label="Notes"><a href="https://docs.google.com/document/d/1MztqCOsLwXonfJLIZ95QlAj_VoSEJQSlCJyCIgaIOp8/edit?tab=t.226k9m3wv5je">Putnam ↗</a></nav>
+
+    <p>Problem solving is asking: how should I go about solving a problem I have never seen before? In a traditional math class, you are given a technique or a theorem and asked to use it to solve a problem. In problem solving, we call that an exercise. A problem is one you have never seen before: you wrestle with it, brainstorm, and develop an argument.</p>
+    <figure class="sketch" data-diagram="exercise"><svg></svg></figure>
+    <p>At first it’s daunting, and you will suffer miserable defeats. But after hundreds of exercises and hundreds of problems, you develop an internal map of techniques, and the time it takes to search through them shortens with practice as you grasp the deeper structure lying dormant beneath the patterns.</p>
+    <figure class="sketch" data-diagram="practice"><svg></svg></figure>
+    <p>Math is, in a crude sense, the ability to grasp patterns very quickly. I admire the likes of Ging Freecss and Conan O’Brien, who see the abstractions underlying the surface of problems, and return us to being human from our mechanized, robotic, socially conditioned selves.</p>
+
+    <h3>Why work through problems together, if the contest is scored individually?</h3>
+    <p>Short answer: it’s fun, and more interesting.</p>
+    <ol>
+      <li><b>It forces you to communicate clearly and reason rigorously.</b> Much of the spirit of these problems is whether you can develop an argument and convince your reader that your steps are correct and clear. Working together, you have to explain your steps to another person, and they can and will push back on any idea that is unclear, faulty or underdeveloped.</li>
+      <li><b>It looks good on paper for your school.</b> Top tech and quant firms recruit from universities that have done well on the Putnam.</li>
+      <li><b>Lifelong friends.</b> The people in your cohort will likely be doing astonishing research in the future. Individual accomplishments fade with time, but bonds can last a lifetime. Building community takes time and effort before it bears fruit, but it is the most fun and most worthwhile thing.</li>
+    </ol>
+    <figure class="sketch" data-diagram="flywheel"><svg></svg><figcaption>Reason 2: more funding, more firms on campus and more talent, because a group of students built a place to solve problems together.</figcaption></figure>
+  </section>
+
+  <!-- ================= IR 101 ================= -->
+  <section class="class" id="ir-101">
+    <header class="class-head"><span class="rank">6</span><span class="code">IR 101</span><h2>International Relations</h2></header>
+    <nav class="docs" aria-label="Notes"><a href="https://docs.google.com/document/d/16Ugmj11SYwVE7hz08-AzsPNt6X8MYg8iU9pkT3BDCUM/edit?tab=t.0">International Relations with Professor Becker ↗</a></nav>
+
+    <h3>Why would Russia invade Ukraine?</h3>
+    <ul>
+      <li>They don’t want Ukraine to join NATO.</li>
+      <li>They want access to its resources: a naval base, water.</li>
+      <li>A desire to re-establish the old Russian empire. Some parts of Asia see this as colonial behavior.</li>
+    </ul>
+    <p>But there’s a simpler explanation: they want power.</p>
+    <p>Some people think of international relations as a chess game. But Hitler wasn’t playing chess. It’s more like poker: there’s chance and risk. International relations tells us what countries should respond to and how to calculate their response. China has declared that Taiwan is part of China. How should Japan, Korea or Singapore respond? How should the U.S.? These questions are at the heart of international relations.</p>
+
+    <h3>Anarchy and the self-help system</h3>
+    <p>The world is anarchic: there is no global government or policeman to keep the peace or enforce international law. States are the primary actors. When a state is threatened by another, it has three choices.</p>
+    <figure class="sketch" data-diagram="selfhelp"><svg></svg></figure>
+    <p>On the playground, when a bigger kid threatens you, you fight or leave. You put on boxing gloves and start training, or you call up your friends. Anarchy doesn’t mean there’s no structure or no power: the teachers are there. Who has power? Who will be your friend? That’s realism.</p>
+
+    <h3>The security paradox</h3>
+    <p>You get stronger to defend yourself. But as you get stronger, your neighbors can’t tell whether you’re a friend or a foe. They respond by getting stronger themselves, and you feel more threatened. The stronger you get, the more vulnerable you are. “Uneasy lies the head that wears a crown.” Hobbes outlines this in Leviathan, so it’s called the Hobbesian or security paradox. It’s why once you build nuclear weapons, you build more.</p>
+    <figure class="sketch" data-diagram="paradox"><svg></svg></figure>
+    <p>Hobbes argues we need an authoritarian government to control us: a Leviathan. But the world is anarchic, and we don’t have one. So how do we keep peace?</p>
+
+    <h3>The principles of realism</h3>
+    <ul>
+      <li>It is human nature to desire power, to keep the peace or to wage war.</li>
+      <li>The nation-state comes first.</li>
+      <li>Security comes first, with its paradox.</li>
+      <li>A balance of power keeps the peace. A country attacks when it thinks it will win; balance the power so no one thinks they can.</li>
+      <li>Power matters more than words, law or norms. Morality and justice play little role.</li>
+      <li>Rising powers threaten the system and invite a response. Most countries just want to keep the current system.</li>
+    </ul>
+
+    <h3>The course</h3>
+    <ol>
+      <li>Introduction and the history of global politics</li>
+      <li>Realism: power and sovereignty</li>
+      <li>Liberalism: democracy, organizations and the evolution of cooperation</li>
+      <li>Constructivism: identity in politics, and critiquing our definitions</li>
+      <li>The environment: re-introducing the planet to the nations</li>
+      <li>Gender: hey, where are the women?</li>
+      <li>Colonization and post-colonialism: self-determination as a norm</li>
+      <li>AI and the global order: is the Terminator a documentary?</li>
+    </ol>
+  </section>
+
+  <!-- ================= ECON 351 ================= -->
+  <section class="class" id="econ-351">
+    <header class="class-head"><span class="rank">9</span><span class="code">ECON 351</span><h2>Microeconomics for Business</h2></header>
+
+    <p><span class="term">Price discrimination</span> is when a firm charges different customers different prices based on their willingness to pay.</p>
+    <p>A firm’s goal is to maximize profit. In a perfectly competitive market, it produces at the equilibrium, where demand meets supply, total surplus is maximized and there is no deadweight loss. A monopoly sells at a higher price than a competitive market would, because to sell more units it must lower its price, so there is some inefficiency.</p>
+    <figure class="sketch" data-diagram="conditions"><svg></svg></figure>
+    <p>Take airline tickets. International fares in the U.S. average around $1,200 three hundred days before the flight, bottom out at $1,004 at 171 days, then climb sharply from about fifty days out to $1,961 on the day. A business traveler closing a deal overseas will pay more; a mother booking for the whole family will book 100 or 200 days ahead and find the best deal.</p>
+    <figure class="sketch" data-diagram="airfare"><svg></svg></figure>
+    <h3>Three degrees</h3>
+    <figure class="sketch" data-diagram="degrees"><svg></svg></figure>
+    <p>Target raises the price of goods on its app when you’re at home and drops them when you’re a few hundred feet from the store. A customer near the store is more likely to buy: switching sellers costs more there, and buying in store usually means the purchase is urgent.</p>
+  </section>
+
+  <!-- ================= BUAD 305 ================= -->
+  <section class="class" id="buad-305">
+    <header class="class-head"><span class="rank">12</span><span class="code">BUAD 305</span><h2>Abridged Core Concepts of Accounting Information</h2></header>
+
+    <h3>Strategic analysis of Coca-Cola: “Make a difference”</h3>
+    <p>Why does Coca-Cola build sustainable communities where it operates? It aims for water neutrality, targets sustainable recycling and packaging, and funds a scholarship program. The first two make sense: the company faces pressure from governments and the public. But why grant scholarships to high school students? To build brand loyalty.</p>
+
+    <h3>Water</h3>
+    <p>Coca-Cola uses 350 billion liters of water a year. Near a bottling plant in Chiapas, in southern Mexico, residents walk two hours to get water, or buy it. FEMSA, Coca-Cola’s largest bottler in Mexico, holds 40 water permits and pays 2,600 pesos ($146) for each. The company pays almost nothing, while residents and farmers suffer a severe water shortage. The plant consumed 1.08 million liters a day in 2016.</p>
+    <figure class="sketch" data-diagram="wells"><svg></svg></figure>
+    <blockquote><p>Imagine each well is a straw going down into the Earth. If the Coca-Cola straw is much longer than the straws the community has, their wells will eventually dry out.</p><cite>Juan Urbano, San Felipe Ecatepec, three miles outside San Cristóbal de las Casas</cite></blockquote>
+    <p>In response, the company pays the World Wildlife Fund to measure its water use, says it reduces water in its factories, recycles water it doesn’t need to local cities, and funds harvesting projects. A FEMSA representative says its reforestation program in Chiapas has planted more than 129,000 trees to “replenish” the water used in production.</p>
+    <p>Result: the multinational makes more money, and the damage is side-stepped with sustainability projects that look good on paper but don’t address the problem. Residents and local farmers need water and can’t get it because of these stupidly deep wells.</p>
+
+    <h3>Community</h3>
+    <p>Beyond sustainability, Coca-Cola empowers women outside the company, sends scholars to universities, and funds water, hospitals and education where it operates. After the Sichuan earthquake in China, it built more than 50 schools.</p>
+    <p>So why does Coca-Cola create sustainable communities? To make a difference. To make a profit by selling a narrative. You could argue that water is one small part of a greater good: schools, scholarships, hospitals. But where did the money for those come from? Untangle the money, separate Coca-Cola from its narrative, and look from the perspective of the residents who had to change their lives because a bottling company dried up their wells. It’s messed up.</p>
+
+    <h3>What Coca-Cola actually sells</h3>
+    <p>Coca-Cola and PepsiCo compete mainly in carbonated drinks, but both portfolios have grown into coffee, tea, juice, water, sports drinks and protein shakes.</p>
+    <figure class="sketch" data-diagram="portfolio"><svg></svg></figure>
+  </section>
+
+  <!-- ================= THTR 122 ================= -->
+  <section class="class" id="thtr-122">
+    <header class="class-head"><span class="rank">13</span><span class="code">THTR 122</span><h2>Improvisation and Theatre Games</h2></header>
+    <nav class="docs" aria-label="Notes"><a href="https://docs.google.com/document/d/1BpKoDkSbU43L-zpcoLc7iapmE1p_AqO-DEvo1sWPQME/edit?tab=t.0">Improv games ↗</a></nav>
+    <h3>The flood</h3>
+    <p>A massive storm floods the area, and the only safe place is the school gym. Staff and relief organizations hand out clothes, food and water, but no student may leave until the storm passes. You and four other students must get past the security guard at the only door by convincing them you have a very good reason to leave. The game ends when one person gets through.</p>
+    <h3>The bench</h3>
+    <p>You’re sitting on a bench at a bus stop. Another player’s objective is to get you off the bench without using words. The game ends when you get up.</p>
+    <h3>The donut shop</h3>
+    <p>You’re the only cashier at a donut shop, with a long line of customers, some angry, some friendly. Your objective is to meet every customer’s expectations, no matter how absurd, while keeping the shop running. The audience gives four customers their objectives: anything from making the cashier recite a long list of donut names, to airing their complaints, to dragging the cashier into something off-topic, or simply getting their order. They don’t leave until their objective is met. The game ends when all four have what they need.</p>
+  </section>
+
+  <!-- ================= BUAD 307 ================= -->
+  <section class="class" id="buad-307">
+    <header class="class-head"><span class="rank">14</span><span class="code">BUAD 307</span><h2>Marketing Fundamentals</h2></header>
+    <nav class="docs" aria-label="Notes"><a href="https://docs.google.com/document/d/1I9XRAl2wZg8iV6uqjtQFK0jKUUwyvCN2iNW3ynyEpn0/edit?tab=t.0">Notes on Lars ↗</a></nav>
+
+    <h3>Problems with market research</h3>
+    <ul>
+      <li>People don’t do what they say or believe they will do.</li>
+      <li>Correlation does not imply causation.</li>
+      <li>Accurate conclusions need large samples. Small samples have large standard errors, and so large margins of error. A two-choice presidential poll needs a little over 1,000 people to be accurate to ±3%.</li>
+    </ul>
+    <figure class="sketch" data-diagram="samples"><svg></svg></figure>
+
+    <h3>Why McDonald’s wins</h3>
+    <p>The author explains McDonald’s dominance through risk minimization and satisficing rather than optimization:</p>
+    <blockquote><p>The average quality might be low, compared to a Michelin-listed restaurant, but so is the level of variance – we know exactly what we’re going to get, and we always get it. No one would say that a meal they had had at McDonald’s was among the most spectacular culinary experiences of their lives, but you’re never disappointed, you’re never overcharged and you never get ill.</p></blockquote>
+    <figure class="sketch" data-diagram="variance"><svg></svg></figure>
+    <p>People often prefer predictability over possible excellence, if that excellence comes with a risk of failure.</p>
+  </section>
+
+  <!-- ================= BUAD 302 ================= -->
+  <section class="class" id="buad-302">
+    <header class="class-head"><span class="rank">16</span><span class="code">BUAD 302</span><h2>Communication Strategy in Business</h2></header>
+    <nav class="docs" aria-label="Notes"><a href="https://docs.google.com/document/d/1s20QdVBRzn5Xcik9E8naTDSckBJqVty-G7whiddM5eo/edit?tab=t.0">302 cheat sheet ↗</a></nav>
+
+    <h3>Credibility</h3>
+    <figure class="sketch" data-diagram="credibility"><svg></svg></figure>
+    <h3>Emotional intelligence</h3>
+    <figure class="sketch" data-diagram="ei"><svg></svg></figure>
+    <h3>Delivering bad news</h3>
+    <figure class="sketch" data-diagram="badnews"><svg></svg></figure>
+    <h3>Learner or judger?</h3>
+    <figure class="sketch" data-diagram="learner"><svg></svg></figure>
+    <h3>Presentations</h3>
+    <figure class="sketch" data-diagram="presentation"><svg></svg></figure>
+    <h3>Communicating across generations</h3>
+    <div class="table-wrap"><table class="gens">
+      <thead><tr><th>Generation</th><th>Values</th><th>Prefers</th></tr></thead>
+      <tbody>
+        <tr><td>Traditionalists (before 1945)</td><td>Loyalty, formality, hierarchy</td><td>Face-to-face, formal</td></tr>
+        <tr><td>Boomers (1946–64)</td><td>Work ethic, relationships</td><td>Phone, in person</td></tr>
+        <tr><td>Gen X (1965–80)</td><td>Work-life balance, independence</td><td>Email, direct</td></tr>
+        <tr><td>Millennials (1981–96)</td><td>Collaboration, feedback, purpose</td><td>Text, IM, informal</td></tr>
+        <tr><td>Gen Z (1997–)</td><td>Authenticity, impact, efficiency</td><td>Video, visual, very informal</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Crucial Conversations</h3>
+    <p>When it’s safe, you can say anything. People become defensive not because of the content, but when they no longer feel safe: when they suspect ill intent or feel disrespected. Safety needs mutual purpose (we’re working toward the same goal) and mutual respect.</p>
+    <figure class="sketch" data-diagram="safety"><svg></svg></figure>
+    <p>If safety is lost, apologize, or contrast: say what you don’t intend, then what you do. “I’m not blaming you. I see this as our problem.”</p>
+    <div class="cards">
+      <div class="card"><h4><b>STATE</b> · say what you want to say</h4><ol>
+        <li><b>S</b>hare your facts</li><li><b>T</b>entatively tell your story</li><li><b>A</b>sk for others’ paths</li><li><b>T</b>alk tentatively</li><li><b>E</b>ncourage testing</li></ol></div>
+      <div class="card"><h4><b>AMPP</b> · when they go silent</h4><ol>
+        <li><b>A</b>sk</li><li><b>M</b>irror</li><li><b>P</b>araphrase</li><li><b>P</b>rime (a last resort)</li></ol></div>
+      <div class="card"><h4><b>ABC</b> · once they share</h4><ol>
+        <li><b>A</b>gree</li><li><b>B</b>uild</li><li><b>C</b>ompare</li></ol></div>
+      <div class="card"><h4><b>CURE</b> · when you’re triggered</h4><ol>
+        <li><b>C</b>ollect yourself</li><li><b>U</b>nderstand</li><li><b>R</b>ecover</li><li><b>E</b>ngage</li></ol></div>
+    </div>
+    <p>Afterwards: decide who does what by when, make the deliverables specific, set a time to follow up, and write the commitments down.</p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<script src="diagrams.js"></script>
+</body>
+</html>

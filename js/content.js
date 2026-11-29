@@ -310,7 +310,10 @@ export const SECTIONS = [
       {
         title: "ranking classes",
         tab: "1D",
+        image: "projects/classes/cover.jpg",  // Raphael, The School of Athens (public domain)
         subtitle: "listing classes based on how interesting they were + notes",
+        note: "open the ranking",
+        noteHref: "classes/",       // the page: classes/index.html
       },
     ],
   },
