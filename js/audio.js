@@ -19,7 +19,18 @@
 import { TRACKS } from "./chopin.js";
 
 const VOLUME = 0.6;              // 0 to 1
-const START = 0;                 // first visit starts at track 1 (0 = first in js/chopin.js)
+// The first visit opens with the Waltz in A minor, B. 150 (posth.), number 92
+// in js/chopin.js. Why this one:
+//  - It's the Chopin I saved myself (lists: "Chopin, Waltz in A minor, B 150").
+//  - It starts quietly and stays simple: one melody over a soft waltz, no
+//    sudden loud attack after a click (the Allegro de concert opens with
+//    brilliant runs, which startles more than it welcomes).
+//  - Slow, low-arousal music keeps people browsing longer and calmer
+//    (Milliman's tempo studies); a familiar, wistful piano line fits the
+//    site's "wonder" and the midnight sky without asking for attention.
+//  - It's short (2 min), so the playlist moves on before it can wear thin;
+//    the next track is the lento Waltz in A minor, Op. 34 no. 2.
+const START = 92;
 const SAVE_KEY = "player-track";
 
 const ICONS = {
@@ -37,6 +48,21 @@ function load() {
 }
 function save(n) {
   try { localStorage.setItem(SAVE_KEY, String(n)); } catch {}
+}
+
+// Raise the volume from 0 to VOLUME over `ms`, so the first sound isn't a
+// jolt. It starts counting when sound actually begins (after loading), and
+// uses a timer rather than animation frames, which pause in hidden tabs.
+function fadeIn(audio, ms) {
+  audio.volume = 0;
+  audio.addEventListener("playing", () => {
+    const start = Date.now();
+    const timer = setInterval(() => {
+      const t = Math.min(1, (Date.now() - start) / ms);
+      audio.volume = VOLUME * t;
+      if (t === 1) clearInterval(timer);
+    }, 40);
+  }, { once: true });
 }
 
 // ---------- Setup (called once from main.js) ----------
@@ -164,6 +190,7 @@ export function initAudio() {
     firstClickDone = true;
     if (root.contains(e.target) || music) return;  // the player, or already started
     go(index);
+    fadeIn(music, 2000);                             // arrive softly, not at full volume
   });
 
   show();

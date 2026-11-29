@@ -1348,6 +1348,17 @@ video.detail-media {
   white-space: pre-line;             /* "\n\n" in a note starts a new paragraph */
 }
 
+/* A note that links to something I wrote (noteHref in content.js) */
+#popup-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+#popup-note a:hover {
+  color: var(--accent);
+}
+
 /* The opening and closing motion (poster growing out of its card and back)
    is done in panel.js, because it depends on where the clicked card is. */
 

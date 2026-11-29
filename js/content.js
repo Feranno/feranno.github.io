@@ -30,6 +30,7 @@
 export const SECTIONS = [
   {
     name: "about",
+    label: "About",                  // the menu and the page title
     radius: 3.2,
     color: "#7dd3fc",
     items: [],
@@ -58,6 +59,7 @@ export const SECTIONS = [
   },
   {
     name: "projects",
+    label: "Virtual-builds",         // the menu and the page title; links still use ?open=projects
     columns: 6,
     radius: 2.2,
     color: "#a78bfa",
@@ -359,6 +361,7 @@ export const SECTIONS = [
   },
   {
     name: "books",
+    label: "Pretrain-text",          // shown in the menu and title (experiment); links still use ?open=books
     columns: 6,
     radius: 1.5,
     color: "#f472b6",
@@ -380,6 +383,7 @@ export const SECTIONS = [
   },
   {
     name: "photos",
+    label: "Visual-generation",      // shown in the menu and title (experiment); links still use ?open=photos
     columns: 4,
     radius: 1.0,
     color: "#fbbf24",
@@ -415,6 +419,7 @@ export const SECTIONS = [
   },
   {
     name: "anime",
+    label: "Pretrain-video",         // shown in the menu and title (experiment); links still use ?open=anime
     columns: 6,
     radius: 0.6,
     color: "#34d399",
@@ -436,7 +441,8 @@ export const SECTIONS = [
       { tab: "past", title: "Made in Abyss",               image: "images/made-in-abyss.jpg" },
       { tab: "past", title: "Showa Genroku Rakugo Shinju", image: "images/showa-genroku-rakugo-shinju.jpg" },
       { tab: "past", title: "Orb",                         image: "images/orb.jpg" },
-      { tab: "past", title: "Attack on Titan",             image: "images/attack-on-titan.jpg" },
+      { tab: "past", title: "Attack on Titan",             image: "images/attack-on-titan.jpg",
+        note: "I rewatched Season 1 and wrote about it", noteHref: "2026/attack-on-titan-5-years-later.html" },
       { tab: "past", title: "Mushoku Tensei",              image: "images/mushoku-tensei.jpg" },
       { tab: "past", title: "Perfect Blue",                image: "images/perfect-blue.jpg" },
       { tab: "past", title: "The Tale of the Princess Kaguya", image: "images/tale-of-the-princess-kaguya.jpg" },
@@ -498,6 +504,7 @@ export const SECTIONS = [
   },
   {
     name: "thoughts",
+    label: "Thoughts",               // the menu and the page title
     radius: 0.3,
     color: "#f87171",
     items: [],
@@ -507,6 +514,7 @@ export const SECTIONS = [
       { list: [
         { text: "Ging's Unrivaled Genius", href: "2026/gings-unrivaled-genius.html" },
         { text: "Letters to Yvonne", href: "2026/letters.html" },
+        { text: "Reflecting on Attack on Titan 5 Years Later", href: "2026/attack-on-titan-5-years-later.html" },
       ] },
       { heading: "Collections" },
       { collections: [

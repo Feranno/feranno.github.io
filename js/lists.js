@@ -56,6 +56,8 @@ export const LINKS = [
     url: "https://martinsit.ca/writing/lessons-from-2025", published: "2025-12-31" },
   { title: "Gradient Descent as an Approach to Life", by: "Annie Grace Hu",
     url: "https://anniehu.com/writing/life/gradient-descent-life", published: "2026-07" },
+  { title: "When does generative AI qualify for fair use?", by: "Suchir Balaji", kind: "learning",
+    url: "https://suchir.net/fair_use.html", published: "2024-10-23" },
   // From my posts on x.com/feranno_ (Google Docs, removed videos and dead sites left out)
   { title: "Triton Flash Attention Kernel Walkthrough: The Forward Pass", by: "Nathan Chen",
     url: "https://nathanchen.me/public/Triton-Flash-Attention-Kernel-Walkthrough.html", published: "2026-09-25" },

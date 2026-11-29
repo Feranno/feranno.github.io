@@ -45,7 +45,7 @@ const sectionFor = new Map();    // button → section
 export function openSection(section) {
   state.current = section;
   main.hidden = false;
-  titleEl.textContent = section.name;
+  titleEl.textContent = section.label ?? section.name;   // label: an optional display name
   showBlurb(section.blurb);
   setAccent();
 
@@ -635,6 +635,12 @@ let closing = false;
 async function openPopup(item, card) {
   popupTitle.textContent = item.title;
   popupNote.textContent = item.note ?? "";         // empty if there's no note
+  if (item.note && item.noteHref) {               // a note can link to something I wrote
+    const a = document.createElement("a");
+    a.href = item.noteHref;
+    a.textContent = item.note;
+    popupNote.replaceChildren(a);
+  }
 
   popupSubtitle.hidden = !item.subtitle;
   popupSubtitle.textContent = item.subtitle ?? "";
@@ -842,7 +848,7 @@ export function initPanel() {
   for (const section of SECTIONS) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = section.name;
+    button.textContent = section.label ?? section.name;
     button.addEventListener("click", () => openSection(section));
     buttonFor.set(section, button);
     sectionFor.set(button, section);
