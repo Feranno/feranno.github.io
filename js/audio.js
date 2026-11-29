@@ -12,43 +12,22 @@
 //
 // The tracks are in js/chopin.js and stream from archive.org. When one ends,
 // the next starts; after the last, it goes back to the first.
-// The last track played is remembered on the visitor's own browser.
+// Every visit starts at START (below); nothing is remembered between visits.
 // Styles: css/style.css, "Music player".
 // ================================================================
 
 import { TRACKS } from "./chopin.js";
 
 const VOLUME = 0.6;              // 0 to 1
-// The first visit opens with the Waltz in A minor, B. 150 (posth.), number 92
-// in js/chopin.js. Why this one:
-//  - It's the Chopin I saved myself (lists: "Chopin, Waltz in A minor, B 150").
-//  - It starts quietly and stays simple: one melody over a soft waltz, no
-//    sudden loud attack after a click (the Allegro de concert opens with
-//    brilliant runs, which startles more than it welcomes).
-//  - Slow, low-arousal music keeps people browsing longer and calmer
-//    (Milliman's tempo studies); a familiar, wistful piano line fits the
-//    site's "wonder" and the midnight sky without asking for attention.
-//  - It's short (2 min), so the playlist moves on before it can wear thin;
-//    the next track is the lento Waltz in A minor, Op. 34 no. 2.
-const START = 92;
-const SAVE_KEY = "player-track";
+// Every visit opens with Ballade no. 1 in G minor, Op. 23 (number 1 in
+// js/chopin.js), on the first click. It begins with a slow, quiet Largo
+// before the waltz-like theme, so it arrives gently with the fade-in.
+const START = 1;
 
 const ICONS = {
   play:  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>',
 };
-
-// Browser storage can be missing or blocked (private windows); never let that break the player
-function load() {
-  try {
-    const saved = localStorage.getItem(SAVE_KEY);
-    const n = Number(saved);
-    return saved !== null && Number.isInteger(n) && n >= 0 && n < TRACKS.length ? n : START;
-  } catch { return START; }
-}
-function save(n) {
-  try { localStorage.setItem(SAVE_KEY, String(n)); } catch {}
-}
 
 // Raise the volume from 0 to VOLUME over `ms`, so the first sound isn't a
 // jolt. It starts counting when sound actually begins (after loading), and
@@ -91,7 +70,7 @@ export function initAudio() {
   list.innerHTML = TRACKS.map((t, i) =>
     `<li><button type="button" data-i="${i}">${t.title}</button></li>`).join("");
 
-  let index = load();
+  let index = START;                               // every visit starts here
   let music = null;                                // created on first play
 
   function show() {
@@ -131,7 +110,6 @@ export function initAudio() {
 
   function go(n, play = true) {
     index = (n + TRACKS.length) % TRACKS.length;
-    save(index);
     show();
     bar.style.transform = "scaleX(0)";
     const m = ensure();

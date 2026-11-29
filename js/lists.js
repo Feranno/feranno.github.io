@@ -58,6 +58,8 @@ export const LINKS = [
     url: "https://anniehu.com/writing/life/gradient-descent-life", published: "2026-07" },
   { title: "When does generative AI qualify for fair use?", by: "Suchir Balaji", kind: "learning",
     url: "https://suchir.net/fair_use.html", published: "2024-10-23" },
+  { title: "Neural Networks and Deep Learning", by: "Michael Nielsen", kind: "learning",
+    url: "https://neuralnetworksanddeeplearning.com/", published: "2015" },
   // From my posts on x.com/feranno_ (Google Docs, removed videos and dead sites left out)
   { title: "Triton Flash Attention Kernel Walkthrough: The Forward Pass", by: "Nathan Chen",
     url: "https://nathanchen.me/public/Triton-Flash-Attention-Kernel-Walkthrough.html", published: "2026-09-25" },
