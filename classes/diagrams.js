@@ -316,6 +316,90 @@
       d.text(560, 140, "Michelin: higher average, more variance", { size: 17, cls: "soft", width: 220 });
     } },
 
+    datamining: { w: 720, h: 150, draw(d) {
+      d.box(8, 30, 200, 92, "20 million shoppers a day", "Walmart's receipts", { size: 18 });
+      d.arrow(212, 76, 254, 76);
+      d.box(258, 30, 180, 92, "a random half", "to build the model", { size: 18 });
+      d.arrow(442, 76, 484, 76);
+      d.box(488, 18, 224, 116, "correlations", "items bought together · seasonal patterns · customer segments", { size: 19, accent: true });
+    } },
+    openclosed: { w: 720, h: 200, draw(d) {
+      d.box(12, 14, 316, 150, "Closed", "“Which is most important with auto insurance? Price, coverage, customer service.”", { size: 22, subSize: 16 });
+      d.box(392, 14, 316, 150, "Open-ended", "“What is the most important thing when selecting an insurance carrier?”", { size: 22, subSize: 16, accent: true });
+      d.text(550, 186, "many people skip it: more effort", { size: 15, cls: "soft" });
+    } },
+    branching: { w: 720, h: 190, draw(d) {
+      d.box(12, 60, 180, 70, "first question", null, { size: 19 });
+      [["answer A", "path A", 30], ["answer B", "path B", 120]].forEach(([a, p, y]) => {
+        d.arrow(196, 95, 300, y + 25, { soft: true });
+        d.text(250, y + (y < 60 ? 22 : 40), a, { size: 14, cls: "soft" });
+        d.box(304, y, 180, 50, p, null, { size: 18, accent: true });
+        d.arrow(488, y + 25, 540, y + 25, { soft: true });
+        d.text(548, y + 25, "relevant questions", { size: 15, cls: "soft", anchor: "start" });
+      });
+    } },
+    signals: { w: 720, h: 330, draw(d) {
+      d.oval(300, 165, 210, 90, "a costly signal", null, { accent: true, fill: true, size: 21 });
+      d.arrow(408, 165, 520, 165, { accent: true });
+      d.box(524, 130, 180, 70, "trust", null, { size: 22, accent: true });
+      const around = [
+        [110, 36, "4 years of The Knowledge"], [300, 30, "a fortune on a wedding"],
+        [80, 165, "hundreds of little rituals"], [110, 294, "expensive packaging"],
+        [300, 300, "an absurd invitation"], [500, 286, "petals that also draw herbivores"],
+        [500, 44, "a jewel worth stealing"],
+      ];
+      around.forEach(([x, y, t]) => {
+        d.text(x, y, t, { size: 16, width: 170 });
+        const dx = 300 - x, dy = 165 - y, len = Math.hypot(dx, dy);
+        if (len > 60) d.line(x + dx * 0.32, y + dy * 0.32, 300 - dx * (105 / len) * 0.95, 165 - dy * (45 / len) * 0.95, { soft: true });
+      });
+    } },
+    context: { w: 720, h: 190, draw(d) {
+      d.box(12, 14, 316, 150, "Narrow context", "the “school math” problem: suits computation", { size: 22, subSize: 16, soft: true });
+      d.box(392, 14, 316, 150, "Wide context", "the real-life problem: we're instinctively better at it, computers find it hard", { size: 22, subSize: 16, accent: true });
+    } },
+    bees: { w: 720, h: 250, draw(d) {
+      const land = [[20, 220], [90, 200], [170, 120], [250, 196], [330, 210], [430, 170], [540, 60], [640, 160], [700, 210]];
+      d.curve(land, { arrow: false });
+      d.dot(170, 112, { accent: false });
+      d.text(120, 56, "the hive: a local maximum", { size: 17 });
+      d.dot(540, 52, { accent: true });
+      d.text(540, 22, "a fresh source of food", { size: 17, cls: "accent" });
+      d.curve([[190, 100], [360, 40], [520, 52]], { accent: true, dashed: true });
+      d.text(360, 92, "rogue bees", { size: 16, cls: "accent" });
+    } },
+    cancer: { w: 720, h: 150, draw(d) {
+      const steps = [["chemical 1", null], ["cells develop immunity", "and an Achilles heel"], ["chemical 2", "aimed at the heel"]];
+      steps.forEach(([t, s], i) => {
+        const x = 12 + i * 240;
+        d.box(x, 30, 210, 90, t, s, { size: 19, accent: i === 2, fill: i === 2 });
+        if (i < 2) d.arrow(x + 214, 75, x + 236, 75);
+      });
+    } },
+    ebay: { w: 720, h: 280, draw(d) {
+      d.line(80, 240, 680, 240, { soft: true });
+      d.line(80, 240, 80, 20, { soft: true });
+      d.text(380, 266, "seller rating", { size: 15, cls: "soft" });
+      d.text(40, 130, "buyer confidence", { size: 15, cls: "soft", width: 70 });
+      const pts = [];
+      for (let i = 0; i <= 20; i++) { const t = i / 20; pts.push([90 + t * 570, 232 - 200 * Math.pow(t, 6)]); }
+      d.curve(pts, { accent: true, arrow: false });
+      d.line(590, 240, 590, 30, { dashed: true, soft: true });
+      d.text(580, 60, "a slight dip", { size: 16, anchor: "end" });
+      d.text(380, 190, "trust is nonlinear", { size: 16, cls: "soft" });
+    } },
+    blame: { w: 720, h: 200, draw(d) {
+      d.box(12, 65, 180, 70, "flight delayed three hours", null, { size: 17 });
+      d.arrow(196, 85, 290, 45, { soft: true });
+      d.arrow(196, 115, 290, 155, { soft: true });
+      d.box(294, 14, 150, 56, "from JFK", null, { size: 19 });
+      d.box(294, 130, 150, 56, "from Newark", null, { size: 19, accent: true });
+      d.arrow(448, 42, 500, 42, { soft: true });
+      d.arrow(448, 158, 500, 158, { accent: true });
+      d.text(508, 42, "your boss blames the airline", { size: 17, anchor: "start" });
+      d.text(508, 158, "your boss blames you", { size: 17, anchor: "start", cls: "accent" });
+    } },
+
     // BUAD 302
     credibility: { w: 720, h: 300, draw(d) {
       d.line(360, 90, 205, 210, { soft: true });

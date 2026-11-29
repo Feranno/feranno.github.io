@@ -45,10 +45,27 @@
     .lede { margin: 0 0 36px; color: var(--muted); font: italic 16px/1.5 var(--font-prose); }
 
     /* Cover: Raphael's The School of Athens */
-    .cover { margin: 0 0 40px; }
-    .cover img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 40%; border-radius: 12px; border: 1px solid var(--line); }
-    .cover figcaption { margin-top: 8px; color: var(--faint); font: 12px/1.5 var(--font-body); }
+    /* Cover: the School of Athens, and under the cursor Voltolina's lecture
+       (percolate.js). Wider than the text column; both paintings are close to
+       1.26 : 1, so the frame is too and almost nothing is cropped. */
+    .cover { --w: min(980px, calc(100vw - 48px)); width: var(--w); margin: 0 0 44px calc((100% - var(--w)) / 2); }
+    .cover-frame { position: relative; aspect-ratio: 1.26; overflow: hidden; border-radius: 6px; background: var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
+    .cover-frame img, .cover-frame canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+    .cover-frame canvas { opacity: 0; cursor: crosshair; outline: none; }
+    .cover.is-ready .cover-frame canvas { opacity: 1; }
+    .cover.is-ready .cover-frame img { visibility: hidden; }
+    .cover-frame canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+    /* Caption: names whichever painting is showing */
+    .cover figcaption { position: relative; margin-top: 10px; min-height: 1.5em; color: var(--faint); font: 12px/1.5 var(--font-body); }
+    .cover figcaption span { display: block; transition: opacity 0.5s; }
+    .cover figcaption .b { position: absolute; left: 0; right: 0; top: 0; opacity: 0; }
+    .cover.is-lecture figcaption .a { opacity: 0; }
+    .cover.is-lecture figcaption .b { opacity: 1; }
     .cover figcaption a { color: var(--muted); }
+    @media (max-width: 640px) {
+      .cover { --w: calc(100vw - 32px); }
+      .cover-frame { border-radius: 4px; }
+    }
 
     /* The ranking: number, code, name; classes with notes link down */
     .ranking { list-style: none; margin: 0 0 72px; padding: 0; counter-reset: rank; border-top: 1px solid var(--line); }
@@ -80,6 +97,13 @@
     blockquote { margin: 18px 0; padding-left: 16px; border-left: 2px solid var(--accent); font: italic 17px/1.6 var(--font-prose); }
     blockquote p { margin: 0 0 6px; }
     blockquote cite { display: block; color: var(--muted); font: normal 13px var(--font-body); }
+
+    /* Question-and-answer notes (Alchemy) and the page range under a heading */
+    .docs-note { margin: -4px 0 14px !important; color: var(--muted); font: 12px/1.4 var(--font-body) !important; letter-spacing: 0.04em; }
+    .qa { margin: 0 0 8px; }
+    .qa dt { margin-top: 16px; color: var(--text); font: 600 16px/1.4 var(--font-prose); }
+    .qa dt span { margin-left: 6px; color: var(--faint); font: 400 12px var(--font-body); }
+    .qa dd { margin: 4px 0 0; font: 17px/1.65 var(--font-prose); }
 
     /* Acronym cards (Crucial Conversations) */
     .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 8px 0 18px; }
@@ -132,8 +156,14 @@
   <h1>ranking classes</h1>
   <p class="lede">listing classes based on how interesting they were + notes</p>
   <figure class="cover">
-    <img src="../projects/classes/cover.jpg" alt="Raphael's fresco The School of Athens: Plato, Aristotle and other philosophers gathered under a vaulted hall." width="1600" height="1241">
-    <figcaption>Raphael, <i>The School of Athens</i>, 1509–1511. Public domain, via <a href="https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg">Wikimedia Commons</a>.</figcaption>
+    <div class="cover-frame">
+      <img src="../projects/classes/cover.jpg" alt="Raphael's fresco The School of Athens: philosophers debating under a vaulted hall." width="1600" height="1241">
+      <canvas role="img" tabindex="0"></canvas>
+    </div>
+    <figcaption>
+      <span class="a">Raphael, <i>The School of Athens</i>, 1509–1511. Public domain, via <a href="https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg">Wikimedia Commons</a>.</span>
+      <span class="b">Laurentius de Voltolina, a lecture at Bologna, second half of the 14th century. Public domain, via <a href="https://commons.wikimedia.org/wiki/File:Laurentius_de_Voltolina_001.jpg">Wikimedia Commons</a>.</span>
+    </figcaption>
   </figure>
 
   <!-- THE RANKING: move a line to re-rank. "notes" links to the section below. -->
@@ -323,19 +353,109 @@
     <header class="class-head"><span class="rank">14</span><span class="code">BUAD 307</span><h2>Marketing Fundamentals</h2></header>
     <nav class="docs" aria-label="Notes"><a href="https://docs.google.com/document/d/1I9XRAl2wZg8iV6uqjtQFK0jKUUwyvCN2iNW3ynyEpn0/edit?tab=t.0">Notes on Lars ↗</a></nav>
 
+    <h3>Market research</h3>
+    <p>Even with market research, most food products fail. But research reduces uncertainty and guides product characteristics, promotion and positioning.</p>
+    <p>Market research is a toolbox: for nails, you want a hammer, not a screwdriver. Different methods suit different questions. Focus groups give mostly preliminary information: they help identify the questions to investigate in more detail.</p>
+    <p><span class="term">Data mining</span> uses computers to brute-force relationships between variables: items frequently bought together, seasonal patterns, customer segments.</p>
+    <figure class="sketch" data-diagram="datamining"><svg></svg></figure>
+
     <h3>Problems with market research</h3>
     <ul>
-      <li>People don’t do what they say or believe they will do.</li>
+      <li>People don’t do what they say they will.</li>
       <li>Correlation does not imply causation.</li>
       <li>Accurate conclusions need large samples. Small samples have large standard errors, and so large margins of error. A two-choice presidential poll needs a little over 1,000 people to be accurate to ±3%.</li>
     </ul>
     <figure class="sketch" data-diagram="samples"><svg></svg></figure>
 
-    <h3>Why McDonald’s wins</h3>
-    <p>The author explains McDonald’s dominance through risk minimization and satisficing rather than optimization:</p>
+    <h3>Writing survey questions</h3>
+    <figure class="sketch" data-diagram="openclosed"><svg></svg></figure>
+    <ul>
+      <li><b>Leading:</b> “Do you agree that soft drinks with sugar are bad for you?”</li>
+      <li><b>Difficult to answer:</b> how much you spend a year on a product category.</li>
+      <li><b>Sensitive:</b> how many days a week you floss.</li>
+      <li><b>Two in one:</b> “On a scale of 1 to 10, how fast and reliable are Microsoft programs?”</li>
+      <li><b>Non-exhaustive</b> questions, and answers that aren’t <b>mutually exclusive</b>.</li>
+    </ul>
+    <p><span class="term">Conditional branching:</span> the answer to the first question leads to the relevant path through the survey.</p>
+    <figure class="sketch" data-diagram="branching"><svg></svg></figure>
+
+    <h3>Alchemy, part 3: signaling</h3>
+    <p class="docs-note">Rory Sutherland, pp. 166–210</p>
+    <figure class="sketch" data-diagram="signals"><svg></svg></figure>
+    <ul>
+      <li><b>Black cabs.</b> A London cabbie who passed The Knowledge signals commitment. No reasonable person would risk a license that took four years of study.</li>
+      <li><b>Weddings.</b> By self-consistency theory, spending a fortune on a wedding suggests this is someone you want to spend a lifetime with.</li>
+      <li><b>Politeness</b> takes hundreds of little rituals, so it signals effort.</li>
+      <li><b>Packaging.</b> Spending heavily on packaging letters signals to senior IT professionals that a company cares about the customer experience.</li>
+      <li><b>Invitations.</b> A rational response carries no meaning. A touch of absurdity shows bravery, wit and the cost of effort.</li>
+      <li><b>The couch.</b> When the coffee shop was open, its couch was outside, so customers could tell at a glance.</li>
+      <li><b>Flowers.</b> Scent and large, bright petals attract bees, and also herbivores.</li>
+      <li><b>Jewels</b> signal you’re wealthy enough to buy one and strong enough not to fear theft.</li>
+    </ul>
+
+    <h3>Alchemy, part 5: satisficing</h3>
+    <p class="docs-note">Rory Sutherland, pp. 242–270</p>
+    <dl class="qa">
+      <dt>Opera <span>p. 242</span></dt>
+      <dd>It’s costly signaling: inefficiency that serves a psychological or social function.</dd>
+
+      <dt>“School math” vs. real life <span>pp. 246–249</span></dt>
+      <dd>Narrow-context problems suit computation. Wide-context problems are ones we’re instinctively better at, and computers find hard.</dd>
+    </dl>
+    <figure class="sketch" data-diagram="context"><svg></svg></figure>
+    <dl class="qa">
+      <dt>Cheap computing <span>p. 249</span></dt>
+      <dd>It tempts us to take the simple, mathematically expressible part of a complicated question, solve it precisely, and assume we’ve solved the whole problem.</dd>
+
+      <dt>Score cards for ad agencies <span>p. 250</span></dt>
+      <dd>People back-filled the numbers based on which agency they wanted to win.</dd>
+
+      <dt>Cars judged on acceleration and fuel economy alone <span>p. 254</span></dt>
+      <dd>Manufacturers would make ugly, unsafe, uncomfortable, unreliable cars that score well on those two numbers.</dd>
+
+      <dt>Rogue bees <span>pp. 254–255</span></dt>
+      <dd>Without them, the hive would get stuck in “a local maximum.” Their inefficiency pays off when they find a fresh source of food.</dd>
+    </dl>
+    <figure class="sketch" data-diagram="bees"><svg></svg></figure>
+    <dl class="qa">
+      <dt>Cancer cells <span>p. 255</span></dt>
+      <dd>Hit them with a chemical they develop immunity to, then with a second chemical aimed at the Achilles heel you’ve created.</dd>
+    </dl>
+    <figure class="sketch" data-diagram="cancer"><svg></svg></figure>
+    <dl class="qa">
+      <dt>Why pay more for Brand A <span>pp. 258–259</span></dt>
+      <dd>We’re drawn to reliable signals of honest intent, and we do business where we find them.</dd>
+
+      <dt>eBay ratings <span>p. 260</span></dt>
+      <dd>A rating that dips slightly can massively undermine buyer confidence. Trust has nonlinear effects.</dd>
+    </dl>
+    <figure class="sketch" data-diagram="ebay"><svg></svg></figure>
+    <dl class="qa">
+      <dt>McDonald’s <span>p. 260</span></dt>
+      <dd>Risk minimization and satisficing, not optimization.</dd>
+    </dl>
     <blockquote><p>The average quality might be low, compared to a Michelin-listed restaurant, but so is the level of variance – we know exactly what we’re going to get, and we always get it. No one would say that a meal they had had at McDonald’s was among the most spectacular culinary experiences of their lives, but you’re never disappointed, you’re never overcharged and you never get ill.</p></blockquote>
     <figure class="sketch" data-diagram="variance"><svg></svg></figure>
-    <p>People often prefer predictability over possible excellence, if that excellence comes with a risk of failure.</p>
+    <blockquote><p>In a world of perfect information and infinite calculating power, it might be slightly suboptimal to use these heuristics… but in the real world… the heuristic approach is better than any other alternative.</p></blockquote>
+    <dl class="qa">
+      <dt>Losing at tennis <span>pp. 264–265</span></dt>
+      <dd>Many real-life decisions are more like darts than archery: avoiding the worst matters more than aiming for the best. Habit is perfectly sensible if your purpose is to avoid unpleasant surprises.</dd>
+
+      <dt>Choosing a partner <span>pp. 265–266</span></dt>
+      <dd>You seek a pretty good all-round solution with a low chance of disaster. Minimizing downside often looks nonsensical to people who don’t understand what you’re trying to do.</dd>
+
+      <dt>“What car should I buy?” <span>p. 266</span></dt>
+      <dd>We weren’t trying to buy the best car in the world; we were trying to avoid a terrible one. So ask instead: “Who do I trust to sell me one?”</dd>
+
+      <dt>Cocktails <span>pp. 266–267</span></dt>
+      <dd>Many men wouldn’t order cocktails at a bar partly because they didn’t know what glass the drink would come in. One fix was illustrations; some trendy bars serve every cocktail in a mason jar.</dd>
+
+      <dt>JFK vs. Newark <span>pp. 268–269</span></dt>
+      <dd>Newark is closer to Manhattan with fewer delays, but JFK is more popular.</dd>
+    </dl>
+    <blockquote><p>Because JFK is more popular, it is seen as a less eccentric choice. Flying to JFK is the equivalent of buying an IBM mainframe in 1978: an easy default. The great thing about making the ‘default’ choice is that it feels like not making a decision at all…</p></blockquote>
+    <figure class="sketch" data-diagram="blame"><svg></svg></figure>
+    <blockquote><p>Blame, unlike credit, always finds a home, and no one ever gets fired for booking JFK… this mental process is ‘Defensive Decision-Making’ – making a decision… to minimise the damage to the decision maker in the event of a negative outcome.</p></blockquote>
   </section>
 
   <!-- ================= BUAD 302 ================= -->
@@ -384,6 +504,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
-<script src="diagrams.js"></script>
+<script src="diagrams.js?v=2026-11-29c"></script>
+<script src="percolate.js?v=5"></script>
 </body>
 </html>
