@@ -54,7 +54,10 @@
   <script type="module">
     import { FOURCS, buildSheet } from "../js/fourcs-data.js";
     for (const page of FOURCS) {
-      document.querySelector(`#${page.id} .collapsible__body`).append(buildSheet(document, page));
+      const body = document.querySelector(`#${page.id} .collapsible__body`);
+      // Each section ends with a way back up, like speculative_technology.html
+      const top = Object.assign(document.createElement("a"), { href: "#top", textContent: "Back To Top" });
+      body.append(buildSheet(document, page), top);
     }
     // A link like 4cs.html#cohesion opens that section
     function openFromHash() {
