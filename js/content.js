@@ -22,7 +22,7 @@
 //             diagram: "sap1"  boxes over the video and the clock stepper
 //                              under it (js/sap1.js)
 //           In a note, "\n\n" starts a new paragraph, "## " a subheading,
-//           and "**Label.**" a paragraph that opens with a bold label.
+//           and "**words**" are bold.
 //   columns how many columns the cards stack in (3 on small screens)
 //   tabs    optional filters above the cards; each item picks one with `tab`
 //   layout  optional. "photos" shows items as { image, caption } photos
@@ -73,184 +73,226 @@ export const SECTIONS = [
         image: "projects/computer/cover.jpg",                // card cover
         video: "projects/computer/conditional-jump-4k.mp4", // replaces the poster in the detail view
         poster: "projects/computer/video-poster-4k.jpg", // still frame shown before the video loads
-        subtitle: "There Is No Magic: Building an 8-Bit Computer from TTL Logic",
+        subtitle: "A working 8-bit computer, built on breadboards from TTL logic chips, to learn how a computer works from the ground up.",
         diagram: "sap1",
         // One paragraph per array entry; they're joined with a blank line between them.
-        // "## " starts a subheading, "**Label.**" opens a paragraph with a bold
-        // label, and "\n" inside an entry breaks the line (the bullet lists).
+        // "## " starts a subheading, "**words**" are bold, and "\n" inside an
+        // entry breaks the line (the bullet lists).
         note: [
+          "## Overview",
+
           "In the beginning, all I wanted were results. I wanted to understand how " +
-          "computers work. How do computational primitives come together to form the " +
-          "von Neumann architecture? What does it mean for a machine to be Turing " +
-          "complete? How can one general-purpose computer run vastly different programs? " +
-          "Intro programming classes never answered this. Whenever the discussion turned " +
-          "to how a high-level language becomes binary, the instructor waved it away: " +
-          "treat the compiler as a black box for now. I wanted to open the box.",
+          "computers work. What does it mean for a machine to be Turing complete? How " +
+          "can one general-purpose computer run vastly different programs?",
 
-          "So I built a computer: a fully functional 8-bit machine on breadboards, made " +
-          "from 7400-series TTL chips, hundreds of jumper wires, and EEPROMs that hold the " +
-          "control logic. A 555 timer drives the clock at roughly 0.1–200 Hz, with a " +
-          "button for single-stepping. It has 16 bytes of RAM behind a 4-bit memory " +
-          "address register and 11 instructions: NOP, LDA, ADD, SUB, STA, LDI, JMP, JC, " +
-          "JZ, OUT, HLT. Each instruction is one byte: a 4-bit opcode and a 4-bit operand " +
-          "(an address or an immediate value). I enter programs by hand on DIP switches. " +
-          "The test program counts up until the carry flag sets, then counts back down " +
-          "until the zero flag sets, so it exercises the ALU, both flags and both " +
-          "conditional jumps.",
+          "Intro programming classes never answered this. Whenever the discussion " +
+          "turned to how a high-level language becomes binary, the instructor waved it " +
+          "away: treat the compiler as a black box for now. Books like Charles " +
+          "Petzold's Code explain what's inside the box. I wanted to build it.",
 
-          "## How it executes an instruction",
+          "SAP-1 (\"simple as possible\") is a design by Albert Paul Malvino, built here " +
+          "by following Ben Eater's 8-bit computer series. It has:",
 
-          "Program and data share one memory; that is the von Neumann design. I load a " +
-          "program in program mode, then switch to run mode. A microstep counter steps " +
-          "each instruction through five clock cycles:",
+          "• 16 bytes of memory\n" +
+          "• 11 instructions\n" +
+          "• an 8-bit adder/subtractor with carry and zero flags\n" +
+          "• a clock you can run at about 0.1–200 Hz or step by hand\n" +
+          "• a four-digit display for output",
 
-          "• T1: the program counter puts its address on the bus; the memory address " +
-          "register latches it.\n" +
-          "• T2: RAM puts the instruction on the bus; the instruction register latches " +
-          "it; the program counter increments.\n" +
-          "• T3–T5: execute. Two AT28C16 EEPROMs take the 4-bit opcode, the 3-bit step " +
-          "count, the carry and zero flags, and one bit selecting which half of the " +
-          "control word to read, and output 16 control lines (HLT, MI, RI, RO, IO, II, " +
-          "AI, AO, ΣO, SU, BI, OI, CE, CO, J, FI). Those lines decide which module drives " +
-          "the bus and which one latches on the next clock edge.",
+          "You program it by flipping DIP switches, one byte at a time.",
 
-          "Then the counter resets and the next fetch begins.",
+          "## Architecture",
 
-          "Because the control logic lives in the EEPROMs as a lookup table, I could add " +
-          "or change an instruction by reprogramming two chips instead of rewiring the " +
-          "board.",
+          "Every part of the computer connects to one shared 8-bit **bus**: eight wires " +
+          "that carry one byte at a time. On each clock tick, exactly one part puts a " +
+          "value on the bus, and one or more parts read it. The **control logic** " +
+          "decides which ones.",
 
-          "## Memory is just state",
+          "**Clock.** A 555 timer chip that sends a steady on/off pulse. Every part " +
+          "acts on the clock's rising edge, so the whole machine moves in lockstep. A " +
+          "switch selects between free-running and stepping one pulse per button press.",
+
+          "**Program counter.** A 4-bit counter that holds the address of the next " +
+          "instruction. It counts up by one after each fetch. A jump instruction " +
+          "overwrites it with a new address.",
+
+          "**Memory address register.** Holds the address RAM should read or write. It " +
+          "takes its value from the bus.",
+
+          "**RAM.** 16 bytes. Instructions and data live in the same memory, which is " +
+          "what makes this a von Neumann machine. In program mode, DIP switches set the " +
+          "address and the value. In run mode, RAM is controlled by the computer.",
+
+          "**Instruction register.** Holds the instruction being run. Its top 4 bits " +
+          "(the opcode) go to the control logic. Its bottom 4 bits (the operand, an " +
+          "address or a number) can go onto the bus.",
+
+          "**A and B registers.** Two 8-bit registers, each a row of flip-flops. A is " +
+          "the main working register. B holds the second number for the ALU.",
 
           "The first time I read how a D flip-flop is built, I felt I had unlocked a " +
-          "world that had stood in front of me for years. A flip-flop stores one bit of " +
-          "state and holds it until the clock tells it to change. Memory had always felt " +
+          "world that had stood in front of me for years. A flip-flop stores one bit " +
+          "and holds it until the clock tells it to change. Memory had always felt " +
           "personal: where I left my toothbrush, who I am, the habits I've internalized " +
-          "without thinking. Seeing it reduced to electrical signals moving from A to B " +
-          "was a revelation. Every register in this machine is a row of flip-flops, and " +
-          "everything the computer \"knows\" is state, moved across a bus one clock edge " +
+          "without thinking. Here it is just state, moved across a bus one clock edge " +
           "at a time.",
 
-          "## Why generality matters",
+          "**ALU.** Two 74LS283 4-bit adders chained into an 8-bit adder. It always " +
+          "computes A + B. To subtract, XOR gates flip B's bits and the carry-in adds " +
+          "one, which gives A − B in two's complement.",
+
+          "**Flags register.** Two bits saved from the ALU: carry (the sum went past " +
+          "255) and zero (the result was 0). The conditional jumps read them.",
+
+          "**Output register and display.** OUT copies A into this register. A small " +
+          "EEPROM converts the number into segments for four seven-segment digits. A " +
+          "fast counter lights one digit at a time, quickly enough that all four look " +
+          "lit.",
+
+          "**Control logic.** A microstep counter plus two AT28C16 EEPROMs. The EEPROMs " +
+          "are a lookup table: given the opcode, the current step and the flags, they " +
+          "output 16 control lines that tell every part what to do on the next tick. " +
+          "Changing an instruction means reprogramming the EEPROMs, not rewiring the " +
+          "board.",
+
+          "## ISA",
+
+          "Each instruction is one byte: a 4-bit opcode and a 4-bit operand.",
+
+          "• **NOP** does nothing.\n" +
+          "• **LDA addr** loads A from memory.\n" +
+          "• **ADD addr** loads B from memory, then A = A + B.\n" +
+          "• **SUB addr** loads B from memory, then A = A − B.\n" +
+          "• **STA addr** stores A into memory.\n" +
+          "• **LDI n** loads the number n (0–15) into A.\n" +
+          "• **JMP addr** jumps to an address.\n" +
+          "• **JC addr** jumps if the carry flag is set.\n" +
+          "• **JZ addr** jumps if the zero flag is set.\n" +
+          "• **OUT** shows A on the display.\n" +
+          "• **HLT** stops the clock.",
 
           "A flags register latches the ALU's carry and zero bits, and JC and JZ branch " +
-          "on them. With conditional jumps, the machine is Turing complete apart from its " +
-          "memory limit: given enough RAM, it could compute anything any computer can. " +
-          "The most powerful implication of that is the separation of hardware and " +
-          "software. The same circuit can be a calculator, a cipher machine, a " +
-          "differential-equation solver or a human interface, depending on the program " +
-          "loaded into it.",
+          "on them. With conditional jumps, the machine is Turing complete apart from " +
+          "its memory limit: given enough RAM, it could compute anything any computer " +
+          "can. A general computing machine has serious downstream consequences. One " +
+          "machine can run any program, we can separate hardware from software. A " +
+          "computer stops being only a calculator, a cipher machine or a " +
+          "differential-equation solver, and becomes whatever its software says, " +
+          "including human interfaces its hardware designers never imagined.",
 
-          "## Process: question the requirement, then build modules, then integrate",
+          "## Execution",
 
-          "I built and tested each module on its own before connecting it to the bus: " +
-          "clock, A and B registers, ALU (two 74LS283 4-bit adders, with XOR gates " +
-          "inverting B for two's-complement subtraction), RAM and memory address " +
-          "register, program counter, a four-digit seven-segment display multiplexed " +
-          "through its own EEPROM lookup table, and control logic. Each had a pass " +
-          "condition I could check on its LEDs before it touched anything else.",
+          "Each instruction takes five clock ticks, T1 to T5. The first two are the " +
+          "same for every instruction. This is the **fetch**:",
 
-          "Testing modules one at a time forced me to think about system design early. " +
-          "Before building a feature, I asked whether it needed to exist. I kept the " +
-          "tutorial's 11 instructions instead of adding new ones such as a stack or a " +
-          "register-to-register move. Every program I wanted to run fit inside them, and " +
-          "each added instruction would have meant up to five more microsteps to write " +
-          "and verify for every flag combination.",
+          "• **T1:** the program counter puts its address on the bus; the memory " +
+          "address register reads it.\n" +
+          "• **T2:** RAM puts the instruction on the bus; the instruction register " +
+          "reads it; the program counter counts up.",
 
-          "## Setbacks, debugged as hypotheses",
+          "T3 to T5 **execute** the instruction. For example, ADD 15:",
 
-          "A breadboard has no console. A crash shows up as a jumbled mess of " +
-          "control-signal LEDs, each fault throwing the next into chaos. Because failures " +
-          "cascade, the first visible symptom is rarely the cause. So I listed " +
-          "hypotheses, ranked them by likelihood and cost to test, and eliminated them " +
-          "one at a time.",
+          "• **T3:** the instruction register puts 15 on the bus; the memory address " +
+          "register reads it.\n" +
+          "• **T4:** RAM puts the byte at address 15 on the bus; B reads it.\n" +
+          "• **T5:** the ALU puts A + B on the bus; A reads it, and the flags register " +
+          "saves carry and zero.",
 
-          "**Random flickering and corrupted values.** The instruction register latched " +
-          "wrong values, and LEDs flickered at random.",
+          "Then the step counter resets and the next fetch begins.",
 
-          "• Miswired input? I traced 200+ wires. Rejected.\n" +
-          "• Bad chips? I had already burnt TTL chips by applying power in reverse, and " +
-          "burnt LEDs that the tutorial wires to chip outputs without current-limiting " +
-          "resistors; I replaced those with LEDs that have built-in resistors. Swapping " +
-          "in fresh chips didn't fix it. Rejected.\n" +
-          "• Clock timing? A race condition between the clock edge that latches the " +
-          "instruction register and the signals feeding it. Confirmed. The flickering " +
-          "was a downstream consequence.",
+          "The 16 control lines behind those steps:",
+
+          "• **HLT** halt the clock\n" +
+          "• **MI** memory address register in\n" +
+          "• **RI / RO** RAM in / out\n" +
+          "• **II / IO** instruction register in / out\n" +
+          "• **AI / AO** A in / out\n" +
+          "• **BI** B in\n" +
+          "• **ΣO** ALU out\n" +
+          "• **SU** subtract\n" +
+          "• **OI** output register in\n" +
+          "• **CE / CO** program counter enable / out\n" +
+          "• **J** jump (load the program counter)\n" +
+          "• **FI** flags in",
+
+          "## Program",
+
+          "The test program counts up to 255, then back down to 0, forever:",
+
+          "• **0: OUT** show A\n" +
+          "• **1: ADD 15** A = A + 1\n" +
+          "• **2: JC 4** past 255? start counting down\n" +
+          "• **3: JMP 0**\n" +
+          "• **4: SUB 15** A = A − 1\n" +
+          "• **5: OUT**\n" +
+          "• **6: JZ 0** reached 0? start counting up\n" +
+          "• **7: JMP 4**\n" +
+          "• **15: 1** the constant 1",
+
+          "It uses the ALU, both flags and both conditional jumps, so if it runs, most " +
+          "of the machine works.",
+
+          "## Debugging",
+
+          "A breadboard has no error messages. A crash looks like control-signal LEDs " +
+          "flashing in a jumbled mess. Failures cascade, so the first thing that looks " +
+          "wrong is rarely the cause. I listed possible causes, tested the cheapest " +
+          "likely ones first, and ruled them out one at a time.",
+
+          "**Random flickering.** The instruction register was latching wrong values.",
+
+          "• Miswired input? I traced 200+ wires. No.\n" +
+          "• Bad chips? I had burnt some TTL chips by connecting power backwards, and " +
+          "burnt LEDs that the tutorial wires without resistors (I replaced those with " +
+          "LEDs that have resistors built in). Fresh chips didn't fix it. No.\n" +
+          "• Clock timing? Yes. The clock edge that latches the instruction register " +
+          "raced the signals feeding it.",
 
           "I fixed it by buffering and inverting the clock before it reached the " +
           "instruction register.",
 
-          "**Wrong control signals on LDA and STA.** After I flashed new microcode, the load " +
-          "and store instructions asserted the wrong control lines. I checked the " +
+          "**Wrong control signals on LDA and STA.** After I flashed new microcode, the " +
+          "load and store instructions asserted the wrong control lines. I checked the " +
           "likeliest causes first: control wiring, short circuits, program entry. Only " +
           "after ruling those out did I check the microcode, where I had shifted a bit " +
-          "by one on line 356, so LDA and STA turned on the control line next to the one " +
-          "they needed.",
+          "by one on line 356, so LDA and STA turned on the control line next to the " +
+          "one they needed.",
 
           "Finding it took so long because I re-checked the whole stack every time; I " +
           "had no record of which layers I had already verified. If I had kept one, I " +
           "could have started at the microcode.",
 
-          "## What abstraction is worth",
+          "## The unreasonable effectiveness of abstraction",
 
-          "Abstraction puts things in neat boxes and lets you focus on inputs and " +
-          "outputs. As a software engineer, I never see parasitic capacitance, short " +
-          "circuits, race conditions or uneven power distribution, because chip " +
-          "designers and verification engineers handle them before the chip reaches me. " +
-          "On the breadboard I had to handle them myself, and the boring parts, the ones " +
-          "where I kept thinking \"when can I get this over with?\", were most of the work.",
+          "As a software engineer, I never see parasitic capacitance, short circuits, " +
+          "race conditions or uneven power, because chip designers and verification " +
+          "engineers handle them before the chip reaches me. On the breadboard I had to " +
+          "handle them myself, and the boring parts, the ones where I kept thinking " +
+          "\"when can I get this over with?\", were most of the work. Isolated, verified " +
+          "layers are what keep engineers sane: you build one your future self can " +
+          "trust, or you build on someone else's and stop worrying about what's beneath " +
+          "it.",
 
-          "So the first objective in engineering is to define your constraints before " +
-          "you build infrastructure and patches you don't need. When my program crashes, " +
-          "I don't want to wonder whether I wired an input wrong, whether power is uneven " +
-          "across the board, or whether a chip has burnt out. Either you build a layer " +
-          "of abstraction your future self can trust, or you build on someone else's and " +
-          "stop worrying about what's beneath it. Isolated, verified layers keep " +
-          "engineers sane.",
+          "## Next steps",
 
-          "Perhaps, then, the dream of understanding how a computer works was only a " +
-          "dream. Behind the buzzwords lie lifetimes of pedestrian work, failed " +
-          "experiments, test faults and resourcefulness, and that is the bedrock of " +
-          "innovation. There is no magic, only a chain of hardware and software " +
-          "decisions, each chosen after hundreds, if not thousands, of trials and errors.",
+          "A toy computer leaves out most of what makes real ones hard:",
 
-          "## What a toy model can't teach",
+          "• **Scale.** How does an operating system share a machine between programs? " +
+          "How does a compiler turn C into assembly?\n" +
+          "• **Reliability.** This design assumes every signal arrives. How do real " +
+          "systems detect and fix a flipped bit, for example from radiation in orbit?\n" +
+          "• **Bottlenecks.** Real systems slow down because of the CPU, memory, I/O or " +
+          "heat, often several at once.\n" +
+          "• **Other chips.** FPGAs, ASICs, AI accelerators, GPUs, telecom chips, " +
+          "embedded and automotive controllers.",
 
-          "• Scale. Sixteen bytes and hand-entered programs. How does an operating " +
-          "system allocate resources and virtualize itself? How does a compiler lower a " +
-          "language like C to assembly?\n" +
-          "• Reliability. My design assumes every signal arrives. Real signals fault. " +
-          "How do you detect and correct errors when a signal inevitably doesn't arrive, " +
-          "or when radiation flips a bit in orbit?\n" +
-          "• Bottlenecks. On my board, failures came from timing, power and logic. Real " +
-          "systems add CPU-bound, memory-bound and I/O-bound limits, plus thermal " +
-          "throttling, often several interlinked explanations at once, which means far " +
-          "more hypotheses to rule out.\n" +
-          "• Use cases. FPGAs, ASICs, AI accelerators, GPUs, telecom chips, embedded and " +
-          "automotive control systems.",
+          "## Conclusion",
 
-          "The questions I started with now bore me. I'm less interested in how binary " +
-          "runs on a processor and more interested in the layers above and below it. " +
-          "That is the cost of understanding something: what I care about changes as " +
-          "fast as I learn. Any pursuit, however novel, has diminishing returns once " +
-          "you've internalized it, so I've moved on to the next layer.",
-
-          "## From results to control",
-
-          "In the beginning, all I wanted were results. In the end, all I want is " +
-          "control: the ability to pinpoint each piece of the puzzle precisely enough to " +
-          "work at the frontier of research and to explain ideas that had seemed hazy " +
-          "before I'd read the literature. Building from the primitives made my " +
-          "vocabulary more granular. I can move up and down the ladder of abstraction " +
-          "and see four or five steps further than before, because I tested my ideas " +
-          "against the hardware and threw out the ones that failed. If I had followed a " +
-          "handed-down script, and parroted what a computer does on a low level the way " +
-          "a stochastic parrot mimics human speech, knowledge would have been a lot " +
-          "easier to accept, and perhaps the people who take that path are right. Maybe I’m just a fool who wants " +
-          "to try fixing a broken world, and the realist is right in his nihilistic " +
-          "pessimism. But to me, learning is an exercise in intellectual honesty: " +
-          "rejecting what people assume is obviously true, and pursuing what piques my " +
-          "curiosity.",
+          "There is no magic in a computer, only a chain of hardware and software " +
+          "decisions, each chosen after hundreds of trials and errors. In the " +
+          "beginning, all I wanted were results. In the end, all I want is control: the " +
+          "ability to pinpoint each piece of the puzzle precisely enough to work on " +
+          "infrastructure and to explain ideas that used to seem hazy.",
         ].join("\n\n"),
         facts: [
           ["RAM",       "16 bytes (4-bit address)"],

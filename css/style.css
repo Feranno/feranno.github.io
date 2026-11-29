@@ -1348,8 +1348,8 @@ video.detail-media {
   white-space: pre-line;             /* "\n" in a note paragraph breaks the line */
 }
 
-/* Note paragraphs, subheadings ("## " in content.js) and bold run-in
-   labels ("**Label.**"); built by noteBlocks() in panel.js */
+/* Note paragraphs, subheadings ("## " in content.js) and bold words
+   ("**words**"); built by noteBlocks() in panel.js */
 #popup-note p {
   margin: 0 0 1.6em;
 }

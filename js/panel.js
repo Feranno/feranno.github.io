@@ -633,8 +633,8 @@ let openedFrom = null;           // the card the open poster came from
 let closing = false;
 
 // A note is plain text split into paragraphs by "\n\n" (see content.js).
-// A paragraph starting with "## " is a subheading; one starting with
-// "**Label.**" opens with that label in bold. A single "\n" breaks the line.
+// A paragraph starting with "## " is a subheading, "**words**" anywhere is
+// bold, and a single "\n" breaks the line.
 function noteBlocks(note) {
   if (!note) return [];
   return note.split("\n\n").map((para) => {
@@ -645,14 +645,13 @@ function noteBlocks(note) {
       return h;
     }
     const p = document.createElement("p");
-    const label = para.match(/^\*\*(.+?)\*\*\s*/s);
-    if (label) {
+    // split() with a capture group alternates text, bold, text, bold, ...
+    para.split(/\*\*(.+?)\*\*/s).forEach((part, i) => {
+      if (i % 2 === 0) { p.append(part); return; }
       const b = document.createElement("strong");
-      b.textContent = label[1];
-      p.append(b, " " + para.slice(label[0].length));
-    } else {
-      p.textContent = para;
-    }
+      b.textContent = part;
+      p.append(b);
+    });
     return p;
   });
 }
