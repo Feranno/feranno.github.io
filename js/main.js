@@ -11,7 +11,6 @@ import { placeLists } from "./lists.js";
 placeLists(SECTIONS);
 import { createScene } from "./scene.js";
 import { initInput } from "./input.js";
-import { initAudio } from "./audio.js";
 import { initTheme } from "./theme.js";
 
 // Tell index.html the site started, so it doesn't also load js/bundle.js
@@ -21,9 +20,8 @@ document.documentElement.dataset.started = "true";
 // 1. The menu, panel and popup. Plain HTML, works on every browser.
 initPanel();
 
-// 2. The midnight/light switch, and the music player (bottom-right).
+// 2. The midnight/light switch.
 initTheme();
-initAudio();
 
 // 3. The 3D scene. If the browser can't do WebGL (old device, disabled
 //    graphics), skip it: the menu still opens every section.
