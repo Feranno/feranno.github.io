@@ -49,6 +49,10 @@ export const LINKS = [
     url: "https://www.youtube.com/watch?v=CAYDRIbXFAc", published: "2017-07-26", seconds: 230 },
   { title: "Understanding Disaster, Part 4: Yokohama Kaidashi Kikou and the Harmonious Apocalypse", by: "Pause and Select",
     url: "https://www.youtube.com/watch?v=npLVlJTH_mk", published: "2016-12-18", seconds: 1192 },
+  { title: "Lessons from 2025: Non-Linearity, The Games We Play, Side Questing", by: "Martin Sit",
+    url: "https://martinsit.ca/writing/lessons-from-2025", published: "2025-12-31" },
+  { title: "Gradient Descent as an Approach to Life", by: "Annie Grace Hu",
+    url: "https://anniehu.com/writing/life/gradient-descent-life", published: "2026-07" },
   // From my posts on x.com/feranno_ (Google Docs, removed videos and dead sites left out)
   { title: "Triton Flash Attention Kernel Walkthrough: The Forward Pass", by: "Nathan Chen",
     url: "https://nathanchen.me/public/Triton-Flash-Attention-Kernel-Walkthrough.html", published: "2026-09-25" },
