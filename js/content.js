@@ -335,6 +335,37 @@ export const SECTIONS = [
         ],
       },
       {
+        title: "sphere palettes",
+        tab: "2D",
+        image: "projects/sphere-palettes/cover.jpg",   // the four palettes, 2 x 2
+        subtitle: "Three palettes for the spheres, next to the original.",
+        note: [
+          "Three palettes for the spheres on this site, next to the original. Each uses a different colour " +
+          "structure: neutral metals, related greens, and one blue in steps. Try them from the palette list " +
+          "in the top-right corner.",
+          "**Original · cell biology**\n" +
+          "Bright, saturated stains, one per section, on deep navy, like a fluorescence micrograph.",
+          "**A · Apple · Titanium**\n" +
+          "Almost no hue. The neutral metal finishes of Apple's hardware, Starlight, Silver, Natural Titanium, " +
+          "Space Gray, Blue Titanium and Midnight, on apple.com's near-black. Colour is held back for one " +
+          "place: Apple's link blue when you point at a sphere, so it means \"you can click this\".",
+          "**B · Michiyo Yasuda · Forest**\n" +
+          "After the summer woods of My Neighbor Totoro: neighbouring greens from sunlit leaf to deep camphor " +
+          "shade, and one evening gold at the core, on night-forest green. Yasuda's way of mixing her own " +
+          "in-between shades from what is actually in the scene, with firefly dots for the air.",
+          "**C · both · Sea glass**\n" +
+          "One hue in steps, from pale sea glass outside to deep water at the core. Built on Bondi Blue, the " +
+          "first iMac's colour, which came from a piece of beach glass, and on Yasuda's soft seas and skies. " +
+          "A stronger glow gives the spheres the iMac's translucency.",
+        ].join("\n\n"),
+        gallery: [
+          { src: "projects/sphere-palettes/original.jpg", caption: "Original" },
+          { src: "projects/sphere-palettes/titanium.jpg", caption: "Titanium" },
+          { src: "projects/sphere-palettes/forest.jpg",   caption: "Forest" },
+          { src: "projects/sphere-palettes/seaglass.jpg", caption: "Sea glass" },
+        ],
+      },
+      {
         title: "ranking classes",
         tab: "1D",
         image: "projects/classes/cover.jpg",  // Raphael, The School of Athens (public domain)

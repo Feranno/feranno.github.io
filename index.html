@@ -42,7 +42,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-11-30f">
+  <link rel="stylesheet" href="css/style.css?v=2026-11-30g">
 
   <!-- The site always opens in midnight (dark); the light switch lasts for
        the visit only. js/theme.js. -->
@@ -54,23 +54,23 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-11-30f",
-      "./js/main.js": "./js/main.js?v=2026-11-30f",
-      "./js/panel.js": "./js/panel.js?v=2026-11-30f",
-      "./js/scene.js": "./js/scene.js?v=2026-11-30f",
-      "./js/input.js": "./js/input.js?v=2026-11-30f",
-      "./js/config.js": "./js/config.js?v=2026-11-30f",
-      "./js/content.js": "./js/content.js?v=2026-11-30f",
-      "./js/state.js": "./js/state.js?v=2026-11-30f",
-      "./js/theme.js": "./js/theme.js?v=2026-11-30f",
-      "./js/sap1.js": "./js/sap1.js?v=2026-11-30f",
-      "./js/lists.js": "./js/lists.js?v=2026-11-30f",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-11-30f",
-      "./js/percolate.js": "./js/percolate.js?v=2026-11-30f"
+      "three": "./js/vendor/three.js?v=2026-11-30g",
+      "./js/main.js": "./js/main.js?v=2026-11-30g",
+      "./js/panel.js": "./js/panel.js?v=2026-11-30g",
+      "./js/scene.js": "./js/scene.js?v=2026-11-30g",
+      "./js/input.js": "./js/input.js?v=2026-11-30g",
+      "./js/config.js": "./js/config.js?v=2026-11-30g",
+      "./js/content.js": "./js/content.js?v=2026-11-30g",
+      "./js/state.js": "./js/state.js?v=2026-11-30g",
+      "./js/theme.js": "./js/theme.js?v=2026-11-30g",
+      "./js/sap1.js": "./js/sap1.js?v=2026-11-30g",
+      "./js/lists.js": "./js/lists.js?v=2026-11-30g",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-11-30g",
+      "./js/percolate.js": "./js/percolate.js?v=2026-11-30g"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-11-30f"></script>
+  <script type="module" src="js/main.js?v=2026-11-30g"></script>
 </head>
 
 <body>
@@ -97,7 +97,11 @@
 
   <!-- Switches between midnight (dark) and light, top-right. See js/theme.js.
        Its label names the mode it switches TO. -->
-  <button type="button" id="theme-toggle">☀ light</button>
+  <!-- Palette: point at the name to drop down the list (js/theme.js) -->
+  <div class="palette-menu" id="palette-menu">
+    <button type="button" id="palette-current" aria-haspopup="menu" aria-expanded="false" aria-controls="palette-list" aria-label="Palette">home</button>
+    <ul id="palette-list" role="menu" aria-label="Palettes"></ul>
+  </div>
 
   <!-- Menu, bottom-left. Buttons are generated from js/content.js -->
   <nav aria-label="Sections"></nav>

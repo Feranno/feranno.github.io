@@ -1,8 +1,9 @@
 // ================================================================
-// THEME: midnight (dark, the original) or light (white, like anandmaj's).
-//
-// The site always opens in midnight. The button in the top-right switches
-// to light for the rest of the visit; the choice isn't remembered.
+// THEME: which palette the site wears. Pointing at the name in the top-right
+// drops down the list: home (midnight with each section's own color, the
+// original), light (white, like anandmaj's), and the palette experiments
+// below (titanium, forest, sea glass). The site always opens on home unless
+// the address says ?palette=…; the choice lasts for the visit only.
 //
 //   Page colors   css/style.css (:root for midnight, [data-theme="light"])
 //   3D colors     PALETTES below, read by scene.js
@@ -79,12 +80,21 @@ export const EXPERIMENTS = {
     dots: { color: "#d6efec", halo: 0.16, core: 0.85 },
   },
 };
-const EXPERIMENT = EXPERIMENTS[new URLSearchParams(location.search).get("palette")] ?? null;
-if (EXPERIMENT) {
-  PALETTES.midnight = { ...PALETTES.midnight, ...EXPERIMENT, shades: EXPERIMENT.colors, pageBackground: EXPERIMENT.bg };
-}
+// The choices in the drop-down, in order. `base` is the page look (light or
+// midnight CSS); experiments are midnight with their own colors.
+export const CHOICES = [
+  { id: "home", label: "home", base: "midnight" },
+  { id: "light", label: "light", base: "light" },
+  { id: "titanium", label: "titanium", base: "midnight" },
+  { id: "forest", label: "forest", base: "midnight" },
+  { id: "seaglass", label: "sea glass", base: "midnight" },
+];
+const paletteOf = (id) => EXPERIMENTS[id]
+  ? { ...PALETTES.midnight, ...EXPERIMENTS[id], shades: EXPERIMENTS[id].colors, pageBackground: EXPERIMENTS[id].bg }
+  : PALETTES[id === "light" ? "light" : "midnight"];
 
-let current = "midnight";
+const asked = new URLSearchParams(location.search).get("palette");
+let current = CHOICES.some((c) => c.id === asked) ? asked : "home";
 const listeners = new Set();
 
 export function getTheme() {
@@ -92,7 +102,7 @@ export function getTheme() {
 }
 
 export function palette() {
-  return PALETTES[current];
+  return paletteOf(current);
 }
 
 // Call `fn` whenever the theme changes
@@ -110,32 +120,54 @@ export function sectionColor(section, sections) {
   return shades[Math.min(rank, shades.length - 1)];
 }
 
-function apply(theme) {
-  current = theme;
+function apply(id) {
+  current = id;
+  const choice = CHOICES.find((c) => c.id === id);
   const root = document.documentElement;
-  if (theme === "light") root.dataset.theme = "light";
+  if (choice.base === "light") root.dataset.theme = "light";
   else delete root.dataset.theme;
-  // a palette experiment repaints the midnight page behind the spheres
-  root.style.setProperty("--bg", theme === "midnight" && EXPERIMENT ? EXPERIMENT.bg : "");
-  if (!(theme === "midnight" && EXPERIMENT)) root.style.removeProperty("--bg");
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PALETTES[theme].pageBackground);
+  // an experiment repaints the midnight page behind the spheres
+  if (EXPERIMENTS[id]) root.style.setProperty("--bg", EXPERIMENTS[id].bg);
+  else root.style.removeProperty("--bg");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", paletteOf(id).pageBackground);
 
-  const button = document.querySelector("#theme-toggle");
-  if (button) {
-    // The label names the mode you'd switch TO
-    button.textContent = theme === "light" ? "☾ midnight" : "☀ light";
-    button.setAttribute("aria-label", theme === "light" ? "Switch to midnight mode" : "Switch to light mode");
-  }
-  for (const fn of listeners) fn(theme);
+  const now = document.querySelector("#palette-current");
+  if (now) now.textContent = choice.label;
+  document.querySelectorAll("#palette-list [data-palette]").forEach((b) =>
+    b.setAttribute("aria-checked", String(b.dataset.palette === id)));
+  for (const fn of listeners) fn(id);
 }
 
 
 // ---------- Setup (called once from main.js) ----------
+// The drop-down: pointing at the name opens the list (CSS :hover), and so
+// does focusing it with the keyboard (:focus-within). On touch screens a tap
+// on the name opens and closes it.
 
 export function initTheme() {
-  apply(current);                                  // start in midnight, and sync the button label
-  document.querySelector("#theme-toggle").addEventListener("click", () => {
-    const next = current === "light" ? "midnight" : "light";
-    apply(next);
+  const menu = document.querySelector("#palette-menu");
+  const now = document.querySelector("#palette-current");
+  const list = document.querySelector("#palette-list");
+  list.replaceChildren(...CHOICES.map((c) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.palette = c.id;
+    b.setAttribute("role", "menuitemradio");
+    b.textContent = c.label;
+    b.addEventListener("click", () => { apply(c.id); close(); now.focus(); });
+    li.appendChild(b);
+    return li;
+  }));
+  const close = () => { menu.classList.remove("is-open"); now.setAttribute("aria-expanded", "false"); };
+  now.addEventListener("click", () => {
+    const open = !menu.classList.contains("is-open");
+    menu.classList.toggle("is-open", open);
+    now.setAttribute("aria-expanded", String(open));
   });
+  menu.addEventListener("mouseenter", () => now.setAttribute("aria-expanded", "true"));
+  menu.addEventListener("mouseleave", () => { if (!menu.classList.contains("is-open")) now.setAttribute("aria-expanded", "false"); });
+  document.addEventListener("click", (e) => { if (!menu.contains(e.target)) close(); });
+  menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { close(); now.focus(); } });
+  apply(current);
 }

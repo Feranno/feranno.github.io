@@ -201,11 +201,19 @@ nav button.active::before {         /* colored dot before the open section */
 }
 
 /* Theme switch, top-right */
-#theme-toggle {
+/* Palette drop-down (js/theme.js): the current palette's name; pointing at
+   it, focusing it, or tapping it drops down the others in a plain list */
+.palette-menu {
   position: fixed;
   top: 24px;
   right: 24px;
-  z-index: 1;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+#palette-current {
   background: none;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -216,8 +224,42 @@ nav button.active::before {         /* colored dot before the open section */
   text-shadow: 0 0 8px var(--bg);
 }
 
-#theme-toggle:hover {
-  color: var(--text);
+#palette-current::after { content: " ▾"; font-size: 10px; }
+
+.palette-menu:hover #palette-current,
+#palette-current:focus-visible { color: var(--text); border-color: var(--text); }
+
+#palette-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;                  /* the gap is inside the list, so the pointer can cross it */
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.palette-menu:hover #palette-list,
+.palette-menu:focus-within #palette-list,
+.palette-menu.is-open #palette-list { display: flex; }
+
+#palette-list button {
+  background: none;
+  border: none;
+  padding: 3px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  text-shadow: 0 0 8px var(--bg);
+}
+
+#palette-list button:hover,
+#palette-list button:focus-visible { color: var(--text); }
+#palette-list button[aria-checked="true"] { color: var(--text); }
+#palette-list button[aria-checked="true"]::before { content: "· "; }
+
+@media (max-width: 640px) {
+  .palette-menu { top: 16px; right: 16px; }
 }
 
 
