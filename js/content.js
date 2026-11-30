@@ -416,7 +416,7 @@ export const SECTIONS = [
     blurb: "Shows I love.",
     // Tabs by when I watched it. Move a show by changing its `tab`.
     tabs: ["past", "2026", "2027"],
-    tabStyle: "index",              // "marks" (like projects), "index" or "shelves"; see practice/anime-tabs/
+    tabStyle: "index",              // "marks" (like projects), "index" or "shelves"; see showTabs in js/panel.js
     tabTags: false,                 // don't print "( past )" under every poster
     // Anime, films and TV series share the tabs; anything that isn't anime
     // says its kind: `kind: "film"` or `kind: "series"`

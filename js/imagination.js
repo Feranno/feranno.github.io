@@ -22,8 +22,7 @@
 // A plain script, not a module, so the pages also work opened from disk
 // (file://), where browsers won't run modules. It sets window.Imagination.
 //
-// Pages: imagination/index.html (draft C · Field, live) and the other two
-// drafts in practice/imagination/ (A · Drift, B · Threads). Add ?demo to any of them to fill the wall
+// Page: imagination/index.html (draft C · Field). Add ?demo to fill the wall
 // with stand-in cards and see how it flows with more pictures.
 // ================================================================
 
@@ -964,7 +963,7 @@ function connectionsOf(piece, pieces) {
 // ---------- Drawing ----------
 
 // Image paths in PIECES are from the site root; this finds the root from
-// wherever the page is (imagination/, practice/imagination/, …).
+// wherever the page is (imagination/, …).
 const ROOT = new URL("../", document.currentScript.src);
 const srcOf = (piece) => new URL(piece.image, ROOT).href;
 // Its small copy: images/imagination/x.jpg → images/imagination/thumbs/x.jpg

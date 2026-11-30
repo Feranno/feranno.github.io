@@ -1,4 +1,4 @@
-"""Build practice/hunters/hunters.js from downloaded Hunterpedia pages.
+"""Build thoughts/hunters/hunters.js from downloaded Hunterpedia pages.
 Every sentence is the wiki's own. Long paragraphs are cut at a sentence end
 (…), and Japanese readings in brackets are left out. Nothing is reworded.
 Usage: python3 -I build_hunters.py LEAD_DIR ASSOC_JSON MEMBERS_JSON OUT.js"""

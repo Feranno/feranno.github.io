@@ -15,7 +15,7 @@
 //   margin      true = also show it in the thoughts panel (a few picks only)
 //
 // The full list always has its own page, lists/index.html (Annie's table).
-// Where else it appears is LISTS_DRAFT below (practice/lists/ compares them):
+// Where else it appears is LISTS_DRAFT below (?lists=page|thoughts|sphere previews one):
 //   "page"     only on its own page, linked from thoughts
 //   "thoughts" also in the thoughts panel: just the `margin: true` picks,
 //              under a "Lists" link to the page ("Things I like")

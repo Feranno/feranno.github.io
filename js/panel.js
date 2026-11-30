@@ -161,7 +161,7 @@ narrow.addEventListener("change", () => layColumns());
 // A section with `tabs` gets filters above its cards. Each card names its tab
 // with `tab`, and can name a `kind` (anime: "film"). Three looks, chosen with
 // `tabStyle` in content.js. To preview one without editing, add it to the
-// address: ?tabs=index  (practice/anime-tabs/ compares all three)
+// address: ?tabs=index
 //   "marks"    radio marks in a row, like huang-tiffany.github.io:
 //              ○ ALL ○ 1D ○ 2D ...  (projects)
 //   "index"    large serif tabs with a count, one tab at a time, and a small
@@ -484,6 +484,17 @@ function buildReel() {
 
 // Make one card. `raw` is plain text or a { title, image, note } object.
 // `index` sets the stagger, so the cards cascade in one after another.
+// The small copy of an image for the grids (tools/make-thumbs.py writes
+// thumbs/<path>.webp). If it's missing, the <img> falls back to the original.
+function thumbOf(src) {
+  return /\.(jpe?g|png|webp)$/i.test(src) ? "thumbs/" + src.replace(/\.[^.]+$/, ".webp") : src;
+}
+function setThumb(img, src) {
+  const small = thumbOf(src);
+  img.src = small;
+  if (small !== src) img.addEventListener("error", () => { img.src = src; }, { once: true });
+}
+
 function buildCard(raw, index) {
   const item = typeof raw === "string" ? { title: raw } : raw;   // treat both shapes the same
 
@@ -496,7 +507,7 @@ function buildCard(raw, index) {
   frame.className = item.image ? "card-frame" : "card-frame blank";
   if (item.image) {
     const img = document.createElement("img");
-    img.src = item.image;
+    setThumb(img, item.image);
     img.alt = "";                                  // decorative: the title text right below names it
     img.loading = "lazy";                          // download only when it's about to be visible
     frame.appendChild(img);
@@ -548,11 +559,11 @@ function buildPhoto(item, index) {
 }
 
 // The picture in its rounded frame, and the caption under it
-function photoParts(item) {
+function photoParts(item, large = false) {
   const frame = document.createElement("div");
   frame.className = "photo-frame";
   const img = document.createElement("img");
-  img.src = item.image;
+  if (large) img.src = item.image; else setThumb(img, item.image);
   img.alt = "";                                    // the caption names it
   frame.appendChild(img);
   const caption = document.createElement("span");
@@ -579,7 +590,7 @@ function expandPhoto(photo, item) {
   block.type = "button";
   block.className = "photo-expanded";
   block.setAttribute("aria-label", `Close: ${item.caption ?? "photo"}`);
-  block.append(...photoParts(item));
+  block.append(...photoParts(item, true));
   if (item.percolate) {
     // Clicks on the large copy percolate the next picture through it
     // (js/percolate.js); once it is back to the photo, the next click closes it

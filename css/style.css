@@ -468,7 +468,7 @@ main h2 {
 
 /* ---------- Tabs: filters above the cards ----------
    Three looks, set per section with tabStyle in content.js (panel.js builds
-   them; practice/anime-tabs/ compares them):
+   them; ?tabs=marks|index|shelves previews one):
      .tabs-marks    radio marks in a row, like huang-tiffany.github.io (projects)
      .tabs-index    large serif tabs with counts, plus an all · anime · films row
      .tabs-shelves  jump links; the cards below are grouped under headings */
