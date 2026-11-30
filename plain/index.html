@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!--
+  Plain: the whole site as one page of text, in order of importance.
+  No canvas, no animation, no tabs, no images until you follow a link.
+  It reads the same js/content.js the spheres are built from, so it never
+  falls out of date. A preview: nothing links here yet.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>feranno liu</title>
+  <script src="../js/page-theme.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&family=Spectral:ital@0;1&display=swap">
+  <style>
+    :root {
+      --bg: #0b0d17; --text: #e8e8ef; --muted: #8a8fa3; --faint: #5d6177; --line: rgba(255, 255, 255, 0.09);
+      --underline: rgba(255, 255, 255, 0.28);
+      --font-body: "Inter", sans-serif; --font-display: "Instrument Serif", serif; --font-prose: "Spectral", Times, serif;
+      color-scheme: dark;
+    }
+    :root[data-theme="light"] {
+      --bg: #ffffff; --text: #171717; --muted: #6b6b6b; --faint: #a3a3a3; --line: rgba(0, 0, 0, 0.1);
+      --underline: rgba(0, 0, 0, 0.3);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 var(--font-prose); }
+    main { max-width: 640px; margin: 0 auto; padding: 80px 24px 120px; }
+    a { color: var(--text); text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 3px; }
+    h1 { margin: 0; font: 400 52px/1.05 var(--font-display); }
+    .motto { margin: 6px 0 40px; color: var(--muted); }
+    .motto i { color: var(--faint); }
+    h2 { margin: 64px 0 4px; font: 400 32px/1.15 var(--font-display); }
+    h2 small { margin-left: 8px; color: var(--faint); font: 13px var(--font-body); }
+    h3 { margin: 28px 0 6px; font: 500 12px/1.4 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    h4 { margin: 24px 0 4px; font: 400 21px/1.3 var(--font-display); }
+    p { margin: 0 0 12px; }
+    .blurb { color: var(--muted); font-style: italic; }
+    ul, ol { margin: 0 0 12px; padding-left: 1.2em; }
+    li { margin-bottom: 2px; }
+    li::marker { color: var(--faint); }
+    .sub { color: var(--muted); }
+    .contents { padding-left: 1.4em; }
+    .note p { color: var(--text); }
+    .inline { padding: 0; list-style: none; }
+    .inline li { display: inline; }
+    .inline li + li::before { content: ", "; color: var(--faint); }
+    .back { display: inline-block; margin-bottom: 28px; color: var(--muted); font: 13px var(--font-body); }
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">the spheres →</a>
+  <h1>Feranno Liu</h1>
+  <p class="motto"><i>Thauma</i> (θαῦμα) <i>n.</i> wonder</p>
+  <ol class="contents" id="contents"></ol>
+  <div id="sections"></div>
+</main>
+
+<script type="module">
+  import { SECTIONS } from "../js/content.js";
+
+  const el = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
+    e.append(...kids.filter((k) => k != null));
+    return e;
+  };
+  // content.js text: a string, or a list of strings, { text, href } links,
+  // { mark } words and "\n" breaks
+  const rich = (t) => {
+    if (t == null) return [];
+    if (!Array.isArray(t)) return [String(t)];
+    return t.map((part) => typeof part === "string"
+      ? (part === "\n" ? el("br") : part)
+      : part.href ? el("a", { href: fix(part.href) }, part.text) : (part.mark ?? part.text));
+  };
+  const fix = (href) => /^(https?:|mailto:|#|\/)/.test(href) ? href : "../" + href;   // paths in content.js are from the home page
+  const slug = (s) => s.name;
+
+  // A section's written blocks (About, Thoughts)
+  function body(blocks) {
+    const out = [];
+    for (const b of blocks) {
+      if (b.heading) out.push(el("h3", {}, b.heading));
+      if (b.lead || b.text) {
+        const p = el("p");
+        if (b.lead) p.append(el("b", {}, b.lead), b.text ? el("br") : "");
+        p.append(...rich(b.text));
+        out.push(p);
+      }
+      if (b.label) out.push(el("p", { class: "sub" }, b.label));
+      const list = b.list ?? b.numbered ?? b.inline;
+      if (list) {
+        const ul = el(b.numbered ? "ol" : "ul", { class: b.inline ? "inline" : null });
+        for (const item of list) ul.append(el("li", {}, ...rich(typeof item === "string" ? item : [item])));
+        out.push(ul);
+      }
+      if (b.collections) {
+        const ul = el("ul");
+        for (const c of b.collections) ul.append(el("li", {}, el("a", { href: fix(c.href) }, c.text), c.sub ? el("span", { class: "sub" }, ", " + c.sub) : null));
+        out.push(ul);
+      }
+    }
+    return out;
+  }
+
+  // A long note (the SAP-1 essay): "## " headings, paragraphs, "**bold**"
+  function note(text) {
+    const box = el("div", { class: "note" });
+    for (const para of text.split("\n\n")) {
+      if (para.startsWith("## ")) { box.append(el("h4", {}, para.slice(3))); continue; }
+      const p = el("p");
+      para.split(/\*\*(.+?)\*\*/s).forEach((part, i) => p.append(i % 2 ? el("b", {}, part) : part));
+      box.append(p);
+    }
+    return box;
+  }
+
+  function title(item) {
+    if (item.noteHref) return el("a", { href: fix(item.noteHref) }, item.title);
+    if (item.image && !item.note) return el("a", { href: fix(item.image) }, item.title ?? item.caption);
+    return item.title ?? item.caption ?? "";
+  }
+
+  // Items, grouped by their tab (year) and kind (anime, films, series)
+  function items(section) {
+    const out = [];
+    const list = section.items ?? [];
+    if (!list.length) return out;
+    const groups = new Map();
+    for (const it of list) {
+      const key = section.tabs ? it.tab : "";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(it);
+    }
+    const order = section.tabs ? section.tabs.filter((t) => groups.has(t)) : [""];
+    for (const key of order) {
+      if (key) out.push(el("h3", {}, key));
+      const kinds = section.kinds ? section.kinds.map((k) => [k.label, groups.get(key).filter((it) => (it.kind ?? "anime") === k.name)]) : [[null, groups.get(key)]];
+      for (const [label, its] of kinds) {
+        if (!its.length) continue;
+        if (label) out.push(el("p", { class: "sub" }, label));
+        const ul = el("ul");
+        for (const it of its) {
+          const li = el("li", {}, title(it));
+          if (it.subtitle) li.append(el("span", { class: "sub" }, ", " + it.subtitle));
+          if (it.note && !it.noteHref && it.note.length < 140) li.append(el("span", { class: "sub" }, ", " + it.note));
+          ul.append(li);
+          if (it.note && it.note.length >= 140) out.push(ul.cloneNode(true)), ul.replaceChildren(), out.push(note(it.note));
+        }
+        if (ul.children.length) out.push(ul);
+      }
+    }
+    return out;
+  }
+
+  const contents = document.getElementById("contents");
+  const host = document.getElementById("sections");
+  for (const s of SECTIONS) {
+    contents.append(el("li", {}, el("a", { href: "#" + slug(s) }, s.label ?? s.name)));
+    const sec = el("section", { id: slug(s) });
+    const count = (s.items ?? []).length;
+    sec.append(el("h2", {}, s.label ?? s.name, count ? el("small", {}, String(count)) : null));
+    if (typeof s.blurb === "string") sec.append(el("p", { class: "blurb" }, s.blurb));
+    else if (s.blurb?.lines) sec.append(el("p", { class: "blurb" }, ...s.blurb.lines.flatMap((l, i) => i ? [el("br"), ...rich(l)] : rich(l))));
+    sec.append(...body(s.body ?? []), ...items(s));
+    host.append(sec);
+  }
+</script>
+</body>
+</html>

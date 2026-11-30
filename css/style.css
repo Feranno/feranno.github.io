@@ -170,6 +170,25 @@ header {
   color: var(--muted);
   transition: color 0.4s;
 }
+/* "wonder" (js/wonder.js): looks like plain text. Point at it and it
+   churns into "press h". H peels the spheres (js/layers.js). */
+.motto-hint {
+  display: inline-block;
+  min-width: 4.2em;                  /* "wonder" and "press h" swap without the line jumping */
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+.motto-hint:focus-visible {
+  outline: 1px dotted var(--muted);
+  outline-offset: 3px;
+}
 
 nav {
   position: fixed;
@@ -259,6 +278,52 @@ nav button.active::before {         /* colored dot before the open section */
   .palette-menu { top: 16px; right: 16px; }
 }
 
+
+/* Layers (js/layers.js): what each peeled shell is, bottom-center */
+.layer-note {
+  position: fixed;
+  left: 50%;
+  bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  width: min(520px, calc(100vw - 48px));
+  transform: translateX(-50%);
+  text-align: center;
+  text-shadow: 0 0 10px var(--bg);
+  pointer-events: none;
+}
+.layer-note[hidden] { display: none; }
+.layer-note.in { animation: layer-in 0.9s ease-out; }
+@keyframes layer-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+.layer-words {
+  margin: 0;
+  color: var(--text);
+  font: italic 20px/1.4 var(--font-prose);
+}
+
+/* Stillness (js/stillness.js): a line that appears only when nothing moves */
+.still-line {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: min(560px, calc(100vw - 48px));
+  margin: 0;
+  transform: translate(-50%, -50%);
+  color: var(--text);
+  font: 400 30px/1.3 var(--font-display);
+  text-align: center;
+  text-shadow: 0 0 18px var(--bg), 0 0 6px var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.still-line.shown {
+  opacity: 1;
+  transition: opacity 3s 1s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .layer-note.in { animation: none; }
+}
 
 /* ---------- 5. Content panel: the right side of the screen ---------- */
 main {
@@ -850,10 +915,37 @@ main h2 {
 }
 
 .detail-poster {
+  position: relative;                /* holds the hover layer (.poster-hover) */
   min-width: 0;                      /* let the column shrink below the image's own width */
   display: flex;
   justify-content: center;
 }
+
+/* A poster with `hover` in content.js: this layer sits exactly over it and
+   holds the percolating canvas (js/panel.js, js/percolate.js) */
+.poster-hover {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 18px;
+  cursor: crosshair;
+}
+.poster-hover canvas.percolate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.poster-credit {
+  position: absolute;
+  text-align: center;
+  font-family: var(--font-prose);
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  padding-top: 10px;                 /* touches the poster, so the pointer can cross onto it */
+}
+.poster-credit:hover { color: var(--text); text-decoration: underline; }
+.poster-credit[hidden] { display: none; }
 
 /* panel.js sets each poster's exact width and height (same height for every
    poster, whatever its file size); these are fallbacks and the frame */

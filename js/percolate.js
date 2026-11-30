@@ -64,12 +64,13 @@ function dither(src, W, H, dpr) {
 
 // frame: the element holding the <img>. caption: the element naming it.
 // stages: [{ image, caption }, ...], the first being the photo itself.
-// Returns next(event): turn to the following picture, from the click point.
+// Returns next(event, to): turn to the following picture (or to stage `to`),
+// spreading from the click point. Its promise settles once the picture is whole.
 export function percolate(frame, caption, stages) {
   let canvas, ctx, imgs, layers, dithers;
   let W, H, dpr, cols, rows, cellPx;
   let state, phase, queued, front = [], epoch = 0, running = false, last = 0;
-  let target = 0, ready = null;
+  let target = 0, ready = null, settled = [];   // settled: resolvers waiting for the spread to finish
 
   function build() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -146,16 +147,16 @@ export function percolate(frame, caption, stages) {
     last = now;
     for (let k = 0; k < n; k++) tick();
     if (front.length || phase.some((p) => p)) requestAnimationFrame(frameTick);
-    else running = false;
+    else { running = false; settled.splice(0).forEach((ok) => ok()); }
   }
 
-  return async function next(e) {
+  return async function next(e, to) {
     if (!(await setup())) return;
-    target = (target + 1) % stages.length;
+    target = Number.isInteger(to) ? to : (target + 1) % stages.length;
     caption.textContent = stages[target].caption ?? "";
     frame.closest("button")?.setAttribute("aria-label", target === 0
       ? `${stages[0].caption}: click to close` : `${stages[target].caption}: click for the next picture`);
-    if (REDUCED) { state.fill(target); ctx.drawImage(layers[target], 0, 0); return; }
+    if (REDUCED) { state.fill(target); ctx.drawImage(layers[target], 0, 0); return; }   // async: settles at once
     // start from the click; a keyboard press has no position, so start from the middle
     const r = canvas.getBoundingClientRect();
     const fx = e && e.detail ? (e.clientX - r.left) / r.width : 0.5;
@@ -164,6 +165,8 @@ export function percolate(frame, caption, stages) {
     epoch++;
     front = [cy * cols + cx];
     queued[front[0]] = epoch;
+    const whole = new Promise((ok) => settled.push(ok));
     if (!running) { running = true; last = performance.now() - TICK; requestAnimationFrame(frameTick); }
+    return whole;
   };
 }

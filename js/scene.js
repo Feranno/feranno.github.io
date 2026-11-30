@@ -66,7 +66,11 @@ export function createScene() {
     glow.renderOrder = wire.renderOrder = -section.radius;   // draw big spheres first
 
     world.add(glow, wire);
-    return { section, glow, wire, offset: Math.random() * 10 };  // offset: don't all breathe in sync
+    // pos: the sphere's center (inside `world`); peel: see "Layers"
+    return {
+      section, glow, wire, pos: new THREE.Vector3(), offset: Math.random() * 10,   // offset: don't all breathe in sync
+      peel: 0, peelGoal: 0,                        // 0 there … 1 peeled away
+    };
   });
 
 
@@ -126,16 +130,22 @@ export function createScene() {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const center = new THREE.Vector3(0, 0, 0);
-  const smallestFirst = [...SECTIONS].sort((a, b) => a.radius - b.radius);
 
-  // Measure how close the mouse ray passes to the center, then pick the
-  // smallest sphere that's at least that big. One number instead of six hit tests.
+  // For each sphere, measure how close the mouse ray passes to its center;
+  // of the spheres the ray goes through, pick the smallest. Peeled shells
+  // (see "Layers") don't count.
   function sectionAt(clientX, clientY) {
     pointer.x = (clientX / innerWidth) * 2 - 1;      // pixels → -1..1
     pointer.y = -(clientY / innerHeight) * 2 + 1;    // screen y points down, 3D y points up
     raycaster.setFromCamera(pointer, camera);
-    const distance = raycaster.ray.distanceToPoint(center);
-    return smallestFirst.find((s) => s.radius >= distance) ?? null;
+    world.updateMatrixWorld();
+    let best = null;
+    for (const { section, pos, peelGoal } of spheres) {
+      if (peelGoal > 0) continue;                  // peeled away: not there to click
+      center.copy(pos).applyMatrix4(world.matrixWorld);
+      if (raycaster.ray.distanceToPoint(center) <= section.radius && (!best || section.radius < best.radius)) best = section;
+    }
+    return best;
   }
 
 
@@ -163,23 +173,50 @@ export function createScene() {
   onThemeChange(applyTheme);
 
   // Slow breathing, plus a pulse on the hovered sphere (white at midnight, black in light mode)
-  function animateSpheres(t) {
-    for (const { section, glow, wire, offset, color } of spheres) {
-      const breathe = REDUCED_MOTION ? 1 : 1 + 0.008 * Math.sin(2 * t + offset);
+  function animateSpheres(t, dt) {
+    if (state.current) restore();                  // opening a section brings every shell back
+    const k = REDUCED_MOTION ? 1 : 1 - Math.exp(-3 * dt);
+    for (const sphere of spheres) {
+      const { section, glow, wire, offset, color } = sphere;
+      // a peeled shell swells a little and fades out (see "Layers")
+      sphere.peel += (sphere.peelGoal - sphere.peel) * k;
+      const gone = sphere.peel;
+      const breathe = (REDUCED_MOTION ? 1 : 1 + 0.008 * Math.sin(2 * t + offset)) * (1 + 0.35 * gone);
       glow.scale.setScalar(breathe);
       wire.scale.setScalar(breathe);
+      glow.visible = wire.visible = gone < 0.98;
 
       const hot = section === state.hovered;
       wire.material.color.set(hot ? colors.hot : color);
-      wire.material.opacity = colors.wire[hot ? 1 : 0];
-      glow.material.opacity = colors.glow[hot ? 1 : 0];
+      wire.material.opacity = colors.wire[hot ? 1 : 0] * (1 - gone);
+      glow.material.opacity = colors.glow[hot ? 1 : 0] * (1 - gone);
       glow.material.emissiveIntensity = hot ? 1.5 + 0.3 * Math.sin(10 * t) : 0.4;
     }
   }
 
-  // Spin each ring in its own tilted plane
-  function animateRings(t) {
-    for (const ring of rings) ring.rotation.z = t * ring.userData.speed;
+  // ---------- Layers: H peels the shells one at a time (js/layers.js) ----------
+  // peel(i): shell i swells and fades away; restore(): every shell returns.
+  // Opening a section restores them.
+  function peel(i) { if (spheres[i]) spheres[i].peelGoal = 1; }
+  function restore() { for (const s of spheres) s.peelGoal = 0; }
+
+  // ---------- Calm: when the visitor holds still (js/stillness.js) ----------
+  // The spin and the rings slow to a stop; any movement starts them again.
+  let calm = 0, calmGoal = 0, spinTime = 0;
+  function setCalm(on) { calmGoal = on ? 1 : 0; }
+
+  // Spin each ring in its own tilted plane. setRings(false) (the first H,
+  // js/layers.js) draws them in to nothing; setRings(true) spreads them back.
+  let ringScale = 1, ringsOn = true;
+  function setRings(on) { ringsOn = on; }
+  function animateRings(dt) {
+    const target = ringsOn ? 1 : 0;
+    ringScale += (target - ringScale) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-3 * dt));
+    for (const ring of rings) {
+      ring.rotation.z = spinTime * ring.userData.speed;
+      ring.scale.setScalar(Math.max(ringScale, 0.001));
+      ring.visible = ringScale > 0.01;
+    }
   }
 
   // Sparks fly out SPARK_TRAVEL units, then restart at the surface (the % trick)
@@ -187,14 +224,15 @@ export function createScene() {
     const hovered = state.hovered;
     sparks.visible = hovered !== null;
     if (!hovered) return;
+    const from = spheres.find((s) => s.section === hovered).pos;
 
     sparks.material.color.set(sectionColor(hovered, SECTIONS));
     for (let i = 0; i < SPARK_COUNT; i++) {
       const p = sparkData[i];
       const distance = hovered.radius + ((t * p.speed + p.offset) % SPARK_TRAVEL);
-      sparkPositions[i * 3]     = p.dir.x * distance;
-      sparkPositions[i * 3 + 1] = p.dir.y * distance;
-      sparkPositions[i * 3 + 2] = p.dir.z * distance;
+      sparkPositions[i * 3]     = from.x + p.dir.x * distance;
+      sparkPositions[i * 3 + 1] = from.y + p.dir.y * distance;
+      sparkPositions[i * 3 + 2] = from.z + p.dir.z * distance;
     }
     sparkGeometry.attributes.position.needsUpdate = true;   // send the new positions to the GPU
   }
@@ -237,10 +275,13 @@ export function createScene() {
     const dt = clock.getDelta();         // seconds since the last frame
     const t = clock.elapsedTime;         // seconds since the start
 
-    world.rotation.y = autoSpin * 0.1 * t + state.spin.y;
-    world.rotation.x = autoSpin * 0.05 * t + state.spin.x;
-    animateSpheres(t);
-    animateRings(t);
+    // spin time runs slower as things calm, and stops when they're still
+    calm += (calmGoal - calm) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-0.8 * dt));
+    spinTime += dt * (1 - calm);
+    world.rotation.y = autoSpin * 0.1 * spinTime + state.spin.y;
+    world.rotation.x = autoSpin * 0.05 * spinTime + state.spin.x;
+    animateSpheres(t, dt);
+    animateRings(dt);
     animateSparks(t);
     animateCamera(dt);
 
@@ -258,6 +299,11 @@ export function createScene() {
   return {
     canvas: renderer.domElement,
     sectionAt,
+    peel,
+    setRings,
+    restore,
+    setCalm,
+    layers: () => spheres.map((s) => s.section),
     resize,
     start: loop,
   };

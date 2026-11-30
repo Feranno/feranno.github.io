@@ -10,6 +10,9 @@ import { placeLists } from "./lists.js";
 //    its own sphere), before the menu and spheres are built from SECTIONS.
 placeLists(SECTIONS);
 import { createScene } from "./scene.js";
+import { initWonder } from "./wonder.js";
+import { initLayers } from "./layers.js";
+import { initStillness } from "./stillness.js";
 import { initInput } from "./input.js";
 import { initTheme } from "./theme.js";
 
@@ -31,12 +34,20 @@ try {
 }
 
 // 4. Put the canvas behind the page, connect the mouse, start animating.
+// "wonder" in the motto churns into "press h"
+initWonder();
+
 if (scene) {
   document.body.prepend(scene.canvas);
   initInput(scene);
   addEventListener("resize", scene.resize);
   scene.start();
 }
+
+// 4b. H peels the spheres a layer at a time (js/layers.js); holding still
+//     quiets everything and shows a line of writing (js/stillness.js)
+initLayers(scene);
+initStillness(scene);
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime
 const asked = new URLSearchParams(location.search).get("open");

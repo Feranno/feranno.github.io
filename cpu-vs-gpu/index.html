@@ -3,7 +3,7 @@
   CPU vs GPU: what happens when you run a program. The same three programs
   (render a frame, train a neural net, Fibonacci) stepped through on a CPU
   core and an NVIDIA H100, side by side. Opened from the "CPU vs GPU" card
-  in Virtual-builds (js/content.js), 2D tab.
+  in Projects (js/content.js), 2D tab.
   The diagram is drawn with rough.js (Excalidraw's hand-drawn renderer) in
   tinytpu.com's palette. part1-3.svg are the three architecture figures,
   exported from cpu-vs-gpu.excalidraw. Each program's steps are built by buildRender(),
@@ -74,6 +74,21 @@ dialog.zoom::backdrop { background: rgba(57,57,57,.4); }
 .zbar button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .zbody { overflow: auto; height: calc(100% - 58px); padding: 16px; }
 .zbody img { display: block; max-width: none; height: auto; margin: 0 auto; }
+/* figure slides: each architecture figure cut into its CPU and GPU halves
+   (figure 3 into quarters), one at a time, switched instantly; a square lens
+   magnifies whatever the pointer is over. Built by the "figure slides" script. */
+.sl-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 auto 10px; }
+.sl-tabs button { font: 15px var(--serif); background: #fff; border: 1px solid #e3dcd8; border-radius: 8px; padding: 6px 14px; cursor: pointer; color: var(--ink); }
+.sl-tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.sl-tabs button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.sl-frame { position: relative; max-width: 1160px; margin: 0 auto; border: 1px dashed #b9aea8; border-radius: 12px; background: var(--paper); overflow: hidden; cursor: crosshair; }
+.sl-frame > svg { display: block; width: 100%; height: auto; }
+.sl-lens { position: absolute; width: 300px; height: 210px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); box-shadow: 0 12px 30px rgba(0,0,0,.22); overflow: hidden; pointer-events: none; }
+.sl-lens[hidden] { display: none !important; }
+.sl-lens svg { display: block; width: 100%; height: 100%; }
+.sl-hint { text-align: center; color: var(--muted); font-size: 13px; font-style: italic; margin: 6px 0 0; }
+.nums.one { grid-template-columns: 1fr; max-width: 760px; margin-left: auto; margin-right: auto; }
+@media (hover: none) { .sl-lens { display: none !important; } .sl-frame { cursor: default; } }
 @media (max-width: 760px) { .nums { grid-template-columns: 1fr; } }
 .see { max-width: 860px; margin: 0 auto 24px; display: grid; grid-template-columns: 170px 1fr; gap: 6px 20px; font-size: 15.5px; }
 .see dt { color: var(--muted); font-style: italic; }
@@ -119,7 +134,7 @@ svg#dia { display: block; width: 100%; min-width: 860px; height: auto; }
 
 <section class="arch" aria-labelledby="arch-h">
 <div class="prose"><h2 id="arch-h">The two chips</h2>
-<p>Before running anything, here is what each chip is made of. The three figures zoom in step by step: the whole chip, one core, then how a program runs on it. The CPU is on the left and an NVIDIA H100 GPU is on the right. Click a figure to zoom in; the numbers on it are explained under it.</p>
+<p>Before running anything, here is what each chip is made of. The three figures zoom in step by step: the whole chip, one core, then how a program runs on it. The CPU is on the left and an NVIDIA H100 GPU is on the right. Each figure shows one side at a time: switch between them with the buttons above it or the arrow keys, and point at any part to magnify it. The numbers on it are explained under it.</p>
 <p class="key"><span><i style="background:#ece2f2;border-color:#8a63a8"></i>control: decides what runs next</span><span><i style="background:#f8ecd2;border-color:#d3873a"></i>arithmetic</span><span><i style="background:#f3c98f;border-color:#b86b1f"></i>matrix arithmetic (Tensor Core)</span><span><i style="background:#c6e4d9;border-color:#66a995"></i>on-chip memory (SRAM)</span><span><i style="background:#dfe8f4;border-color:#4f6693"></i>data movement and I/O</span><span><i style="background:#fcd3cf;border-color:#d0475e"></i>off-chip memory (DRAM)</span></p></div>
 <figure class="part">
 <h3>1. The chip</h3><p class="point">A CPU spends its chip on a few large cores and a large shared cache, and reaches main memory through a narrow connection. The H100 spends its chip on 132 small cores, called streaming multiprocessors (SMs), and reaches its own memory (HBM) through a connection about seven times wider.</p>
@@ -262,6 +277,115 @@ svg#dia { display: block; width: 100%; min-width: 860px; height: auto; }
   document.querySelectorAll(".zbar [data-z]").forEach((b) => b.addEventListener("click", () => { level = b.dataset.z; apply(); }));
   document.getElementById("zoom-close").addEventListener("click", () => dlg.close ? dlg.close() : dlg.removeAttribute("open"));
   body.addEventListener("click", (e) => { if (e.target === body) dlg.close(); });
+})();
+</script>
+<script>
+(function () {  // figure slides: split each architecture figure into slides (see the .sl-* styles)
+  // Each figure's slides: a label, the crop [x, y, width, height] of the SVG,
+  // and which side's numbered list ("c" CPU or "g" GPU) goes with it.
+  const FIGS = {
+    "part1.svg": { size: [2690, 688.75], slides: [
+      ["CPU", [0, 0, 1395, 688.75], "c"], ["GPU", [1395, 0, 1295, 688.75], "g"]] },
+    "part2.svg": { size: [2660, 780], slides: [
+      ["CPU", [0, 0, 1395, 780], "c"], ["GPU", [1395, 0, 1265, 780], "g"]] },
+    "part3.svg": { size: [2642.99, 1354.5], slides: [
+      ["CPU: running a thread", [0, 0, 1395, 350], "c"], ["GPU: running warps", [1395, 0, 1248, 785], "g"],
+      ["CPU: memory ladder", [0, 785, 1395, 569.5], "c"], ["GPU: memory ladder", [1395, 785, 1248, 569.5], "g"]] },
+  };
+  const ZOOM = 2.6;                       // the lens shows its square at this magnification
+  const NS = "http://www.w3.org/2000/svg";
+  const view = (src, size, box) => {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", box.join(" "));
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    const im = document.createElementNS(NS, "image");
+    im.setAttribute("href", src);
+    im.setAttribute("width", size[0]);
+    im.setAttribute("height", size[1]);
+    svg.append(im);
+    return svg;
+  };
+
+  document.querySelectorAll("figure.part").forEach((fig) => {
+    const btn = fig.querySelector(".zoomable");
+    const conf = btn && FIGS[btn.dataset.src];
+    if (!conf) return;
+    const src = btn.dataset.src, alt = btn.querySelector("img").alt;
+
+    const tabs = document.createElement("div");
+    tabs.className = "sl-tabs";
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", btn.dataset.title);
+    const frame = document.createElement("div");
+    frame.className = "sl-frame";
+    frame.setAttribute("role", "img");
+    const main = view(src, conf.size, conf.slides[0][1]);
+    const lens = document.createElement("div");
+    lens.className = "sl-lens";
+    lens.hidden = true;
+    const lensView = view(src, conf.size, [0, 0, 1, 1]);
+    lens.append(lensView);
+    frame.append(main, lens);
+    btn.replaceWith(tabs, frame);
+
+    const nums = fig.querySelector(".nums");
+    if (nums) nums.classList.add("one");
+    const lists = { c: nums?.querySelector(".c")?.parentElement, g: nums?.querySelector(".g")?.parentElement };
+
+    let at = 0;
+    const buttons = conf.slides.map(([label], i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.textContent = label;
+      b.addEventListener("click", () => show(i));
+      tabs.append(b);
+      return b;
+    });
+    function show(i) {                     // instant: no transition
+      at = (i + conf.slides.length) % conf.slides.length;
+      const [label, box, side] = conf.slides[at];
+      main.setAttribute("viewBox", box.join(" "));
+      buttons.forEach((b, j) => { b.setAttribute("aria-selected", String(j === at)); b.tabIndex = j === at ? 0 : -1; });
+      frame.setAttribute("aria-label", `${btn.dataset.title}, ${label}. ${alt}`);
+      if (lists.c && lists.g) { lists.c.hidden = side !== "c"; lists.g.hidden = side !== "g"; }
+      lens.hidden = true;
+    }
+    show(0);
+
+    // Arrow keys: on the tabs, or anywhere while the pointer is over the figure
+    let over = false;
+    fig.addEventListener("pointerenter", () => { over = true; });
+    fig.addEventListener("pointerleave", () => { over = false; });
+    addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (!over && !tabs.contains(document.activeElement)) return;
+      if (document.querySelector("dialog[open]")) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();          // don't also step the program diagram below
+      show(at + (e.key === "ArrowRight" ? 1 : -1));
+      if (tabs.contains(document.activeElement)) buttons[at].focus();
+    }, true);
+
+    // The lens: a box centered on the pointer, showing that spot ZOOM times larger
+    frame.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const r = frame.getBoundingClientRect();
+      const box = conf.slides[at][1];
+      const scale = r.width / box[2];                  // screen px per drawing unit
+      const shown = box[3] * scale;                    // drawn height (the frame may letterbox)
+      const top = (r.height - shown) / 2;
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      const ux = box[0] + x / scale, uy = box[1] + (y - top) / scale;
+      const lw = lens.offsetWidth || 300, lh = lens.offsetHeight || 210;
+      const vw = lw / scale / ZOOM, vh = lh / scale / ZOOM;
+      lensView.setAttribute("viewBox", `${ux - vw / 2} ${uy - vh / 2} ${vw} ${vh}`);
+      lens.style.left = Math.min(Math.max(x - lw / 2, 0), r.width - lw) + "px";
+      lens.style.top = Math.min(Math.max(y - lh / 2, 0), r.height - lh) + "px";
+      lens.hidden = false;
+    });
+    frame.addEventListener("pointerleave", () => { lens.hidden = true; });
+  });
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>

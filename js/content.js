@@ -66,7 +66,7 @@ export const SECTIONS = [
   },
   {
     name: "projects",
-    label: "Virtual-builds",         // the menu and the page title; links still use ?open=projects
+    label: "Projects",               // the menu and the page title; links still use ?open=projects
     columns: 6,
     radius: 2.2,
     color: "#a78bfa",
@@ -316,7 +316,17 @@ export const SECTIONS = [
       {
         title: "CPU vs GPU",
         tab: "2D",
-        image: "projects/cpu-vs-gpu/cover.jpg",   // the step-through mid-frame: 1 pixel on the CPU, 128 on the GPU
+        image: "projects/cpu-vs-gpu/cover-h100.jpg",    // the H100 half of figure 1 (part1.svg)
+        // Point at the cover and it percolates, one after another, into the real thing:
+        // the module, the whole GH100 chip, then one SM. Leaving turns it back.
+        hover: [
+          { image: "projects/cpu-vs-gpu/h100-module.jpg", caption: "H100 SXM5 module · image: NVIDIA",
+            href: "https://www.nvidia.com/en-us/data-center/h100/" },
+          { image: "projects/cpu-vs-gpu/gh100-chip.jpg", caption: "GH100, the full chip: 144 SMs · NVIDIA, Hopper Architecture In-Depth",
+            href: "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/" },
+          { image: "projects/cpu-vs-gpu/gh100-sm.jpg", caption: "one SM, top half · NVIDIA, Hopper Architecture In-Depth",
+            href: "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/" },
+        ],
         subtitle: "Three programs, stepped through on a CPU and a GPU.",
         note: [
           "## Overview",
@@ -337,42 +347,6 @@ export const SECTIONS = [
         ],
       },
       {
-        title: "sphere palettes",
-        tab: "2D",
-        image: "projects/sphere-palettes/original.jpg",   // also the first slide
-        subtitle: "Three palettes I made for the spheres, next to the original.",
-        note: [
-          "I made three palettes for the spheres on this site and set each beside the original. Each one " +
-          "arranges colour differently: it uses neutral metals, related greens, or one blue that darkens step " +
-          "by step. Point at the palette name in the top-right corner to try them.",
-          "**Original · cell biology**\n" +
-          "Each section glows in its own saturated colour against deep navy, as stained cells glow under a " +
-          "fluorescence microscope.",
-          "**A · Apple · Titanium**\n" +
-          "I took the neutral metals Apple finishes its hardware in: Starlight, Silver, Natural Titanium, " +
-          "Space Gray, Blue Titanium and Midnight. They sit on the near-black that apple.com uses. I hold " +
-          "colour back for one moment: when you point at a sphere, it turns Apple's link blue, which tells " +
-          "you that you can click it.",
-          "**B · Michiyo Yasuda · Forest**\n" +
-          "I drew on the summer woods of My Neighbor Totoro. The greens shade from sunlit leaf to deep " +
-          "camphor shadow, and one evening gold glows at the core, all on night-forest green. Yasuda mixed " +
-          "her own in-between paints to match what each scene held; I did the same, and added gold dots " +
-          "that drift like fireflies.",
-          "**C · both · Sea glass**\n" +
-          "One blue-green darkens step by step, from pale sea glass on the outside to deep water at the " +
-          "core. I started from Bondi Blue, which Apple took from a piece of beach glass for the first iMac, " +
-          "and from Yasuda's soft seas and skies. The spheres glow more strongly here, so they look as " +
-          "translucent as that iMac's shell.",
-        ].join("\n\n"),
-        // the detail view slides through these instead of showing one poster (js/panel.js)
-        slides: [
-          { src: "projects/sphere-palettes/original.jpg", caption: "Original" },
-          { src: "projects/sphere-palettes/titanium.jpg", caption: "Titanium" },
-          { src: "projects/sphere-palettes/forest.jpg",   caption: "Forest" },
-          { src: "projects/sphere-palettes/seaglass.jpg", caption: "Sea glass" },
-        ],
-      },
-      {
         title: "ranking classes",
         tab: "1D",
         image: "projects/classes/cover.jpg",  // Raphael, The School of Athens (public domain)
@@ -384,8 +358,8 @@ export const SECTIONS = [
   },
   {
     name: "books",
-    label: "Pretrain-text",          // shown in the menu and title (experiment); links still use ?open=books
-    columns: 6,
+    label: "Books",                  // the menu and the page title; links still use ?open=books
+    columns: 4,
     radius: 1.5,
     color: "#f472b6",
     blurb: "feranno is on a mission to be culturally literate",
@@ -406,11 +380,11 @@ export const SECTIONS = [
   },
   {
     name: "photos",
-    label: "Visual-generation",      // shown in the menu and title (experiment); links still use ?open=photos
-    columns: 4,
+    label: "Photos",                 // the menu and the page title; links still use ?open=photos
+    columns: 3,
     radius: 1.0,
     color: "#fbbf24",
-    blurb: "Private, public. Onscreen, offscreen. Waking, dreaming.",
+    blurb: "feranno likes taiwanese beef noodle soup",
     // lines: one per line; then a lead-in (label) and a short list
     // blurb: {
     //   lines: [
@@ -447,8 +421,8 @@ export const SECTIONS = [
   },
   {
     name: "anime",
-    label: "Pretrain-video",         // shown in the menu and title (experiment); links still use ?open=anime
-    columns: 6,
+    label: "Fiction",                // the menu and the page title; links still use ?open=anime
+    columns: 4,
     radius: 0.6,
     color: "#34d399",
     blurb: "Shows I love.",

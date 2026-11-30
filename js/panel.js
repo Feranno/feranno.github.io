@@ -851,6 +851,7 @@ async function openPopup(item, card) {
 
   popup.showModal();
   fitPoster();
+  setupHover(item);
   popupImg.style.visibility = "";
   if (openedFrom) openedFrom.style.visibility = "hidden";   // the card "lifts out" of the grid
 
@@ -923,7 +924,90 @@ function popIn(media) {
 }
 
 // Close with the reverse motion: text fades, poster shrinks back into its card
+// ---------- Hover: a poster with `hover: [{ image, caption, href }]` in ----------
+// content.js percolates (js/percolate.js) through those pictures, one after
+// another, while the pointer is on it, and back to the poster when it leaves,
+// e.g. the CPU vs GPU cover → the H100 module → the GH100 chip → one SM.
+// A layer the size of the poster sits over it to hold the canvas; a credit
+// line under it names (and links) the picture showing.
+const HOVER_DWELL = 1800;         // ms each picture stays, once whole, before the next seeps in
+const hoverLayer = document.createElement("div");
+hoverLayer.className = "poster-hover";
+hoverLayer.hidden = true;
+const hoverCredit = document.createElement("a");
+hoverCredit.className = "poster-credit";
+hoverCredit.target = "_blank";
+hoverCredit.rel = "noopener";
+hoverCredit.hidden = true;
+popupImg.parentElement.append(hoverLayer, hoverCredit);
+let hoverTurn = null, hoverStages = [], hoverAt = 0, hoverTimer = 0, hoverPt = null;
+function placeHover() {
+  hoverLayer.style.left = popupImg.offsetLeft + "px";
+  hoverLayer.style.top = popupImg.offsetTop + "px";
+  hoverLayer.style.width = popupImg.offsetWidth + "px";
+  hoverLayer.style.height = popupImg.offsetHeight + "px";
+  hoverCredit.style.left = popupImg.offsetLeft + "px";
+  hoverCredit.style.width = popupImg.offsetWidth + "px";
+  hoverCredit.style.top = popupImg.offsetTop + popupImg.offsetHeight + "px";   // touching, so the pointer can reach it
+}
+function showStage(i) {
+  hoverAt = i;
+  const whole = hoverTurn({ detail: 1, ...hoverPt }, i);   // spread from the pointer
+  const s = hoverStages[i];
+  hoverCredit.hidden = !s.href;
+  hoverCredit.textContent = s.caption ?? "";
+  if (s.href) hoverCredit.href = s.href;
+  return whole;
+}
+function setupHover(item) {
+  clearTimeout(hoverTimer);
+  hoverRun++;
+  hoverLayer.replaceChildren();
+  hoverCredit.hidden = true;
+  hoverTurn = null;
+  hoverAt = 0;
+  const extra = Array.isArray(item.hover) ? item.hover : item.hover ? [{ image: item.hover }] : [];
+  hoverLayer.hidden = !(extra.length && item.image && !item.video);
+  if (hoverLayer.hidden) return;
+  placeHover();
+  hoverStages = [{ image: item.image, caption: item.title }, ...extra];
+  hoverTurn = percolate(hoverLayer, document.createElement("span"), hoverStages);
+}
+// Each picture stays HOVER_DWELL after it has fully seeped in, then the next starts
+let hoverRun = 0;
+function hoverAdvance() {
+  if (hoverAt >= hoverStages.length - 1) return;   // stays on the last picture
+  const run = hoverRun;
+  showStage(hoverAt + 1).then(() => {
+    if (run === hoverRun) hoverTimer = setTimeout(hoverAdvance, HOVER_DWELL);
+  });
+}
+hoverLayer.addEventListener("pointerenter", (e) => {
+  if (!hoverTurn) return;
+  hoverPt = { clientX: e.clientX, clientY: e.clientY };
+  clearTimeout(hoverTimer);
+  hoverRun++;
+  hoverAdvance();
+});
+hoverLayer.addEventListener("pointermove", (e) => { hoverPt = { clientX: e.clientX, clientY: e.clientY }; });
+// Leaving turns it back, unless the pointer went down onto the credit to click it
+function hoverBack(e) {
+  if (!hoverTurn || e.relatedTarget === hoverLayer || e.relatedTarget === hoverCredit) return;
+  clearTimeout(hoverTimer);
+  hoverRun++;
+  hoverPt = { clientX: e.clientX, clientY: e.clientY };
+  if (hoverAt) showStage(0);
+}
+hoverLayer.addEventListener("pointerleave", hoverBack);
+hoverCredit.addEventListener("pointerenter", () => clearTimeout(hoverTimer));
+hoverCredit.addEventListener("pointerleave", hoverBack);
+new ResizeObserver(() => { if (!hoverLayer.hidden) placeHover(); }).observe(popupImg);
+
 function closePopup() {
+  clearTimeout(hoverTimer);
+  hoverRun++;
+  hoverLayer.hidden = true;
+  hoverCredit.hidden = true;
   if (!popup.open || closing) return;
   const media = !popupImg.hidden ? popupImg : (!popupFrame.hidden ? popupFrame : null);
   const rect = cardRect();
