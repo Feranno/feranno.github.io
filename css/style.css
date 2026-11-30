@@ -699,6 +699,14 @@ main h2 {
   transition: transform 0.5s;
 }
 
+/* A percolating photo (js/percolate.js): the canvas covers the <img> after the first click */
+.photo-frame canvas.percolate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .photo img {
   display: block;
   width: 100%;

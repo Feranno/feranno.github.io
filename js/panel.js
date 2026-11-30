@@ -8,6 +8,7 @@ import { REDUCED_MOTION } from "./config.js";
 import { state } from "./state.js";
 import { sectionColor, onThemeChange } from "./theme.js";
 import { initSap1 } from "./sap1.js";
+import { percolate } from "./percolate.js";
 import { newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
 // Page elements, looked up once
@@ -538,7 +539,17 @@ function buildPhoto(item, index) {
   button.className = "photo";
   button.setAttribute("aria-expanded", "false");
   button.append(...photoParts(item));
-  button.addEventListener("click", () => expandPhoto(button, item));
+  if (item.percolate) {
+    // This photo doesn't open large: each click percolates the next picture
+    // through it, and the last one cycles back (js/percolate.js)
+    button.removeAttribute("aria-expanded");
+    button.setAttribute("aria-label", `${item.caption}: click for the next picture`);
+    const next = percolate(button.querySelector(".photo-frame"), button.querySelector("span"),
+      [{ image: item.image, caption: item.caption }, ...item.percolate]);
+    button.addEventListener("click", next);
+  } else {
+    button.addEventListener("click", () => expandPhoto(button, item));
+  }
 
   animate(button, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
     { duration: 500, delay: 200 + index * 50, easing: "ease-out", fill: "backwards" });
