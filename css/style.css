@@ -252,8 +252,8 @@ nav button.active::before {         /* colored dot before the open section */
 
 #palette-list button:hover,
 #palette-list button:focus-visible { color: var(--text); }
-#palette-list button[aria-checked="true"] { color: var(--text); }
-#palette-list button[aria-checked="true"]::before { content: "· "; }
+/* the palette in use is crossed out: it's the one you can't switch to */
+#palette-list button[aria-checked="true"] { text-decoration: line-through; text-decoration-thickness: 1px; }
 
 @media (max-width: 640px) {
   .palette-menu { top: 16px; right: 16px; }
