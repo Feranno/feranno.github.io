@@ -1,308 +1,280 @@
 // ================================================================
-// EYE (experiment): an original eye on the outermost sphere.
+// EYE (experiment, eye-experiments branch only): the spheres become an
+// eye for a moment, then go back to being spheres.
 //
-// Preview with ?eye=paint|mould|points and either &photo=1..18 (one of the eye
-// images in images/eyes/) or &design=twinkle|reflection|dawn (drawn here).
-//   paint   A: the eye is painted onto a shell the size of the sphere
-//           (one texture; costs about the same as now)
-//   mould   B: the sphere's surface itself rises into the eye: a dense
-//           patch takes the image's colours, bright parts lift out of the
-//           sphere, and a wire lattice follows the relief
-//   points  C: up to 40,000 colored dots fly in from the sphere's surface
-//           and settle into the eye (moved on the CPU until they settle)
-// Both stay facing you (they don't spin with the world), breathe with the
-// sphere, and fade out while a panel is open.
+// Loaded only when the eye is about to appear (main.js). It then:
+//   - reshapes the six spheres on the graphics card: the outermost becomes
+//     the eyeball, the next a clear dome (cornea), the inner ones gather
+//     into the iris, which a shader paints (iris, clouds, specks, a
+//     pulsing star, highlights), in the site's thin-line and dot style;
+//   - adds eyelids and lashes made of the same soft dots as the orbit
+//     rings, and blinks now and then;
+//   - follows the pointer with the iris; hovering a section tints the iris
+//     that section's colour and turns the star toward it; opening a
+//     section dilates the pupil and the eye melts back into spheres.
 //
-// The eyes are drawn here in code: original designs, not any character.
+// Original designs (palettes nova, tide, verdant), not any character.
+// Reduced motion: the spheres keep their shape; the eye fades in and out.
 // ================================================================
 
 import * as THREE from "three";
+import { state } from "./state.js";
+import { SECTIONS } from "./content.js";
+import { sectionColor, getTheme, palette } from "./theme.js";
+import { sectionFromMenu } from "./panel.js";
+import { REDUCED_MOTION } from "./config.js";
 
-const DESIGNS = ["twinkle", "reflection", "dawn"];
-const W = 2048, H = 1024;                 // equirectangular texture: 360° × 180°
-const DEG = W / 360;                      // pixels per degree
-const FRONT_U = W * 0.25;                 // three.js spheres face +z (the camera) at u = 0.25
-
-export function eyeFromAddress() {
-  const q = new URLSearchParams(location.search);
-  const mode = q.get("eye");
-  if (mode !== "paint" && mode !== "mould" && mode !== "points") return null;
-  const design = DESIGNS.includes(q.get("design")) ? q.get("design") : "twinkle";
-  // &photo=1..18: one of the eye images in images/eyes/ instead of a drawn eye
-  const n = parseInt(q.get("photo"), 10);
-  const photo = n >= 1 && n <= 18 ? `images/eyes/eye-${String(n).padStart(2, "0")}.jpg` : null;
-  return { mode, design, photo };
-}
-
-// Draw the eye centered on the sphere's front, on a transparent equirectangular canvas
-function drawEye(design) {
-  const c = document.createElement("canvas");
-  c.width = W; c.height = H;
-  const g = c.getContext("2d");
-  const cx = FRONT_U, cy = H / 2;
-  const halfW = 58 * DEG, halfH = 30 * DEG;           // the almond: 116° wide, 60° tall
-  const irisR = 22 * DEG;
-
-  const palette = {
-    twinkle:    { iris: ["#2a1f5c", "#6b4fc8", "#c9b6ff"], pupil: "#120b26", white: "#f3efe8", lid: "#1b1530" },
-    reflection: { iris: ["#10283a", "#2f6f8f", "#9fd0e0"], pupil: "#07131c", white: "#eef0ee", lid: "#0d1a22" },
-    dawn:       { iris: ["#3a1d08", "#b8641c", "#f7c873"], pupil: "#160a03", white: "#f5eee2", lid: "#24140a" },
-  }[design];
-
-  // The almond outline: two curves meeting at the corners
-  const almond = () => {
-    g.beginPath();
-    g.moveTo(cx - halfW, cy);
-    g.bezierCurveTo(cx - halfW * 0.45, cy - halfH * 1.35, cx + halfW * 0.45, cy - halfH * 1.35, cx + halfW, cy);
-    g.bezierCurveTo(cx + halfW * 0.45, cy + halfH * 1.2, cx - halfW * 0.45, cy + halfH * 1.2, cx - halfW, cy);
-    g.closePath();
-  };
-
-  // White, softly shaded toward the corners
-  g.save();
-  almond(); g.clip();
-  // The whites are mostly see-through and fade toward the corners, so the
-  // wireframe and the inner spheres show through as the eye's own depth
-  const white = g.createRadialGradient(cx, cy, irisR * 0.9, cx, cy, halfW);
-  white.addColorStop(0, palette.white + "70"); white.addColorStop(0.7, palette.white + "30"); white.addColorStop(1, palette.white + "00");
-  g.fillStyle = white; g.fillRect(cx - halfW, cy - halfH * 1.4, halfW * 2, halfH * 2.8);
-
-  // Iris: a radial gradient, then fine fibers radiating from the pupil
-  const irisY = cy - halfH * 0.06;
-  const iris = g.createRadialGradient(cx, irisY, irisR * 0.15, cx, irisY, irisR);
-  iris.addColorStop(0, palette.iris[2]); iris.addColorStop(0.55, palette.iris[1]); iris.addColorStop(1, palette.iris[0]);
-  g.fillStyle = iris; g.beginPath(); g.arc(cx, irisY, irisR, 0, Math.PI * 2); g.fill();
-  g.globalAlpha = 0.22;
-  for (let i = 0; i < 260; i++) {
-    const a = (i / 260) * Math.PI * 2 + Math.sin(i * 12.9) * 0.02;
-    const r0 = irisR * (0.32 + 0.05 * Math.sin(i * 3.1)), r1 = irisR * (0.82 + 0.15 * Math.sin(i * 7.7));
-    g.strokeStyle = i % 3 ? palette.iris[2] : palette.iris[0];
-    g.lineWidth = 1 + (i % 4 === 0);
-    g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, irisY + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, irisY + Math.sin(a) * r1); g.stroke();
-  }
-  g.globalAlpha = 1;
-  // Limbal ring: the darker edge that makes an iris read as round and alive
-  g.strokeStyle = palette.iris[0]; g.lineWidth = irisR * 0.12; g.globalAlpha = 0.8;
-  g.beginPath(); g.arc(cx, irisY, irisR * 0.95, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
-  // Pupil
-  g.fillStyle = palette.pupil; g.beginPath(); g.arc(cx, irisY, irisR * 0.36, 0, Math.PI * 2); g.fill();
-
-  // The light in the eye: each design's own reflection
-  if (design === "twinkle") {
-    // four-point sparkles, the largest up and to the left
-    const sparkle = (x, y, r) => {
-      g.fillStyle = "#ffffff";
-      g.beginPath();
-      g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r);
-      g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill();
-    };
-    sparkle(cx - irisR * 0.38, irisY - irisR * 0.4, irisR * 0.34);
-    sparkle(cx + irisR * 0.42, irisY + irisR * 0.36, irisR * 0.16);
-    sparkle(cx + irisR * 0.1, irisY - irisR * 0.62, irisR * 0.09);
-  } else if (design === "reflection") {
-    // a window of light, with a small figure standing in it
-    const wx = cx - irisR * 0.62, wy = irisY - irisR * 0.58, ww = irisR * 0.62, wh = irisR * 0.5;
-    g.globalAlpha = 0.78; g.fillStyle = "#e9f6fb"; g.fillRect(wx, wy, ww, wh);
-    g.globalAlpha = 1; g.strokeStyle = "#7fb3c6"; g.lineWidth = 3;
-    g.beginPath(); g.moveTo(wx + ww / 2, wy); g.lineTo(wx + ww / 2, wy + wh); g.moveTo(wx, wy + wh / 2); g.lineTo(wx + ww, wy + wh / 2); g.stroke();
-    g.fillStyle = "#0e2230";
-    const fx = wx + ww * 0.72, fy = wy + wh * 0.98;
-    g.beginPath(); g.arc(fx, fy - wh * 0.62, wh * 0.1, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.moveTo(fx - wh * 0.16, fy); g.quadraticCurveTo(fx, fy - wh * 0.7, fx + wh * 0.16, fy); g.fill();
-    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(cx + irisR * 0.44, irisY + irisR * 0.4, irisR * 0.07, 0, Math.PI * 2); g.fill();
-  } else {
-    // dawn: a soft horizon reflected across the upper iris, sun just above it
-    const hy = irisY - irisR * 0.18;
-    const sky = g.createLinearGradient(0, irisY - irisR, 0, hy);
-    sky.addColorStop(0, "rgba(255,245,220,0)"); sky.addColorStop(1, "rgba(255,236,200,0.55)");
-    g.save(); g.beginPath(); g.arc(cx, irisY, irisR * 0.92, 0, Math.PI * 2); g.clip();
-    g.fillStyle = sky; g.fillRect(cx - irisR, irisY - irisR, irisR * 2, hy - (irisY - irisR));
-    g.strokeStyle = "rgba(255,240,210,0.8)"; g.lineWidth = 3;
-    g.beginPath(); g.moveTo(cx - irisR, hy); g.quadraticCurveTo(cx, hy - irisR * 0.08, cx + irisR, hy); g.stroke();
-    g.restore();
-    g.fillStyle = "#fffaf0"; g.beginPath(); g.arc(cx - irisR * 0.3, hy - irisR * 0.2, irisR * 0.13, 0, Math.PI * 2); g.fill();
-  }
-
-  // Upper lid's shadow on the eye, for depth
-  const shade = g.createLinearGradient(0, cy - halfH * 1.1, 0, cy - halfH * 0.2);
-  shade.addColorStop(0, "rgba(0,0,0,0.3)"); shade.addColorStop(1, "rgba(0,0,0,0)");
-  g.fillStyle = shade; g.fillRect(cx - halfW, cy - halfH * 1.4, halfW * 2, halfH * 1.2);
-  g.restore();
-
-  // Lids: a heavier upper line with lashes, a light lower line
-  g.strokeStyle = palette.lid; g.lineCap = "round"; g.globalAlpha = 0.85;
-  g.lineWidth = 14;
-  g.beginPath(); g.moveTo(cx - halfW, cy); g.bezierCurveTo(cx - halfW * 0.45, cy - halfH * 1.35, cx + halfW * 0.45, cy - halfH * 1.35, cx + halfW, cy); g.stroke();
-  g.lineWidth = 5; g.globalAlpha = 0.7;
-  g.beginPath(); g.moveTo(cx - halfW * 0.9, cy + halfH * 0.12); g.bezierCurveTo(cx - halfW * 0.45, cy + halfH * 1.2, cx + halfW * 0.45, cy + halfH * 1.2, cx + halfW * 0.92, cy + halfH * 0.1); g.stroke();
-  g.globalAlpha = 1; g.lineWidth = 7;
-  for (let i = 0; i < 7; i++) {                       // a few lashes at the outer corner
-    const s = 0.62 + i * 0.055;
-    const x = cx + halfW * (s * 1.1 - 0.12), y = cy - halfH * 1.02 * Math.sin(Math.PI * (1 - (s * 0.9))) ;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + 18 + i * 3, y - 22 + i * 2.5); g.stroke();
-  }
-  return c;
-}
-
-// A photo centered on the sphere's front, about 110° wide, with its edges
-// fading out in an oval so it melts into the wireframe instead of a hard frame
-function drawPhoto(img) {
-  const c = document.createElement("canvas");
-  c.width = W; c.height = H;
-  const g = c.getContext("2d");
-  const w = 110 * DEG, h = w * img.naturalHeight / img.naturalWidth;
-  const x = FRONT_U - w / 2, y = H / 2 - h / 2;
-  g.imageSmoothingQuality = "high";
-  g.drawImage(img, x, y, w, h);
-  // keep only an oval in the middle, softly feathered
-  const mask = document.createElement("canvas");
-  mask.width = W; mask.height = H;
-  const m = mask.getContext("2d");
-  m.translate(FRONT_U, H / 2);
-  m.scale(1, h / w);
-  const fade = m.createRadialGradient(0, 0, w * 0.3, 0, 0, w * 0.5);
-  fade.addColorStop(0, "rgba(0,0,0,1)");
-  fade.addColorStop(1, "rgba(0,0,0,0)");
-  m.fillStyle = fade;
-  m.fillRect(-w, -w, w * 2, w * 2);
-  g.globalCompositeOperation = "destination-in";
-  g.drawImage(mask, 0, 0);
-  return c;
-}
-
-const loadImage = (src) => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
-
-// How far each part of the eye rises out of the sphere: bright parts (the
-// star, the highlights) rise most, so the image becomes a relief
-const DEPTH = 0.22;
-const lift = (data, i) => {
-  const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-  return DEPTH * lum * lum * (data[i + 3] / 255);
+export const PALETTES = {
+  nova:    { top: "#2a0a4a", bottom: "#ff6fc4", a1: "#ffb347", a2: "#7fd6ff", star: "#fff4fd", glow: "#ff5cc8", rays: 6, sharp: 14 },
+  tide:    { top: "#06204a", bottom: "#4fe3e0", a1: "#c08cff", a2: "#ffd56b", star: "#f2feff", glow: "#38c6ff", rays: 8, sharp: 22 },
+  verdant: { top: "#0c2626", bottom: "#b8f25e", a1: "#ffe36b", a2: "#62c9ff", star: "#fbffe6", glow: "#d6ff4a", rays: 6, sharp: 10 },
 };
 
-// Equirectangular pixel → a point on a sphere of radius r (matches SphereGeometry's UVs)
-function pointOn(u, v, r, out) {
-  const phi = u * Math.PI * 2;                       // around
-  const theta = v * Math.PI;                         // from the top
-  out[0] = -r * Math.cos(phi) * Math.sin(theta);
-  out[1] = r * Math.cos(theta);
-  out[2] = r * Math.sin(phi) * Math.sin(theta);
-}
+const SHOW_S = 1.6, HIDE_S = 1.1, DILATE_S = 0.45;
 
-export function createEye(scene, radius, choice) {
-  const group = new THREE.Group();
-  scene.add(group);
-  let material = null, fullOpacity = 1;
-  let settle = null;                                 // points: per-frame gathering, until it's done
-  const ready = choice.photo ? loadImage(choice.photo).then(drawPhoto) : Promise.resolve(drawEye(choice.design));
-  ready.then((canvas) => { build(canvas, choice.mode); fullOpacity = material.opacity; material.opacity = 0; }).catch(() => {});
+export function initEye({ world, camera, spheres, rings, sparks }, onFrame) {
+  const phone = matchMedia("(max-width: 800px)").matches;
+  const byRank = [...spheres].sort((a, b) => b.section.radius - a.section.radius);
+  const R = byRank[0].section.radius;
+  const ZI = R * 0.8, IRIS_R = R * 0.47;                     // the iris plane, and the iris's half-height
+  const CORNEA = { cz: R * 0.39, r: R * 0.66 };
 
-  function build(canvas, mode) {
-
-  if (mode === "mould") {
-    // A dense patch of the sphere's front: every point takes the image's
-    // colour and rises by its brightness; a coarser wire lattice follows the
-    // same relief, so the mesh itself visibly moulds into the eye
-    const data = canvas.getContext("2d").getImageData(0, 0, W, H).data;
-    const phone = matchMedia("(max-width: 800px)").matches;
-    const patch = (wide, tall) => new THREE.SphereGeometry(radius, wide, tall,
-      Math.PI / 2 - THREE.MathUtils.degToRad(64), THREE.MathUtils.degToRad(128),   // around the front
-      THREE.MathUtils.degToRad(36), THREE.MathUtils.degToRad(108));                 // from above to below the equator
-    const mould = (geometry, withColor) => {
-      const pos = geometry.attributes.position.array;
-      const col = withColor ? new Float32Array((pos.length / 3) * 4) : null;
+  // ---------- Morph targets, on the graphics card ----------
+  // Each sphere point gets an "aEye" position; one number, uMorph, blends
+  // every sphere between its own shape and the eye at no per-frame cost.
+  const uMorph = { value: 0 };
+  function target(rank, d) {
+    const theta = Math.acos(Math.max(-1, Math.min(1, d[2]))), a = Math.atan2(d[1], d[0]);
+    const front = theta <= Math.PI / 2;
+    const f = front ? theta / (Math.PI / 2) : (Math.PI - theta) / (Math.PI / 2);
+    if (rank === 0) return [d[0] * R, d[1] * R, d[2] * R];                       // eyeball
+    if (rank === 1) {                                                             // cornea dome
+      if (front) {
+        const top = Math.acos((ZI - CORNEA.cz) / CORNEA.r), al = f * top;
+        return [CORNEA.r * Math.sin(al) * Math.cos(a), CORNEA.r * Math.sin(al) * Math.sin(a), CORNEA.cz + CORNEA.r * Math.cos(al)];
+      }
+      const rim = Math.sqrt(CORNEA.r ** 2 - (ZI - CORNEA.cz) ** 2);
+      return [rim * f * Math.cos(a), rim * f * Math.sin(a), ZI - 0.01];
+    }
+    if (rank === 2) return [IRIS_R * f * Math.cos(a) / 1.2, IRIS_R * f * Math.sin(a), front ? ZI + 0.04 * (1 - f * f) : ZI - 0.02];
+    return [0.02 * f * Math.cos(a), 0.02 * f * Math.sin(a), ZI];                 // inner spheres gather
+  }
+  const morphable = [];
+  byRank.forEach((sphere, rank) => {
+    for (const mesh of [sphere.glow, sphere.wire]) {
+      const pos = mesh.geometry.attributes.position.array, eye = new Float32Array(pos.length);
       for (let k = 0; k < pos.length; k += 3) {
-        const x = pos[k], y = pos[k + 1], z = pos[k + 2];
-        const u = ((Math.atan2(z, -x) / (Math.PI * 2)) + 1) % 1;      // back to the image's coordinates
-        const v = Math.acos(Math.max(-1, Math.min(1, y / radius))) / Math.PI;
-        const i = (Math.min(H - 1, Math.round(v * H)) * W + Math.min(W - 1, Math.round(u * W))) * 4;
-        const scale = (radius * 1.003 + lift(data, i)) / radius;
-        pos[k] = x * scale; pos[k + 1] = y * scale; pos[k + 2] = z * scale;
-        if (col) {
-          const j = (k / 3) * 4;
-          col[j] = (data[i] / 255) ** 2.2; col[j + 1] = (data[i + 1] / 255) ** 2.2; col[j + 2] = (data[i + 2] / 255) ** 2.2;
-          col[j + 3] = data[i + 3] / 255;                              // the oval's soft edge
-        }
+        const len = Math.hypot(pos[k], pos[k + 1], pos[k + 2]) || 1;
+        eye.set(target(rank, [pos[k] / len, pos[k + 1] / len, pos[k + 2] / len]), k);
       }
-      if (col) geometry.setAttribute("color", new THREE.BufferAttribute(col, 4));
-      return geometry;
-    };
-    const skin = mould(patch(phone ? 180 : 360, phone ? 150 : 300), true);
-    material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide });
-    const surface = new THREE.Mesh(skin, material);
-    surface.renderOrder = 10;
-    const lattice = new THREE.Mesh(mould(patch(72, 60), false),
-      new THREE.MeshBasicMaterial({ color: "#cfe7ff", wireframe: true, transparent: true, opacity: 0.12, depthWrite: false }));
-    lattice.renderOrder = 11;
-    group.add(surface, lattice);
-  } else if (mode === "paint") {
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
-    material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0.9, depthWrite: false });
-    const shell = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.002, 96, 64), material);
-    shell.renderOrder = 10;
-    group.add(shell);
-  } else {
-    // Sample the eye's pixels into dots: denser where the eye is detailed
-    const data = canvas.getContext("2d").getImageData(0, 0, W, H).data;
-    const phone = matchMedia("(max-width: 800px)").matches;
-    const MAX = phone ? 15000 : 40000;
-    const picks = [];
-    for (let y = 0; y < H; y += 2) for (let x = Math.round(W * 0.07); x < W * 0.43; x += 2) {
-      const i = (y * W + x) * 4;
-      const alpha = data[i + 3] / 255;
-      if (alpha > 0.15 && Math.random() < alpha * alpha) picks.push(i);   // solid parts get the most dots
+      mesh.geometry.setAttribute("aEye", new THREE.BufferAttribute(eye, 3));
+      mesh.material.onBeforeCompile = (shader) => {
+        shader.uniforms.uMorph = uMorph;
+        shader.vertexShader = shader.vertexShader
+          .replace("#include <common>", "#include <common>\nattribute vec3 aEye;\nuniform float uMorph;")
+          .replace("#include <begin_vertex>", "vec3 transformed = mix(position, aEye, uMorph);");
+      };
+      mesh.material.customProgramCacheKey = () => "eye-morph";
+      mesh.material.needsUpdate = true;
+      morphable.push({ mesh, rank, wire: mesh === sphere.wire });
     }
-    const n = Math.min(MAX, picks.length);
-    const goal = new Float32Array(n * 3), from = new Float32Array(n * 3), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
-    const p = [0, 0, 0];
-    for (let k = 0; k < n; k++) {
-      const i = picks[Math.floor((k / n) * picks.length + Math.random() * (picks.length / n))] ?? picks[k];
-      const x = (i / 4) % W, y = Math.floor(i / 4 / W);
-      pointOn(x / W, y / H, radius * 1.004 + lift(data, i), p);
-      goal.set(p, k * 3);
-      pointOn(Math.random(), Math.acos(2 * Math.random() - 1) / Math.PI, radius, p);   // start anywhere on the sphere
-      from.set(p, k * 3); pos.set(p, k * 3);
-      col[k * 3] = (data[i] / 255) ** 2.2; col[k * 3 + 1] = (data[i + 1] / 255) ** 2.2; col[k * 3 + 2] = (data[i + 2] / 255) ** 2.2;
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    geometry.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    material = new THREE.PointsMaterial({ size: phone ? 0.05 : 0.035, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false });
-    const points = new THREE.Points(geometry, material);
-    points.renderOrder = 10;
-    group.add(points);
-    const delays = new Float32Array(n).map(() => Math.random() * 0.9);
-    const DURATION = 2.6;
-    let start = null;
-    settle = (t) => {
-      start ??= t;
-      const e = t - start;
-      if (e > DURATION + 1) { pos.set(goal); geometry.attributes.position.needsUpdate = true; settle = null; return; }
-      for (let k = 0; k < n; k++) {
-        let a = Math.min(1, Math.max(0, (e - delays[k]) / DURATION));
-        a = 1 - (1 - a) ** 3;                          // ease out: fast, then settling
-        const j = k * 3;
-        pos[j] = from[j] + (goal[j] - from[j]) * a;
-        pos[j + 1] = from[j + 1] + (goal[j + 1] - from[j + 1]) * a;
-        pos[j + 2] = from[j + 2] + (goal[j + 2] - from[j + 2]) * a;
-      }
-      geometry.attributes.position.needsUpdate = true;
-    };
+  });
+
+  // ---------- The iris: a shader in the site's line-and-dot style ----------
+  const uniforms = {
+    uT: { value: 0 }, uO: { value: 0 }, uR: { value: IRIS_R }, uDilate: { value: 0 }, uStarTurn: { value: 0 }, uTint: { value: 0 },
+    cTop: { value: new THREE.Color() }, cBot: { value: new THREE.Color() }, cA1: { value: new THREE.Color() }, cA2: { value: new THREE.Color() },
+    cStar: { value: new THREE.Color() }, cGlow: { value: new THREE.Color() }, cTint: { value: new THREE.Color() }, uRays: { value: 6 }, uSharp: { value: 14 },
+  };
+  const irisGeo = new THREE.SphereGeometry(1, phone ? 64 : 112, phone ? 64 : 112);
+  { // place it straight at its eye shape
+    const pos = irisGeo.attributes.position.array;
+    for (let k = 0; k < pos.length; k += 3) pos.set(target(2, [pos[k], pos[k + 1], pos[k + 2]]), k);
+  }
+  const iris = new THREE.Mesh(irisGeo, new THREE.ShaderMaterial({
+    uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: `varying vec2 vP; uniform float uR;
+      void main() { vP = position.xy / uR; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec2 vP;
+      uniform float uT, uO, uDilate, uStarTurn, uTint, uRays, uSharp;
+      uniform vec3 cTop, cBot, cA1, cA2, cStar, cGlow, cTint;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+      float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
+      float blob(vec2 q, vec2 c, vec2 s, float rot) { vec2 d = q - c; float cs = cos(rot), sn = sin(rot);
+        d = vec2(cs * d.x - sn * d.y, sn * d.x + cs * d.y) / s; return smoothstep(1.0, 0.55, length(d)); }
+      void main() {
+        vec2 q = vP * vec2(1.2, 1.0);
+        float r = length(q), ang = atan(q.y, q.x);
+        float edge = smoothstep(1.0, 0.95, r);
+        if (edge <= 0.0) discard;
+        vec3 bot = mix(cBot, cTint, uTint * 0.75), a2c = mix(cA2, cTint, uTint * 0.5);
+        vec3 col = mix(bot, cTop, smoothstep(-0.95, 0.7, q.y));
+        float inner = smoothstep(1.0, 0.25, r);
+        col = mix(col, cA1, smoothstep(0.52, 0.82, fbm(q * 2.4 + vec2(0.0, uT * 0.06))) * 0.55 * inner);
+        col = mix(col, a2c, smoothstep(0.55, 0.85, fbm(q * 3.2 - vec2(uT * 0.05, 0.0) + 7.0)) * 0.5 * inner);
+        float fibre = smoothstep(0.93, 1.0, sin(ang * 72.0 + noise(vec2(ang * 9.0, r * 4.0)) * 3.0));
+        col += fibre * 0.16 * smoothstep(0.95, 0.4, r) * smoothstep(0.25, 0.45, r);
+        vec2 g = q * 28.0, id = floor(g), f = fract(g) - 0.5;
+        float h = hash(id), tw = 0.5 + 0.5 * sin(uT * 3.0 + h * 50.0);
+        col += step(0.84, h) * smoothstep(0.22, 0.0, length(f)) * tw * smoothstep(0.98, 0.35, r);
+        col *= mix(1.0, 0.38, smoothstep(0.2, 0.95, q.y));
+        col = mix(col, cTop * 0.3, smoothstep(0.8, 0.97, r));
+        float dots = smoothstep(0.35, 0.0, length(vec2(fract(ang / 6.2832 * 64.0) - 0.5, (r - 0.86) * 18.0)));
+        col += dots * 0.35;
+        float pupil = 0.27 + 0.5 * uDilate;
+        col = mix(col, cTop * 0.15, smoothstep(pupil + 0.08, pupil - 0.06, length(q * vec2(1.0, 0.92))) * (0.8 + 0.2 * uDilate));
+        float pulse = (0.8 + 0.16 * sin(uT * 2.4) + 0.05 * sin(uT * 6.3)) * (1.0 - 0.7 * uDilate);
+        float ray = pow(abs(cos((ang - uStarTurn + 0.05 * sin(uT * 0.8)) * uRays * 0.5)), uSharp);
+        float sr = r / (0.92 * pulse + 0.001);
+        float star = pow(ray * smoothstep(1.0, 0.0, sr), 1.3), core = exp(-sr * sr * 30.0);
+        col += mix(cGlow, cTint, uTint * 0.6) * exp(-sr * sr * 3.5) * 0.6 * pulse;
+        col = mix(col, cStar, clamp(star * 1.7 + core * 1.2, 0.0, 1.0));
+        col = mix(col, vec3(1.0), max(blob(q, vec2(-0.45, 0.5), vec2(0.2, 0.15), -0.4), blob(q, vec2(0.5, -0.45), vec2(0.075, 0.075), 0.0)) * 0.95);
+        col = mix(col, cA1 * 1.15, blob(q, vec2(0.55, 0.12), vec2(0.14, 0.045), 1.2) * 0.9);
+        col = mix(col, a2c * 1.15, blob(q, vec2(0.38, -0.62), vec2(0.12, 0.04), 0.5) * 0.85);
+        gl_FragColor = vec4(col, edge * uO);
+        #include <colorspace_fragment>
+      }`,
+  }));
+  iris.renderOrder = 20;
+  const gaze = new THREE.Group();                // turns the iris toward the pointer
+  gaze.add(iris);
+  world.add(gaze);
+
+  // ---------- Lids and lashes, in orbit-ring dots ----------
+  const dot = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.3, "rgba(255,255,255,0.8)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  })();
+  const onFront = (x, y, lift = 0.08) => [x, y, Math.sqrt(Math.max(0, R * R - x * x - y * y)) + lift];
+  const lidCurve = (t, up) => [t * R * 0.82, (up ? R * 0.55 : -R * 0.47) * (1 - t * t) + R * 0.04 * t];
+  const N = 90, upper = new Float32Array(N * 3), lower = new Float32Array(N * 3), closed = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const t = (i / (N - 1)) * 2 - 1;
+    const [ux, uy] = lidCurve(t, true), [lx, ly] = lidCurve(t, false);
+    upper.set(onFront(ux, uy), i * 3); lower.set(onFront(lx, ly), i * 3);
+    closed.set(onFront(lx, ly * 0.2), i * 3);       // where the upper lid lands in a blink
+  }
+  const lashes = [];                                // short strokes off the outer half of the upper lid
+  for (let k = 0; k < 7; k++) {
+    const [x, y] = lidCurve(0.35 + k * 0.09, true);
+    for (let s = 1; s <= 5; s++) lashes.push(...onFront(x + s * 0.06 * (1 + k * 0.08), y + s * 0.07, 0.08 + s * 0.02));
+  }
+  const upperNow = Float32Array.from(upper), lashBase = new Float32Array(lashes), lashNow = Float32Array.from(lashBase);
+  const upperGeo = new THREE.BufferGeometry(); upperGeo.setAttribute("position", new THREE.BufferAttribute(upperNow, 3));
+  const lowerGeo = new THREE.BufferGeometry(); lowerGeo.setAttribute("position", new THREE.BufferAttribute(lower, 3));
+  const lashGeo = new THREE.BufferGeometry(); lashGeo.setAttribute("position", new THREE.BufferAttribute(lashNow, 3));
+  const lidHalo = new THREE.PointsMaterial({ size: 0.3, map: dot, transparent: true, opacity: 0, depthWrite: false });
+  const lidCore = new THREE.PointsMaterial({ size: 0.09, map: dot, transparent: true, opacity: 0, depthWrite: false });
+  const lids = new THREE.Group();
+  for (const geo of [upperGeo, lowerGeo, lashGeo]) lids.add(new THREE.Points(geo, lidHalo), new THREE.Points(geo, lidCore));
+  for (const p of lids.children) { p.renderOrder = 21; p.frustumCulled = false; }
+  world.add(lids);
+
+  // ---------- Showing, hiding, reacting ----------
+  let shown = 0, goal = 0, dilate = 0, closing = false, wasOpen = false;
+  let nextBlink = 3 + Math.random() * 3, blink = 0, tint = 0;
+  const gazeNow = { x: 0, y: 0 }, starNow = { a: 0 };
+  const want = new THREE.Color(), projected = new THREE.Vector3();
+  let onHidden = null;
+
+  function setPalette(name) {
+    const P = PALETTES[name] ?? PALETTES.nova;
+    uniforms.cTop.value.set(P.top); uniforms.cBot.value.set(P.bottom); uniforms.cA1.value.set(P.a1); uniforms.cA2.value.set(P.a2);
+    uniforms.cStar.value.set(P.star); uniforms.cGlow.value.set(P.glow); uniforms.uRays.value = P.rays; uniforms.uSharp.value = P.sharp;
   }
 
+  // Where should the star point? At the hovered menu item if there is one, else at the pointer
+  function starAngle() {
+    projected.set(0, 0, ZI).applyMatrix4(world.matrixWorld).project(camera);
+    const cx = (projected.x + 1) / 2 * innerWidth, cy = (1 - projected.y) / 2 * innerHeight;
+    let tx = (state.mouse.x + 1) / 2 * innerWidth, ty = (1 - state.mouse.y) / 2 * innerHeight;
+    const button = [...document.querySelectorAll("nav button")].find((b) => sectionFromMenu(b) === state.hovered);
+    if (button) { const r = button.getBoundingClientRect(); tx = r.left + r.width / 2; ty = r.top + r.height / 2; }
+    return Math.atan2(-(ty - cy), tx - cx);
   }
 
+  onFrame((t, dt) => {
+    const speed = goal > shown ? 1 / SHOW_S : 1 / HIDE_S;
+    shown = Math.max(0, Math.min(1, shown + Math.sign(goal - shown) * dt * speed));
+    if (shown === 0 && goal === 0) {
+      if (closing) { closing = false; onHidden?.(); }
+      iris.visible = lids.visible = false;
+      uMorph.value = 0;
+      return;                                       // nothing extra drawn or computed while hidden
+    }
+    iris.visible = lids.visible = true;
+    const e = shown * shown * (3 - 2 * shown);
+    uMorph.value = REDUCED_MOTION ? 0 : e;
+
+    // face the camera as an eye; the spheres keep their spin otherwise
+    world.rotation.x *= 1 - e;
+    world.rotation.y *= 1 - e;
+
+    // recolour the spheres: a white eyeball, a nearly clear cornea, inner spheres fade out
+    const light = getTheme() === "light";
+    for (const { mesh, rank, wire } of morphable) {
+      const m = mesh.material;
+      if (rank === 0) {
+        want.set(light ? "#5c5c5c" : "#e6ebf5");
+        m.color.lerp(want, e);
+        m.opacity += ((wire ? 0.16 : 0.08) - m.opacity) * e;
+      } else if (rank === 1) m.opacity *= 1 - 0.75 * e;
+      else m.opacity *= 1 - e;
+    }
+    for (const ring of rings) ring.visible = e < 0.6;
+    sparks.visible = sparks.visible && e < 0.3;
+
+    // the iris follows the pointer, tints to the hovered section, and the star turns to it
+    const k = Math.min(1, dt * 5);
+    gazeNow.x += (state.mouse.x * 0.22 - gazeNow.x) * k;
+    gazeNow.y += (state.mouse.y * 0.16 - gazeNow.y) * k;
+    gaze.rotation.set(-gazeNow.y, gazeNow.x, 0);
+    const hovered = state.hovered;
+    tint += ((hovered ? 1 : 0) - tint) * Math.min(1, dt * 4);
+    if (hovered) uniforms.cTint.value.set(sectionColor(hovered, SECTIONS));
+    const aim = starAngle(), diff = Math.atan2(Math.sin(aim - starNow.a), Math.cos(aim - starNow.a));
+    starNow.a += diff * Math.min(1, dt * 3);
+    uniforms.uStarTurn.value = hovered ? starNow.a : 0.05 * Math.sin(t * 0.5);
+    uniforms.uTint.value = tint;
+
+    // opening a section: the pupil opens and the eye melts back into spheres
+    const open = Boolean(state.current);
+    if (open && !wasOpen && goal === 1) { hide(); dilate = 0.001; }
+    wasOpen = open;
+    if (dilate > 0) dilate = Math.min(1, dilate + dt / DILATE_S);
+    uniforms.uDilate.value = dilate;
+
+    uniforms.uT.value = t;
+    uniforms.uO.value = Math.max(0, (e - 0.3) / 0.7);
+    const dots = palette().dots;
+    lidHalo.color.set(dots.color); lidCore.color.set(dots.color);
+    lidHalo.opacity = dots.halo * 1.4 * e; lidCore.opacity = dots.core * e;
+
+    // a blink now and then: the upper lid sweeps down and back
+    nextBlink -= dt;
+    if (nextBlink <= 0 && !REDUCED_MOTION) { blink = 0.0001; nextBlink = 4 + Math.random() * 4; }
+    if (blink > 0) {
+      blink += dt / 0.28;
+      const b = blink < 0.5 ? blink * 2 : Math.max(0, 2 - blink * 2);
+      for (let j = 0; j < upperNow.length; j++) upperNow[j] = upper[j] + (closed[j] - upper[j]) * b;
+      for (let j = 0; j < lashNow.length; j += 3) { lashNow[j] = lashBase[j]; lashNow[j + 1] = lashBase[j + 1] - b * R * 0.5; lashNow[j + 2] = lashBase[j + 2]; }
+      upperGeo.attributes.position.needsUpdate = lashGeo.attributes.position.needsUpdate = true;
+      uniforms.uO.value *= 1 - 0.85 * b;
+      if (blink >= 1) blink = 0;
+    }
+  });
+
+  function show(name) { setPalette(name); dilate = 0; goal = 1; closing = false; }
+  function hide() { if (goal === 1) { goal = 0; closing = true; } }
   return {
-    // breathe: the sphere's scale; open: is a panel open (then fade out)
-    update(t, breathe, open) {
-      if (!material) return;
-      group.scale.setScalar(breathe);
-      const target = open ? 0 : fullOpacity;
-      material.opacity += (target - material.opacity) * 0.08;
-      group.visible = material.opacity > 0.01;
-      settle?.(t);
-    },
+    show, hide,
+    get visible() { return goal === 1; },
+    set onHidden(fn) { onHidden = fn; },
   };
 }

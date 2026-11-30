@@ -11,7 +11,6 @@ import {
 } from "./config.js";
 import { state } from "./state.js";
 import { palette, sectionColor, onThemeChange } from "./theme.js";
-import { eyeFromAddress, createEye } from "./eye.js";
 
 // Build the whole scene. Throws if the browser can't do WebGL
 // (main.js catches that and the site keeps working without 3D).
@@ -69,13 +68,6 @@ export function createScene() {
     world.add(glow, wire);
     return { section, glow, wire, offset: Math.random() * 10 };  // offset: don't all breathe in sync
   });
-
-
-  // ---------- Eye experiment (?eye=paint|points, js/eye.js) ----------
-  // On the outermost sphere, outside `world` so it keeps facing you
-  const eyeChoice = eyeFromAddress();
-  const outer = spheres.reduce((a, b) => (b.section.radius > a.section.radius ? b : a));
-  const eye = eyeChoice ? createEye(scene, outer.section.radius, eyeChoice) : null;
 
 
   // ---------- Orbit rings: one circle of dots, reused at several tilts ----------
@@ -238,6 +230,10 @@ export function createScene() {
 
   // ---------- The loop ----------
 
+  // Per-frame hooks, run after the scene updates and before it draws.
+  // The eye (js/eye.js) uses one; nothing runs here until it loads.
+  const hooks = [];
+
   const clock = new THREE.Clock();
   const autoSpin = REDUCED_MOTION ? 0 : 1;
 
@@ -251,7 +247,7 @@ export function createScene() {
     animateRings(t);
     animateSparks(t);
     animateCamera(dt);
-    eye?.update(t, outer.glow.scale.x, Boolean(state.current));
+    for (const hook of hooks) hook(t, dt);
 
     renderer.render(scene, camera);
     requestAnimationFrame(loop);         // the browser pauses this automatically in background tabs
@@ -269,6 +265,9 @@ export function createScene() {
     sectionAt,
     resize,
     start: loop,
+    // For the eye: the parts it reshapes, and a way to run each frame
+    parts: { scene, world, camera, renderer, spheres, rings, sparks },
+    onFrame: (fn) => hooks.push(fn),
   };
 }
 
