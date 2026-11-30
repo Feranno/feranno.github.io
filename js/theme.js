@@ -1,9 +1,11 @@
 // ================================================================
 // THEME: which palette the site wears. Pointing at the name in the top-right
-// drops down the list: home (midnight with each section's own color, the
+// drops down the list: cell (midnight with each section's own color, the
 // original), light (white, like anandmaj's), and the palette experiments
-// below (titanium, forest, sea glass). The site always opens on home unless
-// the address says ?palette=…; the choice lasts for the visit only.
+// below (titanium, forest, sea glass). The site always opens on sea glass
+// unless the address says ?palette=…; the choice lasts for the visit only.
+// (index.html paints sea glass's background before this runs, so there's no
+// flash of midnight: keep its <html style> and theme-color in step with DEFAULT.)
 //
 //   Page colors   css/style.css (:root for midnight, [data-theme="light"])
 //   3D colors     PALETTES below, read by scene.js
@@ -39,8 +41,8 @@ export const PALETTES = {
 };
 
 // ---------- Palette experiments (midnight only) ----------
-// Preview one with ?palette=titanium | forest | seaglass in the address;
-// without it the site uses each section's own color (the original look).
+// Preview one with ?palette=cell | light | titanium | forest | seaglass in
+// the address; without it the site opens on DEFAULT below.
 // Each uses a different color structure, not six hues like the original.
 //   colors   sphere colors, outermost sphere first
 //   bg       the page background behind the spheres
@@ -83,7 +85,7 @@ export const EXPERIMENTS = {
 // The choices in the drop-down, in order. `base` is the page look (light or
 // midnight CSS); experiments are midnight with their own colors.
 export const CHOICES = [
-  { id: "home", label: "home", base: "midnight" },
+  { id: "cell", label: "cell", base: "midnight" },   // was "home"
   { id: "light", label: "light", base: "light" },
   { id: "titanium", label: "titanium", base: "midnight" },
   { id: "forest", label: "forest", base: "midnight" },
@@ -93,8 +95,10 @@ const paletteOf = (id) => EXPERIMENTS[id]
   ? { ...PALETTES.midnight, ...EXPERIMENTS[id], shades: EXPERIMENTS[id].colors, pageBackground: EXPERIMENTS[id].bg }
   : PALETTES[id === "light" ? "light" : "midnight"];
 
-const asked = new URLSearchParams(location.search).get("palette");
-let current = CHOICES.some((c) => c.id === asked) ? asked : "home";
+const DEFAULT = "seaglass";
+let asked = new URLSearchParams(location.search).get("palette");
+if (asked === "home") asked = "cell";                  // old links
+let current = CHOICES.some((c) => c.id === asked) ? asked : DEFAULT;
 const listeners = new Set();
 
 export function getTheme() {
