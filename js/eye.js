@@ -1,7 +1,8 @@
 // ================================================================
 // EYE (experiment): an original eye on the outermost sphere.
 //
-// Preview with ?eye=paint|points and &design=twinkle|reflection|dawn.
+// Preview with ?eye=paint|points and either &photo=1..12 (one of the eye
+// images in images/eyes/) or &design=twinkle|reflection|dawn (drawn here).
 //   paint   A: the eye is painted onto a shell the size of the sphere
 //           (one texture; costs about the same as now)
 //   points  C: up to 40,000 colored dots fly in from the sphere's surface
@@ -24,7 +25,10 @@ export function eyeFromAddress() {
   const mode = q.get("eye");
   if (mode !== "paint" && mode !== "points") return null;
   const design = DESIGNS.includes(q.get("design")) ? q.get("design") : "twinkle";
-  return { mode, design };
+  // &photo=1..12: one of the eye images in images/eyes/ instead of a drawn eye
+  const n = parseInt(q.get("photo"), 10);
+  const photo = n >= 1 && n <= 12 ? `images/eyes/eye-${String(n).padStart(2, "0")}.jpg` : null;
+  return { mode, design, photo };
 }
 
 // Draw the eye centered on the sphere's front, on a transparent equirectangular canvas
@@ -137,6 +141,34 @@ function drawEye(design) {
   return c;
 }
 
+// A photo centered on the sphere's front, about 110° wide, with its edges
+// fading out in an oval so it melts into the wireframe instead of a hard frame
+function drawPhoto(img) {
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  const w = 110 * DEG, h = w * img.naturalHeight / img.naturalWidth;
+  const x = FRONT_U - w / 2, y = H / 2 - h / 2;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, x, y, w, h);
+  // keep only an oval in the middle, softly feathered
+  const mask = document.createElement("canvas");
+  mask.width = W; mask.height = H;
+  const m = mask.getContext("2d");
+  m.translate(FRONT_U, H / 2);
+  m.scale(1, h / w);
+  const fade = m.createRadialGradient(0, 0, w * 0.3, 0, 0, w * 0.5);
+  fade.addColorStop(0, "rgba(0,0,0,1)");
+  fade.addColorStop(1, "rgba(0,0,0,0)");
+  m.fillStyle = fade;
+  m.fillRect(-w, -w, w * 2, w * 2);
+  g.globalCompositeOperation = "destination-in";
+  g.drawImage(mask, 0, 0);
+  return c;
+}
+
+const loadImage = (src) => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
+
 // Equirectangular pixel → a point on a sphere of radius r (matches SphereGeometry's UVs)
 function pointOn(u, v, r, out) {
   const phi = u * Math.PI * 2;                       // around
@@ -146,12 +178,15 @@ function pointOn(u, v, r, out) {
   out[2] = r * Math.sin(phi) * Math.sin(theta);
 }
 
-export function createEye(scene, radius, { mode, design }) {
-  const canvas = drawEye(design);
+export function createEye(scene, radius, choice) {
   const group = new THREE.Group();
   scene.add(group);
-  let material;
+  let material = null, fullOpacity = 1;
   let settle = null;                                 // points: per-frame gathering, until it's done
+  const ready = choice.photo ? loadImage(choice.photo).then(drawPhoto) : Promise.resolve(drawEye(choice.design));
+  ready.then((canvas) => { build(canvas, choice.mode); fullOpacity = material.opacity; material.opacity = 0; }).catch(() => {});
+
+  function build(canvas, mode) {
 
   if (mode === "paint") {
     const texture = new THREE.CanvasTexture(canvas);
@@ -210,10 +245,12 @@ export function createEye(scene, radius, { mode, design }) {
     };
   }
 
-  const fullOpacity = material.opacity;
+  }
+
   return {
     // breathe: the sphere's scale; open: is a panel open (then fade out)
     update(t, breathe, open) {
+      if (!material) return;
       group.scale.setScalar(breathe);
       const target = open ? 0 : fullOpacity;
       material.opacity += (target - material.opacity) * 0.08;
