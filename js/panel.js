@@ -6,7 +6,7 @@
 import { SECTIONS } from "./content.js";
 import { REDUCED_MOTION } from "./config.js";
 import { state } from "./state.js";
-import { sectionColor, onThemeChange } from "./theme.js";
+import { textColor, onThemeChange } from "./theme.js";
 import { initSap1 } from "./sap1.js";
 import { percolate } from "./percolate.js";
 import { newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
@@ -73,7 +73,7 @@ export function openSection(section) {
 // --accent: the open section's color in the current theme (its own color at
 // midnight, its gray in light mode). Cards, the menu dot and focus rings use it.
 function setAccent() {
-  if (state.current) document.body.style.setProperty("--accent", sectionColor(state.current, SECTIONS));
+  if (state.current) document.body.style.setProperty("--accent", textColor(state.current, SECTIONS));   // readable on the page
 }
 onThemeChange(setAccent);
 

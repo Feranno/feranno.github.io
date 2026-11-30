@@ -67,14 +67,16 @@ export const SECTIONS = [
   {
     name: "projects",
     label: "Projects",               // the menu and the page title; links still use ?open=projects
-    columns: 6,
+    columns: 3,                      // one column per project, so the row is filled edge to edge
     radius: 2.2,
     color: "#a78bfa",
     blurb: "beepboop",
-    tabs: ["1D", "2D", "3D", "4D"],                 // each project names one with `tab`
+    // No filter row. Each project still names a `tab` (1D–4D); add
+    // tabs: ["1D", "2D", "3D", "4D"] here to bring the row back.
+    tabTags: false,                  // and don't print "( 3D )" under every card
     items: [
       {
-        title: "SAP-1",
+        title: "homemade computer",
         tab: "3D",
         image: "projects/computer/cover.jpg",                // card cover
         video: "projects/computer/conditional-jump-4k.mp4", // replaces the poster in the detail view
@@ -314,7 +316,7 @@ export const SECTIONS = [
         ],
       },
       {
-        title: "CPU vs GPU",
+        title: "How does a GPU achieve parallel computing, and why do we still need CPUs?",
         tab: "2D",
         image: "projects/cpu-vs-gpu/cover-h100.jpg",    // the H100 half of figure 1 (part1.svg)
         // Point at the cover and it percolates, one after another, into the real thing:
@@ -347,11 +349,11 @@ export const SECTIONS = [
         ],
       },
       {
-        title: "ranking classes",
+        title: "classes",
         tab: "1D",
-        image: "projects/classes/cover.jpg",  // Raphael, The School of Athens (public domain)
-        subtitle: "listing classes based on how interesting they were + notes",
-        note: "open the ranking",
+        image: "projects/classes/cover-quad.jpg",  // McCarthy Quad at night (images/imagination/mccarthy-quad-at-night-1.jpg, cropped)
+        subtitle: "ordered my classes based on how interesting they were + notes",
+        note: "list of classes",
         noteHref: "classes/",       // the page: classes/index.html
       },
     ],
@@ -425,7 +427,7 @@ export const SECTIONS = [
     columns: 4,
     radius: 0.6,
     color: "#34d399",
-    blurb: "Shows I love.",
+    blurb: "feranno discovered anime in 6th grade",
     // Tabs by when I watched it. Move a show by changing its `tab`.
     tabs: ["past", "2026", "2027"],
     tabStyle: "index",              // "marks" (like projects), "index" or "shelves"; see showTabs in js/panel.js
@@ -511,18 +513,12 @@ export const SECTIONS = [
     color: "#f87171",
     items: [],
     body: [
-      { text: ["I am obsessed with ", { text: "character analysis", href: "2026/article.html" }] },
-      { heading: "Writing" },
-      { list: [
-        { text: "Ging's Unrivaled Genius", href: "2026/gings-unrivaled-genius.html" },
-        { text: "Letters to Yvonne", href: "2026/letters.html" },
-        { text: "Reflecting on Attack on Titan 5 Years Later", href: "2026/attack-on-titan-5-years-later.html" },
-      ] },
+      // "collect fallacies" opens the riddle (riddle/index.html), which leads on to 2026/index.html
+      { text: ["feranno loves to ", { text: "collect fallacies", href: "riddle/" }] },
       { heading: "Collections" },
       { collections: [
         { text: "Lists", href: "lists/", sub: "things I like" },
         { text: "Imagination", href: "imagination/", sub: "pictures that stay with me" },
-        { text: "The 4Cs", href: "2026/4cs.html", sub: "how i revise my writing" },
       ] },
     ],
   },

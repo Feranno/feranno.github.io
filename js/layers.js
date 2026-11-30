@@ -4,8 +4,8 @@
 // The first press draws the orbit rings away. Each press after that lifts
 // one shell away. A note at the bottom names the shell now on the outside,
 // the one the next press takes, in its own words from content.js (its
-// blurb, or its first line of text). Six shells reach the center; the next
-// press brings every shell and the rings back.
+// blurb, or its first line of text). Six shells reach the center, and LAST
+// shows; the next press brings every shell and the rings back.
 // H does nothing while a section is open; opening one restores the shells.
 // "wonder" in the motto hints at it (js/wonder.js).
 // Styles: css/style.css, ".layer-note".
@@ -24,6 +24,9 @@ function wordsOf(section) {
   return "";
 }
 
+// Shown once the last shell is gone; the next press brings everything back
+const LAST = "90% of the ocean is still a mystery";
+
 export function initLayers(scene) {
   if (!scene) return;
   const layers = scene.layers();
@@ -39,8 +42,8 @@ export function initLayers(scene) {
   note.append(words);
   document.body.append(note);
 
-  function show(section) {
-    words.textContent = wordsOf(section);
+  function show(text) {
+    words.textContent = text;
     note.hidden = false;
     note.classList.remove("in");
     void note.offsetWidth;                        // restart the fade
@@ -68,12 +71,12 @@ export function initLayers(scene) {
     if (!ringsOff) {                              // first press: only the orbit rings go
       ringsOff = true;
       scene.setRings(false);
-      show(layers[0]);
+      show(wordsOf(layers[0]));
     } else if (peeled < layers.length) {          // then one shell per press
       scene.peel(peeled);
       peeled++;
-      if (peeled < layers.length) show(layers[peeled]);
-      else note.hidden = true;                    // nothing left to name
+      if (peeled < layers.length) show(wordsOf(layers[peeled]));
+      else show(LAST);                            // every shell gone: the closing line
     } else {                                      // at the center: every shell and the rings return
       scene.restore();
       reset();

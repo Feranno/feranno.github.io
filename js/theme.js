@@ -47,6 +47,8 @@ export const PALETTES = {
 //   colors   sphere colors, outermost sphere first
 //   bg       the page background behind the spheres
 //   hot      a hovered sphere's wireframe
+//   link     text in the section's color (links on hover, highlighted words)
+//            when that color is too dark to read on bg; see textColor below
 export const EXPERIMENTS = {
   // A · Titanium (Apple). Almost no hue: the neutral metal finishes of Apple's
   // hardware (Starlight, Silver, Natural Titanium, Space Gray, Blue Titanium,
@@ -55,6 +57,7 @@ export const EXPERIMENTS = {
     colors: ["#f0e5d3", "#e3e4e6", "#c2bcb2", "#86868b", "#5e6d7e", "#394150"],
     bg: "#1d1d1f",
     hot: "#2997ff",
+    link: "#2997ff",                   // apple.com's link blue
     wire: [0.22, 0.9],
     glow: [0.05, 0.14],
     dots: { color: "#f5f5f7", halo: 0.1, core: 0.7 },
@@ -66,6 +69,7 @@ export const EXPERIMENTS = {
     colors: ["#cfe0a8", "#9cc27a", "#6f9f58", "#3f7a5e", "#2e5a4c", "#e6c46a"],
     bg: "#121a14",
     hot: "#f6e7a0",
+    link: "#e6c46a",                   // the evening gold
     wire: [0.22, 0.85],
     glow: [0.08, 0.2],
     dots: { color: "#f6e7a0", halo: 0.18, core: 0.9 },
@@ -77,6 +81,7 @@ export const EXPERIMENTS = {
     colors: ["#d6efec", "#a8dcd8", "#5fc0c8", "#0095b6", "#00718c", "#0e4a66"],
     bg: "#071a24",
     hot: "#ffffff",
+    link: "#5fc0c8",                   // the aqua step, between pale glass and Bondi Blue
     wire: [0.2, 0.85],
     glow: [0.12, 0.26],
     dots: { color: "#d6efec", halo: 0.16, core: 0.85 },
@@ -122,6 +127,24 @@ export function sectionColor(section, sections) {
   if (!shades) return section.color;
   const rank = [...sections].sort((a, b) => b.radius - a.radius).indexOf(section);
   return shades[Math.min(rank, shades.length - 1)];
+}
+
+// The section's color for text (links on hover, highlighted words): its own
+// color when it reads clearly on the page, else the palette's `link` color.
+// Sea glass's smallest spheres are deep water blues, nearly invisible on its
+// background, so Thoughts' links turn aqua instead.
+export function textColor(section, sections) {
+  const color = sectionColor(section, sections), p = palette();
+  return contrast(color, p.pageBackground) >= 4.5 ? color : (p.link ?? p.hot);
+}
+function contrast(a, b) {
+  const lum = (hex) => {
+    const n = parseInt(hex.slice(1), 16);
+    const [r, g, bl] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [x, y] = [lum(a), lum(b)].sort((m, k) => k - m);
+  return (x + 0.05) / (y + 0.05);
 }
 
 // Show palette `id` (spheres, page, button marks) without choosing it
