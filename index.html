@@ -40,7 +40,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-11-30b">
+  <link rel="stylesheet" href="css/style.css?v=2026-11-30c">
 
   <!-- The site always opens in midnight (dark); the light switch lasts for
        the visit only. js/theme.js. -->
@@ -53,21 +53,21 @@
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "./js/main.js": "./js/main.js?v=2026-11-30b",
-      "./js/panel.js": "./js/panel.js?v=2026-11-30b",
-      "./js/scene.js": "./js/scene.js?v=2026-11-30b",
-      "./js/input.js": "./js/input.js?v=2026-11-30b",
-      "./js/config.js": "./js/config.js?v=2026-11-30b",
-      "./js/content.js": "./js/content.js?v=2026-11-30b",
-      "./js/state.js": "./js/state.js?v=2026-11-30b",
-      "./js/theme.js": "./js/theme.js?v=2026-11-30b",
-      "./js/sap1.js": "./js/sap1.js?v=2026-11-30b",
-      "./js/lists.js": "./js/lists.js?v=2026-11-30b",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-11-30b"
+      "./js/main.js": "./js/main.js?v=2026-11-30c",
+      "./js/panel.js": "./js/panel.js?v=2026-11-30c",
+      "./js/scene.js": "./js/scene.js?v=2026-11-30c",
+      "./js/input.js": "./js/input.js?v=2026-11-30c",
+      "./js/config.js": "./js/config.js?v=2026-11-30c",
+      "./js/content.js": "./js/content.js?v=2026-11-30c",
+      "./js/state.js": "./js/state.js?v=2026-11-30c",
+      "./js/theme.js": "./js/theme.js?v=2026-11-30c",
+      "./js/sap1.js": "./js/sap1.js?v=2026-11-30c",
+      "./js/lists.js": "./js/lists.js?v=2026-11-30c",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-11-30c"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-11-30b"></script>
+  <script type="module" src="js/main.js?v=2026-11-30c"></script>
   <!-- Opened straight from disk (file://), browsers refuse to run the modules
        above. If they didn't start, load js/bundle.js instead: the same code in
        one plain script. Rebuild it after editing js/: sh tools/build-file-bundle.sh -->
@@ -75,7 +75,7 @@
     if (location.protocol === "file:") addEventListener("load", () => {
       if (document.documentElement.dataset.started) return;   // this browser ran the modules after all
       const fallback = document.createElement("script");
-      fallback.src = "js/bundle.js?v=2026-11-30b";
+      fallback.src = "js/bundle.js?v=2026-11-30c";
       document.head.appendChild(fallback);
     });
   </script>
