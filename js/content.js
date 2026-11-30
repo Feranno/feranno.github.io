@@ -19,6 +19,8 @@
 //             subtitle         one line under the title
 //             facts            [label, value] pairs
 //             gallery          [{ src, caption }], click to enlarge
+//             slides           [{ src, caption }]: the detail view slides
+//                              through them in the poster's place
 //             diagram: "sap1"  boxes over the video and the clock stepper
 //                              under it (js/sap1.js)
 //             link             { text, href } shown after the note
@@ -337,7 +339,7 @@ export const SECTIONS = [
       {
         title: "sphere palettes",
         tab: "2D",
-        image: "projects/sphere-palettes/cover.jpg",   // the four palettes, 2 x 2
+        image: "projects/sphere-palettes/original.jpg",   // also the first slide
         subtitle: "Three palettes I made for the spheres, next to the original.",
         note: [
           "I made three palettes for the spheres on this site and set each beside the original. Each one " +
@@ -362,7 +364,8 @@ export const SECTIONS = [
           "and from Yasuda's soft seas and skies. The spheres glow more strongly here, so they look as " +
           "translucent as that iMac's shell.",
         ].join("\n\n"),
-        gallery: [
+        // the detail view slides through these instead of showing one poster (js/panel.js)
+        slides: [
           { src: "projects/sphere-palettes/original.jpg", caption: "Original" },
           { src: "projects/sphere-palettes/titanium.jpg", caption: "Titanium" },
           { src: "projects/sphere-palettes/forest.jpg",   caption: "Forest" },

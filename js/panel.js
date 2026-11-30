@@ -681,6 +681,101 @@ function noteBlocks(note) {
   });
 }
 
+// ---------- Slides: one picture at a time in the poster's place ----------
+// A card with `slides: [{ src, caption }]` (content.js) shows them in the
+// detail view one at a time: ‹ › buttons, dots, swiping, or the ← → keys.
+// The poster <img> itself changes, so opening and closing still grow out of
+// and shrink back into the card. The first slide is the card's own image.
+const slideBar = document.createElement("div");
+slideBar.className = "slide-bar";
+slideBar.hidden = true;
+const slidePrev = document.createElement("button");
+const slideNext = document.createElement("button");
+const slideCaption = document.createElement("span");
+const slideDots = document.createElement("div");
+slidePrev.type = slideNext.type = "button";
+slidePrev.className = "slide-arrow"; slideNext.className = "slide-arrow";
+slidePrev.textContent = "‹"; slideNext.textContent = "›";
+slidePrev.setAttribute("aria-label", "Previous picture");
+slideNext.setAttribute("aria-label", "Next picture");
+slideCaption.className = "slide-caption";
+slideCaption.setAttribute("aria-live", "polite");
+slideDots.className = "slide-dots";
+const slideRow = document.createElement("div");
+slideRow.className = "slide-row";
+slideRow.append(slidePrev, slideCaption, slideNext);
+slideBar.append(slideRow, slideDots);
+popupImg.insertAdjacentElement("afterend", slideBar);
+
+let slides = null, slideAt = 0, sliding = false;
+
+function showSlides(item) {
+  slides = item.slides?.length ? item.slides : null;
+  slideAt = 0;
+  slideBar.hidden = !slides;
+  popup.querySelector(".detail").classList.toggle("has-slides", Boolean(slides));
+  if (!slides) return;
+  slideDots.replaceChildren(...slides.map((slide, k) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.setAttribute("aria-label", slide.caption);
+    dot.addEventListener("click", () => goSlide(k));
+    return dot;
+  }));
+  markSlide();
+}
+
+function markSlide() {
+  slideCaption.textContent = slides[slideAt].caption;
+  [...slideDots.children].forEach((dot, k) => dot.setAttribute("aria-current", String(k === slideAt)));
+  popupImg.alt = `${popupTitle.textContent}: ${slides[slideAt].caption}`;
+}
+
+// Slide to picture k: the old one slides out to one side, the new one in from the other
+async function goSlide(k, dir) {
+  if (!slides || sliding) return;
+  k = (k + slides.length) % slides.length;
+  if (k === slideAt) return;
+  dir = dir ?? (k > slideAt ? 1 : -1);
+  sliding = true;
+  const next = new Image();
+  next.src = slides[k].src;
+  await next.decode().catch(() => {});
+  if (!REDUCED_MOTION) {
+    await popupImg.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-40 * dir}px)`, opacity: 0 }],
+      { duration: 180, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
+  }
+  slideAt = k;
+  popupImg.src = next.src;
+  await popupImg.decode().catch(() => {});
+  fitPoster();
+  markSlide();
+  if (!REDUCED_MOTION) {
+    await popupImg.animate([{ transform: `translateX(${40 * dir}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 260, easing: EASE_OUT }).finished.catch(() => {});
+  }
+  for (const run of popupImg.getAnimations()) run.cancel();   // drop the held slide-out
+  sliding = false;
+}
+
+slidePrev.addEventListener("click", () => goSlide(slideAt - 1, -1));
+slideNext.addEventListener("click", () => goSlide(slideAt + 1, 1));
+document.addEventListener("keydown", (e) => {
+  if (!popup.open || !slides) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); goSlide(slideAt - 1, -1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); goSlide(slideAt + 1, 1); }
+});
+// Swipe on the picture (touch, pen or mouse drag)
+let swipeX = null;
+popupImg.addEventListener("pointerdown", (e) => { if (slides) swipeX = e.clientX; });
+popupImg.addEventListener("pointerup", (e) => {
+  if (swipeX === null) return;
+  const dx = e.clientX - swipeX;
+  swipeX = null;
+  if (Math.abs(dx) > 40) goSlide(slideAt + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+});
+popupImg.addEventListener("dragstart", (e) => { if (slides) e.preventDefault(); });
+
 async function openPopup(item, card) {
   popupTitle.textContent = item.title;
   popupNote.replaceChildren(...noteBlocks(item.note)); // empty if there's no note
@@ -740,6 +835,7 @@ async function openPopup(item, card) {
     popupImg.src = item.image;
     popupImg.alt = item.title;
   }
+  showSlides(hasVideo ? {} : item);
 
   closing = false;
   openedFrom = card ?? null;
@@ -820,7 +916,7 @@ function popIn(media) {
   }
 
   // Text, back button and stepper follow once the poster is mostly there
-  for (const el of [popupText, popupBack, popupDiagram]) {
+  for (const el of [popupText, popupBack, popupDiagram, slideBar]) {
     animate(el, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
       { duration: 500, delay: OPEN_MS * 0.45, easing: "ease-out", fill: "backwards" });
   }
@@ -840,6 +936,7 @@ function closePopup() {
     popupText.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CLOSE_MS * 0.5, fill }),
     popupBack.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CLOSE_MS * 0.5, fill }),
     popupDiagram.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CLOSE_MS * 0.5, fill }),
+    slideBar.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CLOSE_MS * 0.5, fill }),
   ];
   if (media && rect && media === popupImg) {
     runs.push(media.animate([{ transform: "none" }, { transform: overCard(media, rect) }],
@@ -854,7 +951,7 @@ function closePopup() {
 // Runs however the dialog closed: put everything back for next time
 function resetPopup() {
   closing = false;
-  for (const el of [popup, popupImg, popupFrame, popupDiagram, popupText, popupBack]) {
+  for (const el of [popup, popupImg, popupFrame, popupDiagram, popupText, popupBack, slideBar]) {
     for (const run of el.getAnimations()) run.cancel();
   }
   if (openedFrom) openedFrom.style.visibility = "";
