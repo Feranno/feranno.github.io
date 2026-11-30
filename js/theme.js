@@ -120,7 +120,8 @@ export function sectionColor(section, sections) {
   return shades[Math.min(rank, shades.length - 1)];
 }
 
-function apply(id) {
+// Show palette `id` (spheres, page, button marks) without choosing it
+function paint(id) {
   current = id;
   const choice = CHOICES.find((c) => c.id === id);
   const root = document.documentElement;
@@ -130,19 +131,30 @@ function apply(id) {
   if (EXPERIMENTS[id]) root.style.setProperty("--bg", EXPERIMENTS[id].bg);
   else root.style.removeProperty("--bg");
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", paletteOf(id).pageBackground);
-
-  const now = document.querySelector("#palette-current");
-  if (now) now.textContent = choice.label;
-  document.querySelectorAll("#palette-list [data-palette]").forEach((b) =>
-    b.setAttribute("aria-checked", String(b.dataset.palette === id)));
   for (const fn of listeners) fn(id);
 }
+
+// Choose palette `id`: show it, name it, and cross it out in the list
+let chosen = current;
+function apply(id) {
+  chosen = id;
+  paint(id);
+  const now = document.querySelector("#palette-current");
+  if (now) now.textContent = CHOICES.find((c) => c.id === id).label;
+  document.querySelectorAll("#palette-list [data-palette]").forEach((b) =>
+    b.setAttribute("aria-checked", String(b.dataset.palette === id)));
+}
+
+// Pointing at (or focusing) a name previews it; leaving goes back to the chosen one.
+// The site shows what a choice will look like before you make it.
+const preview = (id) => { if (id !== current) paint(id); };
+const revert = () => { if (current !== chosen) paint(chosen); };
 
 
 // ---------- Setup (called once from main.js) ----------
 // The drop-down: pointing at the name opens the list (CSS :hover), and so
 // does focusing it with the keyboard (:focus-within). On touch screens a tap
-// on the name opens and closes it.
+// on the name opens and closes it, and a tap on a palette chooses it.
 
 export function initTheme() {
   const menu = document.querySelector("#palette-menu");
@@ -155,6 +167,8 @@ export function initTheme() {
     b.dataset.palette = c.id;
     b.setAttribute("role", "menuitemradio");
     b.textContent = c.label;
+    b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") preview(c.id); });
+    b.addEventListener("focus", () => preview(c.id));
     b.addEventListener("click", () => { apply(c.id); close(); now.focus(); });
     li.appendChild(b);
     return li;
@@ -165,9 +179,14 @@ export function initTheme() {
     menu.classList.toggle("is-open", open);
     now.setAttribute("aria-expanded", String(open));
   });
+  // Back to the chosen palette when the pointer leaves the list or the
+  // focus leaves the menu, without choosing anything
+  list.addEventListener("pointerleave", revert);
+  now.addEventListener("pointerenter", revert);
   menu.addEventListener("mouseenter", () => now.setAttribute("aria-expanded", "true"));
-  menu.addEventListener("mouseleave", () => { if (!menu.classList.contains("is-open")) now.setAttribute("aria-expanded", "false"); });
-  document.addEventListener("click", (e) => { if (!menu.contains(e.target)) close(); });
-  menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { close(); now.focus(); } });
+  menu.addEventListener("mouseleave", () => { revert(); if (!menu.classList.contains("is-open")) now.setAttribute("aria-expanded", "false"); });
+  menu.addEventListener("focusout", (e) => { if (!menu.contains(e.relatedTarget)) revert(); });
+  document.addEventListener("click", (e) => { if (!menu.contains(e.target)) { revert(); close(); } });
+  menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { revert(); close(); now.focus(); } });
   apply(current);
 }
