@@ -539,17 +539,7 @@ function buildPhoto(item, index) {
   button.className = "photo";
   button.setAttribute("aria-expanded", "false");
   button.append(...photoParts(item));
-  if (item.percolate) {
-    // This photo doesn't open large: each click percolates the next picture
-    // through it, and the last one cycles back (js/percolate.js)
-    button.removeAttribute("aria-expanded");
-    button.setAttribute("aria-label", `${item.caption}: click for the next picture`);
-    const next = percolate(button.querySelector(".photo-frame"), button.querySelector("span"),
-      [{ image: item.image, caption: item.caption }, ...item.percolate]);
-    button.addEventListener("click", next);
-  } else {
-    button.addEventListener("click", () => expandPhoto(button, item));
-  }
+  button.addEventListener("click", () => expandPhoto(button, item));
 
   animate(button, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
     { duration: 500, delay: 200 + index * 50, easing: "ease-out", fill: "backwards" });
@@ -590,7 +580,20 @@ function expandPhoto(photo, item) {
   block.className = "photo-expanded";
   block.setAttribute("aria-label", `Close: ${item.caption ?? "photo"}`);
   block.append(...photoParts(item));
-  block.addEventListener("click", () => { collapsePhoto(); photo.focus(); });
+  if (item.percolate) {
+    // Clicks on the large copy percolate the next picture through it
+    // (js/percolate.js); once it is back to the photo, the next click closes it
+    const stages = [{ image: item.image, caption: item.caption }, ...item.percolate];
+    const next = percolate(block.querySelector(".photo-frame"), block.querySelector("span"), stages);
+    let clicks = 0;
+    block.setAttribute("aria-label", `${item.caption}: click for the next picture`);
+    block.addEventListener("click", (e) => {
+      if (clicks++ < stages.length) { next(e); return; }
+      collapsePhoto(); photo.focus();
+    });
+  } else {
+    block.addEventListener("click", () => { collapsePhoto(); photo.focus(); });
+  }
 
   const from = photo.querySelector(".photo-frame").getBoundingClientRect();
   photo.classList.add("is-open");

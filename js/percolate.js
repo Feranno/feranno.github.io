@@ -5,8 +5,8 @@
 // classes/ cover (classes/percolate.js), but cycling through any number of
 // pictures on click instead of two on hover.
 //
-// Used by panel.js for a photo with `percolate` in content.js, e.g. the
-// layup photo: layup → Russell → Fujino → layup.
+// Used by panel.js on the enlarged copy of a photo with `percolate` in
+// content.js, e.g. the layup photo: layup → Russell → Fujino → layup.
 //
 // Reduced motion: the picture swaps at once. Until the first click the
 // plain <img> shows, so nothing loads early.
@@ -153,7 +153,8 @@ export function percolate(frame, caption, stages) {
     if (!(await setup())) return;
     target = (target + 1) % stages.length;
     caption.textContent = stages[target].caption ?? "";
-    frame.closest("button")?.setAttribute("aria-label", `${stages[target].caption}: click for the next picture`);
+    frame.closest("button")?.setAttribute("aria-label", target === 0
+      ? `${stages[0].caption}: click to close` : `${stages[target].caption}: click for the next picture`);
     if (REDUCED) { state.fill(target); ctx.drawImage(layers[target], 0, 0); return; }
     // start from the click; a keyboard press has no position, so start from the middle
     const r = canvas.getBoundingClientRect();

@@ -28,8 +28,9 @@
 //   tabs    optional filters above the cards; each item picks one with `tab`
 //   layout  optional. "photos" shows items as { image, caption } photos
 //           in a wall, each opening full size on click.
-//           A photo with percolate: [{ image, caption }, ...] doesn't open;
-//           each click seeps the next picture through it (js/percolate.js).
+//           A photo with percolate: [{ image, caption }, ...] opens as usual;
+//           then each click on the large copy seeps the next picture through
+//           it (js/percolate.js), and once back on the photo, a click closes it.
 
 export const SECTIONS = [
   {
@@ -398,7 +399,7 @@ export const SECTIONS = [
       { image: "photos/11-budapest-ice-cream.jpg", caption: "ice cream walk, budapest" },
       { image: "photos/12-basketball-rebound.jpg", caption: "going up for it" },
       { image: "photos/13-basketball-layup.jpg",   caption: "layup",
-        // each click percolates the next picture through it, then back to the layup
+        // enlarged, each click percolates the next picture through it, then back to the layup
         percolate: [
           { image: "photos/13b-russell.jpg", caption: "russell" },
           { image: "photos/13c-fujino.jpg",  caption: "ayumu fujino" },
