@@ -315,10 +315,10 @@ export const SECTIONS = [
         subtitle: "What happens when you run a program: the same three programs on a CPU core and an NVIDIA H100, one step at a time.",
         note: [
           "## Overview",
-          "SAP-1 runs one instruction after another, each waiting for the last. A GPU makes the opposite bet. " +
-          "This step-through runs the jobs GPUs were built for, rendering a frame and training a neural network, " +
-          "next to a serial job a GPU is bad at: a CPU core on the left, a GPU on the right. Every number on " +
-          "screen is actually computed. It is drawn in the spirit of tinytpu.com.",
+          "My tiny CPU ran Fibonacci and counted from 255 down to 0: one instruction after another, each " +
+          "waiting for the last. Here I run the jobs GPUs were actually built for, rendering a frame and " +
+          "training a neural network, next to a serial job a GPU is bad at. Every number on the diagram is " +
+          "really computed. Step through with the buttons or the ← → keys.",
           "## Programs",
           "**Render a frame** (shading a 16×8 tile of pixels)\n" +
           "Each of 4 GPU cores runs a group of 32 threads, so 128 pixels move per step and the image appears " +
@@ -330,7 +330,7 @@ export const SECTIONS = [
           "The GPU's matrix unit (Tensor Core) does each matrix multiply in one instruction, and the 32 threads " +
           "do the bias, activation and weight update. The CPU needs 117 separate instructions. Both end with " +
           "exactly the same updated weights.",
-          "**Fibonacci** (the kind of serial program your tiny CPU runs)\n" +
+          "**Fibonacci** (the kind of serial program my tiny CPU runs)\n" +
           "The CPU finishes all 16 values in one step (~4 ns). The GPU uses one thread out of ~270,000 it can " +
           "hold, and each add waits for the previous one: ~150 ns, plus ~5 µs just to launch the job.",
         ].join("\n\n"),

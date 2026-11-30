@@ -5,7 +5,8 @@
   core and an NVIDIA H100, side by side. Opened from the "CPU vs GPU" card
   in Virtual-builds (js/content.js), 2D tab.
   The diagram is drawn with rough.js (Excalidraw's hand-drawn renderer) in
-  tinytpu.com's palette. Each program's steps are built by buildRender(),
+  tinytpu.com's palette. part1-3.svg are the three architecture figures,
+  exported from cpu-vs-gpu.excalidraw. Each program's steps are built by buildRender(),
   buildTrain() and buildFib() below; all the arithmetic is computed live.
 -->
 <html lang="en">
@@ -44,6 +45,36 @@ h1 { font-weight: 400; font-size: clamp(32px, 5vw, 48px); line-height: 1.15; mar
 .tab[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .tab:focus-visible, .ctl:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .unit { text-align: center; color: var(--muted); font-size: 14px; margin: -8px 0 16px; }
+h2.sec, .arch h2 { font-weight: 400; font-size: 30px; margin: 40px 0 8px; }
+.arch { margin: 8px auto 24px; max-width: 1240px; }
+.arch .key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); }
+.arch .key i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; vertical-align: -2px; margin-right: 6px; }
+.part { margin: 32px 0 0; }
+.part h3 { font-weight: 500; font-size: 20px; margin: 0 auto 4px; max-width: 720px; }
+.part .point { max-width: 720px; margin: 0 auto 12px; }
+.zoomable { display: block; width: 100%; padding: 0; border: 1px dashed #b9aea8; border-radius: 12px; background: var(--paper); cursor: zoom-in; overflow: hidden; }
+.zoomable img { display: block; width: 100%; height: auto; }
+.zoomable:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.part details { max-width: 1160px; margin: 10px auto 0; }
+.part summary { cursor: pointer; color: var(--muted); font-style: italic; text-align: center; }
+.nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; margin-top: 12px; }
+.nums > div { min-width: 0; }
+.nums h4 { font-weight: 500; margin: 0 0 6px; font-size: 16px; }
+.nums ol { list-style: none; padding: 0; margin: 0; font-size: 15px; line-height: 1.55; }
+.nums li { position: relative; padding-left: 36px; margin-bottom: 10px; }
+.nums .n { position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid; display: grid; place-items: center; font: 13px var(--hand); background: var(--card); }
+.nums .c .n, .nums .c b { color: var(--blue); }
+.nums .g .n, .nums .g b { color: #4f8c79; }
+.nums b { font-weight: 500; }
+dialog.zoom { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; padding: 0; border: 0; background: var(--paper); }
+dialog.zoom::backdrop { background: rgba(57,57,57,.4); }
+.zbar { position: sticky; top: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--paper); border-bottom: 1px solid var(--rule); z-index: 1; }
+.zbar h3 { margin: 0 auto 0 0; font-weight: 400; font-size: 18px; }
+.zbar button { font: 14px var(--serif); background: #fff; border: 1px solid #e3dcd8; border-radius: 8px; padding: 6px 12px; cursor: pointer; color: var(--ink); }
+.zbar button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.zbody { overflow: auto; height: calc(100% - 58px); padding: 16px; }
+.zbody img { display: block; max-width: none; height: auto; margin: 0 auto; }
+@media (max-width: 760px) { .nums { grid-template-columns: 1fr; } }
 .see { max-width: 860px; margin: 0 auto 24px; display: grid; grid-template-columns: 170px 1fr; gap: 6px 20px; font-size: 15.5px; }
 .see dt { color: var(--muted); font-style: italic; }
 .see dd { margin: 0; min-width: 0; }
@@ -83,7 +114,89 @@ svg#dia { display: block; width: 100%; min-width: 860px; height: auto; }
   <div class="prose">
     <h1>What happens when you run a program</h1>
     <p class="byline">The same three programs on a CPU core and on a GPU, one step at a time · drawn in the spirit of <a href="https://www.tinytpu.com/" style="color:inherit">tinytpu.com</a></p>
-    <p>Your tiny CPU ran Fibonacci and counted from 255 down to 0: one instruction after another, each waiting for the last. Here we run the jobs GPUs were actually built for, <b>rendering a frame</b> and <b>training a neural network</b>, next to a serial job a GPU is bad at. Every number on the diagram is really computed. Step through with the buttons or the ← → keys.</p>
+    <p>My tiny CPU ran Fibonacci and counted from 255 down to 0: one instruction after another, each waiting for the last. Here I run the jobs GPUs were actually built for, <b>rendering a frame</b> and <b>training a neural network</b>, next to a serial job a GPU is bad at. Every number on the diagram is really computed. Step through with the buttons or the ← → keys.</p>
+  </div>
+
+<section class="arch" aria-labelledby="arch-h">
+<div class="prose"><h2 id="arch-h">The two chips</h2>
+<p>Before running anything, here is what each chip is made of. The three figures zoom in step by step: the whole chip, one core, then how a program runs on it. The CPU is on the left and an NVIDIA H100 GPU is on the right. Click a figure to zoom in; the numbers on it are explained under it.</p>
+<p class="key"><span><i style="background:#ece2f2;border-color:#8a63a8"></i>control: decides what runs next</span><span><i style="background:#f8ecd2;border-color:#d3873a"></i>arithmetic</span><span><i style="background:#f3c98f;border-color:#b86b1f"></i>matrix arithmetic (Tensor Core)</span><span><i style="background:#c6e4d9;border-color:#66a995"></i>on-chip memory (SRAM)</span><span><i style="background:#dfe8f4;border-color:#4f6693"></i>data movement and I/O</span><span><i style="background:#fcd3cf;border-color:#d0475e"></i>off-chip memory (DRAM)</span></p></div>
+<figure class="part">
+<h3>1. The chip</h3><p class="point">A CPU spends its chip on a few large cores and a large shared cache, and reaches main memory through a narrow connection. The H100 spends its chip on 132 small cores, called streaming multiprocessors (SMs), and reaches its own memory (HBM) through a connection about seven times wider.</p>
+<button type="button" class="zoomable" data-src="part1.svg" data-title="1. The chip" aria-label="Zoom into 1. The chip"><img src="part1.svg" alt="Side-by-side drawing of a CPU chip with eight large cores and a big L3 cache, and an H100 GPU chip with 132 small SMs, an L2 cache and five HBM memory stacks." loading="lazy"></button>
+<details><summary>What each number means</summary><div class="nums">
+<div><h4>CPU</h4><ol class="c">
+<li><span class="n">1</span><b>Core (8–192 per chip).</b> An independent processor that runs its own stream of instructions. Figure 2 opens one up.</li>
+<li><span class="n">2</span><b>L3 cache.</b> Tens to hundreds of MB of fast on-chip memory (SRAM) shared by all cores. A core checks here before going to DRAM, which takes about 100 ns.</li>
+<li><span class="n">3</span><b>On-chip interconnect.</b> Wires that connect the cores, the L3 cache, the memory controllers and I/O. It also keeps the cores&#x27; caches coherent: every core sees the same value for the same address.</li>
+<li><span class="n">4</span><b>Memory controllers.</b> Turn cache misses into requests to DDR5 memory, over 8–12 channels per chip.</li>
+<li><span class="n">5</span><b>I/O: PCIe 5 / CXL.</b> Connections to GPUs, network cards and SSDs. The CPU is the host: it runs the operating system and sends work to the GPU.</li>
+<li><span class="n">6</span><b>DDR5 DRAM.</b> Main memory on separate modules. It holds up to several TB but delivers about 0.3–0.6 TB/s, and each access takes about 100 ns.</li>
+</ol></div>
+<div><h4>GPU</h4><ol class="g">
+<li><span class="n">1</span><b>GigaThread Engine.</b> Receives a kernel (a function launched on the GPU) from the CPU and assigns its thread blocks to SMs that have room.</li>
+<li><span class="n">2</span><b>GPC: GPU Processing Cluster (8).</b> A group of up to 18 SMs. Thread blocks launched together as a cluster run in the same GPC, so they can read each other&#x27;s shared memory.</li>
+<li><span class="n">3</span><b>SM: streaming multiprocessor (132).</b> The GPU&#x27;s equivalent of a CPU core. It has its own schedulers, registers, arithmetic units and L1 cache. Figure 2 opens one up.</li>
+<li><span class="n">4</span><b>TPC: Texture Processing Cluster.</b> A pair of neighbouring SMs. The name comes from graphics; for general computing, treat it as two SMs.</li>
+<li><span class="n">5</span><b>L2 cache (50 MB).</b> On-chip memory shared by all SMs, between them and HBM. Per thread it is far smaller than a CPU&#x27;s cache, so programs must reuse data on purpose.</li>
+<li><span class="n">6</span><b>HBM memory controllers (10 × 512-bit).</b> Together they form a 5,120-bit path to memory. A 12-channel DDR5 CPU has about 768 bits.</li>
+<li><span class="n">7</span><b>HBM3 stacks (5).</b> DRAM dies stacked beside the GPU on the same package. They hold 80 GB and deliver about 3.35 TB/s: 6–10 times a CPU&#x27;s DDR5 bandwidth, with a small fraction of its capacity.</li>
+<li><span class="n">8</span><b>NVLink 4 + PCIe 5.</b> NVLink connects GPUs to each other at 900 GB/s, fast enough for 8 or more GPUs to split one model. PCIe (about 64 GB/s each way) connects the GPU to the host CPU.</li>
+</ol></div>
+</div></details></figure>
+<figure class="part">
+<h3>2. One core</h3><p class="point">A CPU core uses most of its area to run one thread fast: it predicts branches and runs instructions out of order. An SM uses most of its area for arithmetic and for holding many threads: one instruction drives 32 threads at once, a Tensor Core multiplies small matrices in one instruction, and a large register file keeps up to 2,048 threads ready to run.</p>
+<button type="button" class="zoomable" data-src="part2.svg" data-title="2. One core" aria-label="Zoom into 2. One core"><img src="part2.svg" alt="One CPU core drawn as a pipeline of branch predictor, decoder, out-of-order engine, a few ALUs and large caches, next to one SM drawn as four quarters, each with a warp scheduler, a large register file, 32 lanes and a Tensor Core." loading="lazy"></button>
+<details><summary>What each number means</summary><div class="nums">
+<div><h4>CPU</h4><ol class="c">
+<li><span class="n">1</span><b>Branch predictor.</b> Guesses which way each if or loop will go, right more than 95% of the time, so the core can start the next instructions before the condition is computed.</li>
+<li><span class="n">2</span><b>L1 instruction cache.</b> Holds recently used instructions next to the fetch unit.</li>
+<li><span class="n">3</span><b>Fetch + decode.</b> Reads 4–8 instructions per cycle and splits complex x86 or Arm instructions into simple micro-operations (µops).</li>
+<li><span class="n">4</span><b>µop cache.</b> Stores already-decoded µops, so loops skip the decode step.</li>
+<li><span class="n">5</span><b>Register rename.</b> Gives each result its own physical register, so instructions that only reuse a register name don&#x27;t wait for each other.</li>
+<li><span class="n">6</span><b>Reorder buffer.</b> Tracks the 300–500 instructions in flight. Instructions whose inputs are ready run early; results are committed in program order, so the program behaves as if it ran in sequence.</li>
+<li><span class="n">7</span><b>Schedulers.</b> Each cycle, send ready µops to free execution units.</li>
+<li><span class="n">8</span><b>Integer ALUs + branch units.</b> Add, compare, shift, compute addresses and take jumps.</li>
+<li><span class="n">9</span><b>SIMD vector units (AVX-512, NEON/SVE).</b> Apply one instruction to 8–16 numbers at once: the same idea as the GPU&#x27;s 32-thread warp, at a smaller width.</li>
+<li><span class="n">10</span><b>Load/store units.</b> Compute memory addresses and move data between registers and the L1 data cache.</li>
+<li><span class="n">11</span><b>Register file.</b> The core&#x27;s fastest storage, sized for 1–2 hardware threads. To run a different thread, the operating system saves and restores registers, which takes microseconds.</li>
+<li><span class="n">12</span><b>L1 data cache.</b> 32–48 KB, about 4–5 cycles away. Hardware decides what it holds.</li>
+<li><span class="n">13</span><b>L2 cache + prefetcher.</b> 1–3 MB per core. The prefetcher detects access patterns and loads data before the program asks for it.</li>
+</ol></div>
+<div><h4>GPU</h4><ol class="g">
+<li><span class="n">1</span><b>L1 instruction cache.</b> Holds the kernel&#x27;s instructions. All threads run the same kernel, so it can stay small.</li>
+<li><span class="n">2</span><b>SM sub-partition (4).</b> The SM is divided into four identical quarters. Each has its own scheduler, registers and arithmetic units; all four share the L1 data cache.</li>
+<li><span class="n">3</span><b>Warp scheduler + dispatch.</b> Each cycle, picks a warp (a group of 32 threads) whose inputs are ready and issues one instruction to all 32 threads. It does not predict branches or reorder instructions; when a warp stalls, it switches to another warp in about one cycle.</li>
+<li><span class="n">4</span><b>Register file (64 KB per quarter, 256 KB per SM).</b> As large as the SM&#x27;s L1 cache. Each resident thread keeps its registers here until it finishes, so switching warps requires no saving or restoring.</li>
+<li><span class="n">5</span><b>CUDA cores (INT32 / FP32 / FP64 lanes).</b> Arithmetic units that work on one number at a time. Each thread in a warp uses one lane. Despite the name, a CUDA core corresponds to one SIMD lane, not to a CPU core.</li>
+<li><span class="n">6</span><b>Tensor Core (one per quarter).</b> Multiplies two small matrices and adds the result in one instruction, for example 2,048 multiply-adds per warp. It supplies about 95% of the H100&#x27;s arithmetic for AI in FP16, BF16 and FP8.</li>
+<li><span class="n">7</span><b>Load/store units.</b> Send the warp&#x27;s memory requests. When the 32 threads read neighbouring addresses, the hardware merges them into one 128-byte request (coalescing).</li>
+<li><span class="n">8</span><b>SFU: special function unit.</b> Computes approximate exp, sin, cos, reciprocal and square root, which softmax and activation functions use.</li>
+<li><span class="n">9</span><b>Warp slots (16 per quarter, 64 per SM).</b> Room for up to 2,048 resident threads per SM. The more warps are resident, the more likely one is ready while others wait on memory. The fraction in use is called occupancy.</li>
+<li><span class="n">10</span><b>L1 data cache / shared memory (256 KB).</b> Part acts as an automatic cache. The rest is shared memory, which the programmer fills explicitly and which all threads in a block can read. Kernels such as FlashAttention keep their working tiles here.</li>
+<li><span class="n">11</span><b>TMA: Tensor Memory Accelerator.</b> A copy engine. One thread asks it to move a whole tile of data from HBM into shared memory, bypassing the registers, while the warps keep computing.</li>
+</ol></div>
+</div></details></figure>
+<figure class="part">
+<h3>3. Running a program</h3><p class="point">Reading memory takes hundreds of cycles on both chips. A CPU core avoids most of those waits with large caches and out-of-order execution. An SM hides them instead: while one warp waits, the scheduler runs another. The memory ladder below the timelines shows how long each level takes to answer.</p>
+<button type="button" class="zoomable" data-src="part3.svg" data-title="3. Running a program" aria-label="Zoom into 3. Running a program"><img src="part3.svg" alt="Timelines: one CPU thread running with short cache and branch delays, next to six GPU warps taking turns so the lanes stay busy; below, the memory levels of each chip with their approximate latency in cycles." loading="lazy"></button>
+<details><summary>What each number means</summary><div class="nums">
+<div><h4>CPU</h4><ol class="c">
+<li><span class="n">1</span><b>Avoiding the wait.</b> The core reduces how often it waits: caches keep data close, the prefetcher loads data early, the branch predictor guesses ahead, and out-of-order execution runs independent instructions in the gaps.</li>
+<li><span class="n">2</span><b>When it still waits.</b> A read from DRAM takes about 100 ns, or 300 or more cycles. Once the reorder buffer is full, the thread stops. Switching to another thread requires the operating system and takes microseconds.</li>
+<li><span class="n">3</span><b>Good fit.</b> Code with unpredictable branches and steps that depend on each other: operating systems, databases, web servers, compilers, data loading, and coordinating GPUs.</li>
+</ol></div>
+<div><h4>GPU</h4><ol class="g">
+<li><span class="n">1</span><b>Hiding the wait.</b> An SM does not try to avoid memory waits. It keeps dozens of warps resident and, each cycle, issues from one that is ready. To stay busy it needs about (memory latency × issue rate) instructions of independent work in flight (Little&#x27;s law).</li>
+<li><span class="n">2</span><b>Warp divergence.</b> When threads in one warp take different sides of an if, the warp runs both sides in turn, with the threads on the other side switched off. Code that branches the same way for all 32 threads avoids this cost.</li>
+<li><span class="n">3</span><b>Good fit.</b> The same operation on large arrays: matrix multiplies for training and inference, simulation, and image and video processing.</li>
+</ol></div>
+</div></details></figure>
+<p class="fine prose">The three figures come from one Excalidraw drawing. <a href="cpu-vs-gpu.excalidraw" download>Download it</a> and open it at excalidraw.com to edit.</p>
+</section>
+
+  <div class="prose"><h2 class="sec">Running three programs</h2>
+    <p>Each tab runs one program on both chips at once. The left half of the diagram is one CPU core; the right half is 4 of the H100's 132 SMs. Pick a program, then step through it.</p>
   </div>
 
   <div class="tabs" role="tablist" aria-label="Program">
@@ -123,6 +236,34 @@ svg#dia { display: block; width: 100%; min-width: 860px; height: auto; }
   <div class="notice" id="notice"></div>
 </div>
 
+<dialog class="zoom" id="zoom" aria-labelledby="zoom-title">
+  <div class="zbar"><h3 id="zoom-title"></h3>
+    <button type="button" data-z="fit" aria-pressed="true">Fit</button>
+    <button type="button" data-z="1" aria-pressed="false">100%</button>
+    <button type="button" data-z="1.6" aria-pressed="false">160%</button>
+    <button type="button" id="zoom-close">Close</button></div>
+  <div class="zbody" id="zoom-body"><img id="zoom-img" alt=""></div>
+</dialog>
+<script>
+(function () {  // zoom view for the three architecture figures
+  const dlg = document.getElementById("zoom"), img = document.getElementById("zoom-img"), body = document.getElementById("zoom-body");
+  let level = "fit";
+  function apply() {
+    document.querySelectorAll(".zbar [data-z]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.z === level)));
+    if (level === "fit") { img.style.width = "100%"; } else { img.style.width = Math.round((img.naturalWidth || 2700) * Number(level) * 0.5) + "px"; }
+  }
+  document.querySelectorAll(".zoomable").forEach((btn) => btn.addEventListener("click", () => {
+    img.src = btn.dataset.src; img.alt = btn.querySelector("img").alt;
+    document.getElementById("zoom-title").textContent = btn.dataset.title;
+    level = "fit"; apply();
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }));
+  img.addEventListener("load", apply);
+  document.querySelectorAll(".zbar [data-z]").forEach((b) => b.addEventListener("click", () => { level = b.dataset.z; apply(); }));
+  document.getElementById("zoom-close").addEventListener("click", () => dlg.close ? dlg.close() : dlg.removeAttribute("open"));
+  body.addEventListener("click", (e) => { if (e.target === body) dlg.close(); });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
 <script>
 (function () {
@@ -408,7 +549,7 @@ function buildRender() {
       gpu: ["shade<<<4, 32>>>(img);   // host: 4 blocks × 32 threads", "__global__ void shade(float* img) {", "  int i = blockIdx.x * 32 + threadIdx.x;", "  float x = i % 16, y = i / 16;", "  float d2 = dist2(x, y);", "  if (d2 < 1)                     // lanes vote", "      v = shade(x, y);            // sphere", "  else  v = 0.05;                 // background", "  img[i] = v;", "}"],
     },
     steps,
-    notice: ["<b>Same code, different shape.</b> The CPU walks the pixels in order. The GPU gives each pixel its own thread and runs 32 of them per instruction.", "<b>Divergence is the GPU's tax on branches.</b> Steps 6–7 run both sides of the if with lanes masked. On the CPU the branch predictor makes the same if almost free.", "<b>Real renderers are this, times a million.</b> Every pixel's shading, every vertex transform, every ray-traced bounce is the same small program over huge arrays. Games, film rendering and video encoding all live here."],
+    notice: ["<b>Steps 2–4: one instruction moves 128 pixels.</b> The GPU gives each pixel its own thread. Each SM runs 32 threads as one warp, and one instruction advances all 32, so the 4 SMs drawn here advance 128 pixels per step. The CPU core runs one thread, so each instruction advances one pixel.", "<b>Steps 5–7: branches cost the GPU extra steps.</b> A warp has one program counter, so when its threads disagree at the <code>if</code>, it runs the sphere side with the background threads switched off, then the background side with the sphere threads switched off. The CPU core runs only the side it needs, and its branch predictor usually picks that side before the comparison finishes.", "<b>Rendering scales this up.</b> A 1920 × 1080 frame has about 2 million pixels that all run the same short shading program: about 64,800 warps, enough to keep all 132 SMs of an H100 busy."],
   };
 }
 
@@ -561,7 +702,7 @@ function buildTrain() {
       gpu: ["train_step<<<1, 32>>>(X, Y, W1, b1, W2, b2);   // host", "load X, Y, W, b → shared memory          // TMA", "Z1 = X @ W1                               // Tensor Core", "H  = leaky_relu(Z1 + b1)                  // 32 lanes", "out = H @ W2 + b2                         // TC + lanes", "loss = mean((out − Y)²)                   // lanes + shuffle", "dO = 2(out − Y)/4;   ∂W2 = Hᵀ @ dO", "dZ = (dO @ W2ᵀ) * leaky'(Z1)", "∂W1 = Xᵀ @ dZ;   ∂b1, ∂b2 = sums", "W, b −= 0.5 · ∂W, ∂b    // one instruction, then store"],
     },
     steps,
-    notice: ["<b>Training is matrix multiplies plus element-wise touch-ups.</b> The forward pass, the loss and the backward pass are the same few operations. The Tensor Core swallows each matmul whole, and the 32 lanes handle the bias, activation and update.", "<b>Toy sizes undersell the GPU.</b> Here 24 of 32 lanes and 3 of 4 SMs sit idle. At real sizes (thousands × thousands) every lane and SM is busy, and the CPU's ~117 instructions become billions.", "<b>Same maths, same numbers.</b> Compare the W1 and b cells in DRAM and HBM at the end: identical updated weights. That is the loop tinytpu runs on its systolic array, and the loop behind every model from MNIST to frontier LLMs."],
+    notice: ["<b>Step 2: one instruction for a whole matrix multiply.</b> The Tensor Core in SM0 computes all 16 multiply-adds of X·W1 in one instruction. The CPU core needs 16 instructions for the same result, one per multiply-add.", "<b>Steps 3–9: the rest works on one number at a time.</b> Adding the bias, applying LeakyReLU, computing the loss and updating the weights treat each number independently, so each of the warp's threads takes one number.", "<b>At this size, most of the GPU sits idle.</b> The network has 9 weights, so 24 of SM0's 32 threads and all of SMs 1–3 have nothing to do. Real models have matrices thousands of rows wide, which fill every SM. Both chips end with the same updated weights: compare the W1 and b cells in DRAM and HBM at the last step."],
   };
 }
 
@@ -616,13 +757,13 @@ function buildFib() {
       gpu: ["fib<<<1, 1>>>(fib);   // host: 1 block, 1 thread", "__global__ void fib(long* out) {", "  long a = 0, b = 1;", "  for (int i = 0; i < 16; i++) { out[i] = a; long t = a + b; a = b; b = t; }", "}"],
     },
     steps,
-    notice: ["<b>This is your tiny CPU's kind of program.</b> Fibonacci, counting 255 → 0, primes by trial division: each step needs the last one's answer.", "<b>The GPU can't split a dependency chain.</b> It has one thread to run, so it uses one thread of the ~270,000 an H100 can hold at once, and its slower clock and lack of out-of-order execution make each step slower than the CPU's.", "<b>Rule of thumb:</b> if you can't write the work as \"do this to every item\", keep it on the CPU. That covers operating systems, databases, compilers, game logic, and the agent loop that calls the GPU."],
+    notice: ["<b>Each value depends on the two before it.</b> fib[i] needs fib[i−1] and fib[i−2], so the loop cannot be split across threads. The GPU runs it on one thread, which leaves 31 of SM0's lanes and all of SMs 1–3 idle.", "<b>The CPU core finishes first.</b> It runs at about 4 GHz and completes one dependent add per cycle, so 16 iterations take about 4 ns. A GPU thread runs at about 1.75 GHz and waits about 4 cycles for each dependent add, so the same loop takes about 150 ns, plus about 5 µs to launch the kernel.", "<b>Which chip fits which work.</b> Work that applies the same operation to every item, like shading pixels or multiplying matrices, fits a GPU. Work where each step needs the previous result, like this loop, an operating system or a database transaction, fits a CPU."],
   };
 }
 
 // ---------------------------------------------------------------- UI
 const PROGS = { render: buildRender(), train: buildTrain(), fib: buildFib() };
-const SEE = {"render": {"program": "Render a frame", "sub": "shading a 16×8 tile of pixels", "text": "Each of 4 GPU cores runs a group of 32 threads, so 128 pixels move per step and the image appears all at once. The CPU does one pixel about every 6 instructions. At the \"is this pixel on the sphere?\" check, the GPU has to run both sides with some threads switched off (hatched); the CPU's branch predictor guesses and usually gets it right. CPU total: 769 instructions; GPU: 28 steps across its 4 cores."}, "train": {"program": "Train a neural net", "sub": "one training step on a tiny XOR network: forward, loss, backward, update", "text": "The GPU's matrix unit (Tensor Core) does each matrix multiply in one instruction, and the 32 threads do the bias, activation and weight update. The CPU needs 117 separate instructions. Both end with exactly the same updated weights."}, "fib": {"program": "Fibonacci", "sub": "the kind of serial program your tiny CPU runs", "text": "The CPU finishes all 16 values in one step (~4 ns). The GPU uses one thread out of ~270,000 it can hold, and each add waits for the previous one: ~150 ns, plus ~5 µs just to launch the job."}};
+const SEE = {"render": {"program": "Render a frame", "sub": "shading a 16×8 tile of pixels", "text": "Each of 4 GPU cores runs a group of 32 threads, so 128 pixels move per step and the image appears all at once. The CPU does one pixel about every 6 instructions. At the \"is this pixel on the sphere?\" check, the GPU has to run both sides with some threads switched off (hatched); the CPU's branch predictor guesses and usually gets it right. CPU total: 769 instructions; GPU: 28 steps across its 4 cores."}, "train": {"program": "Train a neural net", "sub": "one training step on a tiny XOR network: forward, loss, backward, update", "text": "The GPU's matrix unit (Tensor Core) does each matrix multiply in one instruction, and the 32 threads do the bias, activation and weight update. The CPU needs 117 separate instructions. Both end with exactly the same updated weights."}, "fib": {"program": "Fibonacci", "sub": "the kind of serial program my tiny CPU runs", "text": "The CPU finishes all 16 values in one step (~4 ns). The GPU uses one thread out of ~270,000 it can hold, and each add waits for the previous one: ~150 ns, plus ~5 µs just to launch the job."}};
 let cur = "render", k = 0, timer = null;
 const $ = (id) => document.getElementById(id);
 
@@ -650,7 +791,7 @@ function setProg(name) {
   const add = (tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; el.textContent = txt; return el; };
   const dd1 = add("dd", "", see.program + " "); dd1.appendChild(add("span", "sub", "(" + see.sub + ")"));
   $("see").append(add("dt", "", "Program"), dd1, add("dt", "", "What you'll see"), add("dd", "", see.text));
-  $("notice").innerHTML = `<h2>What to notice</h2><ul>${PROGS[name].notice.map((n) => `<li>${n}</li>`).join("")}</ul><p class="fine">CPU and GPU are drawn at the same level of detail: one core vs 4 of the H100's 132 SMs. Counts and latencies are illustrative ballparks, not cycle-accurate simulation; the arithmetic is real.</p>`;
+  $("notice").innerHTML = `<h2>What to notice</h2><ul>${PROGS[name].notice.map((n) => `<li>${n}</li>`).join("")}</ul><p class="fine">The diagram draws one CPU core and 4 of the H100's 132 SMs. One step means each CPU core and each SM issues one instruction; for Fibonacci, one step is one loop iteration on the GPU, about 9 ns. Instruction counts and timings are estimates, not a cycle-accurate simulation. The arithmetic in every cell is computed.</p>`;
   try { localStorage.setItem("runit-prog", name); } catch (e) {}
   render();
 }
@@ -671,7 +812,7 @@ $("play").onclick = play;
 $("scrub").oninput = (e) => { stop(); go(+e.target.value); };
 document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => setProg(t.dataset.p)));
 document.addEventListener("keydown", (e) => {
-  if (e.target.tagName === "INPUT") return;
+  if (e.target.tagName === "INPUT" || document.getElementById("zoom").open) return;
   if (e.key === "ArrowRight") { stop(); go(k + 1); }
   if (e.key === "ArrowLeft") { stop(); go(k - 1); }
   if (e.key === " ") { e.preventDefault(); play(); }
