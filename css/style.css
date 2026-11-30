@@ -201,8 +201,8 @@ nav button.active::before {         /* colored dot before the open section */
 }
 
 /* Theme switch, top-right */
-/* Palette drop-down (js/theme.js): the current palette's name; pointing at
-   it, focusing it, or tapping it drops down the others in a plain list */
+/* Palette (js/theme.js): the current palette's name as plain text; pointing
+   at it, focusing it, or tapping it lists the others underneath */
 .palette-menu {
   position: fixed;
   top: 24px;
@@ -215,8 +215,7 @@ nav button.active::before {         /* colored dot before the open section */
 
 #palette-current {
   background: none;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  border: none;
   padding: 4px 12px;
   color: var(--muted);
   font-size: 13px;
@@ -224,10 +223,8 @@ nav button.active::before {         /* colored dot before the open section */
   text-shadow: 0 0 8px var(--bg);
 }
 
-#palette-current::after { content: " ▾"; font-size: 10px; }
-
 .palette-menu:hover #palette-current,
-#palette-current:focus-visible { color: var(--text); border-color: var(--text); }
+#palette-current:focus-visible { color: var(--text); }
 
 #palette-list {
   list-style: none;
