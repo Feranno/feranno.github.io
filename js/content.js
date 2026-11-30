@@ -338,25 +338,29 @@ export const SECTIONS = [
         title: "sphere palettes",
         tab: "2D",
         image: "projects/sphere-palettes/cover.jpg",   // the four palettes, 2 x 2
-        subtitle: "Three palettes for the spheres, next to the original.",
+        subtitle: "Three palettes I made for the spheres, next to the original.",
         note: [
-          "Three palettes for the spheres on this site, next to the original. Each uses a different colour " +
-          "structure: neutral metals, related greens, and one blue in steps. Try them from the palette list " +
-          "in the top-right corner.",
+          "I made three palettes for the spheres on this site and set each beside the original. Each one " +
+          "arranges colour differently: it uses neutral metals, related greens, or one blue that darkens step " +
+          "by step. Point at the palette name in the top-right corner to try them.",
           "**Original · cell biology**\n" +
-          "Bright, saturated stains, one per section, on deep navy, like a fluorescence micrograph.",
+          "Each section glows in its own saturated colour against deep navy, as stained cells glow under a " +
+          "fluorescence microscope.",
           "**A · Apple · Titanium**\n" +
-          "Almost no hue. The neutral metal finishes of Apple's hardware, Starlight, Silver, Natural Titanium, " +
-          "Space Gray, Blue Titanium and Midnight, on apple.com's near-black. Colour is held back for one " +
-          "place: Apple's link blue when you point at a sphere, so it means \"you can click this\".",
+          "I took the neutral metals Apple finishes its hardware in: Starlight, Silver, Natural Titanium, " +
+          "Space Gray, Blue Titanium and Midnight. They sit on the near-black that apple.com uses. I hold " +
+          "colour back for one moment: when you point at a sphere, it turns Apple's link blue, which tells " +
+          "you that you can click it.",
           "**B · Michiyo Yasuda · Forest**\n" +
-          "After the summer woods of My Neighbor Totoro: neighbouring greens from sunlit leaf to deep camphor " +
-          "shade, and one evening gold at the core, on night-forest green. Yasuda's way of mixing her own " +
-          "in-between shades from what is actually in the scene, with firefly dots for the air.",
+          "I drew on the summer woods of My Neighbor Totoro. The greens shade from sunlit leaf to deep " +
+          "camphor shadow, and one evening gold glows at the core, all on night-forest green. Yasuda mixed " +
+          "her own in-between paints to match what each scene held; I did the same, and added gold dots " +
+          "that drift like fireflies.",
           "**C · both · Sea glass**\n" +
-          "One hue in steps, from pale sea glass outside to deep water at the core. Built on Bondi Blue, the " +
-          "first iMac's colour, which came from a piece of beach glass, and on Yasuda's soft seas and skies. " +
-          "A stronger glow gives the spheres the iMac's translucency.",
+          "One blue-green darkens step by step, from pale sea glass on the outside to deep water at the " +
+          "core. I started from Bondi Blue, which Apple took from a piece of beach glass for the first iMac, " +
+          "and from Yasuda's soft seas and skies. The spheres glow more strongly here, so they look as " +
+          "translucent as that iMac's shell.",
         ].join("\n\n"),
         gallery: [
           { src: "projects/sphere-palettes/original.jpg", caption: "Original" },
