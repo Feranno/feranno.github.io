@@ -1,10 +1,13 @@
 // ================================================================
 // EYE (experiment): an original eye on the outermost sphere.
 //
-// Preview with ?eye=paint|points and either &photo=1..12 (one of the eye
+// Preview with ?eye=paint|mould|points and either &photo=1..18 (one of the eye
 // images in images/eyes/) or &design=twinkle|reflection|dawn (drawn here).
 //   paint   A: the eye is painted onto a shell the size of the sphere
 //           (one texture; costs about the same as now)
+//   mould   B: the sphere's surface itself rises into the eye: a dense
+//           patch takes the image's colours, bright parts lift out of the
+//           sphere, and a wire lattice follows the relief
 //   points  C: up to 40,000 colored dots fly in from the sphere's surface
 //           and settle into the eye (moved on the CPU until they settle)
 // Both stay facing you (they don't spin with the world), breathe with the
@@ -23,11 +26,11 @@ const FRONT_U = W * 0.25;                 // three.js spheres face +z (the camer
 export function eyeFromAddress() {
   const q = new URLSearchParams(location.search);
   const mode = q.get("eye");
-  if (mode !== "paint" && mode !== "points") return null;
+  if (mode !== "paint" && mode !== "mould" && mode !== "points") return null;
   const design = DESIGNS.includes(q.get("design")) ? q.get("design") : "twinkle";
-  // &photo=1..12: one of the eye images in images/eyes/ instead of a drawn eye
+  // &photo=1..18: one of the eye images in images/eyes/ instead of a drawn eye
   const n = parseInt(q.get("photo"), 10);
-  const photo = n >= 1 && n <= 12 ? `images/eyes/eye-${String(n).padStart(2, "0")}.jpg` : null;
+  const photo = n >= 1 && n <= 18 ? `images/eyes/eye-${String(n).padStart(2, "0")}.jpg` : null;
   return { mode, design, photo };
 }
 
@@ -169,6 +172,14 @@ function drawPhoto(img) {
 
 const loadImage = (src) => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
 
+// How far each part of the eye rises out of the sphere: bright parts (the
+// star, the highlights) rise most, so the image becomes a relief
+const DEPTH = 0.22;
+const lift = (data, i) => {
+  const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+  return DEPTH * lum * lum * (data[i + 3] / 255);
+};
+
 // Equirectangular pixel → a point on a sphere of radius r (matches SphereGeometry's UVs)
 function pointOn(u, v, r, out) {
   const phi = u * Math.PI * 2;                       // around
@@ -188,7 +199,43 @@ export function createEye(scene, radius, choice) {
 
   function build(canvas, mode) {
 
-  if (mode === "paint") {
+  if (mode === "mould") {
+    // A dense patch of the sphere's front: every point takes the image's
+    // colour and rises by its brightness; a coarser wire lattice follows the
+    // same relief, so the mesh itself visibly moulds into the eye
+    const data = canvas.getContext("2d").getImageData(0, 0, W, H).data;
+    const phone = matchMedia("(max-width: 800px)").matches;
+    const patch = (wide, tall) => new THREE.SphereGeometry(radius, wide, tall,
+      Math.PI / 2 - THREE.MathUtils.degToRad(64), THREE.MathUtils.degToRad(128),   // around the front
+      THREE.MathUtils.degToRad(36), THREE.MathUtils.degToRad(108));                 // from above to below the equator
+    const mould = (geometry, withColor) => {
+      const pos = geometry.attributes.position.array;
+      const col = withColor ? new Float32Array((pos.length / 3) * 4) : null;
+      for (let k = 0; k < pos.length; k += 3) {
+        const x = pos[k], y = pos[k + 1], z = pos[k + 2];
+        const u = ((Math.atan2(z, -x) / (Math.PI * 2)) + 1) % 1;      // back to the image's coordinates
+        const v = Math.acos(Math.max(-1, Math.min(1, y / radius))) / Math.PI;
+        const i = (Math.min(H - 1, Math.round(v * H)) * W + Math.min(W - 1, Math.round(u * W))) * 4;
+        const scale = (radius * 1.003 + lift(data, i)) / radius;
+        pos[k] = x * scale; pos[k + 1] = y * scale; pos[k + 2] = z * scale;
+        if (col) {
+          const j = (k / 3) * 4;
+          col[j] = (data[i] / 255) ** 2.2; col[j + 1] = (data[i + 1] / 255) ** 2.2; col[j + 2] = (data[i + 2] / 255) ** 2.2;
+          col[j + 3] = data[i + 3] / 255;                              // the oval's soft edge
+        }
+      }
+      if (col) geometry.setAttribute("color", new THREE.BufferAttribute(col, 4));
+      return geometry;
+    };
+    const skin = mould(patch(phone ? 180 : 360, phone ? 150 : 300), true);
+    material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide });
+    const surface = new THREE.Mesh(skin, material);
+    surface.renderOrder = 10;
+    const lattice = new THREE.Mesh(mould(patch(72, 60), false),
+      new THREE.MeshBasicMaterial({ color: "#cfe7ff", wireframe: true, transparent: true, opacity: 0.12, depthWrite: false }));
+    lattice.renderOrder = 11;
+    group.add(surface, lattice);
+  } else if (mode === "paint") {
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 4;
@@ -213,7 +260,7 @@ export function createEye(scene, radius, choice) {
     for (let k = 0; k < n; k++) {
       const i = picks[Math.floor((k / n) * picks.length + Math.random() * (picks.length / n))] ?? picks[k];
       const x = (i / 4) % W, y = Math.floor(i / 4 / W);
-      pointOn(x / W, y / H, radius * 1.004, p);
+      pointOn(x / W, y / H, radius * 1.004 + lift(data, i), p);
       goal.set(p, k * 3);
       pointOn(Math.random(), Math.acos(2 * Math.random() - 1) / Math.PI, radius, p);   // start anywhere on the sphere
       from.set(p, k * 3); pos.set(p, k * 3);
