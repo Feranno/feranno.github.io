@@ -665,6 +665,14 @@ async function openPopup(item, card) {
     a.textContent = item.note;
     popupNote.replaceChildren(a);
   }
+  if (item.link) {                                // a long note can end with a link
+    const p = document.createElement("p");
+    const a = document.createElement("a");
+    a.href = item.link.href;
+    a.textContent = item.link.text;
+    p.appendChild(a);
+    popupNote.appendChild(p);
+  }
 
   popupSubtitle.hidden = !item.subtitle;
   popupSubtitle.textContent = item.subtitle ?? "";

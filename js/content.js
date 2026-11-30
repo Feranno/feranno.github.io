@@ -21,6 +21,7 @@
 //             gallery          [{ src, caption }], click to enlarge
 //             diagram: "sap1"  boxes over the video and the clock stepper
 //                              under it (js/sap1.js)
+//             link             { text, href } shown after the note
 //           In a note, "\n\n" starts a new paragraph, "## " a subheading,
 //           and "**words**" are bold.
 //   columns how many columns the cards stack in (3 on small screens)
@@ -305,6 +306,46 @@ export const SECTIONS = [
           { src: "projects/computer/fibonacci-program.jpg",    caption: "Fibonacci program" },
           { src: "projects/computer/fetch-decode-execute.jpg", caption: "Fetch, decode, execute" },
           { src: "projects/computer/control-signals.jpg",      caption: "Control signals" },
+        ],
+      },
+      {
+        title: "CPU vs GPU",
+        tab: "2D",
+        image: "projects/cpu-vs-gpu/cover.jpg",   // the step-through mid-frame: 1 pixel on the CPU, 128 on the GPU
+        subtitle: "What happens when you run a program: the same three programs on a CPU core and an NVIDIA H100, one step at a time.",
+        note: [
+          "## Overview",
+          "SAP-1 runs one instruction after another, each waiting for the last. A GPU makes the opposite bet. " +
+          "This step-through runs the jobs GPUs were built for, rendering a frame and training a neural network, " +
+          "next to a serial job a GPU is bad at: a CPU core on the left, a GPU on the right. Every number on " +
+          "screen is actually computed. It is drawn in the spirit of tinytpu.com.",
+          "## Programs",
+          "**Render a frame** (shading a 16×8 tile of pixels)\n" +
+          "Each of 4 GPU cores runs a group of 32 threads, so 128 pixels move per step and the image appears " +
+          "all at once. The CPU does one pixel about every 6 instructions. At the \"is this pixel on the " +
+          "sphere?\" check, the GPU has to run both sides with some threads switched off (hatched); the CPU's " +
+          "branch predictor guesses and usually gets it right. CPU total: 769 instructions; GPU: 28 steps " +
+          "across its 4 cores.",
+          "**Train a neural net** (one training step on a tiny XOR network: forward, loss, backward, update)\n" +
+          "The GPU's matrix unit (Tensor Core) does each matrix multiply in one instruction, and the 32 threads " +
+          "do the bias, activation and weight update. The CPU needs 117 separate instructions. Both end with " +
+          "exactly the same updated weights.",
+          "**Fibonacci** (the kind of serial program your tiny CPU runs)\n" +
+          "The CPU finishes all 16 values in one step (~4 ns). The GPU uses one thread out of ~270,000 it can " +
+          "hold, and each add waits for the previous one: ~150 ns, plus ~5 µs just to launch the job.",
+        ].join("\n\n"),
+        link: { text: "open the step-through", href: "cpu-vs-gpu/" },   // the page: cpu-vs-gpu/index.html
+        facts: [
+          ["Programs", "render · train · Fibonacci"],
+          ["CPU",      "one server core"],
+          ["GPU",      "NVIDIA H100 (4 of 132 SMs drawn)"],
+          ["Drawn with", "rough.js, tinytpu's palette"],
+        ],
+        gallery: [
+          { src: "projects/cpu-vs-gpu/warp-divergence.jpg", caption: "Warp divergence: the if runs both sides" },
+          { src: "projects/cpu-vs-gpu/tensor-core.jpg",     caption: "One Tensor Core instruction: 16 multiply-adds" },
+          { src: "projects/cpu-vs-gpu/fibonacci.jpg",       caption: "Fibonacci: one thread, 31 idle lanes" },
+          { src: "projects/cpu-vs-gpu/chip-to-thread.jpg",  caption: "CPU vs H100, from chip to thread" },
         ],
       },
       {
