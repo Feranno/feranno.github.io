@@ -11,7 +11,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>lists</title>
-  <script src="../js/page-theme.js"></script>
+  <script src="../js/page-theme.js" data-default="light"></script>
   <meta name="description" content="Links Feranno keeps coming back to, newest first.">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&family=Spectral:ital@0;1&display=swap">
   <style>
@@ -32,8 +32,9 @@
     body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); }
     main { max-width: 880px; margin: 0 auto; padding: 80px 24px 120px; }
 
-    .home { display: inline-block; margin-bottom: 28px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: 13px var(--font-body); text-decoration: none; }
-    .home:hover { color: var(--text); border-color: var(--text); }
+    .home { display: inline-block; margin: -10px -8px 18px; padding: 10px 8px; border-radius: 6px; color: var(--muted); font: 13px var(--font-body); text-decoration: none; text-underline-offset: 4px; }   /* a plain word: the padding is the hit area */
+    .home:hover { color: var(--text); text-decoration: underline; }
+    .home:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
     h1 { margin: 0 0 14px; font: 400 64px/1 var(--font-display); }
     /* The way into imagination/, right under the title */
     .elsewhere { margin: 0 0 40px; color: var(--muted); font: italic 16px/1.5 var(--font-prose); }
@@ -82,6 +83,8 @@
     /* Tabs: one per kind of link, with a count */
     .tabs { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); margin: 0 0 14px; }
     .tabs::-webkit-scrollbar { display: none; }
+    /* more tabs off to the right: fade the edge, so the row reads as one you can swipe */
+    .tabs.more { -webkit-mask-image: linear-gradient(to right, #000 80%, transparent); mask-image: linear-gradient(to right, #000 80%, transparent); }
     .tabs button { flex: none; padding: 9px 0 11px; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: 14px var(--font-body); white-space: nowrap; cursor: pointer; }
     .tabs button:hover { color: var(--text); }
     .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
@@ -113,7 +116,7 @@
 </head>
 <body>
   <main>
-    <a class="home" href="../?open=thoughts">← home</a>
+    <a class="home" href="../?open=thoughts">home</a>
     <h1>lists</h1>
     <p class="elsewhere"><a href="../imagination/index.html">imagination</a>
       <a class="abyss" id="abyss" href="../imagination/index.html?view=wall&amp;by=idea&amp;group=abyss" aria-label="Made in Abyss pictures in imagination"></a></p>
@@ -122,6 +125,14 @@
 
     <h2>Links <small id="count"></small></h2>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Kind of link"></nav>
+    <script>
+      // the fade on the tab row shows only while there are tabs hidden to the right
+      { const row = document.getElementById("tabs");
+        const check = () => row.classList.toggle("more", row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+        row.addEventListener("scroll", check, { passive: true });
+        new ResizeObserver(check).observe(row);
+        new MutationObserver(check).observe(row, { childList: true }); }
+    </script>
     <div class="formats" id="formats" role="group" aria-label="Format"></div>
     <table>
       <thead><tr><th class="date-head">Date</th><th>Link</th></tr></thead>

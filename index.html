@@ -19,13 +19,13 @@
   Run locally (images and modules need a server, not file://):
     python3 -m http.server 8765      then open http://localhost:8765
 -->
-<html lang="en" style="--bg: #071a24">  <!-- sea glass, the default palette (js/theme.js) -->
+<html lang="en">  <!-- cell, the default palette (js/theme.js), uses the midnight --bg from style.css -->
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
-  <meta name="theme-color" content="#071a24">
+  <meta name="theme-color" content="#0b0d17">
   <title>feranno liu</title>
   <!-- Tab icon: the Crossing FL mark on a transparent square, so it sits on
        the browser's own tab color. The SVG switches between near-black and
@@ -42,7 +42,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-01s">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-01v">
 
   <!-- The site always opens in midnight (dark); the light switch lasts for
        the visit only. js/theme.js. -->
@@ -54,26 +54,26 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-01s",
-      "./js/main.js": "./js/main.js?v=2026-12-01s",
-      "./js/panel.js": "./js/panel.js?v=2026-12-01s",
-      "./js/scene.js": "./js/scene.js?v=2026-12-01s",
-      "./js/input.js": "./js/input.js?v=2026-12-01s",
-      "./js/config.js": "./js/config.js?v=2026-12-01s",
-      "./js/content.js": "./js/content.js?v=2026-12-01s",
-      "./js/state.js": "./js/state.js?v=2026-12-01s",
-      "./js/theme.js": "./js/theme.js?v=2026-12-01s",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-01s",
-      "./js/wonder.js": "./js/wonder.js?v=2026-12-01s",
-      "./js/layers.js": "./js/layers.js?v=2026-12-01s",
-      "./js/stillness.js": "./js/stillness.js?v=2026-12-01s",
-      "./js/lists.js": "./js/lists.js?v=2026-12-01s",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-01s",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-01s"
+      "three": "./js/vendor/three.js?v=2026-12-01v",
+      "./js/main.js": "./js/main.js?v=2026-12-01v",
+      "./js/panel.js": "./js/panel.js?v=2026-12-01v",
+      "./js/scene.js": "./js/scene.js?v=2026-12-01v",
+      "./js/input.js": "./js/input.js?v=2026-12-01v",
+      "./js/config.js": "./js/config.js?v=2026-12-01v",
+      "./js/content.js": "./js/content.js?v=2026-12-01v",
+      "./js/state.js": "./js/state.js?v=2026-12-01v",
+      "./js/theme.js": "./js/theme.js?v=2026-12-01v",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-01v",
+      "./js/wonder.js": "./js/wonder.js?v=2026-12-01v",
+      "./js/layers.js": "./js/layers.js?v=2026-12-01v",
+      "./js/stillness.js": "./js/stillness.js?v=2026-12-01v",
+      "./js/lists.js": "./js/lists.js?v=2026-12-01v",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-01v",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-01v"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-01s"></script>
+  <script type="module" src="js/main.js?v=2026-12-01v"></script>
 </head>
 
 <body>
@@ -102,7 +102,7 @@
        Its label names the mode it switches TO. -->
   <!-- Palette: point at the name to drop down the list (js/theme.js) -->
   <div class="palette-menu" id="palette-menu">
-    <button type="button" id="palette-current" aria-haspopup="menu" aria-expanded="false" aria-controls="palette-list" aria-label="Palette">sea glass</button>
+    <button type="button" id="palette-current" aria-haspopup="menu" aria-expanded="false" aria-controls="palette-list" aria-label="Palette">cell</button>
     <ul id="palette-list" role="menu" aria-label="Palettes"></ul>
   </div>
 
@@ -111,7 +111,7 @@
 
   <!-- Content panel. Hidden on the home view; filled in by openSection() -->
   <main hidden>
-    <button type="button" class="back">← back</button>
+    <button type="button" class="back">back</button>
     <h2 id="section-title"></h2>
     <div id="section-blurb"></div>
     <!-- Filter tabs for sections with `tabs` (e.g. projects: 1D 2D 3D 4D) -->
@@ -124,7 +124,7 @@
   <!-- Card detail view: full poster on the left, title and notes on the right.
        Covers the whole screen. Filled in by openPopup() -->
   <dialog id="popup" aria-labelledby="popup-title">
-    <button type="button" id="popup-close" class="back detail-back">← back</button>
+    <button type="button" id="popup-close" class="back detail-back">back</button>
     <!-- Two equal columns: the poster centered on the left, the text on the right -->
     <div class="detail">
       <div class="detail-poster">
@@ -150,7 +150,7 @@
 
   <!-- One gallery image at full size, above the detail view -->
   <dialog id="lightbox" aria-label="Enlarged image">
-    <button type="button" id="lightbox-close" class="back detail-back">← back</button>
+    <button type="button" id="lightbox-close" class="back detail-back">back</button>
     <figure>
       <img id="lightbox-img" alt="">
       <figcaption id="lightbox-caption"></figcaption>

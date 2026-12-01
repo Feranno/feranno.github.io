@@ -103,8 +103,10 @@ let tiles = [];                                    // the open section's cards o
 let wantedColumns = 6, shownColumns = 0;
 const narrow = matchMedia("(max-width: 800px)");
 
+const phone = matchMedia("(max-width: 560px)");    // phones: two columns, so titles don't wrap to five lines
+
 function layColumns(force) {
-  const n = narrow.matches ? Math.min(3, wantedColumns) : wantedColumns;
+  const n = phone.matches ? Math.min(2, wantedColumns) : narrow.matches ? Math.min(3, wantedColumns) : wantedColumns;
   if (n === shownColumns && !force) return;
   if (state.current?.layout === "links") return;   // a list of links, not columns of cards
   shownColumns = n;
@@ -155,6 +157,7 @@ function layColumns(force) {
   cardsEl.replaceChildren(...parts);
 }
 narrow.addEventListener("change", () => layColumns());
+phone.addEventListener("change", () => layColumns());
 
 
 // ---------- Tabs ----------
@@ -1046,7 +1049,24 @@ function setupHover(item) {
   placeHover();
   hoverStages = [{ image: item.image, caption: item.title }, ...extra];
   hoverTurn = percolate(hoverLayer, document.createElement("span"), hoverStages);
+  tapHint();
 }
+// Touch screens have no hover: a tap plays the pictures, another tap turns them back
+const touch = matchMedia("(hover: none)");
+function tapHint() {
+  if (!touch.matches || hoverAt) return;
+  hoverCredit.hidden = false;
+  hoverCredit.removeAttribute("href");
+  hoverCredit.textContent = "tap the picture";
+}
+hoverLayer.addEventListener("pointerup", (e) => {
+  if (!hoverTurn || e.pointerType === "mouse") return;
+  hoverPt = { clientX: e.clientX, clientY: e.clientY };
+  clearTimeout(hoverTimer);
+  hoverRun++;
+  if (hoverAt) { showStage(0).then(tapHint); tapHint(); }
+  else hoverAdvance();
+});
 // Each picture stays HOVER_DWELL after it has fully seeped in, then the next starts
 let hoverRun = 0;
 function hoverAdvance() {
@@ -1057,7 +1077,7 @@ function hoverAdvance() {
   });
 }
 hoverLayer.addEventListener("pointerenter", (e) => {
-  if (!hoverTurn) return;
+  if (!hoverTurn || e.pointerType !== "mouse") return;
   hoverPt = { clientX: e.clientX, clientY: e.clientY };
   clearTimeout(hoverTimer);
   hoverRun++;
@@ -1066,7 +1086,7 @@ hoverLayer.addEventListener("pointerenter", (e) => {
 hoverLayer.addEventListener("pointermove", (e) => { hoverPt = { clientX: e.clientX, clientY: e.clientY }; });
 // Leaving turns it back, unless the pointer went down onto the credit to click it
 function hoverBack(e) {
-  if (!hoverTurn || e.relatedTarget === hoverLayer || e.relatedTarget === hoverCredit) return;
+  if (!hoverTurn || e.pointerType !== "mouse" || e.relatedTarget === hoverLayer || e.relatedTarget === hoverCredit) return;
   clearTimeout(hoverTimer);
   hoverRun++;
   hoverPt = { clientX: e.clientX, clientY: e.clientY };

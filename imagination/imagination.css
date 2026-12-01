@@ -31,8 +31,9 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .top { max-width: 880px; margin: 0 auto; padding: 80px 24px 0; }
-.home { display: inline-block; margin-bottom: 28px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: 13px var(--font-body); text-decoration: none; }
-.home:hover { color: var(--text); border-color: var(--text); }
+.home { display: inline-block; margin: -10px -8px 18px; padding: 10px 8px; border-radius: 6px; color: var(--muted); font: 13px var(--font-body); text-decoration: none; text-underline-offset: 4px; }   /* a plain word: the padding is the hit area */
+.home:hover { color: var(--text); text-decoration: underline; }
+    .home:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
 h1 { margin: 0 0 14px; font: 400 64px/1 var(--font-display); }
 .lede { margin: 0; color: var(--muted); font: italic 16px/1.5 var(--font-prose); }
 .lede .count { font-style: normal; font: 13px var(--font-body); color: var(--faint); margin-left: 6px; }

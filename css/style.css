@@ -387,17 +387,30 @@ main h2 {
   text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
+/* "back": a plain word, no pill and no arrow. Its padding is the hit area
+   (about 44px tall for fingers); the negative margin keeps the word itself
+   where the pill's text used to sit. The underline on hover and the focus
+   ring say it's clickable. */
 .back {
   background: none;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 4px 12px;
+  border: 0;
+  border-radius: 6px;
+  margin: -8px -10px;
+  padding: 12px 10px;
   color: var(--muted);
   cursor: pointer;
+  text-underline-offset: 4px;
+  transition: color 0.15s;
 }
 
 .back:hover {
   color: var(--text);
+  text-decoration: underline;
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--accent, var(--text));
+  outline-offset: 0;
 }
 
 
@@ -914,7 +927,7 @@ main h2 {
   top: 24px;
   left: 24px;
   z-index: 1;
-  background: var(--bg);             /* stays readable when content scrolls under it */
+  text-shadow: 0 0 10px var(--bg), 0 0 4px var(--bg);   /* stays readable when content scrolls under it, without a box */
 }
 
 /* Two equal columns: poster centered in the left one, text starting at the
@@ -1524,6 +1537,54 @@ video.detail-media {
 
   .detail-media {
     max-height: min(50vh, 420px);
+  }
+
+  /* "back" stays at the top while the card scrolls under it: a soft frosted
+     backing (no outline) keeps it readable over the poster and the title */
+  .detail-back {
+    background: var(--frost);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-radius: 999px;
+    margin: 0;
+    padding: 10px 16px;
+    top: 14px;
+    left: 12px;
+  }
+
+  /* With a section open, content scrolls under the fixed menu: give the menu
+     a backing that fades up from the bottom, so the two never mix */
+  body:has(main:not([hidden])) nav {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 48px 24px 24px;
+    background: linear-gradient(to top, var(--bg) 72%, transparent);
+    z-index: 2;                      /* main comes later in the page, so it would paint over the menu */
+  }
+
+  /* An open section's text sits on the spheres: dim them behind it */
+  body:has(main:not([hidden])) > canvas {
+    opacity: 0.35;
+  }
+  canvas {
+    transition: opacity 0.5s;
+  }
+
+  /* The credit under a cover fits in the gap above the title: one line, cut short if it must */
+  .poster-credit {
+    padding-top: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The palette name is the only way into the palette list: easier to see and tap */
+  #palette-current {
+    font-size: 14px;
+    padding: 12px 14px;
+    color: var(--soft, var(--text));
   }
 
   .detail.has-diagram .detail-poster {

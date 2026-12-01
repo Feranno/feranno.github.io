@@ -26,7 +26,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>imagination</title>
   <meta name="description" content="Wallpapers and photos that inspire Feranno, mapped by the ideas they carry.">
-  <script src="../js/page-theme.js"></script>
+  <script src="../js/page-theme.js" data-default="light"></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=Spectral:ital@0;1&display=swap">
   <link rel="stylesheet" href="imagination.css">
   <style>
@@ -95,7 +95,7 @@
 </head>
 <body>
   <header class="top">
-    <a class="home" href="../lists/index.html">← lists</a>
+    <a class="home" href="../lists/index.html">lists</a>
     <h1>imagination</h1>
     <div class="views" role="group" aria-label="View">
       <button type="button" data-view="field">Field</button>
@@ -357,16 +357,21 @@
       const idea = ideaMap && ideas.find((x) => x.short === name);
       hint.textContent = idea ? [idea.title, idea.thesis].filter(Boolean).join(". ") : `“${label(name)}” runs through ${n} picture${n === 1 ? "" : "s"}.`;
     }
+    const FIELD_HINT = matchMedia("(hover: none)").matches
+      ? "Tap a thread to trace its lines, and again to let go. Tap a picture to open it."
+      : "Point at a picture or a thread to trace its lines. Click a thread to hold it.";
     function untrace() {
       if (pinned) return traceThread(pinned);
       field.classList.remove("tracing");
       for (const b of places.values()) b.classList.remove("lit");
-      hint.textContent = view === "field" ? "Point at a picture or a thread to trace its lines. Click a thread to hold it." : "";
+      hint.textContent = view === "field" ? FIELD_HINT : "";
     }
     function pin(name) { pinned = name; untrace(); }
 
     // ---- Views ----
-    let view = new URLSearchParams(location.search).get("view") === "wall" ? "wall" : "field";
+    // Phones open on the wall: the field's pictures are too small to tap there (?view=field still opens it)
+    const askedView = new URLSearchParams(location.search).get("view");
+    let view = askedView === "wall" || askedView === "field" ? askedView : matchMedia("(max-width: 640px)").matches ? "wall" : "field";
     function setView(v) {
       view = v;
       field.hidden = v !== "field";
@@ -376,7 +381,7 @@
       tabsEl.hidden = v !== "wall" || chaptered;
       for (const b of document.querySelectorAll(".views button[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === v));
       const url = new URL(location.href);
-      v === "wall" ? url.searchParams.set("view", "wall") : url.searchParams.delete("view");
+      url.searchParams.set("view", v);
       history.replaceState(null, "", url);
       if (v === "field") layout();
       showGroup(group);
