@@ -184,10 +184,10 @@ export const SECTIONS = [
         subtitle: "Three programs, stepped through on a CPU and a GPU.",
         note: [
           "## Overview",
+          // the same words as the page's intro (cpu-vs-gpu/index.html)
           "My tiny CPU ran Fibonacci and counted from 255 down to 0: one instruction after another, each " +
-          "waiting for the last. Here I run the jobs GPUs were actually built for, rendering a frame and " +
-          "training a neural network, next to a serial job a GPU is bad at. Every number on the diagram is " +
-          "really computed. Step through with the buttons or the ← → keys.",
+          "waiting for the last. Here I run the jobs GPUs were actually built for, **rendering a frame** and " +
+          "**training a neural network**, next to a serial job a GPU is bad at.",
         ].join("\n\n"),
         link: { text: "open the step-through", href: "cpu-vs-gpu/" },   // the page: cpu-vs-gpu/index.html
         facts: [
