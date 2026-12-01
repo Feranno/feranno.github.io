@@ -125,6 +125,83 @@ export function createScene() {
   world.add(sparks);
 
 
+  // ---------- Wonder (EXPERIMENT): every shell becomes a cloud of sparks ----------
+  // Clicking "wonder" in the motto (js/wonder.js) calls setWonder(true): the spheres and
+  // orbit rings fade, and every shell at once throws off the same sparks a hovered sphere
+  // does (see "Sparks"): particles flying out from its surface in every direction, in its
+  // colour, so each shell stays a 3D sphere of particles. The cursor peels them: every
+  // shell wider than the cursor's distance from the center swells and fades, and comes
+  // back when the cursor moves out again. Only another click on "wonder"
+  // (setWonder(false)) folds the sparks back and brings the spheres and rings back.
+
+  const wonderGroup = new THREE.Group();          // in `world`, so the clouds turn with everything else
+  world.add(wonderGroup);
+  const wonderRings = spheres.map((sphere) => {
+    const count = Math.round(60 + 70 * sphere.section.radius);   // bigger shells, more sparks
+    const dots = Array.from({ length: count }, () => {
+      const theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1);
+      return {
+        dir: new THREE.Vector3().setFromSphericalCoords(1, phi, theta),
+        speed: 0.1 + 0.1 * Math.random(),
+        offset: Math.random() * 100,
+        delay: Math.random() * 0.35,              // they don't all appear at once
+      };
+    });
+    const positions = new Float32Array(count * 3);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const core = new THREE.PointsMaterial({ size: 0.12, map: dotTexture, transparent: true, opacity: 0, depthWrite: false });
+    const points = new THREE.Points(geometry, core);
+    points.frustumCulled = false;
+    wonderGroup.add(points);
+    return { sphere, r: sphere.section.radius, dots, positions, geometry, core, peel: 0 };
+  });
+  wonderGroup.visible = false;
+
+  let wonderOn = false, wonderOut = 0;            // 0 folded in … 1 out in circles
+  function setWonder(on) {
+    wonderOn = on;
+    if (on) { for (const s of spheres) s.peelGoal = 1; ringsOn = false; }
+    else { restore(); ringsOn = true; }
+  }
+
+  function cursorRadius() {                       // the cursor's distance from the center, on the circles' plane (z = 0)
+    pointer.set(state.mouse.x, state.mouse.y);
+    raycaster.setFromCamera(pointer, camera);
+    const { origin: o, direction: d } = raycaster.ray;
+    if (Math.abs(d.z) < 1e-6) return Infinity;
+    const t = -o.z / d.z;
+    return Math.hypot(o.x + d.x * t, o.y + d.y * t);
+  }
+
+  function animateWonder(t, dt) {
+    const goal = wonderOn ? 1 : 0;
+    wonderOut = REDUCED_MOTION ? goal : wonderOut + Math.sign(goal - wonderOut) * Math.min(Math.abs(goal - wonderOut), dt / 1.2);
+    wonderGroup.visible = wonderOut > 0.001;
+    if (!wonderGroup.visible) return;
+    const edge = wonderOn ? cursorRadius() : Infinity;
+    const k = REDUCED_MOTION ? 1 : 1 - Math.exp(-4 * dt);
+    const blending = colors.additiveSparks ? THREE.AdditiveBlending : THREE.NormalBlending;
+    for (const w of wonderRings) {
+      w.peel += ((w.r > edge ? 1 : 0) - w.peel) * k;                   // wider than the cursor: peeled
+      w.core.color.set(w.sphere.color);
+      if (w.core.blending !== blending) { w.core.blending = blending; w.core.needsUpdate = true; }
+      w.core.opacity = 0.9 * Math.min(1, wonderOut * 1.5) * (1 - w.peel);
+      const swell = 1 + 0.35 * w.peel;                                  // a peeled shell swells as it fades
+      for (let i = 0; i < w.dots.length; i++) {
+        const d = w.dots[i];
+        const p = Math.min(1, Math.max(0, (wonderOut - d.delay) / (1 - d.delay)));   // 0 folded in … 1 out
+        // like a hovered sphere's sparks: out from the surface, then back to it (the % trick)
+        const distance = (w.r + ((t * d.speed + d.offset) % SPARK_TRAVEL) * p) * swell;
+        w.positions[i * 3]     = d.dir.x * distance;
+        w.positions[i * 3 + 1] = d.dir.y * distance;
+        w.positions[i * 3 + 2] = d.dir.z * distance;
+      }
+      w.geometry.attributes.position.needsUpdate = true;
+    }
+  }
+
+
   // ---------- Picking: which sphere is under a screen position? ----------
 
   const raycaster = new THREE.Raycaster();
@@ -137,6 +214,7 @@ export function createScene() {
   function sectionAt(clientX, clientY) {
     pointer.x = (clientX / innerWidth) * 2 - 1;      // pixels → -1..1
     pointer.y = -(clientY / innerHeight) * 2 + 1;    // screen y points down, 3D y points up
+    if (wonderOn) return null;                     // wonder: the spheres are gone
     raycaster.setFromCamera(pointer, camera);
     world.updateMatrixWorld();
     let best = null;
@@ -174,7 +252,8 @@ export function createScene() {
 
   // Slow breathing, plus a pulse on the hovered sphere (white at midnight, black in light mode)
   function animateSpheres(t, dt) {
-    if (state.current) restore();                  // opening a section brings every shell back
+    if (wonderOn) for (const s of spheres) s.peelGoal = 1;   // wonder: they stay away until it's clicked again
+    else if (state.current) restore();            // opening a section brings every shell back
     const k = REDUCED_MOTION ? 1 : 1 - Math.exp(-3 * dt);
     for (const sphere of spheres) {
       const { section, glow, wire, offset, color } = sphere;
@@ -208,7 +287,7 @@ export function createScene() {
   // Spin each ring in its own tilted plane. setRings(false) (the first H,
   // js/layers.js) draws them in to nothing; setRings(true) spreads them back.
   let ringScale = 1, ringsOn = true;
-  function setRings(on) { ringsOn = on; }
+  function setRings(on) { if (!wonderOn) ringsOn = on; }
   function animateRings(dt) {
     const target = ringsOn ? 1 : 0;
     ringScale += (target - ringScale) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-3 * dt));
@@ -222,7 +301,7 @@ export function createScene() {
   // Sparks fly out SPARK_TRAVEL units, then restart at the surface (the % trick)
   function animateSparks(t) {
     const hovered = state.hovered;
-    sparks.visible = hovered !== null;
+    sparks.visible = hovered !== null && !wonderOn;
     if (!hovered) return;
     const from = spheres.find((s) => s.section === hovered).pos;
 
@@ -283,6 +362,7 @@ export function createScene() {
     animateSpheres(t, dt);
     animateRings(dt);
     animateSparks(t);
+    animateWonder(t, dt);
     animateCamera(dt);
 
     renderer.render(scene, camera);
@@ -303,6 +383,8 @@ export function createScene() {
     setRings,
     restore,
     setCalm,
+    setWonder,
+    wonder: () => wonderOn,
     layers: () => spheres.map((s) => s.section),
     resize,
     start: loop,

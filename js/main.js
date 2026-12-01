@@ -35,7 +35,7 @@ try {
 
 // 4. Put the canvas behind the page, connect the mouse, start animating.
 // "wonder" in the motto churns into "press h"
-initWonder();
+initWonder(scene);
 
 if (scene) {
   document.body.prepend(scene.canvas);

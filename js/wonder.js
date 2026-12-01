@@ -15,7 +15,7 @@ const WORDS = { rest: "wonder", hint: "press h" };
 const GLYPHS = "θαῦμΣΨΩΔλξπφχψ∴∵※⁂ϟϞᚠᚱᛟ";
 const DURATION = 700;              // ms to settle into the new word
 
-export function initWonder() {
+export function initWonder(scene) {
   const button = document.querySelector(".motto-hint");
   let frame = 0;
 
@@ -47,14 +47,21 @@ export function initWonder() {
 
   if (button) {
     let hovering = false;
-    button.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hovering = true; scramble(WORDS.hint); } });
-    button.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hovering = false; scramble(WORDS.rest); } });
-    button.addEventListener("focus", () => { if (!hovering) scramble(WORDS.hint); });
-    button.addEventListener("blur", () => { if (!hovering) scramble(WORDS.rest); });
-    // Pressing it churns again (on phones, the only way to see the hint)
+    const on = () => scene?.wonder?.();
+    button.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !on()) { hovering = true; scramble(WORDS.hint); } });
+    button.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hovering = false; if (button.textContent !== WORDS.rest) scramble(WORDS.rest); } });
+    button.addEventListener("focus", () => { if (!hovering && !on()) scramble(WORDS.hint); });
+    button.addEventListener("blur", () => { if (!hovering && button.textContent !== WORDS.rest) scramble(WORDS.rest); });
+    // EXPERIMENT: pressing it bursts the spheres into rings of particles (scene.js, "Wonder");
+    // pressing it again brings them back. Without 3D it just churns, as before.
     button.addEventListener("click", (e) => {
       if (e.detail) button.blur();       // a mouse click: no focus ring left behind
-      scramble(WORDS.hint);
+      if (!scene) { scramble(WORDS.hint); return; }
+      const next = !scene.wonder();
+      scene.setWonder(next);
+      button.setAttribute("aria-pressed", String(next));
+      scramble(WORDS.rest);              // the word churns and settles back, marking the change
+      if (!next) dispatchEvent(new Event("wonder-closed"));   // js/layers.js starts its count over
     });
   }
 
