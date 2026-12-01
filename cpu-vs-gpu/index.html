@@ -52,9 +52,8 @@ h2.sec, .arch h2 { font-weight: 400; font-size: 30px; margin: 40px 0 8px; }
 .part { margin: 32px 0 0; }
 .part h3 { font-weight: 500; font-size: 20px; margin: 0 auto 4px; max-width: 720px; }
 .part .point { max-width: 720px; margin: 0 auto 12px; }
-.zoomable { display: block; width: 100%; padding: 0; border: 1px dashed #b9aea8; border-radius: 12px; background: var(--paper); cursor: zoom-in; overflow: hidden; }
+.zoomable { display: block; width: 100%; padding: 0; border: 0; background: none; }
 .zoomable img { display: block; width: 100%; height: auto; }
-.zoomable:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .part details { max-width: 1160px; margin: 10px auto 0; }
 .part summary { cursor: pointer; color: var(--muted); font-style: italic; text-align: center; }
 .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; margin-top: 12px; }
@@ -62,33 +61,47 @@ h2.sec, .arch h2 { font-weight: 400; font-size: 30px; margin: 40px 0 8px; }
 .nums h4 { font-weight: 500; margin: 0 0 6px; font-size: 16px; }
 .nums ol { list-style: none; padding: 0; margin: 0; font-size: 15px; line-height: 1.55; }
 .nums li { position: relative; padding-left: 36px; margin-bottom: 10px; }
-.nums .n { position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid; display: grid; place-items: center; font: 13px var(--hand); background: var(--card); }
-.nums .c .n, .nums .c b { color: var(--blue); }
-.nums .g .n, .nums .g b { color: #4f8c79; }
-.nums b { font-weight: 500; }
-dialog.zoom { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; padding: 0; border: 0; background: var(--paper); }
-dialog.zoom::backdrop { background: rgba(57,57,57,.4); }
-.zbar { position: sticky; top: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--paper); border-bottom: 1px solid var(--rule); z-index: 1; }
-.zbar h3 { margin: 0 auto 0 0; font-weight: 400; font-size: 18px; }
-.zbar button { font: 14px var(--serif); background: #fff; border: 1px solid #e3dcd8; border-radius: 8px; padding: 6px 12px; cursor: pointer; color: var(--ink); }
-.zbar button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.zbody { overflow: auto; height: calc(100% - 58px); padding: 16px; }
-.zbody img { display: block; max-width: none; height: auto; margin: 0 auto; }
+/* list numbers: ink, not the key's colours (blue and green mean I/O and SRAM there) */
+.nums .n { position: absolute; left: 0; top: 2px; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 4px; display: grid; place-items: center; font: 500 12.5px/1 var(--serif); font-variant-numeric: tabular-nums; background: var(--ink); color: var(--paper); }
+.nums li.linked { cursor: default; border-radius: 6px; transition: background-color .15s; }
+.nums li.on { background: #ebe1dc; box-shadow: 0 0 0 6px #ebe1dc; }
+/* the marks drawn over a figure (figure slides script); sizes are set in SVG units there */
+.mk { cursor: pointer; outline: none; }
+.mk-tag rect { fill: var(--ink); }
+.mk-tag text, .mk text { fill: var(--paper); font-family: var(--serif); font-weight: 500; }
+.mk-leader { stroke: var(--ink); }
+.mk-dot { fill: var(--ink); }
+.mk.on .mk-tag rect, .mk:focus-visible .mk-tag rect { fill: var(--red); }
+.mk.on .mk-leader { stroke: var(--red); } .mk.on .mk-dot { fill: var(--red); }
+.mk-dim { fill: var(--paper); fill-opacity: .62; pointer-events: none; }
+.mk-lit rect { fill: none; stroke: var(--red); pointer-events: none; }
+/* figure 3: a CPU / GPU comparison instead of numbers */
+.diff { width: 100%; max-width: 1000px; margin: 12px auto 0; border-collapse: collapse; font-size: 15px; line-height: 1.55; }
+.diff th, .diff td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--rule); }
+.diff thead th { border-top: 0; font-weight: 500; }
+.diff tbody th { font-weight: 500; white-space: nowrap; color: var(--muted); font-style: italic; }
+.diff b { font-weight: 500; }
+@media (max-width: 760px) { .diff, .diff tbody, .diff tr, .diff td, .diff th { display: block; } .diff thead { display: none; } .diff tbody th { padding-bottom: 0; border-top: 1px solid var(--rule); } .diff td { border-top: 0; padding-top: 4px; } .diff td::before { content: attr(data-side) " · "; color: var(--muted); font-style: italic; } }
+/* glossary at the end */
+.glossary { margin-top: 48px; }
+.glossary h2 { font-weight: 400; font-size: 30px; margin: 0 0 8px; }
+.glossary dl { margin: 16px 0 0; display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 10px 24px; font-size: 15.5px; line-height: 1.55; }
+.glossary dt { font-weight: 500; scroll-margin-top: 24px; }
+.glossary dt:target { background: var(--orange-bg); }
+.glossary dd { margin: 0; min-width: 0; }
+@media (max-width: 640px) { .glossary dl { grid-template-columns: 1fr; gap: 2px; } .glossary dd { margin-bottom: 10px; } }
+.nums b { font-weight: 500; color: var(--ink); }
 /* figure slides: each architecture figure cut into its CPU and GPU halves
-   (figure 3 into quarters), one at a time, switched instantly; a square lens
-   magnifies whatever the pointer is over. Built by the "figure slides" script. */
+   (figure 3 into quarters), one at a time, switched instantly. Numbers mark
+   the parts; pointing at a number, a part or its list item lights the part up. Built by the "figure slides" script. */
 .sl-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 auto 10px; }
 .sl-tabs button { font: 15px var(--serif); background: #fff; border: 1px solid #e3dcd8; border-radius: 8px; padding: 6px 14px; cursor: pointer; color: var(--ink); }
 .sl-tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .sl-tabs button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.sl-frame { position: relative; max-width: 1160px; margin: 0 auto; border: 1px dashed #b9aea8; border-radius: 12px; background: var(--paper); overflow: hidden; cursor: crosshair; }
+.sl-frame { position: relative; max-width: 1160px; margin: 0 auto; border: 1px dashed #b9aea8; border-radius: 12px; background: var(--paper); overflow: hidden; }
 .sl-frame > svg { display: block; width: 100%; height: auto; }
-.sl-lens { position: absolute; width: 300px; height: 210px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); box-shadow: 0 12px 30px rgba(0,0,0,.22); overflow: hidden; pointer-events: none; }
-.sl-lens[hidden] { display: none !important; }
-.sl-lens svg { display: block; width: 100%; height: 100%; }
 .sl-hint { text-align: center; color: var(--muted); font-size: 13px; font-style: italic; margin: 6px 0 0; }
 .nums.one { grid-template-columns: 1fr; max-width: 760px; margin-left: auto; margin-right: auto; }
-@media (hover: none) { .sl-lens { display: none !important; } .sl-frame { cursor: default; } }
 @media (max-width: 760px) { .nums { grid-template-columns: 1fr; } }
 .see { max-width: 860px; margin: 0 auto 24px; display: grid; grid-template-columns: 170px 1fr; gap: 6px 20px; font-size: 15.5px; }
 .see dt { color: var(--muted); font-style: italic; }
@@ -129,12 +142,12 @@ svg#dia { display: block; width: 100%; min-width: 860px; height: auto; }
   <div class="prose">
     <h1>What happens when you run a program</h1>
     <p class="byline">The same three programs on a CPU core and on a GPU, one step at a time · drawn in the spirit of <a href="https://www.tinytpu.com/" style="color:inherit">tinytpu.com</a></p>
-    <p>My tiny CPU ran Fibonacci and counted from 255 down to 0: one instruction after another, each waiting for the last. Here I run the jobs GPUs were actually built for, <b>rendering a frame</b> and <b>training a neural network</b>, next to a serial job a GPU is bad at. Every number on the diagram is really computed. Step through with the buttons or the ← → keys.</p>
+    <p>My tiny CPU ran Fibonacci and counted from 255 down to 0: one instruction after another, each waiting for the last. Here I run the jobs GPUs were actually built for, <b>rendering a frame</b> and <b>training a neural network</b>, next to a serial job a GPU is bad at.</p>
   </div>
 
 <section class="arch" aria-labelledby="arch-h">
 <div class="prose"><h2 id="arch-h">The two chips</h2>
-<p>Before running anything, here is what each chip is made of. The three figures zoom in step by step: the whole chip, one core, then how a program runs on it. The CPU is on the left and an NVIDIA H100 GPU is on the right. Each figure shows one side at a time: switch between them with the buttons above it or the arrow keys, and point at any part to magnify it. The numbers on it are explained under it.</p>
+<p>Before running anything, here is what each chip is made of. The three figures zoom in step by step: the whole chip, one core, then how a program runs on it. The CPU is on the left and an NVIDIA H100 GPU is on the right. Each figure shows one side at a time: switch between them with the buttons above it or the arrow keys. Point at a number, a part of the drawing or an item in the list under it to see which part it is. Every term is defined in the <a href="#glossary">glossary</a> at the end.</p>
 <p class="key"><span><i style="background:#ece2f2;border-color:#8a63a8"></i>control: decides what runs next</span><span><i style="background:#f8ecd2;border-color:#d3873a"></i>arithmetic</span><span><i style="background:#f3c98f;border-color:#b86b1f"></i>matrix arithmetic (Tensor Core)</span><span><i style="background:#c6e4d9;border-color:#66a995"></i>on-chip memory (SRAM)</span><span><i style="background:#dfe8f4;border-color:#4f6693"></i>data movement and I/O</span><span><i style="background:#fcd3cf;border-color:#d0475e"></i>off-chip memory (DRAM)</span></p></div>
 <figure class="part">
 <h3>1. The chip</h3><p class="point">A CPU spends its chip on a few large cores and a large shared cache, and reaches main memory through a narrow connection. The H100 spends its chip on 132 small cores, called streaming multiprocessors (SMs), and reaches its own memory (HBM) through a connection about seven times wider.</p>
@@ -195,23 +208,17 @@ svg#dia { display: block; width: 100%; min-width: 860px; height: auto; }
 <figure class="part">
 <h3>3. Running a program</h3><p class="point">Reading memory takes hundreds of cycles on both chips. A CPU core avoids most of those waits with large caches and out-of-order execution. An SM hides them instead: while one warp waits, the scheduler runs another. The memory ladder below the timelines shows how long each level takes to answer.</p>
 <button type="button" class="zoomable" data-src="part3.svg" data-title="3. Running a program" aria-label="Zoom into 3. Running a program"><img src="part3.svg" alt="Timelines: one CPU thread running with short cache and branch delays, next to six GPU warps taking turns so the lanes stay busy; below, the memory levels of each chip with their approximate latency in cycles." loading="lazy"></button>
-<details><summary>What each number means</summary><div class="nums">
-<div><h4>CPU</h4><ol class="c">
-<li><span class="n">1</span><b>Avoiding the wait.</b> The core reduces how often it waits: caches keep data close, the prefetcher loads data early, the branch predictor guesses ahead, and out-of-order execution runs independent instructions in the gaps.</li>
-<li><span class="n">2</span><b>When it still waits.</b> A read from DRAM takes about 100 ns, or 300 or more cycles. Once the reorder buffer is full, the thread stops. Switching to another thread requires the operating system and takes microseconds.</li>
-<li><span class="n">3</span><b>Good fit.</b> Code with unpredictable branches and steps that depend on each other: operating systems, databases, web servers, compilers, data loading, and coordinating GPUs.</li>
-</ol></div>
-<div><h4>GPU</h4><ol class="g">
-<li><span class="n">1</span><b>Hiding the wait.</b> An SM does not try to avoid memory waits. It keeps dozens of warps resident and, each cycle, issues from one that is ready. To stay busy it needs about (memory latency × issue rate) instructions of independent work in flight (Little&#x27;s law).</li>
-<li><span class="n">2</span><b>Warp divergence.</b> When threads in one warp take different sides of an if, the warp runs both sides in turn, with the threads on the other side switched off. Code that branches the same way for all 32 threads avoids this cost.</li>
-<li><span class="n">3</span><b>Good fit.</b> The same operation on large arrays: matrix multiplies for training and inference, simulation, and image and video processing.</li>
-</ol></div>
-</div></details></figure>
+<details><summary>How the two differ</summary>
+<table class="diff"><thead><tr><th></th><th scope="col">CPU</th><th scope="col">GPU</th></tr></thead><tbody>
+<tr><th scope="row">Memory waits</th><td data-side="CPU"><b>Avoids them.</b> Caches keep data close, the prefetcher loads data early, the branch predictor guesses ahead, and out-of-order execution runs independent instructions in the gaps.</td><td data-side="GPU"><b>Hides them.</b> An SM keeps dozens of warps resident and, each cycle, issues from one that is ready. To stay busy it needs about (memory latency × issue rate) instructions of independent work in flight (Little&#x27;s law).</td></tr>
+<tr><th scope="row">What still costs it</th><td data-side="CPU">A read from DRAM takes about 100 ns, or 300 or more cycles. Once the reorder buffer is full, the thread stops. Switching to another thread requires the operating system and takes microseconds.</td><td data-side="GPU">Warp divergence: when threads in one warp take different sides of an if, the warp runs both sides in turn, with the threads on the other side switched off. Code that branches the same way for all 32 threads avoids this cost.</td></tr>
+<tr><th scope="row">Good fit</th><td data-side="CPU">Code with unpredictable branches and steps that depend on each other: operating systems, databases, web servers, compilers, data loading, and coordinating GPUs.</td><td data-side="GPU">The same operation on large arrays: matrix multiplies for training and inference, simulation, and image and video processing.</td></tr>
+</tbody></table></details></figure>
 <p class="fine prose">The three figures come from one Excalidraw drawing. <a href="cpu-vs-gpu.excalidraw" download>Download it</a> and open it at excalidraw.com to edit.</p>
 </section>
 
   <div class="prose"><h2 class="sec">Running three programs</h2>
-    <p>Each tab runs one program on both chips at once. The left half of the diagram is one CPU core; the right half is 4 of the H100's 132 SMs. Pick a program, then step through it.</p>
+    <p>Each tab runs one program on both chips at once. The left half of the diagram is one CPU core; the right half is 4 of the H100's 132 SMs. Pick a program, then step through it with the buttons or the ← → keys.</p>
   </div>
 
   <div class="tabs" role="tablist" aria-label="Program">
@@ -249,40 +256,87 @@ svg#dia { display: block; width: 100%; min-width: 860px; height: auto; }
   </div>
 
   <div class="notice" id="notice"></div>
+<section class="glossary prose" id="glossary" aria-labelledby="glossary-h">
+<h2 id="glossary-h">Glossary</h2>
+<dl>
+<dt id="g-activation">activation</dt><dd>The output of one layer of a neural network after its nonlinearity (for example ReLU), passed on as the next layer's input.</dd>
+<dt id="g-alu">ALU (arithmetic logic unit)</dt><dd>The circuit that adds, subtracts, compares and shifts whole numbers. A CPU core has a handful; each GPU lane has its own.</dd>
+<dt id="g-bandwidth">bandwidth</dt><dd>How much data a connection moves per second, for example 3.35 TB/s from HBM. Compare latency, which is how long one request takes.</dd>
+<dt id="g-bf16">BF16, FP16, FP8, FP32, FP64</dt><dd>Number formats with 16, 8, 32 or 64 bits. Fewer bits mean less precision but more numbers per second and per byte of memory; AI training mostly uses BF16 and FP8.</dd>
+<dt id="g-bias">bias</dt><dd>A number a neuron adds to its weighted sum before the activation. Learned during training, like the weights.</dd>
+<dt id="g-branch">branch</dt><dd>An instruction that decides which instruction runs next: an if, a loop test, a function call.</dd>
+<dt id="g-bp">branch predictor</dt><dd>CPU hardware that guesses which way a branch will go, so the core can keep fetching before the answer is known. A wrong guess (a mispredict) throws away the work done since.</dd>
+<dt id="g-cache">cache (L1, L2, L3)</dt><dd>Small, fast on-chip memory (SRAM) that keeps copies of recently used data. L1 is the smallest and closest; each level down is bigger and slower.</dd>
+<dt id="g-coherence">cache coherence</dt><dd>The guarantee that every core sees the same value for the same address, even when several cores hold copies in their own caches.</dd>
+<dt id="g-coalescing">coalescing</dt><dd>Merging the 32 memory requests of a warp into one 128-byte request when the threads read neighbouring addresses.</dd>
+<dt id="g-bound">compute-bound, memory-bound</dt><dd>A program is compute-bound when the arithmetic units limit its speed, and memory-bound when waiting for data does. Most large-language-model decoding is memory-bound.</dd>
+<dt id="g-context">context switch</dt><dd>Saving one thread's registers and loading another's so the same hardware can run it. On a CPU the operating system does it in microseconds; a GPU keeps every resident warp's registers in place, so switching takes about one cycle.</dd>
+<dt id="g-core">core</dt><dd>An independent processor on a CPU chip, with its own front end, execution units and private caches. The GPU's closest equivalent is the SM.</dd>
+<dt id="g-cuda">CUDA</dt><dd>NVIDIA's programming model and toolkit for running C++-like code on its GPUs.</dd>
+<dt id="g-cudacore">CUDA core</dt><dd>NVIDIA's name for one lane of arithmetic (one FP32 unit). It is not a core in the CPU sense: it has no front end of its own.</dd>
+<dt id="g-cxl">CXL</dt><dd>Compute Express Link: a protocol over PCIe wires that lets CPUs, accelerators and memory expanders share memory coherently.</dd>
+<dt id="g-ddr5">DDR5</dt><dd>The current kind of DRAM module a CPU uses for main memory: large (up to several TB per server) but much narrower than HBM.</dd>
+<dt id="g-dram">DRAM</dt><dd>Dynamic RAM: dense, cheap off-chip memory that stores each bit as charge in a tiny capacitor. Slower than on-chip SRAM. DDR5 and HBM are both DRAM.</dd>
+<dt id="g-decode">fetch and decode</dt><dd>The first stages of running an instruction: read it from the instruction cache, then work out what it means.</dd>
+<dt id="g-flop">FLOP, FLOPS</dt><dd>One floating-point operation; FLOPS is how many a chip does per second. A multiply-add (FMA) counts as two.</dd>
+<dt id="g-gigathread">GigaThread Engine</dt><dd>The H100's global scheduler: it receives kernels from the CPU and hands their thread blocks to SMs with room for them.</dd>
+<dt id="g-gpc">GPC (GPU Processing Cluster)</dt><dd>A group of up to 18 SMs on the H100, which has 8. Thread blocks launched as a cluster run in one GPC and can read each other's shared memory.</dd>
+<dt id="g-gradient">gradient</dt><dd>How much the loss would change if a weight changed slightly. Training moves each weight a small step against its gradient.</dd>
+<dt id="g-grid">grid</dt><dd>All the thread blocks of one kernel launch: the whole job, spread across the GPU.</dd>
+<dt id="g-hbm">HBM (high-bandwidth memory)</dt><dd>DRAM dies stacked on top of each other and placed beside the GPU on the same package, joined by thousands of wires. The H100 has 80 GB of HBM3 at about 3.35 TB/s.</dd>
+<dt id="g-host">host</dt><dd>The CPU and its memory, seen from the GPU. The host runs the operating system, prepares data and launches kernels on the GPU (the device).</dd>
+<dt id="g-io">I/O</dt><dd>Input and output: the chip's connections to everything outside it, such as GPUs, network cards and SSDs.</dd>
+<dt id="g-interconnect">interconnect (on-chip)</dt><dd>The wires and switches that carry data between a chip's cores, caches, memory controllers and I/O.</dd>
+<dt id="g-kernel">kernel</dt><dd>A function launched from the CPU to run on the GPU, once per thread, by thousands of threads at a time.</dd>
+<dt id="g-lane">lane</dt><dd>One of the 32 slots in a warp. Each thread runs in one lane with its own registers; all lanes execute the same instruction.</dd>
+<dt id="g-latency">latency</dt><dd>How long one request takes to answer, for example about 100 ns for a DRAM read. Compare bandwidth.</dd>
+<dt id="g-launch">launch</dt><dd>The CPU telling the GPU to start a kernel with a given number of thread blocks and threads per block.</dd>
+<dt id="g-littles">Little's law</dt><dd>Work in flight = latency × throughput. To keep an SM busy through a 500-cycle memory wait, it needs that many cycles' worth of independent instructions ready from other warps.</dd>
+<dt id="g-ldst">load/store unit</dt><dd>Hardware that computes memory addresses and moves data between registers and the L1 cache.</dd>
+<dt id="g-loss">loss</dt><dd>A single number measuring how wrong a neural network's outputs are on its training data. Training tries to make it smaller.</dd>
+<dt id="g-mask">masked lane</dt><dd>A lane switched off for the current instruction, because its thread is on the other side of a branch or past the end of the data.</dd>
+<dt id="g-matmul">matrix multiply (matmul)</dt><dd>Multiplying two grids of numbers: each output entry is a dot product of a row and a column. Most of the arithmetic in training and running neural networks.</dd>
+<dt id="g-mc">memory controller</dt><dd>The circuit that turns cache misses into read and write commands for DRAM.</dd>
+<dt id="g-nvlink">NVLink</dt><dd>NVIDIA's direct GPU-to-GPU connection: 900 GB/s per H100, fast enough for several GPUs to share one model.</dd>
+<dt id="g-occupancy">occupancy</dt><dd>The fraction of an SM's warp slots that hold warps. Higher occupancy gives the scheduler more choices while warps wait on memory.</dd>
+<dt id="g-ooo">out-of-order execution</dt><dd>Running instructions as soon as their inputs are ready rather than in program order, then committing results in order so the program behaves as written.</dd>
+<dt id="g-pcie">PCIe</dt><dd>The standard expansion bus between a CPU and GPUs, network cards and SSDs. PCIe 5 carries about 64 GB/s each way on 16 lanes.</dd>
+<dt id="g-prefetcher">prefetcher</dt><dd>Hardware that spots an access pattern, such as walking through an array, and loads data into the cache before the program asks for it.</dd>
+<dt id="g-regfile">register file</dt><dd>A processor's fastest storage, holding the values instructions work on directly. A CPU core's serves 1–2 threads; an SM's (256 KB) holds the registers of up to 2,048 threads at once.</dd>
+<dt id="g-rename">register renaming</dt><dd>Giving each result its own physical register, so instructions that only reuse a register's name don't have to wait for each other.</dd>
+<dt id="g-rob">reorder buffer</dt><dd>The CPU structure that tracks every instruction in flight (300–500) and commits their results in program order.</dd>
+<dt id="g-scheduler">scheduler</dt><dd>Hardware that picks which instruction issues next: in a CPU core, among ready µops; in an SM, among ready warps.</dd>
+<dt id="g-sfu">SFU (special function unit)</dt><dd>GPU hardware that computes approximate exp, sin, cos, reciprocal and square root.</dd>
+<dt id="g-shared">shared memory</dt><dd>Part of an SM's L1 that the program fills itself and that every thread in a block can read. Used to hold tiles of data that many threads reuse.</dd>
+<dt id="g-simd">SIMD</dt><dd>Single instruction, multiple data: one instruction applied to several numbers at once, such as 16 floats with AVX-512 on a CPU.</dd>
+<dt id="g-simt">SIMT</dt><dd>Single instruction, multiple threads: NVIDIA's version of SIMD, where each lane is programmed as its own thread and the hardware runs 32 of them in step as a warp.</dd>
+<dt id="g-sm">SM (streaming multiprocessor)</dt><dd>The GPU's building block, closest to a CPU core: four sub-partitions with their own schedulers, registers, lanes and Tensor Cores, sharing an L1. The H100 has 132.</dd>
+<dt id="g-smt">SMT (simultaneous multithreading)</dt><dd>Running two threads on one CPU core at once so one can use units the other leaves idle. Intel calls it Hyper-Threading.</dd>
+<dt id="g-sram">SRAM</dt><dd>Static RAM: fast on-chip memory built from transistors, used for registers and caches. Much faster than DRAM, but takes far more area per bit.</dd>
+<dt id="g-subpart">sub-partition</dt><dd>One quarter of an SM, with its own warp scheduler, 64 KB of registers, 32 lanes and a Tensor Core.</dd>
+<dt id="g-tensor">Tensor Core</dt><dd>A unit that multiplies two small matrices and adds the result in one instruction. On the H100 it supplies about 95% of the arithmetic for AI.</dd>
+<dt id="g-thread">thread</dt><dd>One stream of instructions with its own registers. On a CPU, an operating-system thread runs on one core; on a GPU, each thread runs in one lane.</dd>
+<dt id="g-block">thread block (CTA)</dt><dd>A group of up to 1,024 GPU threads that run on the same SM and can share its shared memory and synchronize with each other.</dd>
+<dt id="g-tile">tile</dt><dd>A small block of a larger matrix or image, sized to fit in shared memory or registers so it can be reused many times.</dd>
+<dt id="g-tma">TMA (Tensor Memory Accelerator)</dt><dd>A copy engine in each H100 SM that moves a whole tile between HBM and shared memory on one thread's request.</dd>
+<dt id="g-tpc">TPC (Texture Processing Cluster)</dt><dd>A pair of neighbouring SMs. The name comes from graphics.</dd>
+<dt id="g-uop">µop (micro-operation)</dt><dd>A simple internal step that a CPU splits a complex instruction into. The µop cache keeps already-decoded µops so loops skip decoding.</dd>
+<dt id="g-warp">warp</dt><dd>32 GPU threads that execute one instruction together. The warp is the unit the SM schedules.</dd>
+<dt id="g-divergence">warp divergence</dt><dd>When threads in one warp take different sides of a branch, the warp runs each side in turn with the other threads masked off.</dd>
+<dt id="g-slot">warp slot</dt><dd>Room in an SM for one resident warp: 64 per SM on the H100, so up to 2,048 threads.</dd>
+<dt id="g-weight">weight</dt><dd>A number in a neural network that scales one input. Training adjusts the weights to lower the loss.</dd>
+</dl>
+</section>
 </div>
 
-<dialog class="zoom" id="zoom" aria-labelledby="zoom-title">
-  <div class="zbar"><h3 id="zoom-title"></h3>
-    <button type="button" data-z="fit" aria-pressed="true">Fit</button>
-    <button type="button" data-z="1" aria-pressed="false">100%</button>
-    <button type="button" data-z="1.6" aria-pressed="false">160%</button>
-    <button type="button" id="zoom-close">Close</button></div>
-  <div class="zbody" id="zoom-body"><img id="zoom-img" alt=""></div>
-</dialog>
-<script>
-(function () {  // zoom view for the three architecture figures
-  const dlg = document.getElementById("zoom"), img = document.getElementById("zoom-img"), body = document.getElementById("zoom-body");
-  let level = "fit";
-  function apply() {
-    document.querySelectorAll(".zbar [data-z]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.z === level)));
-    if (level === "fit") { img.style.width = "100%"; } else { img.style.width = Math.round((img.naturalWidth || 2700) * Number(level) * 0.5) + "px"; }
-  }
-  document.querySelectorAll(".zoomable").forEach((btn) => btn.addEventListener("click", () => {
-    img.src = btn.dataset.src; img.alt = btn.querySelector("img").alt;
-    document.getElementById("zoom-title").textContent = btn.dataset.title;
-    level = "fit"; apply();
-    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
-  }));
-  img.addEventListener("load", apply);
-  document.querySelectorAll(".zbar [data-z]").forEach((b) => b.addEventListener("click", () => { level = b.dataset.z; apply(); }));
-  document.getElementById("zoom-close").addEventListener("click", () => dlg.close ? dlg.close() : dlg.removeAttribute("open"));
-  body.addEventListener("click", (e) => { if (e.target === body) dlg.close(); });
-})();
-</script>
 <script>
 (function () {  // figure slides: split each architecture figure into slides (see the .sl-* styles)
   // Each figure's slides: a label, the crop [x, y, width, height] of the SVG,
   // and which side's numbered list ("c" CPU or "g" GPU) goes with it.
+  // MARKS: what each number points at, in the SVG's own units.
+  //   at:   where the number sits (the top-left corner of the part)
+  //   tag:  optional spot to move the number to, with a line back to `at`
+  //   boxes: the part's outline, lit up when you point at the number or its list item
   const FIGS = {
     "part1.svg": { size: [2690, 688.75], slides: [
       ["CPU", [0, 0, 1395, 688.75], "c"], ["GPU", [1395, 0, 1295, 688.75], "g"]] },
@@ -292,17 +346,113 @@ svg#dia { display: block; width: 100%; min-width: 860px; height: auto; }
       ["CPU: running a thread", [0, 0, 1395, 350], "c"], ["GPU: running warps", [1395, 0, 1248, 785], "g"],
       ["CPU: memory ladder", [0, 785, 1395, 569.5], "c"], ["GPU: memory ladder", [1395, 785, 1248, 569.5], "g"]] },
   };
-  const ZOOM = 2.6;                       // the lens shows its square at this magnification
+  const MARKS = {
+    "part1.svg": {
+      c: [
+        { n: 1, name: "core", at: [256, 141], boxes: [[255, 140, 205, 150]] },
+        { n: 2, name: "L3 cache", at: [257, 310], boxes: [[255, 305, 853, 100]] },
+        { n: 3, name: "interconnect", at: [257, 390], boxes: [[255, 305, 853, 100]] },
+        { n: 4, name: "memory controllers", at: [217, 575], boxes: [[195, 140, 45, 430]] },
+        { n: 5, name: "I/O", at: [1143, 575], boxes: [[1120, 140, 45, 430]] },
+        { n: 6, name: "DDR5 DRAM", at: [31, 555], boxes: [[20, 160, 126, 380]] },
+      ],
+      g: [
+        { n: 1, name: "GigaThread Engine", at: [1645, 137], boxes: [[1645, 132, 830, 34]] },
+        { n: 2, name: "GPC", at: [1646, 181], tag: [1700, 82], boxes: [[1645, 176, 202, 160]] },
+        { n: 3, name: "SM", at: [1697, 200], tag: [1800, 82], boxes: [[1684, 188, 26, 42]] },
+        { n: 4, name: "TPC", at: [1749, 200], tag: [1890, 82], boxes: [[1721, 188, 57, 42]] },
+        { n: 5, name: "L2 cache", at: [1645, 356], boxes: [[1645, 346, 830, 60]] },
+        { n: 6, name: "HBM controllers", at: [2503, 140], tag: [2080, 82], boxes: [[1602, 132, 30, 506], [2488, 132, 30, 506]] },
+        { n: 7, name: "HBM3", at: [1445, 135], boxes: [[1440, 150, 130, 130], [1440, 315, 130, 130], [1440, 480, 130, 130], [2550, 150, 130, 130], [2550, 315, 130, 130], [2550, 480, 130, 130]] },
+        { n: 8, name: "NVLink + PCIe", at: [1645, 609], boxes: [[1645, 604, 830, 34]] },
+      ],
+    },
+    "part2.svg": {
+      c: [
+        { n: 1, name: "branch predictor", at: [95, 190], boxes: [[90, 185, 250, 85]] },
+        { n: 2, name: "L1 I-cache", at: [385, 190], boxes: [[380, 185, 250, 85]] },
+        { n: 3, name: "fetch + decode", at: [675, 190], boxes: [[670, 185, 250, 85]] },
+        { n: 4, name: "µop cache", at: [965, 190], boxes: [[960, 185, 250, 85]] },
+        { n: 5, name: "register rename", at: [95, 320], boxes: [[90, 315, 330, 85]] },
+        { n: 6, name: "reorder buffer", at: [450, 320], boxes: [[445, 315, 500, 85]] },
+        { n: 7, name: "schedulers", at: [975, 320], boxes: [[970, 315, 260, 85]] },
+        { n: 8, name: "ALUs + branch", at: [95, 450], boxes: [[90, 445, 448, 70]] },
+        { n: 9, name: "SIMD vector", at: [565, 450], boxes: [[560, 445, 330, 70]] },
+        { n: 10, name: "load/store", at: [915, 450], boxes: [[910, 445, 320, 70]] },
+        { n: 11, name: "register file", at: [95, 570], boxes: [[90, 565, 300, 110]] },
+        { n: 12, name: "L1 D-cache", at: [415, 570], boxes: [[410, 565, 330, 110]] },
+        { n: 13, name: "L2 + prefetcher", at: [765, 570], boxes: [[760, 565, 470, 110]] },
+      ],
+      g: [
+        { n: 1, name: "L1 I-cache", at: [1493, 163], boxes: [[1490, 155, 1140, 34]] },
+        { n: 2, name: "sub-partition", at: [1493, 209], boxes: [[1490, 202, 275, 465]] },
+        { n: 3, name: "warp scheduler", at: [1499, 260], boxes: [[1498, 242, 259, 46]] },
+        { n: 4, name: "register file", at: [1499, 335], boxes: [[1498, 296, 259, 92]] },
+        { n: 5, name: "CUDA cores", at: [1499, 425], boxes: [[1498, 394, 259, 90]] },
+        { n: 6, name: "Tensor Core", at: [1499, 520], boxes: [[1498, 490, 259, 70]] },
+        { n: 7, name: "LD/ST", at: [1499, 587], boxes: [[1498, 568, 151, 40]] },
+        { n: 8, name: "SFU", at: [1745, 587], boxes: [[1657, 568, 100, 40]] },
+        { n: 9, name: "warp slots", at: [1499, 637], boxes: [[1498, 616, 259, 46]] },
+        { n: 10, name: "L1 / shared memory", at: [1493, 703], boxes: [[1490, 695, 820, 55]] },
+        { n: 11, name: "TMA", at: [2333, 703], boxes: [[2330, 695, 300, 55]] },
+      ],
+    },
+  };
+  // CALLOUTS: the tags sit in the empty space around each drawing, with a line to their part,
+  // so they cover none of its writing. Per figure and side: an optional wider view (and a cover
+  // for the other side's edge it reveals), and per-number changes to MARKS:
+  //   at: new anchor · tag: where the tag goes · via: bends in the line · end: tag's right edge at x
+  //   shift: move anchor and outline right by this much · name: a shorter name
+  const R = (x, y, tag, via) => ({ at: [x, y], tag, via });           // shorthand
+  const CALLOUTS = {
+      "part1.svg": {
+        c: { marks: {
+          6: R(60, 160, [120, 40]), 4: R(217, 140, [330, 40]),
+          1: R(330, 140, [330, 85]), 2: R(470, 305, [470, 85]), 3: R(698, 305, [698, 85]), 5: R(1143, 140, [1143, 85]) } },
+        g: { view: [1268, 0, 1422, 688.75], cover: [1268, 0, 24, 688.75], marks: {
+          1: R(2000, 132, [2000, 40]), 5: R(1645, 376, [1290, 297]), 7: R(1440, 170, [1290, 150]), 8: R(2160, 638, [2160, 668]) } },
+      },
+      "part2.svg": {
+        c: { view: [0, 0, 1460, 850], cover: [1396, 0, 64, 110], marks: {
+          1: R(310, 185, [310, 75]), 2: R(600, 185, [600, 75]), 3: R(890, 185, [890, 75]), 4: R(1180, 185, [1180, 75]),
+          // middle rows: tags in the right margin; lines run along the gaps between rows
+          6: { ...R(900, 315, [1455, 290], [[900, 290]]), name: "ROB", end: true },
+          7: { ...R(1230, 340, [1455, 340]), end: true },
+          5: { ...R(380, 400, [1455, 390], [[1256, 390], [1256, 412], [380, 412]]), name: "rename", end: true },
+          8: { ...R(500, 445, [1455, 437], [[500, 437]]), name: "ALUs", end: true },
+          10: { ...R(1230, 485, [1455, 485]), name: "LD/ST", end: true },
+          9: { ...R(860, 515, [1455, 530], [[1256, 530], [1256, 528], [860, 528]]), name: "SIMD", end: true },
+          11: R(360, 675, [360, 805]), 12: R(710, 675, [710, 805]), 13: R(1200, 675, [1000, 805]) } },
+        g: { view: [1255, 0, 1405, 780], marks: Object.fromEntries([
+          [1, { tag: [1462, 150] }], [2, { tag: [1462, 209] }], [3, { tag: [1462, 262] }], [4, { tag: [1462, 335] }],
+          [5, { tag: [1462, 425] }], [6, { tag: [1462, 515] }], [7, { tag: [1462, 562] }],
+          [8, { at: [1705, 612], tag: [1462, 612] }], [9, { tag: [1462, 662] }],
+          [10, { tag: [1462, 712], name: "L1 / shared" }], [11, { at: [2480, 750], tag: [1462, 757], via: [[2480, 757]] }],
+        ].map(([n, a]) => [n, { ...a, end: true }])) },
+      },
+  };
+  for (const [file, sides] of Object.entries(CALLOUTS)) for (const [s, alt] of Object.entries(sides)) {
+    const slide = FIGS[file].slides.find((sl) => sl[2] === s);
+    if (alt.view) slide[1] = alt.view;
+    if (alt.cover) slide[3] = alt.cover;             // hides the other side's drawing at the edge of a widened view
+    for (const m of MARKS[file][s]) {
+      const a = alt.marks[m.n];
+      if (!a) continue;
+      if (a.shift) { m.at = [m.at[0] + a.shift, m.at[1]]; m.boxes = m.boxes.map(([x, y, w, h]) => [x + a.shift, y, w, h]); }
+      if (a.at) m.at = a.at;
+      for (const k of ["tag", "via", "end", "name"]) if (a[k] !== undefined) m[k] = a[k];
+    }
+  }
+
   const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    return e;
+  };
   const view = (src, size, box) => {
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", box.join(" "));
-    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-    const im = document.createElementNS(NS, "image");
-    im.setAttribute("href", src);
-    im.setAttribute("width", size[0]);
-    im.setAttribute("height", size[1]);
-    svg.append(im);
+    const svg = el("svg", { viewBox: box.join(" "), preserveAspectRatio: "xMidYMid meet" });
+    svg.append(el("image", { href: src, width: size[0], height: size[1] }));
     return svg;
   };
 
@@ -311,6 +461,7 @@ svg#dia { display: block; width: 100%; min-width: 860px; height: auto; }
     const conf = btn && FIGS[btn.dataset.src];
     if (!conf) return;
     const src = btn.dataset.src, alt = btn.querySelector("img").alt;
+    const marks = MARKS[src];
 
     const tabs = document.createElement("div");
     tabs.className = "sl-tabs";
@@ -320,19 +471,110 @@ svg#dia { display: block; width: 100%; min-width: 860px; height: auto; }
     frame.className = "sl-frame";
     frame.setAttribute("role", "img");
     const main = view(src, conf.size, conf.slides[0][1]);
-    const lens = document.createElement("div");
-    lens.className = "sl-lens";
-    lens.hidden = true;
-    const lensView = view(src, conf.size, [0, 0, 1, 1]);
-    lens.append(lensView);
-    frame.append(main, lens);
+    const dim = el("path", { class: "mk-dim", "fill-rule": "evenodd" });   // fades everything but the lit part
+    const lit = el("g", { class: "mk-lit" });                              // the lit part's outline
+    const layer = el("g", { class: "mk-layer" });                          // the numbers
+    main.append(dim, lit, layer);
+    frame.append(main);
     btn.replaceWith(tabs, frame);
 
     const nums = fig.querySelector(".nums");
     if (nums) nums.classList.add("one");
     const lists = { c: nums?.querySelector(".c")?.parentElement, g: nums?.querySelector(".g")?.parentElement };
 
-    let at = 0;
+    let at = 0, on = null;
+    const side = () => conf.slides[at][2];
+    const unit = () => conf.slides[at][1][2] / (frame.clientWidth || 1);   // SVG units per screen pixel
+    const item = (s, n) => nums?.querySelectorAll(`ol.${s} > li`)[n - 1];
+
+    // Light up mark `m` (or nothing): fade the rest, outline it, mark its list item
+    function light(m) {
+      on = m;
+      nums?.querySelectorAll("li.on").forEach((li) => li.classList.remove("on"));
+      layer.querySelectorAll(".on").forEach((g) => g.classList.remove("on"));
+      lit.replaceChildren();
+      if (!m) { dim.setAttribute("d", ""); return; }
+      const [x, y, w, h] = conf.slides[at][1], u = unit(), pad = 6 * u;
+      let d = `M${x} ${y}h${w}v${h}h${-w}z`;
+      for (const [bx, by, bw, bh] of m.boxes) {
+        d += `M${bx - pad} ${by - pad}h${bw + 2 * pad}v${bh + 2 * pad}h${-bw - 2 * pad}z`;
+        lit.append(el("rect", { x: bx - pad, y: by - pad, width: bw + 2 * pad, height: bh + 2 * pad, rx: 6 * u, "stroke-width": 2.5 * u }));
+      }
+      dim.setAttribute("d", d);
+      item(side(), m.n)?.classList.add("on");
+      const gOn = layer.querySelector(`[data-n="${m.n}"]`);
+      if (gOn) { gOn.classList.add("on"); layer.append(gOn); }   // on top of the other tags
+    }
+
+    // A tag: text on an ink-filled rounded rectangle, top-left at (x, y)
+    function tag(parent, text, x, y, u, end) {
+      const g = el("g", { class: "mk-tag" });
+      const t = el("text", { x: x + 7 * u, y: y + 11 * u, "font-size": 13 * u, "dominant-baseline": "central" });
+      t.textContent = text;
+      const r = el("rect", { x, y, height: 22 * u, rx: 4 * u });
+      g.append(r, t);
+      parent.append(g);
+      const w = t.getComputedTextLength() + 14 * u;
+      r.setAttribute("width", w);
+      if (end) g.setAttribute("transform", `translate(${-w} 0)`);   // right edge at x
+      return g;
+    }
+
+    // Draw this slide's name tags, sized for the screen
+    function draw() {
+      layer.replaceChildren();
+      const list = marks?.[side()];
+      if (!list) return;
+      const u = unit();
+      const cover = conf.slides[at][3];
+      if (cover) layer.append(el("rect", { x: cover[0], y: cover[1], width: cover[2], height: cover[3], fill: "var(--paper)" }));
+      for (const m of list) {
+        const g = el("g", { class: "mk", "data-n": m.n, tabindex: 0, role: "button", "aria-label": `${m.n}: ${m.name}` });
+        const [ax, ay] = m.at, [tx, ty] = m.tag ?? m.at;
+        if (m.tag) {                               // a line from the tag to the part
+          const pts = [m.end || m.via ? [tx, ty] : [tx, ty + 11 * u], ...(m.via ?? []), [ax, ay]];
+          g.append(el("polyline", { class: "mk-leader", points: pts.map((p) => p.join(",")).join(" "), fill: "none", "stroke-width": 1.5 * u }));
+          g.append(el("circle", { class: "mk-dot", cx: ax, cy: ay, r: 3 * u }));
+        }
+        layer.append(g);
+        tag(g, `${m.n}  ${m.name}`, m.end ? tx : tx - 11 * u, ty - 11 * u, u, m.end);
+        g.addEventListener("pointerenter", () => light(m));
+        g.addEventListener("focus", () => light(m));
+        g.addEventListener("click", () => {        // also opens the list, so the explanation is right there
+          const d = fig.querySelector("details");
+          if (d && !d.open) d.open = true;
+        });
+      }
+    }
+
+    // Point at a part of the drawing: light up the smallest marked part under the pointer
+    frame.addEventListener("pointermove", (e) => {
+      if (e.target.closest?.(".mk")) return;
+      const list = marks?.[side()];
+      if (!list) return;
+      const r = main.getBoundingClientRect(), [x, y, w] = conf.slides[at][1], s = w / r.width;
+      const px = x + (e.clientX - r.left) * s, py = y + (e.clientY - r.top) * s;
+      let best = null, area = Infinity;
+      for (const m of list) for (const [bx, by, bw, bh] of m.boxes)
+        if (px >= bx && px <= bx + bw && py >= by && py <= by + bh && bw * bh < area) { best = m; area = bw * bh; }
+      if (best !== on) light(best);
+    });
+    frame.addEventListener("pointerleave", () => light(null));
+
+    // Point at a list item: light up its part
+    for (const s of ["c", "g"]) nums?.querySelectorAll(`ol.${s} > li`).forEach((li, i) => {
+      const m = marks?.[s]?.[i];
+      if (!m) return;
+      li.classList.add("linked");
+      li.addEventListener("pointerenter", () => { if (side() === s) light(m); });
+      li.addEventListener("pointerleave", () => light(null));
+      li.addEventListener("click", () => {        // on touch screens: tap to light, and scroll the part into view
+        if (side() !== s) return;
+        light(m);
+        frame.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
     const buttons = conf.slides.map(([label], i) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -344,14 +586,17 @@ svg#dia { display: block; width: 100%; min-width: 860px; height: auto; }
     });
     function show(i) {                     // instant: no transition
       at = (i + conf.slides.length) % conf.slides.length;
-      const [label, box, side] = conf.slides[at];
+      const [label, box, s] = conf.slides[at];
       main.setAttribute("viewBox", box.join(" "));
       buttons.forEach((b, j) => { b.setAttribute("aria-selected", String(j === at)); b.tabIndex = j === at ? 0 : -1; });
       frame.setAttribute("aria-label", `${btn.dataset.title}, ${label}. ${alt}`);
-      if (lists.c && lists.g) { lists.c.hidden = side !== "c"; lists.g.hidden = side !== "g"; }
-      lens.hidden = true;
+      if (lists.c && lists.g) { lists.c.hidden = s !== "c"; lists.g.hidden = s !== "g"; }
+      light(null);
+      draw();
     }
     show(0);
+    let lastW = frame.clientWidth;
+    new ResizeObserver(() => { if (frame.clientWidth !== lastW) { lastW = frame.clientWidth; draw(); } }).observe(frame);
 
     // Arrow keys: on the tabs, or anywhere while the pointer is over the figure
     let over = false;
@@ -366,25 +611,6 @@ svg#dia { display: block; width: 100%; min-width: 860px; height: auto; }
       show(at + (e.key === "ArrowRight" ? 1 : -1));
       if (tabs.contains(document.activeElement)) buttons[at].focus();
     }, true);
-
-    // The lens: a box centered on the pointer, showing that spot ZOOM times larger
-    frame.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
-      const r = frame.getBoundingClientRect();
-      const box = conf.slides[at][1];
-      const scale = r.width / box[2];                  // screen px per drawing unit
-      const shown = box[3] * scale;                    // drawn height (the frame may letterbox)
-      const top = (r.height - shown) / 2;
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      const ux = box[0] + x / scale, uy = box[1] + (y - top) / scale;
-      const lw = lens.offsetWidth || 300, lh = lens.offsetHeight || 210;
-      const vw = lw / scale / ZOOM, vh = lh / scale / ZOOM;
-      lensView.setAttribute("viewBox", `${ux - vw / 2} ${uy - vh / 2} ${vw} ${vh}`);
-      lens.style.left = Math.min(Math.max(x - lw / 2, 0), r.width - lw) + "px";
-      lens.style.top = Math.min(Math.max(y - lh / 2, 0), r.height - lh) + "px";
-      lens.hidden = false;
-    });
-    frame.addEventListener("pointerleave", () => { lens.hidden = true; });
   });
 })();
 </script>
@@ -936,7 +1162,7 @@ $("play").onclick = play;
 $("scrub").oninput = (e) => { stop(); go(+e.target.value); };
 document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => setProg(t.dataset.p)));
 document.addEventListener("keydown", (e) => {
-  if (e.target.tagName === "INPUT" || document.getElementById("zoom").open) return;
+  if (e.target.tagName === "INPUT" || document.querySelector("dialog[open]")) return;
   if (e.key === "ArrowRight") { stop(); go(k + 1); }
   if (e.key === "ArrowLeft") { stop(); go(k - 1); }
   if (e.key === " ") { e.preventDefault(); play(); }
