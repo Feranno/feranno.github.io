@@ -88,6 +88,23 @@ header, nav, main {
   z-index: 1;              /* above the canvas (z-index needs a position set) */
 }
 
+/* Background grid: two 1px gradients tiled every 40px (after nevinkliang.com),
+   on a fixed layer behind the see-through 3D canvas. Faint white on dark
+   pages, faint black on light. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+:root                     { --grid-line: rgba(255, 255, 255, 0.045); }
+:root[data-theme="light"] { --grid-line: rgba(0, 0, 0, 0.045); }
+
 
 /* ---------- 4. Header & menu: pinned to the corners ---------- */
 /* The header is one left-aligned column: the signature mark, then the motto.
