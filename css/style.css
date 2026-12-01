@@ -1393,6 +1393,47 @@ video.detail-media {
   color: var(--accent);
 }
 
+#popup-note .note-date {
+  margin: 0 0 1.4em;
+  font-size: 15px;
+  color: var(--muted, var(--soft));
+}
+
+/* Table of contents ("[[toc]]"), citations ("[3]") and the reference list */
+#popup-note .note-toc {
+  margin: 0 0 2.2em;
+  white-space: normal;
+}
+#popup-note .note-toc-title {
+  margin: 0 0 0.4em;
+  color: var(--text);
+  font-weight: 600;
+}
+#popup-note .note-toc ol {
+  margin: 0;
+  padding-left: 1.4em;
+}
+#popup-note .note-toc li {
+  margin: 0.15em 0;
+}
+#popup-note .note-heading,
+#popup-note .note-ref {
+  scroll-margin-top: 24px;
+}
+#popup-note a.note-cite {
+  text-decoration: none;
+  color: var(--accent);
+}
+#popup-note a.note-cite:hover {
+  text-decoration: underline;
+}
+#popup-note .note-ref {
+  margin-bottom: 0.8em;
+  font-size: 16px;
+  padding-left: 2em;
+  text-indent: -2em;
+}
+
 /* The opening and closing motion (poster growing out of its card and back)
    is done in panel.js, because it depends on where the clicked card is. */
 
