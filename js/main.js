@@ -55,7 +55,7 @@ initLayers(scene);
 initStillness(scene);
 // Boring mode: the fifth shape, a plain index instead of spheres (js/boring.js)
 initBoring(scene);
-// The background grid: flat, floor or dotted, under the palette name (js/grid.js)
+// The background: grid, world lines or mycelium, under the palette name (js/grid.js)
 initGrid(scene);
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime

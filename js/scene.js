@@ -92,77 +92,15 @@ export function createScene() {
   const haloDot = new THREE.PointsMaterial({ size: 0.3,  map: dotTexture, transparent: true, opacity: 0.15, depthWrite: false });
   const coreDot = new THREE.PointsMaterial({ size: 0.08, map: dotTexture, transparent: true, opacity: 0.9,  depthWrite: false });
 
-  // each ring has its own copy of the dots, so the grazers (js/environment.js)
-  // can eat one ring's dots and not the others'
   const rings = RING_TILTS.map((degrees, i) => {
     const ring = new THREE.Group();
-    const geometry = ringGeometry.clone();
-    ring.add(new THREE.Points(geometry, haloDot));
-    ring.add(new THREE.Points(geometry, coreDot));
-    ring.userData.geometry = geometry;
-    ring.userData.eaten = new Uint8Array(DOTS_PER_RING);
+    ring.add(new THREE.Points(ringGeometry, haloDot));
+    ring.add(new THREE.Points(ringGeometry, coreDot));
     ring.rotation.x = THREE.MathUtils.degToRad(degrees);
     ring.userData.speed = 0.1 + 0.02 * i;            // each ring a little faster
     world.add(ring);
     return ring;
   });
-
-
-  // ---------- Floor: a dotted grid running to the horizon (the "dotted" grid, js/grid.js) ----------
-  // Lines of dots every FLOOR_STEP units on a plane below the spheres, out to
-  // FLOOR_REACH. Each dot is colored between the dot color and the page
-  // background by its distance, so the floor fades into the horizon instead of
-  // stopping at an edge. It turns with the spheres' spin (around the vertical
-  // only, so the horizon stays level). Built the first time it's chosen;
-  // css/style.css hides the flat CSS grid while it shows.
-  let floor = null;
-  const makeFloor = () => {
-    const FLOOR_Y = -4.6, FLOOR_STEP = 1.6, FLOOR_REACH = 64, DOT_GAP = 0.32;
-    const lines = Math.floor(FLOOR_REACH / FLOOR_STEP) * 2 + 1, perLine = Math.floor((FLOOR_REACH * 2) / DOT_GAP);
-    const count = lines * perLine * 2;
-    const positions = new Float32Array(count * 3), fade = new Float32Array(count);
-    let n = 0;
-    for (let l = 0; l < lines; l++) {
-      const across = (l - (lines - 1) / 2) * FLOOR_STEP;
-      for (let d = 0; d < perLine; d++) {
-        const along = -FLOOR_REACH + d * DOT_GAP;
-        for (const [x, z] of [[across, along], [along, across]]) {
-          positions[n * 3] = x; positions[n * 3 + 1] = FLOOR_Y; positions[n * 3 + 2] = z;
-          fade[n] = Math.min(1, Math.hypot(x, z) / FLOOR_REACH) ** 0.8;   // 0 near … 1 at the edge
-          n++;
-        }
-      }
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
-    const points = new THREE.Points(geometry, new THREE.PointsMaterial({
-      size: 0.07, map: dotTexture, vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false,
-    }));
-    points.frustumCulled = false;
-    points.renderOrder = -100;                         // behind everything else
-    scene.add(points);
-    const near = new THREE.Vector3(), far = new THREE.Vector3();
-    return {
-      points,
-      paint(dotColor, background) {                    // near dots in the dot color, far ones in the background's
-        const color = geometry.attributes.color.array;
-        const rgb = (hex) => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
-        near.set(...rgb(dotColor)); far.set(...rgb(background));
-        for (let i = 0; i < count; i++) {
-          const f = fade[i];
-          color[i * 3] = near.x + (far.x - near.x) * f;
-          color[i * 3 + 1] = near.y + (far.y - near.y) * f;
-          color[i * 3 + 2] = near.z + (far.z - near.z) * f;
-        }
-        geometry.attributes.color.needsUpdate = true;
-      },
-    };
-  };
-  function setGrid(kind) {
-    if (kind === "dotted" && !floor) { floor = makeFloor(); floor.paint(colors.dots.color, colors.pageBackground); }
-    if (floor) floor.points.visible = kind === "dotted";
-  }
 
 
   // ---------- Sparks: particles that fly out of the hovered sphere ----------
@@ -219,6 +157,10 @@ export function createScene() {
     return { sphere, r: sphere.section.radius, dots, positions, geometry, core, peel: 0 };
   });
   wonderGroup.visible = false;
+  // world lines (js/environment.js) keeps the dust away while it shows: there,
+  // wonder only folds the spheres away and leaves the fireflies
+  let dustHeld = false;
+  const holdDust = (on) => { dustHeld = on; };
 
   let wonderOn = false, wonderOut = 0;            // 0 folded in … 1 out in circles
   function setWonder(on) {
@@ -241,7 +183,7 @@ export function createScene() {
   function animateWonder(t, dt) {
     const goal = wonderOn ? 1 : 0;
     wonderOut = REDUCED_MOTION ? goal : wonderOut + Math.sign(goal - wonderOut) * Math.min(Math.abs(goal - wonderOut), dt / 1.2);
-    wonderGroup.visible = wonderOut > 0.001;
+    wonderGroup.visible = wonderOut > 0.001 && !dustHeld;
     if (!wonderGroup.visible) return;
     const edge = wonderOn ? cursorRadius() : Infinity;
     const k = REDUCED_MOTION ? 1 : 1 - Math.exp(-4 * dt);
@@ -581,7 +523,6 @@ export function createScene() {
       sphere.glow.material.emissive.set(sphere.color);
     }
     for (const dot of [haloDot, coreDot]) dot.color.set(colors.dots.color);
-    floor?.paint(colors.dots.color, colors.pageBackground);
     haloDot.opacity = colors.dots.halo;
     coreDot.opacity = colors.dots.core;
     // Additive "light" sparks glow on dark but vanish on white, so light mode draws them normally
@@ -644,11 +585,8 @@ export function createScene() {
   // js/layers.js) draws them in to nothing; setRings(true) spreads them back.
   let ringScale = 1, ringsOn = true;
   function setRings(on) { if (!wonderOn && !everythingOn) ringsOn = on; }
-  // the chart (js/chart.js) keeps the rings away while it shows, whatever else asks for them
-  let ringsHeld = false;
-  const holdRings = (on) => { ringsHeld = on; };
   function animateRings(dt) {
-    const target = ringsOn && !ringsHeld ? 1 : 0;
+    const target = ringsOn ? 1 : 0;
     ringScale += (target - ringScale) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-3 * dt));
     for (const ring of rings) {
       ring.rotation.z = spinTime * ring.userData.speed;
@@ -729,7 +667,6 @@ export function createScene() {
     spinTime += dt * (1 - calm);
     world.rotation.y = autoSpin * 0.1 * spinTime + state.spin.y;
     world.rotation.x = autoSpin * 0.05 * spinTime + state.spin.x;
-    if (floor) floor.points.rotation.y = world.rotation.y * 0.5;   // the floor turns too, more slowly, staying level
     animateSpheres(t, dt);
     animateRings(dt);
     animateSparks(t);
@@ -741,39 +678,6 @@ export function createScene() {
     renderer.render(scene, camera);
     requestAnimationFrame(loop);         // the browser pauses this automatically in background tabs
   }
-
-  // ---------- Ring dots for the grazers (js/environment.js) ----------
-  // ringDots() lists every uneaten dot where it is on screen, as
-  // [ring, index, x, y, ...]; eatDot() hides one; regrowDot() puts a random
-  // eaten dot back. Hidden rings (H) have nothing to eat.
-  const dotOnScreen = new THREE.Vector3();
-  function ringDots(out = []) {
-    out.length = 0;
-    if (ringScale < 0.5 || paused) return out;
-    for (let r = 0; r < rings.length; r++) {
-      const ring = rings[r], eaten = ring.userData.eaten;
-      for (let i = 0; i < DOTS_PER_RING; i++) {
-        if (eaten[i]) continue;
-        dotOnScreen.set(ringPositions[i * 3], ringPositions[i * 3 + 1], 0).applyMatrix4(ring.matrixWorld).project(camera);
-        if (dotOnScreen.z > 1) continue;
-        out.push(r, i, (dotOnScreen.x + 1) / 2 * innerWidth, (1 - dotOnScreen.y) / 2 * innerHeight);
-      }
-    }
-    return out;
-  }
-  function setDot(r, i, on) {
-    const ring = rings[r], pos = ring.userData.geometry.attributes.position;
-    ring.userData.eaten[i] = on ? 0 : 1;
-    pos.setZ(i, on ? 0 : 1e5);                         // far past the camera's reach: gone
-    pos.needsUpdate = true;
-  }
-  const eatDot = (r, i) => setDot(r, i, false);
-  function regrowDot() {
-    const r = Math.floor(Math.random() * rings.length), eaten = rings[r].userData.eaten;
-    const gone = []; for (let i = 0; i < DOTS_PER_RING; i++) if (eaten[i]) gone.push(i);
-    if (gone.length) setDot(r, gone[Math.floor(Math.random() * gone.length)], true);
-  }
-  const regrowAll = () => { for (let r = 0; r < rings.length; r++) for (let i = 0; i < DOTS_PER_RING; i++) if (rings[r].userData.eaten[i]) setDot(r, i, true); };
 
   function resize() {
     camera.aspect = innerWidth / innerHeight;
@@ -787,7 +691,7 @@ export function createScene() {
     sectionAt,
     peel,
     setRings,
-    holdRings,
+    holdDust,
     restore,
     setCalm,
     setWonder,
@@ -800,11 +704,6 @@ export function createScene() {
     shape: () => shape,
     setShape,
     setPaused,
-    setGrid,
-    ringDots,
-    eatDot,
-    regrowDot,
-    regrowAll,
     layers: () => spheres.map((s) => s.section),
     resize,
     start: loop,

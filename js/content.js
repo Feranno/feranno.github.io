@@ -34,35 +34,6 @@
 //           then each click on the large copy seeps the next picture through
 //           it (js/percolate.js), and once back on the photo, a click closes it.
 
-// ---------- The chart (the "chart" background, js/chart.js) ----------
-// Your words for its rewards. Replace each [bracket]; an empty note means that
-// island has none.
-//   notes      per section, drifting out beside its island once a visitor has
-//              taken in half of it: a title (italic) and, if you like, a line
-//              of text under it
-//   treasure   the hidden island, which rises once every island is landed on
-//              and treasureAt of the site is charted. name is its label after
-//              it's found; title and note fill the detail view it opens
-//              (note: paragraphs split by a blank line, like cards' notes)
-//   noteAt, treasureAt   the shares (0 to 1) that unlock them
-export const CHART = {
-  notes: {
-    projects: { title: "1.3 × 10²²" },
-    books: { title: "a labor of love", text: "everything around me was someone else's life's work" },
-    photos: { title: "wonder, awe, child-like observation" },
-    anime: { title: "meteor city, togashi's use of perspectivism and avoidance of moralizing", text: "the phantom troupe was born from the indifference of the world that would see them as nothing more than trash" },
-    thoughts: { title: "holding greater capacity for dreams, with increasing levels of rigor and scrutiny", text: "milton's paradise lost" },
-  },
-
-  treasure: {
-    name: "[the hidden island's name]",
-    title: "[title of what's on the hidden island]",
-    note: "[what's there: something that's nowhere else on the site]",
-  },
-  noteAt: 0.5,
-  treasureAt: 0.45,
-};
-
 export const SECTIONS = [
   {
     name: "about",

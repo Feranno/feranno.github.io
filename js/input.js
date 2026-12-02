@@ -82,7 +82,7 @@ export function initInput(scene) {
       return;
     }
     const tapped = scene.sectionAt(e.clientX, e.clientY);
-    // not a sphere: maybe an island on the chart (js/chart.js), which knows where it leads
+    // not a sphere: maybe a world line or its tip (js/environment.js), which knows where it leads
     const island = tapped ? null : islandAt(e.clientX, e.clientY);
     if (island) { island(); return; }
     if (!tapped || tapped === state.current) goHome();   // empty space or the open sphere → home

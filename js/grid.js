@@ -1,30 +1,24 @@
 // ================================================================
-// GRID: the background grid's look, chosen by the word under the palette
-// name in the top-right. Like the palette, pressing it rolls to the next:
-//   flat    the original still grid (the default)
-//   floor   the grid tipped back into a floor that glides toward you
-//   dotted  a dotted floor inside the 3D scene, turning with the spheres
-//   grazers, world lines, mycelium   living backgrounds (js/environment.js)
-// Shift-press, or the left arrow, goes back. Lasts for the visit;
-// ?grid=floor (or any of the others) opens on one.
-//   Looks       css/style.css, "The grid" (flat and floor)
-//   Dotted      js/scene.js, "Floor"
+// GRID: the page's background, chosen by the word under the palette name in
+// the top-right. Like the palette, pressing it rolls to the next:
+//   grid         the still grid of squares (the default; css/style.css)
+//   world lines  a line per section with a light for every thing in it
+//   mycelium     threads that grow along the grid from where you rest
+// (the last two: js/environment.js). Shift-press, or the left arrow, goes
+// back. Lasts for the visit; ?grid=worldlines or ?grid=mycelium opens on one.
 // ================================================================
 
-// grazers, worldlines, mycelium: living backgrounds (js/environment.js). The
-// dial rolls through KINDS; ARCHIVED ones open only from the address (?grid=chart).
-const KINDS = ["flat", "floor", "dotted", "grazers", "worldlines", "mycelium"];
-const ARCHIVED = ["chart"];
-const LABELS = { worldlines: "world lines" };
-
 import { initEnvironment } from "./environment.js";
+
+const KINDS = ["flat", "worldlines", "mycelium"];
+const LABELS = { flat: "grid", worldlines: "world lines" };
 
 export function initGrid(scene) {
   const now = document.querySelector("#grid-current");
   if (!now) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const asked = new URLSearchParams(location.search).get("grid");
-  let kind = KINDS.includes(asked) || ARCHIVED.includes(asked) ? asked : "flat";
+  let kind = KINDS.includes(asked) ? asked : "flat";
   let rolling = null;
   const environment = initEnvironment(scene);
 
@@ -32,15 +26,14 @@ export function initGrid(scene) {
     kind = k;
     if (k === "flat") delete document.documentElement.dataset.grid;
     else document.documentElement.dataset.grid = k;
-    scene?.setGrid?.(k);
     environment.set(k);
     now.textContent = LABELS[k] ?? k;
-    now.setAttribute("aria-label", `Grid: ${LABELS[k] ?? k}. Press for the next one.`);
+    now.setAttribute("aria-label", `Background: ${LABELS[k] ?? k}. Press for the next one.`);
   }
 
   // the same roll as the palette name (js/theme.js)
   function turn(step) {
-    apply(KINDS[(Math.max(0, KINDS.indexOf(kind)) + step + KINDS.length) % KINDS.length]);
+    apply(KINDS[(KINDS.indexOf(kind) + step + KINDS.length) % KINDS.length]);
     if (reduced || !now.animate) return;
     rolling?.cancel();
     rolling = now.animate(
