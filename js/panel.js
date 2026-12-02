@@ -9,6 +9,7 @@ import { state } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
 import { initSap1 } from "./sap1.js";
 import { percolate } from "./percolate.js";
+import { toggleRiddle } from "./riddle.js";
 import { newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
 // Page elements, looked up once
@@ -68,6 +69,8 @@ export function openSection(section) {
     button.classList.toggle("active", s === section);
     button.setAttribute("aria-current", s === section ? "true" : "false");
   }
+  // on phones the menu is one sideways row: keep the open tab in view
+  buttonFor.get(section)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
 }
 
 // --accent: the open section's color in the current theme (its own color at
@@ -326,6 +329,10 @@ function buildBlock(block, index) {
         const a = document.createElement("a");
         a.href = part.href;
         a.textContent = part.text;                 // textContent, never innerHTML
+        if (part.riddle) {                         // opens the riddle right under it (js/riddle.js)
+          a.setAttribute("aria-expanded", "false");
+          a.addEventListener("click", (e) => { e.preventDefault(); toggleRiddle(a); });
+        }
         parent.appendChild(a);
       }
     }

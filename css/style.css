@@ -123,7 +123,8 @@ html.over-island, html.over-island body { cursor: pointer; }
 }
 @media (max-width: 640px) { .env-readout { right: 16px; bottom: 16px; } }
 body.boring .env-readout,
-body.boring canvas.environment { display: none; }
+body.boring canvas.environment,
+body.boring #grid-current { display: none; }
 @media (prefers-reduced-motion: reduce) {
   html[data-grid] body::before { animation: none !important; }
 }
@@ -653,6 +654,36 @@ main h2 {
 .prose a:focus-visible {
   color: var(--accent);
 }
+
+/* The riddle under "collect fallacies" (js/riddle.js): a quiet question and
+   a small answer line, in the panel's own type and colors */
+.riddle-inline {
+  margin: 12px 0 4px;
+  padding-left: 14px;
+  border-left: 1px solid var(--accent);
+  animation: riddle-in 0.4s ease-out;
+}
+@keyframes riddle-in { from { opacity: 0; transform: translateY(-4px); } }
+.riddle-q {
+  max-width: 30em;
+  margin: 0 0 10px;
+  color: var(--muted);
+  font: 14px/1.6 var(--font-body);
+}
+.riddle-answer {
+  width: 12em;
+  padding: 4px 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: 14px var(--font-body);
+  outline: none;
+}
+.riddle-answer:focus, .riddle-answer:focus-visible { border-bottom-color: var(--accent); outline: none; box-shadow: none; }
+.riddle-answer.wrong { animation: riddle-no 0.35s; }
+@keyframes riddle-no { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 
 
 /* ---------- Tabs: filters above the cards ----------
@@ -1568,7 +1599,7 @@ video.detail-media {
 
   main {
     margin-left: 0;
-    padding: 140px 16px 220px;       /* bottom: room to scroll clear of the fixed menu */
+    padding: 140px 16px 110px;       /* bottom: room to scroll clear of the fixed menu */
   }
 
   /* Written text sits over the brightest part of the spheres here, and over
@@ -1607,15 +1638,32 @@ video.detail-media {
     left: 12px;
   }
 
-  /* With a section open, content scrolls under the fixed menu: give the menu
-     a backing that fades up from the bottom, so the two never mix */
+  /* With a section open, the menu folds into one row along the bottom (it
+     scrolls sideways if it doesn't fit) on a frosted strip, so it takes a
+     thin band of the screen instead of a column, and every tab is one tap */
   body:has(main:not([hidden])) nav {
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 48px 24px 24px;
-    background: linear-gradient(to top, var(--bg) 72%, transparent);
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    background: var(--frost);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line, rgba(127, 127, 127, 0.15));
     z-index: 2;                      /* main comes later in the page, so it would paint over the menu */
+  }
+  body:has(main:not([hidden])) nav::-webkit-scrollbar { display: none; }
+  body:has(main:not([hidden])) nav button {
+    flex: none;
+    padding: 10px 10px;              /* a full-size tap target */
+    font-size: 15px;
+    text-shadow: none;
   }
 
   /* An open section's text sits on the spheres: dim them behind it */
@@ -1707,7 +1755,6 @@ body.boring .still-line { display: none !important; }
 .b-tabs button[aria-selected="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 .b-tabs button:focus-visible,
 .b-row:focus-visible,
-.b-back:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
 .b-panel { padding-top: 20px; }
 .b-panel p { margin: 0 0 12px; }
 .b-panel h3 { margin: 24px 0 6px; color: var(--muted); font: 500 13px/1.4 var(--font-body); }
@@ -1734,17 +1781,6 @@ body.boring .still-line { display: none !important; }
 button.b-row, a.b-row { cursor: pointer; }
 button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline; text-underline-offset: 3px; }
 .b-meta { flex: none; max-width: 45%; color: var(--muted); font-size: 13px; text-align: right; }
-.b-foot { margin-top: 40px; }
-.b-back {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-.b-back:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 560px) {
   #boring { margin-top: 130px; padding: 0 16px 80px; }
   .b-meta { max-width: 40%; }

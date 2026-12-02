@@ -6,6 +6,7 @@
 //   mycelium     threads that grow along the grid from where you rest
 // (the last two: js/environment.js). Shift-press, or the left arrow, goes
 // back. Lasts for the visit; ?grid=worldlines or ?grid=mycelium opens on one.
+// Picking a shape in Thauma puts it back to the grid; boring mode hides it.
 // ================================================================
 
 import { initEnvironment } from "./environment.js";
@@ -18,7 +19,8 @@ export function initGrid(scene) {
   if (!now) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const asked = new URLSearchParams(location.search).get("grid");
-  let kind = KINDS.includes(asked) ? asked : "flat";
+  // (boring mode has no background: ?shape=boring opens on the grid)
+  let kind = KINDS.includes(asked) && scene?.shape?.() !== "boring" ? asked : "flat";
   let rolling = null;
   const environment = initEnvironment(scene);
 
@@ -45,5 +47,9 @@ export function initGrid(scene) {
     if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); turn(1); }
     if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); turn(-1); }
   });
+  // Choosing a shape in Thauma's orrery (js/everything.js), boring included,
+  // puts the background back to the grid: the new shape is seen on its own
+  addEventListener("world-chosen", () => { if (kind !== "flat") apply("flat"); });
+  addEventListener("boring-on", () => { if (kind !== "flat") apply("flat"); });
   apply(kind);
 }

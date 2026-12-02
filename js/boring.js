@@ -6,7 +6,7 @@
 // one section's contents underneath as plain rows. Nothing animates.
 //   1–6        jump to a section
 //   ← →        the section before / after
-//   Esc        back to the spheres (so does "the spheres" at the bottom)
+//   Esc        back to the spheres (or Thauma, in the motto)
 // A row with a picture or a note opens the same detail view the cards do;
 // a row that links somewhere goes there. Lasts for the visit, like the
 // palette; ?shape=boring opens straight into it.
@@ -76,8 +76,7 @@ export function initBoring(scene) {
   const root = el("section", { id: "boring", "aria-label": "Plain index", hidden: "" });
   const tabs = el("div", { class: "b-tabs", role: "tablist", "aria-label": "Sections" });
   const panel = el("div", { class: "b-panel", role: "tabpanel" });
-  const back = el("button", { type: "button", class: "b-back" }, "the spheres");
-  root.append(tabs, panel, el("p", { class: "b-foot" }, back));
+  root.append(tabs, panel);
   document.body.append(root);
 
   let current = 0, before = "wire", on = false;
@@ -128,7 +127,6 @@ export function initBoring(scene) {
 
   addEventListener("boring-on", (e) => { before = e.detail ?? before; enter(); });
   addEventListener("boring-off", leave);
-  back.addEventListener("click", leave);
 
   addEventListener("keydown", (e) => {
     if (!on || e.metaKey || e.ctrlKey || e.altKey) return;

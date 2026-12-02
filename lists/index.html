@@ -116,7 +116,7 @@
 </head>
 <body>
   <main>
-    <a class="home" href="../?open=about">home</a>
+    <a class="home" href="../?open=thoughts&amp;palette=seaglass&amp;grid=flat">home</a>
     <h1>lists</h1>
     <p class="elsewhere"><a href="../imagination/index.html">imagination</a>
       <a class="abyss" id="abyss" href="../imagination/index.html?view=wall&amp;by=idea&amp;group=abyss" aria-label="Made in Abyss pictures in imagination"></a></p>
@@ -142,7 +142,7 @@
   </main>
 
   <script type="module">
-    import { newestFirst, dateOf, formatDate, formatMinutes, KINDS, kindOf, isVideo, dailyLink, dailyPool, DAILY } from "../js/lists.js";
+    import { oldestFirst, dateOf, formatDate, formatMinutes, KINDS, kindOf, isVideo, dailyLink, dailyPool, DAILY } from "../js/lists.js";
 
     // ---- Today's link ----
     // The same pick for everyone each day. This browser remembers which links
@@ -153,8 +153,10 @@
     const markRead = (url) => { try { const r = readSet(); r.add(url); localStorage.setItem(READ_KEY, JSON.stringify([...r])); } catch {} };
     document.addEventListener("click", (e) => { const a = e.target.closest("a[data-url]"); if (a) markRead(a.dataset.url); });
 
-    // Today's pick, or a random unread one after "Random"
-    let picked = null;
+    // Today's pick, or a random unread one after "Random". The first Random
+    // of a visit is always Afternoon Class (unless it's already showing).
+    const FIRST_RANDOM = "https://www.youtube.com/watch?v=CAYDRIbXFAc";
+    let picked = null, randomed = false;
     function renderToday() {
       const read = readSet();
       const link = picked ?? dailyLink({ skip: (l) => read.has(l.url) }).link;
@@ -172,7 +174,9 @@
       el.querySelector(".random").onclick = () => {
         const unread = dailyPool().filter((l) => !readSet().has(l.url) && l.url !== link.url);
         const from = unread.length ? unread : dailyPool().filter((l) => l.url !== link.url);
-        picked = from[Math.floor(Math.random() * from.length)];
+        const first = !randomed && link.url !== FIRST_RANDOM && all.find((l) => l.url === FIRST_RANDOM);
+        randomed = true;
+        picked = first || from[Math.floor(Math.random() * from.length)];
         renderToday();
       };
     }
@@ -181,7 +185,7 @@
     // and numbers (like anniehu.com/lists) instead of one long scroll.
     // All three are kept in the address: ?kind=music&format=videos&page=2
     const PER_PAGE = 15;
-    const all = newestFirst();
+    const all = oldestFirst();
     const params = new URLSearchParams(location.search);
     const state = {
       kind: KINDS.some((k) => k.id === params.get("kind")) ? params.get("kind") : null,

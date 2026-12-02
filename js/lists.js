@@ -2,7 +2,7 @@
 // LISTS: links worth keeping, like anniehu.com/lists.
 //
 // Add a link by adding one line to LINKS. Order doesn't matter: the list is
-// always shown newest first, by `published` (when its creator published it).
+// always shown oldest first, by `published` (when its creator published it).
 //   title       as the creator wrote it
 //   by          channel or author
 //   url         the link (keep a &t=… start time if you want one)
@@ -60,7 +60,7 @@ export const LINKS = [
     url: "https://suchir.net/fair_use.html", published: "2024-10-23" },
   { title: "Neural Networks and Deep Learning", by: "Michael Nielsen", kind: "learning",
     url: "https://neuralnetworksanddeeplearning.com/", published: "2015" },
-  // From my posts on x.com/feranno_ (Google Docs, removed videos and dead sites left out)
+  // From my posts (Google Docs, removed videos and dead sites left out)
   { title: "Triton Flash Attention Kernel Walkthrough: The Forward Pass", by: "Nathan Chen",
     url: "https://nathanchen.me/public/Triton-Flash-Attention-Kernel-Walkthrough.html", published: "2026-09-25" },
   { title: "CS 61A: Structure and Interpretation of Computer Programs", by: "UC Berkeley",
@@ -747,6 +747,10 @@ export const dateOf = (link) => link.published ?? link.shared;
 
 export function newestFirst() {
   return [...LINKS].sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
+}
+// the lists page's order: oldest first
+export function oldestFirst() {
+  return [...LINKS].sort((a, b) => dateOf(a).localeCompare(dateOf(b)));
 }
 
 // "2026-03-14" → "Mar 14, 2026" (or "Mar 14" with { year: false })
