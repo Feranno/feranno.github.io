@@ -23,6 +23,16 @@
 
 <head>
   <meta charset="utf-8">
+  <script>
+    // Arriving at the site from outside (typed address, bookmark, another
+    // site) opens Lists on the Anime essays tab. Links within the site, and
+    // any address with ?… or #…, still open the spheres. replace() keeps
+    // this page out of history, so Back doesn't bounce.
+    (() => {
+      const inside = (() => { try { return new URL(document.referrer).origin === location.origin; } catch { return false; } })();
+      if (!inside && !location.search && !location.hash) location.replace("lists/?kind=essays");
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
   <meta name="theme-color" content="#0b0d17">
