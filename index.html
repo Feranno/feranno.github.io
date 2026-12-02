@@ -19,7 +19,7 @@
   Run locally (images and modules need a server, not file://):
     python3 -m http.server 8765      then open http://localhost:8765
 -->
-<html lang="en">  <!-- cell, the default palette (js/theme.js), uses the midnight --bg from style.css -->
+<html lang="en" style="--bg: #071a24; background: #071a24">  <!-- sea glass, the default palette (js/theme.js): its background inline so it doesn't flash -->
 
 <head>
   <meta charset="utf-8">
@@ -35,7 +35,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
-  <meta name="theme-color" content="#0b0d17">
+  <meta name="theme-color" content="#071a24">
   <title>feranno liu</title>
   <!-- Tab icon: the Crossing FL mark on a transparent square, so it sits on
        the browser's own tab color. The SVG switches between near-black and
@@ -52,7 +52,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-02e">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-02f">
 
   <!-- The site always opens in midnight (dark); the light switch lasts for
        the visit only. js/theme.js. -->
@@ -64,28 +64,28 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-02e",
-      "./js/main.js": "./js/main.js?v=2026-12-02e",
-      "./js/panel.js": "./js/panel.js?v=2026-12-02e",
-      "./js/scene.js": "./js/scene.js?v=2026-12-02e",
-      "./js/input.js": "./js/input.js?v=2026-12-02e",
-      "./js/config.js": "./js/config.js?v=2026-12-02e",
-      "./js/content.js": "./js/content.js?v=2026-12-02e",
-      "./js/state.js": "./js/state.js?v=2026-12-02e",
-      "./js/theme.js": "./js/theme.js?v=2026-12-02e",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-02e",
-      "./js/wonder.js": "./js/wonder.js?v=2026-12-02e",
-      "./js/everything.js": "./js/everything.js?v=2026-12-02e",
-      "./js/boring.js": "./js/boring.js?v=2026-12-02e",
-      "./js/layers.js": "./js/layers.js?v=2026-12-02e",
-      "./js/stillness.js": "./js/stillness.js?v=2026-12-02e",
-      "./js/lists.js": "./js/lists.js?v=2026-12-02e",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-02e",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-02e"
+      "three": "./js/vendor/three.js?v=2026-12-02f",
+      "./js/main.js": "./js/main.js?v=2026-12-02f",
+      "./js/panel.js": "./js/panel.js?v=2026-12-02f",
+      "./js/scene.js": "./js/scene.js?v=2026-12-02f",
+      "./js/input.js": "./js/input.js?v=2026-12-02f",
+      "./js/config.js": "./js/config.js?v=2026-12-02f",
+      "./js/content.js": "./js/content.js?v=2026-12-02f",
+      "./js/state.js": "./js/state.js?v=2026-12-02f",
+      "./js/theme.js": "./js/theme.js?v=2026-12-02f",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-02f",
+      "./js/wonder.js": "./js/wonder.js?v=2026-12-02f",
+      "./js/everything.js": "./js/everything.js?v=2026-12-02f",
+      "./js/boring.js": "./js/boring.js?v=2026-12-02f",
+      "./js/layers.js": "./js/layers.js?v=2026-12-02f",
+      "./js/stillness.js": "./js/stillness.js?v=2026-12-02f",
+      "./js/lists.js": "./js/lists.js?v=2026-12-02f",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-02f",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-02f"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-02e"></script>
+  <script type="module" src="js/main.js?v=2026-12-02f"></script>
 </head>
 
 <body>
@@ -112,7 +112,7 @@
 
   <!-- Palette, top-right: press the name to roll to the next one (js/theme.js) -->
   <div class="palette-menu" id="palette-menu">
-    <button type="button" id="palette-current" aria-label="Palette: cell. Press for the next one.">cell</button>
+    <button type="button" id="palette-current" aria-label="Palette: sea glass. Press for the next one.">sea glass</button>
   </div>
 
   <!-- Menu, bottom-left. Buttons are generated from js/content.js -->

@@ -68,6 +68,12 @@ export function initWonder(scene) {
       scramble(WORDS.rest);              // the word churns and settles back, marking the change
       if (!next) dispatchEvent(new Event("wonder-closed"));   // js/layers.js starts its count over
     });
+    // The spheres page opens in wonder: the particles are the default.
+    // ?wonder=0 opens on the plain spheres instead.
+    if (scene && new URLSearchParams(location.search).get("wonder") !== "0") {
+      scene.setWonder(true);
+      button.setAttribute("aria-pressed", "true");
+    }
   }
 
 }

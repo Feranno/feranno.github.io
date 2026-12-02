@@ -1,11 +1,11 @@
 // ================================================================
-// THEME: which palette the site wears. Pointing at the name in the top-right
-// drops down the list: cell (midnight with each section's own color, the
+// THEME: which palette the site wears. Pressing the name in the top-right
+// rolls through them: cell (midnight with each section's own color, the
 // original), light (white, like anandmaj's), and the palette experiments
-// below (titanium, forest, sea glass). The site always opens on cell
+// below (titanium, forest, sea glass). The site always opens on sea glass
 // unless the address says ?palette=…; the choice lasts for the visit only.
-// (index.html's theme-color and the button's label match cell; if DEFAULT
-// becomes an experiment, give <html> its background inline so it doesn't flash.)
+// (index.html's theme-color, the button's label and <html>'s inline
+// background match sea glass, so the first frame doesn't flash.)
 //
 //   Page colors   css/style.css (:root for midnight, [data-theme="light"])
 //   3D colors     PALETTES below, read by scene.js
@@ -100,7 +100,7 @@ const paletteOf = (id) => EXPERIMENTS[id]
   ? { ...PALETTES.midnight, ...EXPERIMENTS[id], shades: EXPERIMENTS[id].colors, pageBackground: EXPERIMENTS[id].bg }
   : PALETTES[id === "light" ? "light" : "midnight"];
 
-const DEFAULT = "cell";
+const DEFAULT = "seaglass";
 let asked = new URLSearchParams(location.search).get("palette");
 if (asked === "home") asked = "cell";                  // old links
 let current = CHOICES.some((c) => c.id === asked) ? asked : DEFAULT;
@@ -157,6 +157,7 @@ function paint(id) {
   // an experiment repaints the midnight page behind the spheres
   if (EXPERIMENTS[id]) root.style.setProperty("--bg", EXPERIMENTS[id].bg);
   else root.style.removeProperty("--bg");
+  root.style.removeProperty("background");        // the inline one in index.html only covers the first paint
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", paletteOf(id).pageBackground);
   for (const fn of listeners) fn(id);
 }
