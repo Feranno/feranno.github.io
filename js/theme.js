@@ -129,16 +129,6 @@ export function sectionColor(section, sections) {
   return shades[Math.min(rank, shades.length - 1)];
 }
 
-// A section's color in palette `id`, without switching to it
-// (Everything Everywhere All at Once, js/everything.js, shows all five at once).
-export function sectionColorIn(id, section, sections) {
-  const shades = paletteOf(id).shades;
-  if (!shades) return section.color;
-  const rank = [...sections].sort((a, b) => b.radius - a.radius).indexOf(section);
-  return shades[Math.min(rank, shades.length - 1)];
-}
-export const paletteFor = (id) => paletteOf(id);
-
 // The section's color for text (links on hover, highlighted words): its own
 // color when it reads clearly on the page, else the palette's `link` color.
 // Sea glass's smallest spheres are deep water blues, nearly invisible on its
@@ -171,65 +161,49 @@ function paint(id) {
   for (const fn of listeners) fn(id);
 }
 
-// Choose palette `id`: show it, name it, and cross it out in the list
+// Choose palette `id`: show it and name it
 let chosen = current;
 function apply(id) {
   chosen = id;
   paint(id);
   const now = document.querySelector("#palette-current");
   if (now) now.textContent = CHOICES.find((c) => c.id === id).label;
-  document.querySelectorAll("#palette-list [data-palette]").forEach((b) =>
-    b.setAttribute("aria-checked", String(b.dataset.palette === id)));
 }
 
-// Pointing at (or focusing) a name previews it; leaving goes back to the chosen one.
-// The site shows what a choice will look like before you make it.
-const preview = (id) => { if (id !== current) paint(id); };
-const revert = () => { if (current !== chosen) paint(chosen); };
 
-// The same three for Thauma's five worlds (js/everything.js): pointing at a
-// world previews its page, pressing it makes it the base.
-export const previewPalette = preview;
-export const revertPalette = revert;
-export const choosePalette = apply;
 
 
 // ---------- Setup (called once from main.js) ----------
-// The drop-down: pointing at the name opens the list (CSS :hover), and so
-// does focusing it with the keyboard (:focus-within). On touch screens a tap
-// on the name opens and closes it, and a tap on a palette chooses it.
+// The name in the top-right turns like a dial: each press rolls it to the next
+// palette (shift-press, or the left arrow, goes back), and the page changes with it.
+// The old name rolls up and out as the new one rolls in from below.
 
 export function initTheme() {
-  const menu = document.querySelector("#palette-menu");
   const now = document.querySelector("#palette-current");
-  const list = document.querySelector("#palette-list");
-  list.replaceChildren(...CHOICES.map((c) => {
-    const li = document.createElement("li");
-    const b = document.createElement("button");
-    b.type = "button";
-    b.dataset.palette = c.id;
-    b.setAttribute("role", "menuitemradio");
-    b.textContent = c.label;
-    b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") preview(c.id); });
-    b.addEventListener("focus", () => preview(c.id));
-    b.addEventListener("click", () => { apply(c.id); close(); now.focus(); });
-    li.appendChild(b);
-    return li;
-  }));
-  const close = () => { menu.classList.remove("is-open"); now.setAttribute("aria-expanded", "false"); };
-  now.addEventListener("click", () => {
-    const open = !menu.classList.contains("is-open");
-    menu.classList.toggle("is-open", open);
-    now.setAttribute("aria-expanded", String(open));
+  const ids = CHOICES.map((c) => c.id);
+  const label = (id) => CHOICES.find((c) => c.id === id).label;
+  const describe = () => now.setAttribute("aria-label", `Palette: ${label(chosen)}. Press for the next one.`);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let rolling = null;
+
+  function turn(step) {
+    const next = ids[(ids.indexOf(chosen) + step + ids.length) % ids.length];
+    apply(next);
+    describe();
+    if (reduced || !now.animate) return;
+    // roll: the name now on screen is already the new one; animate it in from
+    // below (or above, going back), with a quick fade so a fast run of presses stays legible
+    rolling?.cancel();
+    const from = step > 0 ? "0.9em" : "-0.9em";
+    rolling = now.animate(
+      [{ transform: `translateY(${from}) rotateX(${step > 0 ? -70 : 70}deg)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+  }
+  now.addEventListener("click", (e) => turn(e.shiftKey ? -1 : 1));
+  now.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); turn(1); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); turn(-1); }
   });
-  // Back to the chosen palette when the pointer leaves the list or the
-  // focus leaves the menu, without choosing anything
-  list.addEventListener("pointerleave", revert);
-  now.addEventListener("pointerenter", revert);
-  menu.addEventListener("mouseenter", () => now.setAttribute("aria-expanded", "true"));
-  menu.addEventListener("mouseleave", () => { revert(); if (!menu.classList.contains("is-open")) now.setAttribute("aria-expanded", "false"); });
-  menu.addEventListener("focusout", (e) => { if (!menu.contains(e.relatedTarget)) revert(); });
-  document.addEventListener("click", (e) => { if (!menu.contains(e.target)) { revert(); close(); } });
-  menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { revert(); close(); now.focus(); } });
   apply(current);
+  describe();
 }

@@ -254,8 +254,8 @@ nav button.active::before {         /* colored dot before the open section */
 }
 
 /* Theme switch, top-right */
-/* Palette (js/theme.js): the current palette's name as plain text; pointing
-   at it, focusing it, or tapping it lists the others underneath */
+/* Palette (js/theme.js): the current palette's name as plain text; each
+   press rolls it to the next palette */
 .palette-menu {
   position: fixed;
   top: 24px;
@@ -274,6 +274,7 @@ nav button.active::before {         /* colored dot before the open section */
   font-size: 13px;
   cursor: pointer;
   text-shadow: 0 0 8px var(--bg);
+  transform-origin: 50% 50% -0.6em;  /* rolls like a drum, not a flat card */
 }
 
 .palette-menu:hover #palette-current,
@@ -1626,4 +1627,84 @@ video.detail-media {
     max-height: none;                /* the whole view scrolls instead */
     overflow: visible;
   }
+}
+
+/* ---------- Boring mode (js/boring.js) ----------
+   The fifth shape in Thauma's orrery: no spheres, just a plain index. One
+   column, the site's sans-serif, rows you can scan, nothing that moves. */
+body.boring canvas,
+body.boring > nav,
+body.boring main,
+body.boring .layer-note,
+body.boring .still-line { display: none !important; }
+#boring {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+  margin: 150px auto 0;                /* below the mark and motto, which stay */
+  padding: 0 24px 96px;
+  font: 15px/1.6 var(--font-body);
+  color: var(--text);
+}
+#boring[hidden] { display: none; }
+.b-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+}
+.b-tabs button {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.b-tabs button:hover { color: var(--text); }
+.b-tabs button[aria-selected="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.b-tabs button:focus-visible,
+.b-row:focus-visible,
+.b-back:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
+.b-panel { padding-top: 20px; }
+.b-panel p { margin: 0 0 12px; }
+.b-panel h3 { margin: 24px 0 6px; color: var(--muted); font: 500 13px/1.4 var(--font-body); }
+.b-panel a { color: var(--text); text-underline-offset: 3px; }
+.b-blurb { color: var(--muted); }
+.b-sub { color: var(--muted); }
+.b-text-list { margin: 0 0 12px; padding-left: 1.2em; }
+.b-rows { list-style: none; margin: 8px 0 0; padding: 0; }
+.b-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  width: 100%;
+  padding: 9px 0;
+  border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+button.b-row, a.b-row { cursor: pointer; }
+button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline; text-underline-offset: 3px; }
+.b-meta { flex: none; max-width: 45%; color: var(--muted); font-size: 13px; text-align: right; }
+.b-foot { margin-top: 40px; }
+.b-back {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.b-back:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) {
+  #boring { margin-top: 130px; padding: 0 16px 80px; }
+  .b-meta { max-width: 40%; }
 }

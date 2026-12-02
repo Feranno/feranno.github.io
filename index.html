@@ -52,7 +52,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-02a">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-02e">
 
   <!-- The site always opens in midnight (dark); the light switch lasts for
        the visit only. js/theme.js. -->
@@ -64,27 +64,28 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-02a",
-      "./js/main.js": "./js/main.js?v=2026-12-02a",
-      "./js/panel.js": "./js/panel.js?v=2026-12-02a",
-      "./js/scene.js": "./js/scene.js?v=2026-12-02a",
-      "./js/input.js": "./js/input.js?v=2026-12-02a",
-      "./js/config.js": "./js/config.js?v=2026-12-02a",
-      "./js/content.js": "./js/content.js?v=2026-12-02a",
-      "./js/state.js": "./js/state.js?v=2026-12-02a",
-      "./js/theme.js": "./js/theme.js?v=2026-12-02a",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-02a",
-      "./js/wonder.js": "./js/wonder.js?v=2026-12-02a",
-      "./js/everything.js": "./js/everything.js?v=2026-12-02a",
-      "./js/layers.js": "./js/layers.js?v=2026-12-02a",
-      "./js/stillness.js": "./js/stillness.js?v=2026-12-02a",
-      "./js/lists.js": "./js/lists.js?v=2026-12-02a",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-02a",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-02a"
+      "three": "./js/vendor/three.js?v=2026-12-02e",
+      "./js/main.js": "./js/main.js?v=2026-12-02e",
+      "./js/panel.js": "./js/panel.js?v=2026-12-02e",
+      "./js/scene.js": "./js/scene.js?v=2026-12-02e",
+      "./js/input.js": "./js/input.js?v=2026-12-02e",
+      "./js/config.js": "./js/config.js?v=2026-12-02e",
+      "./js/content.js": "./js/content.js?v=2026-12-02e",
+      "./js/state.js": "./js/state.js?v=2026-12-02e",
+      "./js/theme.js": "./js/theme.js?v=2026-12-02e",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-02e",
+      "./js/wonder.js": "./js/wonder.js?v=2026-12-02e",
+      "./js/everything.js": "./js/everything.js?v=2026-12-02e",
+      "./js/boring.js": "./js/boring.js?v=2026-12-02e",
+      "./js/layers.js": "./js/layers.js?v=2026-12-02e",
+      "./js/stillness.js": "./js/stillness.js?v=2026-12-02e",
+      "./js/lists.js": "./js/lists.js?v=2026-12-02e",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-02e",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-02e"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-02a"></script>
+  <script type="module" src="js/main.js?v=2026-12-02e"></script>
 </head>
 
 <body>
@@ -106,15 +107,12 @@
          the page as the main heading for screen readers and search engines. -->
     <h1 class="visually-hidden">Feranno Liu</h1>
     <!-- Set like a dictionary entry: headword, pronunciation, part of speech, sense -->
-    <p class="motto"><button type="button" class="motto-word" aria-pressed="false" aria-label="Thauma: show every palette at once">Thauma</button> <span class="motto-quiet">(θαῦμα)</span> <i class="motto-quiet">n.</i> <button type="button" class="motto-hint" aria-pressed="false" aria-label="wonder">wonder</button></p>
+    <p class="motto"><button type="button" class="motto-word" aria-pressed="false" aria-label="Thauma: choose the spheres' shape">Thauma</button> <span class="motto-quiet">(θαῦμα)</span> <i class="motto-quiet">n.</i> <button type="button" class="motto-hint" aria-pressed="false" aria-label="wonder">wonder</button></p>
   </header>
 
-  <!-- Switches between midnight (dark) and light, top-right. See js/theme.js.
-       Its label names the mode it switches TO. -->
-  <!-- Palette: point at the name to drop down the list (js/theme.js) -->
+  <!-- Palette, top-right: press the name to roll to the next one (js/theme.js) -->
   <div class="palette-menu" id="palette-menu">
-    <button type="button" id="palette-current" aria-haspopup="menu" aria-expanded="false" aria-controls="palette-list" aria-label="Palette">cell</button>
-    <ul id="palette-list" role="menu" aria-label="Palettes"></ul>
+    <button type="button" id="palette-current" aria-label="Palette: cell. Press for the next one.">cell</button>
   </div>
 
   <!-- Menu, bottom-left. Buttons are generated from js/content.js -->

@@ -20,6 +20,7 @@ export function initInput(scene) {
 
   // Which sphere (if any) is under this pointer, and light it up
   function updateHover(e) {
+    if (document.body.classList.contains("boring")) return;   // boring mode: no spheres to point at
     state.mouse.x = (e.clientX / innerWidth) * 2 - 1;
     state.mouse.y = -(e.clientY / innerHeight) * 2 + 1;
 
@@ -72,6 +73,7 @@ export function initInput(scene) {
     if (e.pointerType !== "mouse") state.hovered = null;  // no hover left behind after a tap
 
     if (!wasTap || onUI(e)) return;                    // a drag, or released over the menu/panel
+    if (document.body.classList.contains("boring")) return;   // boring mode: the index handles its own clicks
     if (scene.everything?.()) {                        // Thauma: a tapped world becomes the base
       const world = scene.worldAt(e.clientX, e.clientY);
       if (world) dispatchEvent(new CustomEvent("world-chosen", { detail: world }));

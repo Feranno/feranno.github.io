@@ -10,7 +10,7 @@ import {
   SPARK_COUNT, SPARK_TRAVEL, REDUCED_MOTION,
 } from "./config.js";
 import { state } from "./state.js";
-import { palette, sectionColor, onThemeChange, CHOICES, paletteFor, sectionColorIn } from "./theme.js";
+import { palette, sectionColor, onThemeChange } from "./theme.js";
 
 // Build the whole scene. Throws if the browser can't do WebGL
 // (main.js catches that and the site keeps working without 3D).
@@ -203,53 +203,217 @@ export function createScene() {
   }
 
 
-  // ---------- Everything Everywhere All at Once (EXPERIMENT) ----------
+  // ---------- Shapes: what the spheres are made of ----------
+  // Five shapes, picked with Thauma (see "Thauma" below) or ?shape=… in the address;
+  // the choice lasts for the visit, like the palette.
+  //   wire     lines of latitude and longitude, the original
+  //   dust     a soft cloud of points on each shell, each shell turning its own way
+  //   fractal  thinner lines; the outer shell carries twelve small copies of
+  //            itself, each ringed with twelve points of light
+  //   spikes   spikes on a regular grid that rise and fall, outside in
+  //   boring   no spheres at all: the canvas goes away and the homepage becomes a
+  //            plain index (js/boring.js). In the orrery it's a bare low-poly outline.
+  // Switching crossfades: each shape has a weight from 0 to 1 that eases toward
+  // the chosen one, and the opacities in animateSpheres() blend by those weights.
+
+  const SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];
+  const biggest = Math.max(...SECTIONS.map((s) => s.radius));
+
+  // The 12 corners of an icosahedron, as directions: where the fractal puts its children
+  const ICO = (() => {
+    const g = (1 + Math.sqrt(5)) / 2;
+    return [[-1, g, 0], [1, g, 0], [-1, -g, 0], [1, -g, 0], [0, -1, g], [0, 1, g], [0, -1, -g], [0, 1, -g], [g, 0, -1], [g, 0, 1], [-g, 0, -1], [-g, 0, 1]]
+      .map(([x, y, z]) => new THREE.Vector3(x, y, z).normalize());
+  })();
+  // n points spread evenly over a sphere of radius r (the golden-angle spiral),
+  // each nudged a little off the shell so the cloud looks soft, not printed
+  function spherePoints(n, r) {
+    const out = new Float32Array(n * 3), turn = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < n; i++) {
+      const y = 1 - (2 * (i + 0.5)) / n, ring = Math.sqrt(1 - y * y), a = i * turn + 0.08 * (Math.random() - 0.5);
+      const d = r * (1 + 0.05 * (Math.random() + Math.random() - 1));
+      out[i * 3] = Math.cos(a) * ring * d; out[i * 3 + 1] = y * d; out[i * 3 + 2] = Math.sin(a) * ring * d;
+    }
+    return out;
+  }
+  const pointsOf = (positions, color, size) => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const points = new THREE.Points(geometry, new THREE.PointsMaterial({ color, size, map: dotTexture, transparent: true, opacity: 0, depthWrite: false }));
+    points.frustumCulled = false;
+    return points;
+  };
+  const wireOf = (r, color, segments = Math.round(12 + r * 8)) => new THREE.Mesh(
+    new THREE.SphereGeometry(r, segments, segments),
+    new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0, depthWrite: false }));
+  const glowOf = (r, color) => new THREE.Mesh(
+    new THREE.SphereGeometry(r, 48, 48),
+    new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.4, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+  const dustCount = (r) => Math.round(90 + 300 * r * r);
+  const dustSpeed = (r, i) => (0.04 + 0.12 / r) * (i % 2 ? 1 : -1);
+  // spikes: how far a point on the shell (rest position x,y,z, radius r) is pushed out
+  function spikeAt(x, y, z, r, swell) {
+    const theta = Math.atan2(z, x), phi = Math.acos(Math.max(-1, Math.min(1, y / r)));
+    return 1 + 0.45 * swell * Math.max(0, Math.sin(4 * theta) * Math.sin(4 * phi)) ** 4;
+  }
+  function fractalOf(r, color) {
+    const group = new THREE.Group(), seeds = [], parts = [];
+    for (const d of ICO) {
+      const child = wireOf(r * 0.2, color, 10);
+      child.position.copy(d).multiplyScalar(r);
+      group.add(child);
+      parts.push(child);
+      for (const e of ICO) seeds.push(d.x * r + e.x * r * 0.3, d.y * r + e.y * r * 0.3, d.z * r + e.z * r * 0.3);
+    }
+    const lights = pointsOf(new Float32Array(seeds), color, 0.07);
+    group.add(lights);
+    parts.push(lights);
+    return { group, parts };
+  }
+
+  const askedShape = new URLSearchParams(location.search).get("shape");
+  let shape = SHAPES.includes(askedShape) ? askedShape : "wire";
+  const shapeWeight = Object.fromEntries(SHAPES.map((s) => [s, s === shape ? 1 : 0]));
+
+  // Every sphere gets the extra pieces now, hung on its wireframe so they
+  // breathe, peel and hide with it; only the shape's weight decides what shows.
+  spheres.forEach((sphere, i) => {
+    const r = sphere.section.radius;
+    sphere.dust = pointsOf(spherePoints(dustCount(r), r), sphere.section.color, 0.06);
+    sphere.dustSpeed = dustSpeed(r, i);
+    sphere.wire.add(sphere.dust);
+    sphere.rest = sphere.wire.geometry.attributes.position.array.slice();   // for the spikes
+    sphere.spiked = false;
+    if (r === biggest) {
+      sphere.fractal = fractalOf(r, sphere.section.color);
+      sphere.wire.add(sphere.fractal.group);
+    }
+  });
+
+  function setShape(s) { if (SHAPES.includes(s)) shape = s; }
+
+  function animateShapes(t, dt) {
+    const k = REDUCED_MOTION ? 1 : 1 - Math.exp(-2.5 * dt);
+    for (const s of SHAPES) shapeWeight[s] += ((s === shape ? 1 : 0) - shapeWeight[s]) * k;
+    const motion = REDUCED_MOTION ? 0 : 1;
+    for (const sphere of spheres) {
+      const r = sphere.section.radius;
+      sphere.dust.rotation.y = motion * t * sphere.dustSpeed;
+      sphere.dust.rotation.x = motion * t * sphere.dustSpeed * 0.3;
+      if (sphere.fractal) { sphere.fractal.group.rotation.y = motion * t * 0.06; sphere.fractal.group.rotation.z = motion * t * 0.03; }
+      // spikes: push the wireframe's points out; once they're gone, put it back once
+      const amount = shapeWeight.spikes;
+      if (amount < 0.002 && !sphere.spiked) continue;
+      const pos = sphere.wire.geometry.attributes.position, rest = sphere.rest;
+      const swell = amount * (REDUCED_MOTION ? 0.7 : 0.5 + 0.5 * Math.sin(t * 1.2 - r * 1.3));
+      for (let i = 0; i < pos.count; i++) {
+        const x = rest[i * 3], y = rest[i * 3 + 1], z = rest[i * 3 + 2];
+        const f = amount < 0.002 ? 1 : spikeAt(x, y, z, r, swell);
+        pos.array[i * 3] = x * f; pos.array[i * 3 + 1] = y * f; pos.array[i * 3 + 2] = z * f;
+      }
+      pos.needsUpdate = true;
+      sphere.spiked = amount >= 0.002;
+    }
+  }
+
+
+  // ---------- Thauma (EXPERIMENT): choose the spheres' shape from an orrery ----------
   // Pressing "Thauma" in the motto (js/everything.js) calls setEverything(true): the
-  // spheres and rings fade and all five palettes (cell, light, titanium, forest,
-  // sea glass) fly out from the center as five small worlds on a ring, face on.
-  // The ring turns slowly and each world spins on its own. Pressing it again
-  // brings the spheres and rings back. (Chosen 2026-12-01: a · Multiverse, over
-  // b · Superposition and c · Segments.)
+  // spheres and rings fade, and the five shapes come out as small worlds in the
+  // current palette. The shape the spheres have now sits in the middle like a
+  // sun; the other four orbit it at different distances and sizes, the far ones
+  // slower (Kepler), on faint dotted paths, seen a little from above. Point at a
+  // planet and the orbits nearly stop; press it and it glides into the middle,
+  // and the spheres come back in that shape (chooseShape). Pressing Thauma again
+  // leaves the shape as it was. Colors stay with the palette menu (js/theme.js).
 
   const everyGroup = new THREE.Group();
-  scene.add(everyGroup);                          // not in `world`: the ring stays face on
+  scene.add(everyGroup);                          // not in `world`: it keeps its own steady view
   everyGroup.visible = false;
-  let everyCopies = null;                         // built on first use
+  let everyCopies = null;                         // built each time it opens
   let everythingOn = false, everyOut = 0;         // 0 gone … 1 all there
-  let everyHover = null;                          // the palette id of the world under the pointer
-  const biggest = Math.max(...SECTIONS.map((s) => s.radius));
+  let everyHover = null;                          // the shape under the pointer
+  let everyChosen = null, chosenPull = 0;         // a pressed planet glides to the middle
+  let orbitTime = 0;                              // runs slower while a world is pointed at
   const worldCenter = new THREE.Vector3();
+  const orbitPaths = [];
+  // the four planets: distance from the sun, size, and where each starts
+  const PLANETS = [{ r: 2.2, size: 0.14 }, { r: 2.95, size: 0.19 }, { r: 3.7, size: 0.2 }, { r: 4.45, size: 0.15 }];
+  const SUN_SIZE = 0.34;
 
-  function buildEverything() {
-    const ids = CHOICES.map((c) => c.id);
-    everyCopies = ids.map((id, k) => {
-      const p = paletteFor(id);
-      const copy = new THREE.Group();
-      const parts = SECTIONS.map((section) => {
-        const color = sectionColorIn(id, section, SECTIONS);
-        const segments = Math.round(12 + section.radius * 8);
-        const glow = new THREE.Mesh(
-          new THREE.SphereGeometry(section.radius, 48, 48),
-          new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.4, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
-        );
-        const wire = new THREE.Mesh(
-          new THREE.SphereGeometry(section.radius, segments, segments),
-          new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0, depthWrite: false })
-        );
-        glow.renderOrder = wire.renderOrder = -section.radius;
-        copy.add(glow, wire);
-        return { glow, wire };
-      });
-      everyGroup.add(copy);
-      // its place on the ring (the first at the top), and a tilt and spin of its own
-      const angle = (k / ids.length) * Math.PI * 2 + Math.PI / 2;
-      return { id, copy, parts, wire: p.wire[0], glow: p.glow[0], angle, phase: Math.random() * 10, tilt: (k - 2) * 0.35, lift: 0 };
+  // One small world in shape `kind`, in the current palette: a group, its
+  // materials with their resting opacities, and what moves each frame.
+  function buildWorld(kind) {
+    const p = palette(), group = new THREE.Group(), mats = [], movers = [];
+    const wireBase = Math.min(0.9, p.wire[0] * 1.3);
+    const add = (object, base, parent = group) => { object.renderOrder = -10; parent.add(object); mats.push({ m: object.material, base }); return object; };
+    SECTIONS.forEach((section, i) => {
+      const color = sectionColor(section, SECTIONS), r = section.radius;
+      if (kind === "wire") {
+        add(glowOf(r, color), p.glow[0]);
+        add(wireOf(r, color), wireBase);
+      } else if (kind === "dust") {
+        const dust = add(pointsOf(spherePoints(dustCount(r), r), color, 0.05), 0.75);
+        const speed = dustSpeed(r, i);
+        movers.push((t) => { dust.rotation.y = t * speed; dust.rotation.x = t * speed * 0.3; });
+      } else if (kind === "boring") {
+        // one color, few lines, nothing moving: the plain index, as a planet
+        add(wireOf(r, p.dots.color, 8), 0.3);
+      } else if (kind === "spikes") {
+        const wire = add(wireOf(r, color), wireBase);
+        const pos = wire.geometry.attributes.position, rest = pos.array.slice();
+        movers.push((t) => {
+          const swell = REDUCED_MOTION ? 0.7 : 0.5 + 0.5 * Math.sin(t * 1.2 - r * 1.3);
+          for (let j = 0; j < pos.count; j++) {
+            const x = rest[j * 3], y = rest[j * 3 + 1], z = rest[j * 3 + 2], f = spikeAt(x, y, z, r, swell);
+            pos.array[j * 3] = x * f; pos.array[j * 3 + 1] = y * f; pos.array[j * 3 + 2] = z * f;
+          }
+          pos.needsUpdate = true;
+        });
+      } else if (kind === "fractal") {
+        add(wireOf(r, color), wireBase * 0.7);
+        if (r === biggest) {
+          const { group: children, parts } = fractalOf(r, color);
+          for (const part of parts) mats.push({ m: part.material, base: part.isPoints ? 0.8 : wireBase });
+          group.add(children);
+          movers.push((t) => { children.rotation.y = t * 0.06; children.rotation.z = t * 0.03; });
+        }
+      }
     });
+    return { group, mats, movers };
   }
+
+  function clearEverything() {
+    for (const c of everyCopies ?? []) everyGroup.remove(c.copy);
+    for (const { path } of orbitPaths) everyGroup.remove(path);
+    orbitPaths.length = 0;
+    everyCopies = null;
+  }
+  function buildEverything() {
+    const others = SHAPES.filter((s) => s !== shape);
+    everyCopies = [shape, ...others].map((kind, k) => {
+      const { group, mats, movers } = buildWorld(kind);
+      everyGroup.add(group);
+      const c = { id: kind, copy: group, mats, movers, phase: Math.random() * 10, tilt: (k - 2) * 0.35, lift: 0 };
+      if (kind === shape) return Object.assign(c, { orbit: 0, size: SUN_SIZE, speed: 0, start: 0 });
+      const planet = PLANETS[k - 1];
+      return Object.assign(c, { orbit: planet.r, size: planet.size, speed: 0.55 * (2.2 / planet.r) ** 1.5, start: (k - 1) * 1.9 + 0.4 });
+    });
+    for (const { r } of PLANETS) {
+      // the path, drawn as faint dots like the orbit rings
+      const n = Math.round(r * 44), dots = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; dots[i * 3] = Math.cos(a) * r; dots[i * 3 + 2] = Math.sin(a) * r; }
+      const path = pointsOf(dots, colors.dots.color, 0.05);
+      orbitPaths.push({ path, r });
+      everyGroup.add(path);
+    }
+  }
+  // A new palette while the orrery is open repaints its worlds
+  onThemeChange(() => { if (everyCopies && everythingOn) { clearEverything(); buildEverything(); } });
 
   // Which world is under a screen position: the nearest one the pointer's ray passes through
   function worldAt(clientX, clientY) {
-    if (!everythingOn || !everyCopies || everyOut < 0.9) return null;
+    if (!everythingOn || !everyCopies || everyOut < 0.9 || everyChosen) return null;
     pointer.set((clientX / innerWidth) * 2 - 1, -(clientY / innerHeight) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
     everyGroup.updateMatrixWorld();
@@ -257,17 +421,26 @@ export function createScene() {
     for (const c of everyCopies) {
       c.copy.getWorldPosition(worldCenter);
       const along = worldCenter.clone().sub(raycaster.ray.origin).dot(raycaster.ray.direction);
-      if (raycaster.ray.distanceToPoint(worldCenter) <= biggest * c.copy.scale.x && along < bestDistance) { best = c.id; bestDistance = along; }
+      const reach = biggest * c.copy.scale.x * everyGroup.scale.x;
+      if (raycaster.ray.distanceToPoint(worldCenter) <= reach && along < bestDistance) { best = c.id; bestDistance = along; }
     }
     return best;
   }
   function hoverWorld(id) { everyHover = id; }
+  // A pressed planet glides into the middle and the spheres take its shape
+  function chooseShape(kind) {
+    if (!everythingOn || !SHAPES.includes(kind)) return;
+    everyChosen = kind;
+    chosenPull = 0;
+    everyHover = null;
+    setShape(kind);
+  }
 
   function setEverything(on) {
-    if (on && !everyCopies) buildEverything();
+    if (on) { clearEverything(); buildEverything(); }  // the sun is whichever shape the spheres have now
     everythingOn = on;
     everyHover = null;
-    if (on) { wonderOn = false; for (const s of spheres) s.peelGoal = 1; ringsOn = false; }
+    if (on) { everyChosen = null; wonderOn = false; for (const s of spheres) s.peelGoal = 1; ringsOn = false; }
     else { restore(); ringsOn = true; }
   }
 
@@ -279,20 +452,29 @@ export function createScene() {
     if (!everyGroup.visible) return;
     const e = everyOut * everyOut * (3 - 2 * everyOut);           // eased 0 … 1
     const motion = REDUCED_MOTION ? 0 : 1;
-    everyGroup.rotation.set(0, 0, motion * t * 0.04);             // the ring of worlds turns slowly
+    if (everyChosen) chosenPull = REDUCED_MOTION ? 1 : Math.min(1, chosenPull + dt / 0.7);
+    const pull = chosenPull * chosenPull * (3 - 2 * chosenPull);
+    orbitTime += dt * motion * (everyHover || everyChosen ? 0.15 : 1);   // pointing at a world nearly stops the orbits
+    everyGroup.scale.setScalar(Math.min(1, camera.aspect / 1.4));       // narrow screens: the whole system shrinks to fit
+    everyGroup.rotation.set(0.42, 0, 0);                                // seen a little from above, so the orbits are ellipses
     for (const c of everyCopies) {
-      // out from the center onto the ring, each small world spinning on its own
-      const r = 3.0 * e;
-      c.copy.position.set(Math.cos(c.angle) * r, Math.sin(c.angle) * r, 0);
+      const chosen = c.id === everyChosen;
+      const a = c.start + orbitTime * c.speed, r = c.orbit * e * (chosen ? 1 - pull : 1);
+      c.copy.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
       // the world under the pointer swells a little and brightens; the others step back
       c.lift += ((everyHover === c.id ? 1 : everyHover ? -0.5 : 0) - c.lift) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-8 * dt));
-      c.copy.scale.setScalar((0.12 + 0.21 * e) * (1 + 0.18 * Math.max(0, c.lift)));
-      c.copy.rotation.set(0.3 + 0.1 * c.tilt, motion * t * 0.2 + c.phase, -everyGroup.rotation.z);
-      const bright = 1 + 0.6 * c.lift;                          // 1.6 hovered … 0.7 stepped back
-      for (const { glow, wire } of c.parts) {
-        wire.material.opacity = Math.min(0.95, c.wire * 1.3 * bright) * e;
-        glow.material.opacity = c.glow * bright * e;
-      }
+      const size = chosen ? c.size + (SUN_SIZE - c.size) * pull : c.size;
+      c.copy.scale.setScalar(size * (0.35 + 0.65 * e) * (1 + 0.18 * Math.max(0, c.lift)));
+      c.copy.rotation.set(0.3 + 0.1 * c.tilt, motion * t * 0.2 + c.phase, 0);
+      for (const move of c.movers) move(motion * t);
+      const bright = 1 + 0.6 * c.lift;                          // 1.6 pointed at … 0.7 stepped back
+      const fade = everyChosen && !chosen ? 1 - pull : 1;       // the rest fade as the chosen one arrives
+      for (const { m, base } of c.mats) m.opacity = Math.min(0.95, base * bright) * e * fade;
+    }
+    for (const { path } of orbitPaths) {
+      path.scale.setScalar(Math.max(e, 0.001));
+      path.material.color.set(colors.dots.color);
+      path.material.opacity = 0.32 * e * (everyHover ? 0.5 : 1) * (everyChosen ? 1 - pull : 1);
     }
   }
 
@@ -357,14 +539,28 @@ export function createScene() {
       sphere.peel += (sphere.peelGoal - sphere.peel) * k;
       const gone = sphere.peel;
       const breathe = (REDUCED_MOTION ? 1 : 1 + 0.008 * Math.sin(2 * t + offset)) * (1 + 0.35 * gone);
+      const W = shapeWeight;
       glow.scale.setScalar(breathe);
       wire.scale.setScalar(breathe);
       glow.visible = wire.visible = gone < 0.98;
 
       const hot = section === state.hovered;
       wire.material.color.set(hot ? colors.hot : color);
-      wire.material.opacity = colors.wire[hot ? 1 : 0] * (1 - gone);
-      glow.material.opacity = colors.glow[hot ? 1 : 0] * (1 - gone);
+      // each shape's share of the lines, the glow and the dust (see "Shapes")
+      const lines = W.wire + W.spikes + 0.7 * W.fractal + W.boring;   // dust has no lines (boring hides the canvas)
+      wire.material.opacity = colors.wire[hot ? 1 : 0] * (1 - gone) * lines;
+      // dust has no glow behind it: only the points
+      glow.material.opacity = colors.glow[hot ? 1 : 0] * (1 - gone) * (1 - W.dust);
+      sphere.dust.material.color.set(hot ? colors.hot : color);
+      sphere.dust.material.opacity = (hot ? 0.95 : 0.7) * W.dust * (1 - gone);
+      sphere.dust.visible = W.dust > 0.002;
+      if (sphere.fractal) {
+        sphere.fractal.group.visible = W.fractal > 0.002;
+        for (const part of sphere.fractal.parts) {
+          part.material.color.set(hot ? colors.hot : color);
+          part.material.opacity = Math.min(0.95, colors.wire[hot ? 1 : 0] * 1.3) * W.fractal * (1 - gone);
+        }
+      }
       glow.material.emissiveIntensity = hot ? 1.5 + 0.3 * Math.sin(10 * t) : 0.4;
     }
   }
@@ -429,7 +625,9 @@ export function createScene() {
     } else {
       // Home: centered, leaning slightly toward the mouse
       cameraGoal.set(0, 0, HOME_DISTANCE);
-      lookGoal.set(state.mouse.x * 0.5, state.mouse.y * 0.5, 0);
+      // (not in Thauma: the planets would slide away from the pointer reaching for them)
+      if (everythingOn) lookGoal.set(0, 0, 0);
+      else lookGoal.set(state.mouse.x * 0.5, state.mouse.y * 0.5, 0);
     }
 
     // Move a fraction of the remaining distance each frame: fast when far,
@@ -446,7 +644,16 @@ export function createScene() {
   const clock = new THREE.Clock();
   const autoSpin = REDUCED_MOTION ? 0 : 1;
 
+  // Boring mode (js/boring.js) hides the canvas; nothing needs drawing then
+  let paused = false;
+  function setPaused(on) {
+    if (on === paused) return;
+    paused = on;
+    if (!on) { clock.getDelta(); requestAnimationFrame(loop); }   // pick up without a jump
+  }
+
   function loop() {
+    if (paused) return;
     const dt = clock.getDelta();         // seconds since the last frame
     const t = clock.elapsedTime;         // seconds since the start
 
@@ -459,6 +666,7 @@ export function createScene() {
     animateRings(dt);
     animateSparks(t);
     animateWonder(t, dt);
+    animateShapes(t, dt);
     animateEverything(t, dt);
     animateCamera(dt);
 
@@ -486,6 +694,10 @@ export function createScene() {
     everything: () => everythingOn,
     worldAt,
     hoverWorld,
+    chooseShape,
+    shape: () => shape,
+    setShape,
+    setPaused,
     layers: () => spheres.map((s) => s.section),
     resize,
     start: loop,

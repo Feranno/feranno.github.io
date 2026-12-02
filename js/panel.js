@@ -846,6 +846,9 @@ popupImg.addEventListener("pointerup", (e) => {
 });
 popupImg.addEventListener("dragstart", (e) => { if (slides) e.preventDefault(); });
 
+// The detail view on its own, for boring mode's rows (js/boring.js)
+export function openItem(item) { return openPopup(item); }
+
 async function openPopup(item, card) {
   popupTitle.textContent = item.title;
   popupNote.replaceChildren(...noteBlocks(item.note)); // empty if there's no note

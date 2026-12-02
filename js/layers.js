@@ -76,6 +76,7 @@ export function initLayers(scene) {
     if (!main.hidden) goHome();                   // a section is open: back out to the whole sphere first
     if (scene.wonder?.()) return;                 // wonder (EXPERIMENT) is on: the cursor peels instead
     if (scene.everything?.()) return;            // Everything (EXPERIMENT) is on
+    if (document.body.classList.contains("boring")) return;   // boring mode: no spheres
 
     // The note always names the shell that's on the outside now, the one the
     // next press will lift away, so the last note leaves with the last shell.

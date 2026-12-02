@@ -31,7 +31,7 @@ export function initStillness(scene) {
     timer = setTimeout(settle, STILL * 1000);
   }
   function settle() {
-    if (!main.hidden || document.hidden) { timer = setTimeout(settle, STILL * 1000); return; }   // only on the home view
+    if (!main.hidden || document.hidden || document.body.classList.contains("boring")) { timer = setTimeout(settle, STILL * 1000); return; }   // only on the home view
     still = true;
     line.classList.add("shown");
     scene?.setCalm(true);
