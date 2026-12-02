@@ -58,6 +58,7 @@ export function initLayers(scene) {
   }
 
   addEventListener("wonder-closed", reset);       // wonder brought everything back
+  addEventListener("everything-closed", reset);
 
   // Opening a section restores the shells (scene.js) and starts over here
   new MutationObserver(() => { if (!main.hidden) reset(); }).observe(main, { attributes: true, attributeFilter: ["hidden"] });
@@ -68,6 +69,7 @@ export function initLayers(scene) {
     if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
     if (!main.hidden) return;                     // a section is open
     if (scene.wonder?.()) return;                 // wonder (EXPERIMENT) is on: the cursor peels instead
+    if (scene.everything?.()) return;            // Everything (EXPERIMENT) is on
 
     // The note always names the shell that's on the outside now, the one the
     // next press will lift away, so the last note leaves with the last shell.

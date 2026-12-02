@@ -10,7 +10,7 @@ import {
   SPARK_COUNT, SPARK_TRAVEL, REDUCED_MOTION,
 } from "./config.js";
 import { state } from "./state.js";
-import { palette, sectionColor, onThemeChange } from "./theme.js";
+import { palette, sectionColor, onThemeChange, CHOICES, paletteFor, sectionColorIn } from "./theme.js";
 
 // Build the whole scene. Throws if the browser can't do WebGL
 // (main.js catches that and the site keeps working without 3D).
@@ -161,6 +161,7 @@ export function createScene() {
   let wonderOn = false, wonderOut = 0;            // 0 folded in … 1 out in circles
   function setWonder(on) {
     wonderOn = on;
+    if (on) everythingOn = false;
     if (on) { for (const s of spheres) s.peelGoal = 1; ringsOn = false; }
     else { restore(); ringsOn = true; }
   }
@@ -202,6 +203,77 @@ export function createScene() {
   }
 
 
+  // ---------- Everything Everywhere All at Once (EXPERIMENT) ----------
+  // Pressing "Thauma" in the motto (js/everything.js) calls setEverything(true): the
+  // spheres and rings fade and all five palettes (cell, light, titanium, forest,
+  // sea glass) fly out from the center as five small worlds on a ring, face on.
+  // The ring turns slowly and each world spins on its own. Pressing it again
+  // brings the spheres and rings back. (Chosen 2026-12-01: a · Multiverse, over
+  // b · Superposition and c · Segments.)
+
+  const everyGroup = new THREE.Group();
+  scene.add(everyGroup);                          // not in `world`: the ring stays face on
+  everyGroup.visible = false;
+  let everyCopies = null;                         // built on first use
+  let everythingOn = false, everyOut = 0;         // 0 gone … 1 all there
+
+  function buildEverything() {
+    const ids = CHOICES.map((c) => c.id);
+    everyCopies = ids.map((id, k) => {
+      const p = paletteFor(id);
+      const copy = new THREE.Group();
+      const parts = SECTIONS.map((section) => {
+        const color = sectionColorIn(id, section, SECTIONS);
+        const segments = Math.round(12 + section.radius * 8);
+        const glow = new THREE.Mesh(
+          new THREE.SphereGeometry(section.radius, 48, 48),
+          new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.4, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+        );
+        const wire = new THREE.Mesh(
+          new THREE.SphereGeometry(section.radius, segments, segments),
+          new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0, depthWrite: false })
+        );
+        glow.renderOrder = wire.renderOrder = -section.radius;
+        copy.add(glow, wire);
+        return { glow, wire };
+      });
+      everyGroup.add(copy);
+      // its place on the ring (the first at the top), and a tilt and spin of its own
+      const angle = (k / ids.length) * Math.PI * 2 + Math.PI / 2;
+      return { copy, parts, wire: p.wire[0], glow: p.glow[0], angle, phase: Math.random() * 10, tilt: (k - 2) * 0.35 };
+    });
+  }
+
+  function setEverything(on) {
+    if (on && !everyCopies) buildEverything();
+    everythingOn = on;
+    if (on) { wonderOn = false; for (const s of spheres) s.peelGoal = 1; ringsOn = false; }
+    else { restore(); ringsOn = true; }
+  }
+
+  function animateEverything(t, dt) {
+    if (!everyCopies) return;
+    const goal = everythingOn ? 1 : 0;
+    everyOut = REDUCED_MOTION ? goal : everyOut + Math.sign(goal - everyOut) * Math.min(Math.abs(goal - everyOut), dt / 1.4);
+    everyGroup.visible = everyOut > 0.001;
+    if (!everyGroup.visible) return;
+    const e = everyOut * everyOut * (3 - 2 * everyOut);           // eased 0 … 1
+    const motion = REDUCED_MOTION ? 0 : 1;
+    everyGroup.rotation.set(0, 0, motion * t * 0.04);             // the ring of worlds turns slowly
+    for (const c of everyCopies) {
+      // out from the center onto the ring, each small world spinning on its own
+      const r = 3.0 * e;
+      c.copy.position.set(Math.cos(c.angle) * r, Math.sin(c.angle) * r, 0);
+      c.copy.scale.setScalar(0.12 + 0.21 * e);
+      c.copy.rotation.set(0.3 + 0.1 * c.tilt, motion * t * 0.2 + c.phase, -everyGroup.rotation.z);
+      for (const { glow, wire } of c.parts) {
+        wire.material.opacity = Math.min(0.9, c.wire * 1.3) * e;
+        glow.material.opacity = c.glow * e;
+      }
+    }
+  }
+
+
   // ---------- Picking: which sphere is under a screen position? ----------
 
   const raycaster = new THREE.Raycaster();
@@ -214,7 +286,7 @@ export function createScene() {
   function sectionAt(clientX, clientY) {
     pointer.x = (clientX / innerWidth) * 2 - 1;      // pixels → -1..1
     pointer.y = -(clientY / innerHeight) * 2 + 1;    // screen y points down, 3D y points up
-    if (wonderOn) return null;                     // wonder: the spheres are gone
+    if (wonderOn || everythingOn) return null;     // wonder / everything: the spheres are gone
     raycaster.setFromCamera(pointer, camera);
     world.updateMatrixWorld();
     let best = null;
@@ -252,7 +324,8 @@ export function createScene() {
 
   // Slow breathing, plus a pulse on the hovered sphere (white at midnight, black in light mode)
   function animateSpheres(t, dt) {
-    if (wonderOn) for (const s of spheres) s.peelGoal = 1;   // wonder: they stay away until it's clicked again
+    if (everythingOn && state.current) setEverything(false); // opening a section ends Everything
+    if (wonderOn || everythingOn) for (const s of spheres) s.peelGoal = 1;   // they stay away until it's clicked again
     else if (state.current) restore();            // opening a section brings every shell back
     const k = REDUCED_MOTION ? 1 : 1 - Math.exp(-3 * dt);
     for (const sphere of spheres) {
@@ -287,7 +360,7 @@ export function createScene() {
   // Spin each ring in its own tilted plane. setRings(false) (the first H,
   // js/layers.js) draws them in to nothing; setRings(true) spreads them back.
   let ringScale = 1, ringsOn = true;
-  function setRings(on) { if (!wonderOn) ringsOn = on; }
+  function setRings(on) { if (!wonderOn && !everythingOn) ringsOn = on; }
   function animateRings(dt) {
     const target = ringsOn ? 1 : 0;
     ringScale += (target - ringScale) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-3 * dt));
@@ -301,7 +374,7 @@ export function createScene() {
   // Sparks fly out SPARK_TRAVEL units, then restart at the surface (the % trick)
   function animateSparks(t) {
     const hovered = state.hovered;
-    sparks.visible = hovered !== null && !wonderOn;
+    sparks.visible = hovered !== null && !wonderOn && !everythingOn;
     if (!hovered) return;
     const from = spheres.find((s) => s.section === hovered).pos;
 
@@ -363,6 +436,7 @@ export function createScene() {
     animateRings(dt);
     animateSparks(t);
     animateWonder(t, dt);
+    animateEverything(t, dt);
     animateCamera(dt);
 
     renderer.render(scene, camera);
@@ -385,6 +459,8 @@ export function createScene() {
     setCalm,
     setWonder,
     wonder: () => wonderOn,
+    setEverything,
+    everything: () => everythingOn,
     layers: () => spheres.map((s) => s.section),
     resize,
     start: loop,

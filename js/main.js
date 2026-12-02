@@ -11,6 +11,7 @@ import { placeLists } from "./lists.js";
 placeLists(SECTIONS);
 import { createScene } from "./scene.js";
 import { initWonder } from "./wonder.js";
+import { initEverything } from "./everything.js";
 import { initLayers } from "./layers.js";
 import { initStillness } from "./stillness.js";
 import { initInput } from "./input.js";
@@ -36,6 +37,8 @@ try {
 // 4. Put the canvas behind the page, connect the mouse, start animating.
 // "wonder" in the motto churns into "press h"
 initWonder(scene);
+// "Thauma" shows every palette at once (EXPERIMENT)
+initEverything(scene);
 
 if (scene) {
   document.body.prepend(scene.canvas);

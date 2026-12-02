@@ -129,6 +129,16 @@ export function sectionColor(section, sections) {
   return shades[Math.min(rank, shades.length - 1)];
 }
 
+// A section's color in palette `id`, without switching to it
+// (Everything Everywhere All at Once, js/everything.js, shows all five at once).
+export function sectionColorIn(id, section, sections) {
+  const shades = paletteOf(id).shades;
+  if (!shades) return section.color;
+  const rank = [...sections].sort((a, b) => b.radius - a.radius).indexOf(section);
+  return shades[Math.min(rank, shades.length - 1)];
+}
+export const paletteFor = (id) => paletteOf(id);
+
 // The section's color for text (links on hover, highlighted words): its own
 // color when it reads clearly on the page, else the palette's `link` color.
 // Sea glass's smallest spheres are deep water blues, nearly invisible on its

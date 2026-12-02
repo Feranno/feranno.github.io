@@ -15,19 +15,18 @@ const WORDS = { rest: "wonder", hint: "press h" };
 const GLYPHS = "θαῦμΣΨΩΔλξπφχψ∴∵※⁂ϟϞᚠᚱᛟ";
 const DURATION = 700;              // ms to settle into the new word
 
-export function initWonder(scene) {
-  const button = document.querySelector(".motto-hint");
+// Churn an element's text from whatever is showing into `target`. Each letter
+// settles at its own random moment, so the word resolves unevenly, left to
+// right-ish. Also used by "Thauma" (js/everything.js).
+export function scrambler(el, duration = DURATION) {
   let frame = 0;
-
-  // Churn from whatever is showing into `target`. Each letter settles at its
-  // own random moment, so the word resolves unevenly, left to right-ish.
-  function scramble(target) {
-    if (!button) return;
+  return function scramble(target) {
+    if (!el) return;
     cancelAnimationFrame(frame);
-    if (REDUCED_MOTION) { button.textContent = target; return; }
-    const from = button.textContent;
+    if (REDUCED_MOTION) { el.textContent = target; return; }
+    const from = el.textContent;
     const length = Math.max(from.length, target.length);
-    const settle = Array.from({ length }, (_, i) => (0.25 + 0.75 * (i / length)) * DURATION * (0.6 + 0.4 * Math.random()));
+    const settle = Array.from({ length }, (_, i) => (0.25 + 0.75 * (i / length)) * duration * (0.6 + 0.4 * Math.random()));
     const start = performance.now();
     const step = (now) => {
       const t = now - start;
@@ -38,12 +37,17 @@ export function initWonder(scene) {
         else if (want === " " || (from[i] === " " && t < settle[i] * 0.3)) out += " ";
         else out += GLYPHS[(Math.random() * GLYPHS.length) | 0];
       }
-      button.textContent = out;
-      if (t < DURATION) frame = requestAnimationFrame(step);
-      else button.textContent = target;
+      el.textContent = out;
+      if (t < duration) frame = requestAnimationFrame(step);
+      else el.textContent = target;
     };
     frame = requestAnimationFrame(step);
-  }
+  };
+}
+
+export function initWonder(scene) {
+  const button = document.querySelector(".motto-hint");
+  const scramble = scrambler(button);
 
   if (button) {
     let hovering = false;
@@ -58,6 +62,7 @@ export function initWonder(scene) {
       if (e.detail) button.blur();       // a mouse click: no focus ring left behind
       if (!scene) { scramble(WORDS.hint); return; }
       const next = !scene.wonder();
+      if (next && scene.everything?.()) document.querySelector(".motto-word")?.click();   // one experiment at a time
       scene.setWonder(next);
       button.setAttribute("aria-pressed", String(next));
       scramble(WORDS.rest);              // the word churns and settles back, marking the change
