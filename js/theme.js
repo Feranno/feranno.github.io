@@ -187,6 +187,12 @@ function apply(id) {
 const preview = (id) => { if (id !== current) paint(id); };
 const revert = () => { if (current !== chosen) paint(chosen); };
 
+// The same three for Thauma's five worlds (js/everything.js): pointing at a
+// world previews its page, pressing it makes it the base.
+export const previewPalette = preview;
+export const revertPalette = revert;
+export const choosePalette = apply;
+
 
 // ---------- Setup (called once from main.js) ----------
 // The drop-down: pointing at the name opens the list (CSS :hover), and so

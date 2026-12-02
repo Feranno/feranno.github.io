@@ -6,10 +6,15 @@
 // the one the next press takes, in its own words from content.js (its
 // blurb, or its first line of text). Six shells reach the center, and LAST
 // shows; the next press brings every shell and the rings back.
-// H does nothing while a section is open; opening one restores the shells.
+// H works from anywhere on the spheres: with a section open, it closes it,
+// the camera pulls back to the outermost shell, and the press counts as usual
+// (the first one draws the rings away). It waits while a card is open
+// (the popup), so reading isn't interrupted. Opening a section restores the shells.
 // "wonder" in the motto hints at it (js/wonder.js).
 // Styles: css/style.css, ".layer-note".
 // ================================================================
+
+import { goHome } from "./panel.js";
 
 // A layer's own words: its blurb, else the first text in its body
 function wordsOf(section) {
@@ -67,7 +72,8 @@ export function initLayers(scene) {
     if (e.key !== "h" && e.key !== "H") return;
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
     if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    if (!main.hidden) return;                     // a section is open
+    if (document.querySelector("#popup")?.open) return;   // reading a card: leave it be
+    if (!main.hidden) goHome();                   // a section is open: back out to the whole sphere first
     if (scene.wonder?.()) return;                 // wonder (EXPERIMENT) is on: the cursor peels instead
     if (scene.everything?.()) return;            // Everything (EXPERIMENT) is on
 

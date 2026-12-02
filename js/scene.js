@@ -216,6 +216,9 @@ export function createScene() {
   everyGroup.visible = false;
   let everyCopies = null;                         // built on first use
   let everythingOn = false, everyOut = 0;         // 0 gone … 1 all there
+  let everyHover = null;                          // the palette id of the world under the pointer
+  const biggest = Math.max(...SECTIONS.map((s) => s.radius));
+  const worldCenter = new THREE.Vector3();
 
   function buildEverything() {
     const ids = CHOICES.map((c) => c.id);
@@ -240,13 +243,30 @@ export function createScene() {
       everyGroup.add(copy);
       // its place on the ring (the first at the top), and a tilt and spin of its own
       const angle = (k / ids.length) * Math.PI * 2 + Math.PI / 2;
-      return { copy, parts, wire: p.wire[0], glow: p.glow[0], angle, phase: Math.random() * 10, tilt: (k - 2) * 0.35 };
+      return { id, copy, parts, wire: p.wire[0], glow: p.glow[0], angle, phase: Math.random() * 10, tilt: (k - 2) * 0.35, lift: 0 };
     });
   }
+
+  // Which world is under a screen position: the nearest one the pointer's ray passes through
+  function worldAt(clientX, clientY) {
+    if (!everythingOn || !everyCopies || everyOut < 0.9) return null;
+    pointer.set((clientX / innerWidth) * 2 - 1, -(clientY / innerHeight) * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+    everyGroup.updateMatrixWorld();
+    let best = null, bestDistance = Infinity;
+    for (const c of everyCopies) {
+      c.copy.getWorldPosition(worldCenter);
+      const along = worldCenter.clone().sub(raycaster.ray.origin).dot(raycaster.ray.direction);
+      if (raycaster.ray.distanceToPoint(worldCenter) <= biggest * c.copy.scale.x && along < bestDistance) { best = c.id; bestDistance = along; }
+    }
+    return best;
+  }
+  function hoverWorld(id) { everyHover = id; }
 
   function setEverything(on) {
     if (on && !everyCopies) buildEverything();
     everythingOn = on;
+    everyHover = null;
     if (on) { wonderOn = false; for (const s of spheres) s.peelGoal = 1; ringsOn = false; }
     else { restore(); ringsOn = true; }
   }
@@ -264,11 +284,14 @@ export function createScene() {
       // out from the center onto the ring, each small world spinning on its own
       const r = 3.0 * e;
       c.copy.position.set(Math.cos(c.angle) * r, Math.sin(c.angle) * r, 0);
-      c.copy.scale.setScalar(0.12 + 0.21 * e);
+      // the world under the pointer swells a little and brightens; the others step back
+      c.lift += ((everyHover === c.id ? 1 : everyHover ? -0.5 : 0) - c.lift) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-8 * dt));
+      c.copy.scale.setScalar((0.12 + 0.21 * e) * (1 + 0.18 * Math.max(0, c.lift)));
       c.copy.rotation.set(0.3 + 0.1 * c.tilt, motion * t * 0.2 + c.phase, -everyGroup.rotation.z);
+      const bright = 1 + 0.6 * c.lift;                          // 1.6 hovered … 0.7 stepped back
       for (const { glow, wire } of c.parts) {
-        wire.material.opacity = Math.min(0.9, c.wire * 1.3) * e;
-        glow.material.opacity = c.glow * e;
+        wire.material.opacity = Math.min(0.95, c.wire * 1.3 * bright) * e;
+        glow.material.opacity = c.glow * bright * e;
       }
     }
   }
@@ -461,6 +484,8 @@ export function createScene() {
     wonder: () => wonderOn,
     setEverything,
     everything: () => everythingOn,
+    worldAt,
+    hoverWorld,
     layers: () => spheres.map((s) => s.section),
     resize,
     start: loop,
