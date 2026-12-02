@@ -9,5 +9,6 @@ export const state = {
   current: null,          // the open section (null = home view)
   hovered: null,          // the section under the mouse or menu (null = none)
   mouse: { x: 0, y: 0 },  // mouse position, -1 to 1 on each axis
+  pointerSeen: false,     // has the pointer moved over the page yet? (wonder peels by it)
   spin: { x: 0, y: 0 },   // extra rotation added by dragging
 };

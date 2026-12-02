@@ -45,6 +45,7 @@ const sectionFor = new Map();    // button → section
 // Show a section in the panel. The camera flies to its sphere (see scene.js).
 export function openSection(section) {
   state.current = section;
+  dispatchEvent(new CustomEvent("section-opened", { detail: section }));   // the chart (js/environment.js)
   main.hidden = false;
   titleEl.textContent = section.label ?? section.name;   // label: an optional display name
   showBlurb(section.blurb);
@@ -535,7 +536,8 @@ function buildCard(raw, index) {
     card.appendChild(tag);
   }
 
-  card.addEventListener("click", () => openPopup(item, frame));   // the poster grows out of this card
+  card.addEventListener("click", () => openPopup(item, frame));
+  tileItem.set(card, item);   // the poster grows out of this card
 
   animate(card, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
     { duration: 500, delay: 200 + index * 50, easing: "ease-out", fill: "backwards" });
@@ -554,6 +556,7 @@ function buildPhoto(item, index) {
   button.setAttribute("aria-expanded", "false");
   button.append(...photoParts(item));
   button.addEventListener("click", () => expandPhoto(button, item));
+  tileItem.set(button, item);
 
   animate(button, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
     { duration: 500, delay: 200 + index * 50, easing: "ease-out", fill: "backwards" });
@@ -588,6 +591,7 @@ function expandPhoto(photo, item) {
   if (expanded) unmark(expanded.photo);
   expanded = null;
   if (wasOpen) { layColumns(true); return; }
+  dispatchEvent(new CustomEvent("thing-opened", { detail: item }));
 
   const block = document.createElement("button");
   block.type = "button";
@@ -848,8 +852,11 @@ popupImg.addEventListener("dragstart", (e) => { if (slides) e.preventDefault(); 
 
 // The detail view on its own, for boring mode's rows (js/boring.js)
 export function openItem(item) { return openPopup(item); }
+// each card or photo element → its item, for the chart (js/chart.js) to know what was on screen
+export const tileItem = new WeakMap();
 
 async function openPopup(item, card) {
+  dispatchEvent(new CustomEvent("thing-opened", { detail: item }));
   popupTitle.textContent = item.title;
   popupNote.replaceChildren(...noteBlocks(item.note)); // empty if there's no note
   if (item.note && item.noteHref) {               // a note can link to something I wrote

@@ -13,6 +13,7 @@ import { createScene } from "./scene.js";
 import { initWonder } from "./wonder.js";
 import { initEverything } from "./everything.js";
 import { initBoring } from "./boring.js";
+import { initGrid } from "./grid.js";
 import { initLayers } from "./layers.js";
 import { initStillness } from "./stillness.js";
 import { initInput } from "./input.js";
@@ -54,6 +55,8 @@ initLayers(scene);
 initStillness(scene);
 // Boring mode: the fifth shape, a plain index instead of spheres (js/boring.js)
 initBoring(scene);
+// The background grid: flat, floor or dotted, under the palette name (js/grid.js)
+initGrid(scene);
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime
 const asked = new URLSearchParams(location.search).get("open");
