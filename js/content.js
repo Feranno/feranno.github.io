@@ -76,7 +76,7 @@ export const SECTIONS = [
     tabTags: false,                  // and don't print "( 3D )" under every card
     items: [
       {
-        title: "homemade computer",
+        title: "building a computer, carefully",
         tab: "3D",
         image: "projects/computer/cover.jpg",                // card cover
         video: "projects/computer/conditional-jump-4k.mp4", // replaces the poster in the detail view
@@ -168,7 +168,7 @@ export const SECTIONS = [
         ],
       },
       {
-        title: "How does a GPU achieve parallel computing, and why do we still need CPUs?",
+        title: "scaling your gpu: warp scheduling + pipelining, memory hierarchy, branch divergence",
         tab: "2D",
         image: "projects/cpu-vs-gpu/cover-h100.jpg",    // the H100 half of figure 1 (part1.svg)
         // Point at the cover and it percolates, one after another, into the real thing:
@@ -182,13 +182,6 @@ export const SECTIONS = [
             href: "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/" },
         ],
         subtitle: "Three programs, stepped through on a CPU and a GPU.",
-        note: [
-          "## Overview",
-          // the same words as the page's intro (cpu-vs-gpu/index.html)
-          "My tiny CPU ran Fibonacci and counted from 255 down to 0: one instruction after another, each " +
-          "waiting for the last. Here I run the jobs GPUs were actually built for, **rendering a frame** and " +
-          "**training a neural network**, next to a serial job a GPU is bad at.",
-        ].join("\n\n"),
         link: { text: "open the step-through", href: "cpu-vs-gpu/" },   // the page: cpu-vs-gpu/index.html
         facts: [
           ["CPU", "server core"],
