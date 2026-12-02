@@ -88,9 +88,30 @@
     .study .note { margin-top: 4px; font-style: italic; }
     .study .ask { margin: 36px auto 0; max-width: 620px; text-align: center; }
     .study .q { margin: 0 0 16px; font: 400 26px/1.3 var(--font-display, serif); color: var(--text); }
-    .study .q.blank { color: var(--faint); }
+    .study .my-q { margin: 0 0 8px; }
+    .study .q.mine { margin-bottom: 4px; }
+    .study .line-form input { width: 100%; box-sizing: border-box; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--line, rgba(127,127,127,.35)); background: none; color: var(--text); font: 15px/1.4 var(--font-body); text-align: center; outline: none; }
+    .study .line-form input:focus { border-bottom-color: var(--text); }
+    .study .my-q .line-form input { font: 400 22px/1.3 var(--font-display, serif); }
+    .study .text-btn { padding: 2px 6px; border: 0; background: none; color: var(--faint); font: 12px var(--font-body); cursor: pointer; }
+    .study .text-btn:hover, .study .text-btn:focus-visible { color: var(--text); }
+    .study .obs { margin-top: 32px; text-align: left; }
+    .study .obs-tabs { display: flex; gap: 18px; margin: 0 0 10px; }
+    .study .obs-tabs button { padding: 4px 0; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--faint); font: 500 13px/1.5 var(--font-body); cursor: pointer; }
+    .study .obs-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
+    .study .obs-tabs button:hover { color: var(--text); }
+    .study .obs-tabs .pop { animation: pop-in .45s cubic-bezier(.2, .8, .3, 1.2); }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(4px) scale(.9); } }
+    @media (prefers-reduced-motion: reduce) { .study .obs-tabs .pop { animation: none; } }
+    .study .obs ul { margin: 0 0 4px; padding-left: 18px; color: var(--text); font: 15px/1.6 var(--font-body); }
+    .study .obs li span { margin-right: 4px; }
+    .study .obs .line-form input { text-align: left; }
     .study .answer { margin: 18px 0 0; color: var(--muted); font: 15px/1.6 var(--font-body); }
     .study .answer .idea { color: var(--text); font-weight: 500; }
+    .study .links { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 0; text-align: left; }
+    .study .links dt { color: var(--faint); font: 12px/1.6 var(--font-body); padding-top: 2px; }
+    .study .links dd { margin: 0; color: var(--muted); }
+    .study .links .thesis { display: block; margin-top: 2px; font-style: italic; }
     .study .row { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
     .study .row button { padding: 7px 16px; border: none; border-radius: 999px; background: var(--pressed); color: var(--text); font: 13px var(--font-body); cursor: pointer; }
     .study .row button.quiet { background: none; color: var(--muted); }
@@ -120,12 +141,12 @@
     <a class="home" href="../lists/index.html">lists</a>
     <h1>imagination</h1>
     <div class="views" role="group" aria-label="View">
-      <button type="button" data-view="field">Field</button>
-      <button type="button" data-view="wall">Wall</button>
       <!-- three slower ways to look: one or two pictures at a time -->
-      <button type="button" data-view="pairs">Side by side</button>
       <button type="button" data-view="closer">Look closer</button>
+      <button type="button" data-view="pairs">Side by side</button>
       <button type="button" data-view="ask">Questions</button>
+      <button type="button" data-view="wall">Wall</button>
+      <button type="button" data-view="field">Field</button>
     </div>
     <p class="hint" id="hint" aria-live="polite"></p>
   </header>
@@ -381,14 +402,11 @@
       const idea = ideaMap && ideas.find((x) => x.short === name);
       hint.textContent = idea ? [idea.title, idea.thesis].filter(Boolean).join(". ") : `“${label(name)}” runs through ${n} picture${n === 1 ? "" : "s"}.`;
     }
-    const FIELD_HINT = matchMedia("(hover: none)").matches
-      ? "Tap a thread to trace its lines, and again to let go. Tap a picture to open it."
-      : "Point at a picture or a thread to trace its lines. Click a thread to hold it.";
     function untrace() {
       if (pinned) return traceThread(pinned);
       field.classList.remove("tracing");
       for (const b of places.values()) b.classList.remove("lit");
-      hint.textContent = view === "field" ? FIELD_HINT : "";
+      hint.textContent = "";
     }
     function pin(name) { pinned = name; untrace(); }
 
@@ -426,6 +444,36 @@
       ...ideas.filter((idea) => idea.members.length > 1).map((idea) => ({ idea, members: idea.members })),
       ...threads.filter((t) => t.count > 1).map((t) => ({ thread: t.name, members: real.filter((p) => (p.threads ?? []).includes(t.name)) })),
     ];
+    // What links a pair, piece by piece: the idea (and its thesis), every
+    // other idea and thread they share, where each comes from, and when each was saved.
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const whenOf = (p) => { const [y, m] = (p.added ?? "").split("-"); return y ? `${m ? MONTHS[m - 1] + " " : ""}${y}` : ""; };
+    function linkOf(a, b, pool) {
+      const list = el("dl", "links");
+      const add = (term, ...parts) => { list.append(el("dt", "", term)); const d = el("dd"); d.append(...parts); list.append(d); };
+      if (pool.idea) {
+        const d = [el("span", "idea", pool.idea.title)];
+        if (pool.idea.thesis) d.push(el("span", "thesis", pool.idea.thesis));
+        add("Idea", ...d);
+      }
+      const ideasB = ideasOf(b);
+      const moreIdeas = ideasOf(a).filter((x) => ideasB.includes(x) && x.id !== pool.idea?.id);
+      if (moreIdeas.length) add(moreIdeas.length === 1 ? "Also in" : "Also both in", moreIdeas.map((x) => x.title).join(", "));
+      const tb = b.threads ?? [];
+      const shared = (a.threads ?? []).filter((t) => tb.includes(t));
+      const sa = showOf(a), sb = showOf(b);
+      if (sa && sb && sa === sb) add("From", "Both from ", nameOf(sa));
+      else if (sa && sb) add("From", nameOf(sa), " and ", nameOf(sb));
+      const otherThreads = shared.filter((t) => t !== sa);
+      if (otherThreads.length) add("Threads", otherThreads.map(nameOf).join(", "));
+      const wa = whenOf(a), wb = whenOf(b);
+      if (wa && wb) {
+        const gap = Math.abs(new Date(a.added) - new Date(b.added)) / 864e5;
+        const apart = gap < 1 ? "the same day" : gap < 45 ? `${Math.round(gap)} day${Math.round(gap) === 1 ? "" : "s"} apart` : gap < 548 ? `${Math.round(gap / 30.4)} months apart` : `${Math.round(gap / 365.25)} years apart`;
+        add("Saved", wa === wb ? `Both in ${wa}, ${apart}` : `${wa} and ${wb}, ${apart}`);
+      }
+      return list;
+    }
     function drawPair() {
       const crossing = pools.filter((pool) => pool.idea && new Set(pool.members.map(showOf)).size > 1);
       const pool = Math.random() < 0.6 && crossing.length ? pick(crossing) : pick(pools);
@@ -440,11 +488,7 @@
       ask.append(el("p", "q", "What do these two have in common?"));
       const answer = el("div", "answer");
       answer.hidden = true;
-      const link = pool.idea ? pool.idea.title : nameOf(pool.thread);
-      const line = el("p");
-      line.append("Both belong to ", el("span", "idea", link), ".");
-      answer.append(line);
-      if (pool.idea?.thesis) answer.append(el("p", "", pool.idea.thesis));
+      answer.append(linkOf(a, b, pool));
       const row = el("div", "row");
       const reveal = el("button", "", "Show what links them");
       const next = el("button", "quiet", "Another pair");
@@ -492,40 +536,130 @@
       study.replaceChildren(frame, cap, row);
     }
 
-    // Questions: one picture and one question you wrote for it (question: "…"
-    // in js/imagination.js). Your answer, its note, waits behind a button.
-    // Pictures with a question come first; the rest show where one would go.
+    // Questions: one picture. The visitor types a question about it, which
+    // stays pinned above the picture, and adds observations below as a list.
+    // Both are kept in this browser only (localStorage), per picture.
+    // A picture can also carry a question of mine (question: "…" in js/imagination.js).
+    const NOTES_KEY = "imagination-notes";
+    const readNotes = () => { try { return JSON.parse(localStorage.getItem(NOTES_KEY)) ?? {}; } catch { return {}; } };
+    const notesFor = (p) => ({ q: "", obs: [], interp: [], ...readNotes()[p.image] });
+    function saveNotes(p, note) {
+      try {
+        const all = readNotes();
+        if (note.q || note.obs.length || note.interp.length) all[p.image] = note; else delete all[p.image];
+        localStorage.setItem(NOTES_KEY, JSON.stringify(all));
+      } catch {}
+    }
     function drawAsk() {
-      const asked = real.filter((p) => p.question);
-      const p = pick(asked.length && Math.random() < 0.8 ? asked : real);
+      const p = pick(real);
+      const note = notesFor(p);
       const fig = figureOf(p);
       fig.style.cssText = "max-width:720px;margin:0 auto";
       const ask = el("div", "ask");
-      ask.append(el("p", p.question ? "q" : "q blank", p.question ?? "[your question about this picture]"));
-      const answer = el("div", "answer");
-      answer.hidden = true;
-      answer.append(captionOf(p));
+      if (p.question) ask.append(el("p", "q", p.question));
+
+      // Your question: type it, press Enter, and it sticks to the page
+      const qBox = el("div", "my-q");
+      const drawQ = (editing) => {
+        if (note.q && !editing) {
+          const q = el("p", "q mine", note.q);
+          const edit = el("button", "text-btn", "Edit");
+          edit.type = "button";
+          edit.addEventListener("click", () => drawQ(true));
+          qBox.replaceChildren(q, edit);
+          return;
+        }
+        const form = el("form", "line-form");
+        const input = el("input");
+        input.type = "text";
+        input.value = note.q;
+        input.placeholder = "Your question about this picture";
+        input.setAttribute("aria-label", "Your question about this picture");
+        form.append(input);
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          note.q = input.value.trim();
+          saveNotes(p, note);
+          drawQ(false);
+        });
+        qBox.replaceChildren(form);
+        if (editing) input.focus();
+      };
+      drawQ(false);
+
+      // Two tabs: Observations (what's there) and Interpretations (what it
+      // means). Interpretations appears once there's at least one observation.
+      const obs = el("section", "obs");
+      const tabs = el("div", "obs-tabs");
+      tabs.setAttribute("role", "tablist");
+      const panel = el("div");
+      panel.setAttribute("role", "tabpanel");
+      const KINDS = {
+        obs: { name: "Observations", placeholder: "Add an observation, then press Enter" },
+        interp: { name: "Interpretations", placeholder: "Add an interpretation, then press Enter" },
+      };
+      let kind = "obs";
+      const drawTabs = () => {
+        const shown = note.obs.length ? ["obs", "interp"] : ["obs"];
+        if (!shown.includes(kind)) kind = "obs";
+        tabs.replaceChildren(...shown.map((k) => {
+          const b = el("button", k === "interp" && !tabs.dataset.had ? "pop" : "", KINDS[k].name);
+          b.type = "button";
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-selected", String(k === kind));
+          b.addEventListener("click", () => { kind = k; drawTabs(); drawPanel(true); });
+          return b;
+        }));
+        if (shown.length > 1) tabs.dataset.had = "1"; else delete tabs.dataset.had;
+      };
+      const drawPanel = (focus) => {
+        const items = note[kind];
+        const list = el("ul");
+        list.append(...items.map((text, i) => {
+          const li = el("li");
+          const remove = el("button", "text-btn", "×");
+          remove.type = "button";
+          remove.setAttribute("aria-label", `Remove “${text}”`);
+          remove.addEventListener("click", () => { items.splice(i, 1); saveNotes(p, note); drawTabs(); drawPanel(); });
+          li.append(el("span", "", text), remove);
+          return li;
+        }));
+        const form = el("form", "line-form");
+        const input = el("input");
+        input.type = "text";
+        input.placeholder = KINDS[kind].placeholder;
+        input.setAttribute("aria-label", KINDS[kind].placeholder.split(",")[0]);
+        form.append(input);
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const text = input.value.trim();
+          if (!text) return;
+          items.push(text);
+          saveNotes(p, note);
+          drawTabs();
+          drawPanel(true);
+        });
+        panel.replaceChildren(list, form);
+        if (focus) input.focus();
+      };
+      drawTabs();
+      drawPanel();
+      obs.append(tabs, panel);
+
       const row = el("div", "row");
-      const reveal = el("button", "", "My answer");
       const next = el("button", "quiet", "Another picture");
-      reveal.type = next.type = "button";
-      reveal.addEventListener("click", () => { answer.hidden = false; reveal.hidden = true; });
+      next.type = "button";
       next.addEventListener("click", drawAsk);
-      row.append(reveal, next);
-      ask.append(answer, row);
+      row.append(next);
+      ask.append(qBox, obs, row);
       study.replaceChildren(fig, ask);
     }
     const STUDY = { pairs: drawPair, closer: drawCloser, ask: drawAsk };
-    const STUDY_HINT = {
-      pairs: "Look at both before you reveal what links them.",
-      closer: "It starts on a detail and slowly pulls back. Tap to see all of it.",
-      ask: "One picture, one question.",
-    };
 
     // ---- Views ----
-    // Phones open on the wall: the field's pictures are too small to tap there (?view=field still opens it)
+    // The page opens on Look closer; ?view=wall|field|pairs|ask opens another
     const askedView = new URLSearchParams(location.search).get("view");
-    let view = ["wall", "field", "pairs", "closer", "ask"].includes(askedView) ? askedView : matchMedia("(max-width: 640px)").matches ? "wall" : "field";
+    let view = ["wall", "field", "pairs", "closer", "ask"].includes(askedView) ? askedView : "closer";
     function setView(v) {
       view = v;
       field.hidden = v !== "field";
@@ -542,7 +676,7 @@
       untrace();
       study.hidden = !STUDY[v];
       clearTimeout(closerTimer);
-      if (STUDY[v]) { STUDY[v](); hint.textContent = STUDY_HINT[v]; }
+      if (STUDY[v]) STUDY[v]();
     }
     for (const b of document.querySelectorAll(".views button[data-view]")) b.addEventListener("click", () => setView(b.dataset.view));
     new ResizeObserver(() => { if (view === "field") layout(); }).observe(field);
