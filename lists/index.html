@@ -154,8 +154,8 @@
     document.addEventListener("click", (e) => { const a = e.target.closest("a[data-url]"); if (a) markRead(a.dataset.url); });
 
     // Today's pick, or a random unread one after "Random". The first Random
-    // of a visit is always Afternoon Class (unless it's already showing).
-    const FIRST_RANDOM = "https://www.youtube.com/watch?v=CAYDRIbXFAc";
+    // of a visit is always Conan's Oxford Union Q&A (unless it's already showing).
+    const FIRST_RANDOM = "https://www.youtube.com/watch?v=nMouIB-L8Nc";
     let picked = null, randomed = false;
     function renderToday() {
       const read = readSet();
