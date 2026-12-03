@@ -358,8 +358,8 @@ export const SECTIONS = [
     color: "#f87171",
     items: [],
     body: [
-      // "collect fallacies" opens the riddle right under it (js/riddle.js), which leads on to 2026/index.html
-      { text: ["feranno loves to ", { text: "collect fallacies", href: "riddle/", riddle: true }] },
+      // "character analysis" opens the riddle right under it (js/riddle.js), which leads on to 2026/index.html
+      { text: ["feranno is obsessed with \u201c", { text: "character analysis", href: "riddle/", riddle: true }, "\u201d"] },
       { heading: "Collections" },
       { collections: [
         { text: "Lists", href: "lists/", sub: "things I like" },

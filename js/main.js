@@ -58,12 +58,12 @@ if (scene) {
 initLayers(scene);
 initStillness(scene);
 // Boring mode: the fifth shape, a plain index instead of spheres (js/boring.js)
-initBoring(scene);
+const boring = initBoring(scene);
 // The background: grid, world lines or mycelium, under the palette name (js/grid.js)
 initGrid(scene);
 
 // A deliberate scroll moves to the next section (js/scroll-sections.js)
-initScrollSections();
+initScrollSections(boring);
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime
 const asked = new URLSearchParams(location.search).get("open");

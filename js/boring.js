@@ -7,6 +7,8 @@
 //   1–6        jump to a section
 //   ← →        the section before / after
 //   Esc        back to the spheres (or Thauma, in the motto)
+//   scrolling  past the bottom (or top) moves to the next (or previous)
+//              section, with a lighter pull than the spheres (js/scroll-sections.js)
 // A row with a picture or a note opens the same detail view the cards do;
 // a row that links somewhere goes there. Lasts for the visit, like the
 // palette; ?shape=boring opens straight into it.
@@ -142,5 +144,12 @@ export function initBoring(scene) {
 
   // ?shape=boring opens straight into it
   if (scene?.shape?.() === "boring") enter();
-  return { enter, leave, on: () => on };
+  // for scrolling through sections (js/scroll-sections.js)
+  return {
+    enter, leave, on: () => on,
+    index: () => current,
+    count: SECTIONS.length,
+    labelOf: (i) => SECTIONS[i]?.label ?? SECTIONS[i]?.name,
+    go: (i) => { show(i); buttons[current].focus({ preventScroll: true }); },
+  };
 }

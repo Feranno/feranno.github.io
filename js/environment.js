@@ -316,7 +316,8 @@ function worldlines(env) {
       // the readout: that line's name, and how much of it you've opened
       const pad = (n) => String(n).padStart(2, "0");
       const got = focus ? branches.filter((b) => b.line === focus && opened.has(idOf(b))).length : 0;
-      const text = focus ? `${(focus.section.label ?? focus.section.name).toLowerCase()}  ${pad(got)} / ${pad(focus.section.items.length)}` : "";
+      // nothing opened yet reads "_", not "00"
+      const text = focus ? `${(focus.section.label ?? focus.section.name).toLowerCase()}  ${got ? pad(got) : "_"} / ${pad(focus.section.items.length)}` : "";
       if (text !== shown) { shown = text; rolling = 0.4; }
       if (rolling > 0) {
         rolling -= dt;

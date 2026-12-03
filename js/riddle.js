@@ -1,5 +1,5 @@
 // ================================================================
-// RIDDLE: "collect fallacies" in the Thoughts panel (js/content.js) opens the
+// RIDDLE: "character analysis" in the Thoughts panel (js/content.js) opens the
 // riddle right under it: the question and a small answer box, in the
 // panel's own type and colors. The right answer goes straight to DEST.
 // (riddle/index.html stays as an address of its own for old links.)

@@ -8,6 +8,9 @@
 //                    top, scrolling up pulls toward the previous one (and
 //                    from the first section, back home)
 //
+// Boring mode (js/boring.js) works the same through its section tabs, with
+// a lighter pull (PULL_BORING), no home and no wrapping around.
+//
 // Friction: the pull has to add up to PULL before anything changes, and it
 // drains if you pause, so a stray flick or a trackpad's leftover momentum
 // never changes the page. A hint at the bottom (or top) names where you're
@@ -20,11 +23,13 @@ import { state } from "./state.js";
 import { openSection, goHome, sectionFromMenu } from "./panel.js";
 
 const PULL = 360;            // pixels of scrolling past the edge before the section changes
+const PULL_BORING = 180;     // boring mode: a lighter pull, since it's a plain list
 const DRAIN_MS = 260;        // a pause this long starts emptying the pull
 const SETTLE_MS = 700;       // after a change, ignore input until the wheel has been quiet this long
 const TOUCH_GAIN = 2.2;      // a finger moves fewer pixels than a wheel, so it counts more
 
-export function initScrollSections() {
+// boring: boring mode's controls (js/boring.js), if it's on the page
+export function initScrollSections(boring) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const order = () => [...document.querySelectorAll("nav button")].map(sectionFromMenu).filter(Boolean);
 
@@ -39,13 +44,20 @@ export function initScrollSections() {
   let pull = 0, dir = 0, lastEvent = 0, settledUntil = 0, drainTimer = null;
 
   // where a pull in this direction would take you: a section, "home", or nothing
+  const isBoring = () => Boolean(boring?.on?.());
+  const pullNeeded = () => (isBoring() ? PULL_BORING : PULL);
+
   function destination(d) {
+    if (isBoring()) {                                  // a section index; no home, no wrapping around
+      const j = boring.index() + d;
+      return j >= 0 && j < boring.count ? { boring: j } : null;
+    }
     const list = order(), i = list.indexOf(state.current);
     if (!state.current) return d > 0 ? list[0] ?? null : null;
     if (d > 0) return list[i + 1] ?? null;
     return i <= 0 ? "home" : list[i - 1];
   }
-  const nameOf = (to) => (to === "home" ? "home" : (to.label ?? to.name));
+  const nameOf = (to) => (to === "home" ? "home" : to.boring !== undefined ? boring.labelOf(to.boring) : (to.label ?? to.name));
   const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
   const atTop = () => scrollY <= 1;
 
@@ -53,7 +65,7 @@ export function initScrollSections() {
     const to = destination(dir);
     if (!to || pull <= 0) { hint.classList.remove("on"); return; }
     label.textContent = (dir > 0 ? "↓ " : "↑ ") + nameOf(to);
-    bar.style.transform = `scaleX(${Math.min(1, pull / PULL)})`;
+    bar.style.transform = `scaleX(${Math.min(1, pull / pullNeeded())})`;
     hint.classList.toggle("up", dir < 0);
     hint.classList.add("on");
   }
@@ -61,7 +73,7 @@ export function initScrollSections() {
   function drainSoon() {
     clearTimeout(drainTimer);
     drainTimer = setTimeout(function drain() {
-      pull = Math.max(0, pull - PULL * 0.12);
+      pull = Math.max(0, pull - pullNeeded() * 0.12);
       show();
       if (pull > 0) drainTimer = setTimeout(drain, 30);
     }, DRAIN_MS);
@@ -69,7 +81,8 @@ export function initScrollSections() {
 
   function go(to) {
     reset();
-    if (to === "home") goHome(); else openSection(to);
+    if (to.boring !== undefined) boring.go(to.boring);
+    else if (to === "home") goHome(); else openSection(to);
     scrollTo({ top: 0, behavior: "instant" });
     settledUntil = performance.now() + SETTLE_MS;
   }
@@ -103,7 +116,7 @@ export function initScrollSections() {
     if (d !== dir) { dir = d; pull = 0; }
     pull += Math.abs(amount);
     show();
-    if (pull >= PULL) go(destination(d)); else drainSoon();
+    if (pull >= pullNeeded()) go(destination(d)); else drainSoon();
   }
 
   addEventListener("wheel", (e) => {
