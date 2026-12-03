@@ -51,7 +51,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-05l">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-05m">
 
   <!-- The site always opens in midnight (dark); the light switch lasts for
        the visit only. js/theme.js. -->
@@ -63,31 +63,32 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-05l",
-      "./js/main.js": "./js/main.js?v=2026-12-05l",
-      "./js/panel.js": "./js/panel.js?v=2026-12-05l",
-      "./js/scene.js": "./js/scene.js?v=2026-12-05l",
-      "./js/input.js": "./js/input.js?v=2026-12-05l",
-      "./js/config.js": "./js/config.js?v=2026-12-05l",
-      "./js/content.js": "./js/content.js?v=2026-12-05l",
-      "./js/state.js": "./js/state.js?v=2026-12-05l",
-      "./js/theme.js": "./js/theme.js?v=2026-12-05l",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-05l",
-      "./js/wonder.js": "./js/wonder.js?v=2026-12-05l",
-      "./js/everything.js": "./js/everything.js?v=2026-12-05l",
-      "./js/boring.js": "./js/boring.js?v=2026-12-05l",
-      "./js/grid.js": "./js/grid.js?v=2026-12-05l",
-      "./js/environment.js": "./js/environment.js?v=2026-12-05l",
-      "./js/layers.js": "./js/layers.js?v=2026-12-05l",
-      "./js/stillness.js": "./js/stillness.js?v=2026-12-05l",
-      "./js/lists.js": "./js/lists.js?v=2026-12-05l",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-05l",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-05l",
-      "./js/riddle.js": "./js/riddle.js?v=2026-12-05l"
+      "three": "./js/vendor/three.js?v=2026-12-05m",
+      "./js/main.js": "./js/main.js?v=2026-12-05m",
+      "./js/panel.js": "./js/panel.js?v=2026-12-05m",
+      "./js/scene.js": "./js/scene.js?v=2026-12-05m",
+      "./js/input.js": "./js/input.js?v=2026-12-05m",
+      "./js/config.js": "./js/config.js?v=2026-12-05m",
+      "./js/content.js": "./js/content.js?v=2026-12-05m",
+      "./js/state.js": "./js/state.js?v=2026-12-05m",
+      "./js/theme.js": "./js/theme.js?v=2026-12-05m",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-05m",
+      "./js/logo.js": "./js/logo.js?v=2026-12-05m",
+      "./js/wonder.js": "./js/wonder.js?v=2026-12-05m",
+      "./js/everything.js": "./js/everything.js?v=2026-12-05m",
+      "./js/boring.js": "./js/boring.js?v=2026-12-05m",
+      "./js/grid.js": "./js/grid.js?v=2026-12-05m",
+      "./js/environment.js": "./js/environment.js?v=2026-12-05m",
+      "./js/layers.js": "./js/layers.js?v=2026-12-05m",
+      "./js/stillness.js": "./js/stillness.js?v=2026-12-05m",
+      "./js/lists.js": "./js/lists.js?v=2026-12-05m",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-05m",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-05m",
+      "./js/riddle.js": "./js/riddle.js?v=2026-12-05m"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-05l"></script>
+  <script type="module" src="js/main.js?v=2026-12-05m"></script>
 </head>
 
 <body>
@@ -98,13 +99,16 @@
          crosses the L's stem and forms a small Latin cross (12 either side,
          12 above, 22 below); the arm is drawn last, so the cross appears at
          the end. It draws itself on load and takes the text color, so it
-         follows the midnight/light switch. Styles: css/style.css,
+         follows the midnight/light switch. Press it for the other two marks,
+         Trace and Hairline (js/logo.js). Styles: css/style.css,
          "Signature mark". -->
-    <svg class="mark" viewBox="0 0 96 48" aria-hidden="true">
-      <path pathLength="1" d="M6 42V8H13"/>
-      <path pathLength="1" d="M18 8V42H90"/>
-      <path pathLength="1" d="M6 20H30"/>
-    </svg>
+    <button type="button" class="mark-button" aria-label="Logo. Press for the next one.">
+      <svg class="mark" viewBox="0 0 96 48" aria-hidden="true">
+        <path pathLength="1" style="--i:0" d="M6 42V8H13"/>
+        <path pathLength="1" style="--i:1" d="M18 8V42H90"/>
+        <path pathLength="1" style="--i:2.2" d="M6 20H30"/>
+      </svg>
+    </button>
     <!-- The mark spells F and L, so the name is not shown again. It stays in
          the page as the main heading for screen readers and search engines. -->
     <h1 class="visually-hidden">Feranno Liu</h1>

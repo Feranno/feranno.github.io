@@ -10,6 +10,7 @@ import { placeLists } from "./lists.js";
 //    its own sphere), before the menu and spheres are built from SECTIONS.
 placeLists(SECTIONS);
 import { createScene } from "./scene.js";
+import { initLogo } from "./logo.js";
 import { initWonder } from "./wonder.js";
 import { initEverything } from "./everything.js";
 import { initBoring } from "./boring.js";
@@ -37,6 +38,8 @@ try {
 }
 
 // 4. Put the canvas behind the page, connect the mouse, start animating.
+// The logo: press it for the next of the three marks (js/logo.js)
+initLogo();
 // "wonder" in the motto churns into "press h"
 initWonder(scene);
 // "Thauma" shows every palette at once (EXPERIMENT)
