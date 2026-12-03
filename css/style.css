@@ -1817,31 +1817,3 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
   #boring { margin-top: 130px; padding: 0 16px 80px; }
   .b-meta { max-width: 40%; }
 }
-
-
-/* Scroll through sections (js/scroll-sections.js): where a deliberate scroll
-   will take you, and a line that fills as you pull */
-.scroll-hint {
-  position: fixed;
-  left: 50%;
-  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  transform: translate(-50%, 8px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s, transform 0.25s;
-  font: 13px var(--font-body);
-  color: var(--text);
-  text-shadow: 0 0 8px var(--bg);
-}
-.scroll-hint.up { bottom: auto; top: calc(22px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -8px); }
-.scroll-hint.on { opacity: 1; transform: translate(-50%, 0); }
-.scroll-hint.on.rest { opacity: 0.45; }
-.scroll-hint.rest .scroll-hint-bar { visibility: hidden; }
-.scroll-hint.still { transition: none; }
-.scroll-hint-bar { width: 96px; height: 1px; background: var(--line); overflow: hidden; }
-.scroll-hint-bar i { display: block; height: 100%; background: var(--text); transform-origin: left; transform: scaleX(0); }
