@@ -26,14 +26,10 @@
   <!-- Background: the grid unless the address says ?grid=worldlines|mycelium (js/grid.js, js/environment.js), set before the first paint -->
   <script>{ const g = new URLSearchParams(location.search).get("grid"); if (["worldlines", "mycelium"].includes(g)) document.documentElement.dataset.grid = g; }</script>
   <script>
-    // Arriving at the site from outside (typed address, bookmark, another
-    // site) opens Lists on the Anime essays tab. Links within the site, and
-    // any address with ?… or #…, still open the spheres. replace() keeps
-    // this page out of history, so Back doesn't bounce.
-    (() => {
-      const inside = (() => { try { return new URL(document.referrer).origin === location.origin; } catch { return false; } })();
-      if (!inside && !location.search && !location.hash) location.replace("lists/?kind=essays");
-    })();
+    // The bare address (feranno.github.io, no ?… or #…) opens the default:
+    // Thoughts, in sea glass, on the grid. Any address with ?… or #… opens
+    // as asked. replace() keeps the bare one out of history, so Back doesn't bounce.
+    if (!location.search && !location.hash) location.replace("?open=thoughts&palette=seaglass&grid=flat");
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
