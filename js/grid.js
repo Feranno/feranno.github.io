@@ -1,14 +1,14 @@
 // ================================================================
 // GRID: the page's background, chosen by the word under the palette name in
 // the top-right. Like the palette, pressing it rolls to the next:
-//   grid      the still grid of squares (the default; css/style.css)
+//   grid      the still grid of squares (css/style.css)
 //   floor     the grid tipped back into a floor that glides toward you,
 //             with mycelium growing on it
 //   world lines  a line per section with a light for every thing in it
-//   mycelium  threads that grow along the grid from where you rest
+//   mycelium  threads that grow along the grid from where you rest (the default)
 // (floor's look: css/style.css; world lines and the mycelium: js/environment.js).
 // Shift-press, or the left arrow, goes back. Lasts for the visit;
-// ?grid=floor (or worldlines, mycelium) opens on one.
+// ?grid=flat (or floor, worldlines) opens on another.
 // Off the dial, still in the code: "dotted" (js/scene.js, "Floor"); add it
 // back to KINDS to use it.
 // Picking boring mode with Thauma puts it back to the grid and hides it.
@@ -25,7 +25,8 @@ export function initGrid(scene) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const asked = new URLSearchParams(location.search).get("grid");
   // (boring mode has no background: ?shape=boring opens on the grid)
-  let kind = KINDS.includes(asked) && scene?.shape?.() !== "boring" ? asked : "flat";
+  // mycelium unless the address asks for another (boring mode has no background)
+  let kind = scene?.shape?.() === "boring" ? "flat" : (KINDS.includes(asked) ? asked : "mycelium");
   let rolling = null;
   const environment = initEnvironment(scene);
 

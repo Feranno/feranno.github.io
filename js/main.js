@@ -15,6 +15,7 @@ import { initWonder } from "./wonder.js";
 import { initEverything } from "./everything.js";
 import { initBoring } from "./boring.js";
 import { initGrid } from "./grid.js";
+import { initScrollSections } from "./scroll-sections.js";
 import { initLayers } from "./layers.js";
 import { initStillness } from "./stillness.js";
 import { initInput } from "./input.js";
@@ -60,6 +61,9 @@ initStillness(scene);
 initBoring(scene);
 // The background: grid, world lines or mycelium, under the palette name (js/grid.js)
 initGrid(scene);
+
+// A deliberate scroll moves to the next section (js/scroll-sections.js)
+initScrollSections();
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime
 const asked = new URLSearchParams(location.search).get("open");
