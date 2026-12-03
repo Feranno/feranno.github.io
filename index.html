@@ -27,10 +27,10 @@
   <script>{ const g = new URLSearchParams(location.search).get("grid"); if (g !== "flat" && new URLSearchParams(location.search).get("shape") !== "boring") document.documentElement.dataset.grid = ["floor", "worldlines", "mycelium"].includes(g) ? g : "mycelium"; }</script>
   <script>
     // The bare address (feranno.github.io, no ?… or #…) opens the default:
-    // the spheres in sea glass, with mycelium; scrolling down opens About.
+    // boring mode in sea glass. Thauma or Esc brings the wire spheres (wonder=0).
     // Any address with ?… or #… opens as asked. replace() keeps the bare one
     // out of history, so Back doesn't bounce.
-    if (!location.search && !location.hash) location.replace("?palette=seaglass&grid=mycelium");
+    if (!location.search && !location.hash) location.replace("?palette=seaglass&shape=boring&wonder=0");
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
