@@ -230,9 +230,10 @@ function worldlines(env) {
   // World lines opens in wonder, without its dust: the spheres fold away and
   // the lines have the page (pressing "wonder" brings the spheres back).
   const { top, scene } = env;
-  const hadWonder = !!scene?.wonder?.();
+  const before = scene?.wonder?.() ? "cloud" : scene?.shape?.() === "dust" ? "dust" : "wire";
+  const setLook = (look) => dispatchEvent(new CustomEvent("set-look", { detail: look }));   // js/wonder.js
   scene?.holdDust?.(true);                                 // js/scene.js
-  if (!hadWonder) document.querySelector(".motto-hint")?.click();
+  setLook("cloud");
   const lights = branches.map((b) => {
     const a = Math.random() * Math.PI * 2, r = Math.random() * Math.min(env.W, env.H) * 0.2;
     return { branch: b, id: idOf(b), x: env.W / 2 + Math.cos(a) * r, y: env.H / 2 + Math.sin(a) * r, vx: 0, vy: 0, wait: Math.random() * 1.2, glow: 0 };
@@ -293,7 +294,7 @@ function worldlines(env) {
     resize() {},
     end() {
       scene?.holdDust?.(false);
-      if (!hadWonder && scene?.wonder?.()) document.querySelector(".motto-hint")?.click();   // wonder back as it was
+      if (scene?.wonder?.()) setLook(before);              // the spheres back as they were
       readout.remove();
       removeEventListener("thing-opened", onThing);
       removeEventListener("pointermove", onMove);

@@ -29,6 +29,7 @@ export function initEverything(scene) {
     if (boring()) {
       dispatchEvent(new Event("boring-off"));      // js/boring.js brings the wire spheres back
     } else {
+      dispatchEvent(new CustomEvent("set-look", { detail: "wire" }));    // out of wonder, so wire is what comes back
       scene.setShape?.("boring");
       dispatchEvent(new CustomEvent("boring-on", { detail: "wire" }));   // and back to wire after
     }

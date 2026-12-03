@@ -60,24 +60,26 @@ export function initWonder(scene) {
     button.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hovering = false; if (button.textContent !== WORDS.rest) scramble(WORDS.rest); } });
     button.addEventListener("focus", () => { if (!hovering && !on()) scramble(WORDS.hint); });
     button.addEventListener("blur", () => { if (!hovering && button.textContent !== WORDS.rest) scramble(WORDS.rest); });
+    const look = () => (scene.wonder() ? "cloud" : scene.shape?.() === "dust" ? "dust" : "wire");
+    function go(next) {
+      const now = look();
+      if (next === now) return;
+      if (now === "cloud") scene.setWonder(false);
+      scene.setShape?.(next === "dust" ? "dust" : "wire");   // the cloud's sparks come off the wire spheres
+      if (next === "cloud") scene.setWonder(true);
+      button.setAttribute("aria-pressed", String(next === "cloud"));
+      if (next === "cloud") dispatchEvent(new Event("wonder-opened"));      // js/layers.js starts its count over
+      else if (now === "cloud") dispatchEvent(new Event("wonder-closed"));
+    }
     // Pressing it: cloud → dust → wire → cloud … Without 3D it just churns, as before.
     button.addEventListener("click", (e) => {
       if (e.detail) button.blur();       // a mouse click: no focus ring left behind
       if (!scene) { scramble(WORDS.hint); return; }
-      const now = scene.wonder() ? "cloud" : scene.shape?.() === "dust" ? "dust" : "wire";
-      const next = { cloud: "dust", dust: "wire", wire: "cloud" }[now];
-      if (next === "cloud") {
-        scene.setShape?.("wire");        // the sparks come off the wire spheres
-        scene.setWonder(true);
-      } else {
-        if (now === "cloud") scene.setWonder(false);
-        scene.setShape?.(next);
-      }
-      button.setAttribute("aria-pressed", String(next === "cloud"));
+      go({ cloud: "dust", dust: "wire", wire: "cloud" }[look()]);
       scramble(WORDS.rest);              // the word churns and settles back, marking the change
-      if (next === "cloud") dispatchEvent(new Event("wonder-opened"));      // js/layers.js starts its count over
-      else if (now === "cloud") dispatchEvent(new Event("wonder-closed"));
     });
+    // Thauma and world lines ask for a look by name (js/everything.js, js/environment.js)
+    addEventListener("set-look", (e) => { if (scene) go(e.detail); });
     // The spheres page opens in wonder: the particles are the default.
     // ?wonder=0 opens on the plain spheres instead.
     if (scene && new URLSearchParams(location.search).get("wonder") !== "0") {

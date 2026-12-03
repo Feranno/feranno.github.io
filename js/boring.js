@@ -135,7 +135,7 @@ export function initBoring(scene) {
     if (/^[1-9]$/.test(e.key) && +e.key <= SECTIONS.length) { show(+e.key - 1); buttons[current].focus(); }
     else if (e.key === "ArrowRight") { show(current + 1); buttons[current].focus(); }
     else if (e.key === "ArrowLeft") { show(current - 1); buttons[current].focus(); }
-    else if (e.key === "Escape") leave();
+    else if (e.key === "Escape") dispatchEvent(new Event("boring-off"));
     else return;
     e.preventDefault();
   });
