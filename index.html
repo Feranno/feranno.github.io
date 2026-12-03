@@ -27,9 +27,9 @@
   <script>{ const g = new URLSearchParams(location.search).get("grid"); if (["floor", "mycelium"].includes(g)) document.documentElement.dataset.grid = g; }</script>
   <script>
     // The bare address (feranno.github.io, no ?… or #…) opens the default:
-    // About, in sea glass, on the grid. Any address with ?… or #… opens
+    // About, in light, on the grid. Any address with ?… or #… opens
     // as asked. replace() keeps the bare one out of history, so Back doesn't bounce.
-    if (!location.search && !location.hash) location.replace("?open=about&palette=seaglass&grid=flat");
+    if (!location.search && !location.hash) location.replace("?open=about&palette=light&grid=flat");
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
