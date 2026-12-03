@@ -4,18 +4,19 @@
 //   grid      the still grid of squares (the default; css/style.css)
 //   floor     the grid tipped back into a floor that glides toward you,
 //             with mycelium growing on it
+//   world lines  a line per section with a light for every thing in it
 //   mycelium  threads that grow along the grid from where you rest
-// (floor's look: css/style.css; the mycelium: js/environment.js).
+// (floor's look: css/style.css; world lines and the mycelium: js/environment.js).
 // Shift-press, or the left arrow, goes back. Lasts for the visit;
-// ?grid=floor or ?grid=mycelium opens on one.
-// Off the dial, still in the code: "dotted" (js/scene.js, "Floor") and
-// "worldlines" (js/environment.js); add them back to KINDS to use them.
+// ?grid=floor (or worldlines, mycelium) opens on one.
+// Off the dial, still in the code: "dotted" (js/scene.js, "Floor"); add it
+// back to KINDS to use it.
 // Picking boring mode with Thauma puts it back to the grid and hides it.
 // ================================================================
 
 import { initEnvironment } from "./environment.js";
 
-const KINDS = ["flat", "floor", "mycelium"];
+const KINDS = ["flat", "floor", "worldlines", "mycelium"];
 const LABELS = { flat: "grid", worldlines: "world lines" };
 
 export function initGrid(scene) {

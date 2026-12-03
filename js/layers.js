@@ -4,9 +4,9 @@
 // The first press draws the orbit rings away. Each press after that lifts
 // one shell away. A note at the bottom names the shell now on the outside,
 // the one the next press takes, in its own words from content.js (its
-// blurb, or its first line of text). Six shells reach the center, and LAST
-// shows; the next press brings every shell and the rings back.
-// In wonder (js/wonder.js) it lifts the clouds of sparks the same way.
+// blurb, or its first line of text). Six shells reach the center, and the
+// note goes; the next press brings every shell and the rings back.
+// In wonder (js/wonder.js) it lifts the clouds of sparks one per press, without notes.
 // H works from anywhere on the spheres: with a section open, it closes it,
 // the camera pulls back to the outermost shell, and the press counts as usual
 // (the first one draws the rings away). It waits while a card is open
@@ -29,9 +29,6 @@ function wordsOf(section) {
   }
   return "";
 }
-
-// Shown once the last shell is gone; the next press brings everything back
-const LAST = "90% of the ocean is still a mystery";
 
 export function initLayers(scene) {
   if (!scene) return;
@@ -81,20 +78,26 @@ export function initLayers(scene) {
 
     // The note always names the shell that's on the outside now, the one the
     // next press will lift away, so the last note leaves with the last shell.
-    // In wonder the shells are clouds of sparks (js/scene.js, "Wonder"): the
-    // same count lifts the clouds instead (the rings are already gone there).
-    const wonder = scene.wonder?.();
+    // In wonder the shells are clouds of sparks (js/scene.js, "Wonder"): each
+    // press lifts one cloud, outermost first, with no notes (and no rings to
+    // draw away first); at the center the next press brings them all back.
+    if (scene.wonder?.()) {
+      note.hidden = true;
+      if (peeled < layers.length) scene.peelWonder(++peeled);
+      else { scene.peelWonder(0); reset(); }
+      return;
+    }
     if (!ringsOff) {                              // first press: only the orbit rings go
       ringsOff = true;
       scene.setRings(false);
       show(wordsOf(layers[0]));
     } else if (peeled < layers.length) {          // then one shell per press
-      if (wonder) scene.peelWonder(peeled + 1); else scene.peel(peeled);
+      scene.peel(peeled);
       peeled++;
       if (peeled < layers.length) show(wordsOf(layers[peeled]));
-      else show(LAST);                            // every shell gone: the closing line
+      else note.hidden = true;                    // every shell gone: no note
     } else {                                      // at the center: every shell and the rings return
-      if (wonder) scene.peelWonder(0); else scene.restore();
+      scene.restore();
       reset();
     }
   });
