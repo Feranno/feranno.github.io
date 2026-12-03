@@ -27,9 +27,10 @@
   <script>{ const g = new URLSearchParams(location.search).get("grid"); if (["floor", "worldlines", "mycelium"].includes(g)) document.documentElement.dataset.grid = g; }</script>
   <script>
     // The bare address (feranno.github.io, no ?… or #…) opens the default:
-    // the spheres zoomed out, no section open, the wire spheres (not wonder), in forest, on the grid. Any address with ?… or #… opens
-    // as asked. replace() keeps the bare one out of history, so Back doesn't bounce.
-    if (!location.search && !location.hash) location.replace("?palette=forest&grid=flat&shape=wire&wonder=0");
+    // About, in sea glass, on the grid, in wonder (the page's own default).
+    // Any address with ?… or #… opens as asked. replace() keeps the bare one
+    // out of history, so Back doesn't bounce.
+    if (!location.search && !location.hash) location.replace("?open=about&palette=seaglass&grid=flat");
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
