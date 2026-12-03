@@ -2,16 +2,20 @@
 // GRID: the page's background, chosen by the word under the palette name in
 // the top-right. Like the palette, pressing it rolls to the next:
 //   grid         the still grid of squares (the default; css/style.css)
+//   floor        the grid tipped back into a floor that glides toward you
+//   dotted       a dotted floor inside the 3D scene, turning with the spheres
+//                (js/scene.js, "Floor")
 //   world lines  a line per section with a light for every thing in it
 //   mycelium     threads that grow along the grid from where you rest
 // (the last two: js/environment.js). Shift-press, or the left arrow, goes
-// back. Lasts for the visit; ?grid=worldlines or ?grid=mycelium opens on one.
+// back. Lasts for the visit; ?grid=floor (or dotted, worldlines, mycelium)
+// opens on one.
 // Picking a shape in Thauma puts it back to the grid; boring mode hides it.
 // ================================================================
 
 import { initEnvironment } from "./environment.js";
 
-const KINDS = ["flat", "worldlines", "mycelium"];
+const KINDS = ["flat", "floor", "dotted", "worldlines", "mycelium"];
 const LABELS = { flat: "grid", worldlines: "world lines" };
 
 export function initGrid(scene) {
@@ -28,6 +32,7 @@ export function initGrid(scene) {
     kind = k;
     if (k === "flat") delete document.documentElement.dataset.grid;
     else document.documentElement.dataset.grid = k;
+    scene?.setGrid?.(k);
     environment.set(k);
     now.textContent = LABELS[k] ?? k;
     now.setAttribute("aria-label", `Background: ${LABELS[k] ?? k}. Press for the next one.`);

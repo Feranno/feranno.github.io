@@ -105,6 +105,29 @@ body::before {
 :root                     { --grid-line: rgba(255, 255, 255, 0.045); }
 :root[data-theme="light"] { --grid-line: rgba(0, 0, 0, 0.045); }
 
+/* The grid (js/grid.js, the dial under the palette): grid (the default, above),
+     floor   the same grid tipped back into a floor below the middle of the
+             page, fading into the horizon and gliding toward you
+     dotted  a floor of dotted lines inside the 3D scene (js/scene.js, "Floor"),
+             under the spheres and turning with them; the flat grid goes away */
+html[data-grid="floor"] body::before {
+  inset: auto;
+  left: -100vw;
+  width: 300vw;
+  top: 56vh;
+  height: 160vh;
+  transform-origin: 50% 0;
+  transform: perspective(380px) rotateX(64deg);
+  background-size: 48px 48px;
+  background-position: 50% 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
+          mask-image: linear-gradient(to bottom, transparent, #000 22%);
+  --grid-line: color-mix(in srgb, var(--text) 13%, transparent);
+  animation: grid-drift 2.4s linear infinite;
+}
+@keyframes grid-drift { to { background-position: 50% 48px; } }
+html[data-grid="dotted"] body::before { display: none; }
+
 /* Environments (js/environment.js, the dial under the palette): 2D canvases
    that never take the pointer. World lines replace the grid; mycelium lives on it. */
 canvas.environment { pointer-events: none; }
