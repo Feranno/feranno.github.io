@@ -6,11 +6,12 @@
 // the one the next press takes, in its own words from content.js (its
 // blurb, or its first line of text). Six shells reach the center, and LAST
 // shows; the next press brings every shell and the rings back.
+// In wonder (js/wonder.js) it lifts the clouds of sparks the same way.
 // H works from anywhere on the spheres: with a section open, it closes it,
 // the camera pulls back to the outermost shell, and the press counts as usual
 // (the first one draws the rings away). It waits while a card is open
 // (the popup), so reading isn't interrupted. Opening a section restores the shells.
-// "wonder" in the motto hints at it (js/wonder.js).
+// "wonder" in the motto hints at it ("press h").
 // Styles: css/style.css, ".layer-note".
 // ================================================================
 
@@ -63,6 +64,7 @@ export function initLayers(scene) {
   }
 
   addEventListener("wonder-closed", reset);       // wonder brought everything back
+  addEventListener("wonder-opened", reset);       // wonder starts its own count
   addEventListener("everything-closed", reset);
 
   // Opening a section restores the shells (scene.js) and starts over here
@@ -74,23 +76,25 @@ export function initLayers(scene) {
     if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
     if (document.querySelector("#popup")?.open) return;   // reading a card: leave it be
     if (!main.hidden) goHome();                   // a section is open: back out to the whole sphere first
-    if (scene.wonder?.()) return;                 // wonder (EXPERIMENT) is on: the cursor peels instead
     if (scene.everything?.()) return;            // Everything (EXPERIMENT) is on
     if (document.body.classList.contains("boring")) return;   // boring mode: no spheres
 
     // The note always names the shell that's on the outside now, the one the
     // next press will lift away, so the last note leaves with the last shell.
+    // In wonder the shells are clouds of sparks (js/scene.js, "Wonder"): the
+    // same count lifts the clouds instead (the rings are already gone there).
+    const wonder = scene.wonder?.();
     if (!ringsOff) {                              // first press: only the orbit rings go
       ringsOff = true;
       scene.setRings(false);
       show(wordsOf(layers[0]));
     } else if (peeled < layers.length) {          // then one shell per press
-      scene.peel(peeled);
+      if (wonder) scene.peelWonder(peeled + 1); else scene.peel(peeled);
       peeled++;
       if (peeled < layers.length) show(wordsOf(layers[peeled]));
       else show(LAST);                            // every shell gone: the closing line
     } else {                                      // at the center: every shell and the rings return
-      scene.restore();
+      if (wonder) scene.peelWonder(0); else scene.restore();
       reset();
     }
   });

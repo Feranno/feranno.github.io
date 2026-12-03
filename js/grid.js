@@ -1,22 +1,21 @@
 // ================================================================
 // GRID: the page's background, chosen by the word under the palette name in
 // the top-right. Like the palette, pressing it rolls to the next:
-//   grid         the still grid of squares (the default; css/style.css)
-//   floor        the grid tipped back into a floor that glides toward you,
-//                with mycelium growing on it (js/environment.js)
-//   dotted       a dotted floor inside the 3D scene, turning with the spheres
-//                (js/scene.js, "Floor")
-//   world lines  a line per section with a light for every thing in it
-//   mycelium     threads that grow along the grid from where you rest
-// (the last two, and floor's mycelium: js/environment.js). Shift-press, or the left arrow, goes
-// back. Lasts for the visit; ?grid=floor (or dotted, worldlines, mycelium)
-// opens on one.
-// Picking a shape in Thauma puts it back to the grid; boring mode hides it.
+//   grid      the still grid of squares (the default; css/style.css)
+//   floor     the grid tipped back into a floor that glides toward you,
+//             with mycelium growing on it
+//   mycelium  threads that grow along the grid from where you rest
+// (floor's look: css/style.css; the mycelium: js/environment.js).
+// Shift-press, or the left arrow, goes back. Lasts for the visit;
+// ?grid=floor or ?grid=mycelium opens on one.
+// Off the dial, still in the code: "dotted" (js/scene.js, "Floor") and
+// "worldlines" (js/environment.js); add them back to KINDS to use them.
+// Picking boring mode with Thauma puts it back to the grid and hides it.
 // ================================================================
 
 import { initEnvironment } from "./environment.js";
 
-const KINDS = ["flat", "floor", "dotted", "worldlines", "mycelium"];
+const KINDS = ["flat", "floor", "mycelium"];
 const LABELS = { flat: "grid", worldlines: "world lines" };
 
 export function initGrid(scene) {

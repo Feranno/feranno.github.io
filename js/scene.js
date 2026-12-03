@@ -188,7 +188,8 @@ export function createScene() {
   // does (see "Sparks"): particles flying out from its surface in every direction, in its
   // colour, so each shell stays a 3D sphere of particles. The cursor peels them: every
   // shell wider than the cursor's distance from the center swells and fades, and comes
-  // back when the cursor moves out again. Only another click on "wonder"
+  // back when the cursor moves out again. H lifts them too, one per press,
+  // outermost first (js/layers.js, peelWonder). Only another click on "wonder"
   // (setWonder(false)) folds the sparks back and brings the spheres and rings back.
 
   const wonderGroup = new THREE.Group();          // in `world`, so the clouds turn with everything else
@@ -220,8 +221,11 @@ export function createScene() {
   const holdDust = (on) => { dustHeld = on; };
 
   let wonderOn = false, wonderOut = 0;            // 0 folded in … 1 out in circles
+  let wonderPeeled = 0;                           // H in wonder (js/layers.js): this many clouds lifted, outermost first
+  const peelWonder = (n) => { wonderPeeled = n; };
   function setWonder(on) {
     wonderOn = on;
+    wonderPeeled = 0;
     if (on) everythingOn = false;
     if (on) { for (const s of spheres) s.peelGoal = 1; ringsOn = false; }
     else { restore(); ringsOn = true; }
@@ -245,8 +249,8 @@ export function createScene() {
     const edge = wonderOn ? cursorRadius() : Infinity;
     const k = REDUCED_MOTION ? 1 : 1 - Math.exp(-4 * dt);
     const blending = colors.additiveSparks ? THREE.AdditiveBlending : THREE.NormalBlending;
-    for (const w of wonderRings) {
-      w.peel += ((w.r > edge ? 1 : 0) - w.peel) * k;                   // wider than the cursor: peeled
+    wonderRings.forEach((w, n) => {
+      w.peel += ((w.r > edge || n < wonderPeeled ? 1 : 0) - w.peel) * k;   // wider than the cursor, or lifted with H: peeled
       w.core.color.set(w.sphere.color);
       if (w.core.blending !== blending) { w.core.blending = blending; w.core.needsUpdate = true; }
       w.core.opacity = 0.9 * Math.min(1, wonderOut * 1.5) * (1 - w.peel);
@@ -261,7 +265,7 @@ export function createScene() {
         w.positions[i * 3 + 2] = d.dir.z * distance;
       }
       w.geometry.attributes.position.needsUpdate = true;
-    }
+    });
   }
 
 
@@ -754,6 +758,7 @@ export function createScene() {
     restore,
     setCalm,
     setWonder,
+    peelWonder,
     wonder: () => wonderOn,
     setEverything,
     everything: () => everythingOn,

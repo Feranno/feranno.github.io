@@ -66,7 +66,7 @@ export function initWonder(scene) {
       scene.setWonder(next);
       button.setAttribute("aria-pressed", String(next));
       scramble(WORDS.rest);              // the word churns and settles back, marking the change
-      if (!next) dispatchEvent(new Event("wonder-closed"));   // js/layers.js starts its count over
+      dispatchEvent(new Event(next ? "wonder-opened" : "wonder-closed"));   // js/layers.js starts its count over
     });
     // The spheres page opens in wonder: the particles are the default.
     // ?wonder=0 opens on the plain spheres instead.
