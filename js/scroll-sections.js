@@ -19,7 +19,7 @@
 import { state } from "./state.js";
 import { openSection, goHome, sectionFromMenu } from "./panel.js";
 
-const PULL = 520;            // pixels of scrolling past the edge before the section changes
+const PULL = 360;            // pixels of scrolling past the edge before the section changes
 const DRAIN_MS = 260;        // a pause this long starts emptying the pull
 const SETTLE_MS = 700;       // after a change, ignore input until the wheel has been quiet this long
 const TOUCH_GAIN = 2.2;      // a finger moves fewer pixels than a wheel, so it counts more
