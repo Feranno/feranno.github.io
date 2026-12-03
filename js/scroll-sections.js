@@ -8,8 +8,8 @@
 //                    top, scrolling up opens the previous one (and from the
 //                    first section, goes home)
 //
-// Boring mode (js/boring.js) works the same through its section tabs, with
-// no home and no wrapping around.
+// Boring mode (js/boring.js) is one long page of every section, so this
+// stays out of its way.
 //
 // No pull and no cue. One guard: after a change, input is ignored until the
 // wheel goes quiet, so one flick (and a trackpad's momentum after it) moves
@@ -32,10 +32,6 @@ export function initScrollSections(boring) {
 
   // where a scroll in this direction goes: a section, "home", or nothing
   function destination(d) {
-    if (isBoring()) {                                  // a section index; no home, no wrapping around
-      const j = boring.index() + d;
-      return j >= 0 && j < boring.count ? { boring: j } : null;
-    }
     const list = order(), i = list.indexOf(state.current);
     if (!state.current) return d > 0 ? list[0] ?? null : null;
     if (d > 0) return list[i + 1] ?? null;
@@ -45,8 +41,7 @@ export function initScrollSections(boring) {
   const atTop = () => scrollY <= 1;
 
   function go(to) {
-    if (to.boring !== undefined) boring.go(to.boring);
-    else if (to === "home") goHome(); else openSection(to);
+    if (to === "home") goHome(); else openSection(to);
     scrollTo({ top: 0, behavior: "instant" });
     earliest = performance.now() + MIN_SETTLE_MS;
   }
@@ -72,6 +67,7 @@ export function initScrollSections(boring) {
       if (gap < QUIET_MS) earliest = now + QUIET_MS;  // its momentum is still arriving: keep waiting
       return;
     }
+    if (isBoring()) return;                           // one long page: just scroll
     const d = Math.sign(amount);
     if (!d || belongsElsewhere(target, d)) return;
     if (d > 0 ? !atBottom() : !atTop()) return;       // the page still has room to scroll

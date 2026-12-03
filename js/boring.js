@@ -2,13 +2,13 @@
 // BORING MODE: the fifth shape in Thauma's orrery (js/everything.js).
 //
 // Choosing it takes the spheres away entirely. The canvas stops drawing and
-// the homepage becomes a plain index: the six sections as a row of names,
-// one section's contents underneath as plain rows. Nothing animates.
+// the homepage becomes a plain index: every section one after another as
+// plain rows, in one long page you scroll straight down through, under a
+// sticky row of their names that jumps to each and marks where you are.
+// Nothing animates.
 //   1–6        jump to a section
-//   ← →        the section before / after
+//   ← →        the section before / after (stopping at the ends)
 //   Esc        back to the spheres (or Thauma, in the motto)
-//   scrolling  past the bottom (or top) moves to the next (or previous)
-//              section, with a lighter pull than the spheres (js/scroll-sections.js)
 // A row with a picture or a note opens the same detail view the cards do;
 // a row that links somewhere goes there. Lasts for the visit, like the
 // palette; ?shape=boring opens straight into it.
@@ -89,11 +89,10 @@ export function initBoring(scene) {
     return b;
   });
 
-  function show(i) {
-    current = (i + SECTIONS.length) % SECTIONS.length;
-    const s = SECTIONS[current];
-    buttons.forEach((b, j) => b.setAttribute("aria-selected", String(j === current)));
-    const out = [];
+  // Every section, one after another, so you can scroll straight down
+  // through all of them; the names above jump to one and mark where you are
+  const blocks = SECTIONS.map((s, i) => {
+    const out = [el("h2", { class: "b-heading" }, s.label ?? s.name)];
     if (typeof s.blurb === "string") out.push(el("p", { class: "b-blurb" }, s.blurb));
     else if (s.blurb?.lines) out.push(el("p", { class: "b-blurb" }, ...s.blurb.lines.flatMap((l, k) => k ? [el("br"), ...rich(l)] : rich(l))));
     out.push(...body(s.body ?? []));
@@ -105,8 +104,28 @@ export function initBoring(scene) {
       for (const tab of order) for (const item of items.filter((it) => !s.tabs || it.tab === tab)) ul.append(el("li", {}, row(item, s)));
       out.push(ul);
     }
-    if (!out.length) out.push(el("p", { class: "b-blurb" }, "nothing here yet"));
-    panel.replaceChildren(...out);
+    if (out.length === 1) out.push(el("p", { class: "b-blurb" }, "nothing here yet"));
+    return el("section", { class: "b-section", id: `b-${s.name}`, "aria-label": s.label ?? s.name }, ...out);
+  });
+  panel.replaceChildren(...blocks);
+
+  // mark the section you're reading: the last one whose top has passed the tabs
+  function mark() {
+    const line = tabs.getBoundingClientRect().bottom + 24;
+    let at = 0;
+    blocks.forEach((b, i) => { if (b.getBoundingClientRect().top <= line) at = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = blocks.length - 1;   // the end
+    current = at;
+    buttons.forEach((b, j) => b.setAttribute("aria-selected", String(j === current)));
+  }
+  addEventListener("scroll", () => { if (on) mark(); }, { passive: true });
+
+  // jump to section i (stops at the first and last)
+  function show(i) {
+    current = Math.max(0, Math.min(SECTIONS.length - 1, i));
+    const top = blocks[current].getBoundingClientRect().top + scrollY - tabs.offsetHeight - 16;
+    scrollTo({ top: current === 0 ? 0 : top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    buttons.forEach((b, j) => b.setAttribute("aria-selected", String(j === current)));
   }
 
   function enter() {
@@ -115,7 +134,7 @@ export function initBoring(scene) {
     document.body.classList.add("boring");
     root.hidden = false;
     scene?.setPaused?.(true);
-    show(current);
+    mark();
     buttons[current].focus({ preventScroll: true });
   }
   function leave() {
@@ -134,10 +153,10 @@ export function initBoring(scene) {
     if (!on || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
     if (document.querySelector("dialog[open]")) return;   // the detail view handles its own keys
-    if (/^[1-9]$/.test(e.key) && +e.key <= SECTIONS.length) { show(+e.key - 1); buttons[current].focus(); }
+    if (/^[1-9]$/.test(e.key) && +e.key <= SECTIONS.length) { show(+e.key - 1); buttons[current].focus({ preventScroll: true }); }
     // the arrows stop at the first and last section, like scrolling does
-    else if (e.key === "ArrowRight") { if (current < SECTIONS.length - 1) show(current + 1); buttons[current].focus(); }
-    else if (e.key === "ArrowLeft") { if (current > 0) show(current - 1); buttons[current].focus(); }
+    else if (e.key === "ArrowRight") { show(current + 1); buttons[current].focus({ preventScroll: true }); }
+    else if (e.key === "ArrowLeft") { show(current - 1); buttons[current].focus({ preventScroll: true }); }
     else if (e.key === "Escape") dispatchEvent(new Event("boring-off"));
     else return;
     e.preventDefault();
@@ -145,12 +164,5 @@ export function initBoring(scene) {
 
   // ?shape=boring opens straight into it
   if (scene?.shape?.() === "boring") enter();
-  // for scrolling through sections (js/scroll-sections.js)
-  return {
-    enter, leave, on: () => on,
-    index: () => current,
-    count: SECTIONS.length,
-    labelOf: (i) => SECTIONS[i]?.label ?? SECTIONS[i]?.name,
-    go: (i) => { show(i); buttons[current].focus({ preventScroll: true }); },
-  };
+  return { enter, leave, on: () => on };
 }

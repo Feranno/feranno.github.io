@@ -1769,9 +1769,14 @@ body.boring .still-line { display: none !important; }
 }
 #boring[hidden] { display: none; }
 .b-tabs {
+  position: sticky;                    /* stays on top while the sections scroll under it */
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
+  padding-top: 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
 }
@@ -1788,6 +1793,8 @@ body.boring .still-line { display: none !important; }
 .b-tabs button:focus-visible,
 .b-row:focus-visible,
 .b-panel { padding-top: 20px; }
+.b-section + .b-section { margin-top: 56px; }
+.b-heading { margin: 0 0 10px; font: 400 26px/1.2 var(--font-display); color: var(--text); }
 .b-panel p { margin: 0 0 12px; }
 .b-panel h3 { margin: 24px 0 6px; color: var(--muted); font: 500 13px/1.4 var(--font-body); }
 .b-panel a { color: var(--text); text-underline-offset: 3px; }
