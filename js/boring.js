@@ -135,8 +135,9 @@ export function initBoring(scene) {
     if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
     if (document.querySelector("dialog[open]")) return;   // the detail view handles its own keys
     if (/^[1-9]$/.test(e.key) && +e.key <= SECTIONS.length) { show(+e.key - 1); buttons[current].focus(); }
-    else if (e.key === "ArrowRight") { show(current + 1); buttons[current].focus(); }
-    else if (e.key === "ArrowLeft") { show(current - 1); buttons[current].focus(); }
+    // the arrows stop at the first and last section, like scrolling does
+    else if (e.key === "ArrowRight") { if (current < SECTIONS.length - 1) show(current + 1); buttons[current].focus(); }
+    else if (e.key === "ArrowLeft") { if (current > 0) show(current - 1); buttons[current].focus(); }
     else if (e.key === "Escape") dispatchEvent(new Event("boring-off"));
     else return;
     e.preventDefault();

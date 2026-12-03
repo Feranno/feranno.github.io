@@ -14,7 +14,8 @@
 // Friction: the pull has to add up to PULL before anything changes, and it
 // drains if you pause, so a stray flick or a trackpad's leftover momentum
 // never changes the page. A hint at the bottom (or top) names where you're
-// going and fills as you pull. Touch works the same way with a longer swipe.
+// going and fills as you pull; at rest, at the bottom of a page, it waits
+// there faintly as a cue. Touch works the same way with a longer swipe.
 // Off while a card's detail view is open, and inside anything that scrolls
 // on its own.
 // ================================================================
@@ -62,12 +63,26 @@ export function initScrollSections(boring) {
   const atTop = () => scrollY <= 1;
 
   function show() {
+    if (pull <= 0) return rest();
     const to = destination(dir);
-    if (!to || pull <= 0) { hint.classList.remove("on"); return; }
+    if (!to) { hint.classList.remove("on", "rest"); return; }
     label.textContent = (dir > 0 ? "↓ " : "↑ ") + nameOf(to);
     bar.style.transform = `scaleX(${Math.min(1, pull / pullNeeded())})`;
     hint.classList.toggle("up", dir < 0);
+    hint.classList.remove("rest");
     hint.classList.add("on");
+  }
+  // At rest: once you're at the bottom of the page (or on the home view), a
+  // faint "↓ next" sits at the bottom edge, so it's clear you can keep going
+  function rest() {
+    const to = destination(1);
+    const quiet = to && atBottom() && !document.querySelector("dialog[open]");
+    hint.classList.toggle("on", Boolean(quiet));
+    hint.classList.toggle("rest", Boolean(quiet));
+    if (!quiet) return;
+    label.textContent = "↓ " + nameOf(to);
+    bar.style.transform = "scaleX(0)";
+    hint.classList.remove("up");
   }
   function reset() { pull = 0; show(); }
   function drainSoon() {
@@ -140,4 +155,8 @@ export function initScrollSections(boring) {
   addEventListener("touchend", () => { touchY = null; drainSoon(); }, { passive: true });
 
   if (reduced) hint.classList.add("still");
+  // keep the resting cue in step with scrolling and with sections opened by click
+  addEventListener("scroll", () => { if (pull <= 0) rest(); }, { passive: true });
+  addEventListener("resize", () => { if (pull <= 0) rest(); });
+  setInterval(() => { if (pull <= 0) rest(); }, 400);
 }

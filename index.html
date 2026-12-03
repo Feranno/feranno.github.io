@@ -27,10 +27,10 @@
   <script>{ const g = new URLSearchParams(location.search).get("grid"); if (g !== "flat" && new URLSearchParams(location.search).get("shape") !== "boring") document.documentElement.dataset.grid = ["floor", "worldlines", "mycelium"].includes(g) ? g : "mycelium"; }</script>
   <script>
     // The bare address (feranno.github.io, no ?… or #…) opens the default:
-    // About, in sea glass, with mycelium.
+    // the spheres in sea glass, with mycelium; scrolling down opens About.
     // Any address with ?… or #… opens as asked. replace() keeps the bare one
     // out of history, so Back doesn't bounce.
-    if (!location.search && !location.hash) location.replace("?open=about&palette=seaglass&grid=mycelium");
+    if (!location.search && !location.hash) location.replace("?palette=seaglass&grid=mycelium");
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
@@ -51,7 +51,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-05p">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-05q">
 
   <!-- The site always opens in midnight (dark); the light switch lasts for
        the visit only. js/theme.js. -->
@@ -63,33 +63,33 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-05p",
-      "./js/main.js": "./js/main.js?v=2026-12-05p",
-      "./js/panel.js": "./js/panel.js?v=2026-12-05p",
-      "./js/scene.js": "./js/scene.js?v=2026-12-05p",
-      "./js/input.js": "./js/input.js?v=2026-12-05p",
-      "./js/config.js": "./js/config.js?v=2026-12-05p",
-      "./js/content.js": "./js/content.js?v=2026-12-05p",
-      "./js/state.js": "./js/state.js?v=2026-12-05p",
-      "./js/theme.js": "./js/theme.js?v=2026-12-05p",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-05p",
-      "./js/logo.js": "./js/logo.js?v=2026-12-05p",
-      "./js/wonder.js": "./js/wonder.js?v=2026-12-05p",
-      "./js/everything.js": "./js/everything.js?v=2026-12-05p",
-      "./js/boring.js": "./js/boring.js?v=2026-12-05p",
-      "./js/grid.js": "./js/grid.js?v=2026-12-05p",
-      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-05p",
-      "./js/environment.js": "./js/environment.js?v=2026-12-05p",
-      "./js/layers.js": "./js/layers.js?v=2026-12-05p",
-      "./js/stillness.js": "./js/stillness.js?v=2026-12-05p",
-      "./js/lists.js": "./js/lists.js?v=2026-12-05p",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-05p",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-05p",
-      "./js/riddle.js": "./js/riddle.js?v=2026-12-05p"
+      "three": "./js/vendor/three.js?v=2026-12-05q",
+      "./js/main.js": "./js/main.js?v=2026-12-05q",
+      "./js/panel.js": "./js/panel.js?v=2026-12-05q",
+      "./js/scene.js": "./js/scene.js?v=2026-12-05q",
+      "./js/input.js": "./js/input.js?v=2026-12-05q",
+      "./js/config.js": "./js/config.js?v=2026-12-05q",
+      "./js/content.js": "./js/content.js?v=2026-12-05q",
+      "./js/state.js": "./js/state.js?v=2026-12-05q",
+      "./js/theme.js": "./js/theme.js?v=2026-12-05q",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-05q",
+      "./js/logo.js": "./js/logo.js?v=2026-12-05q",
+      "./js/wonder.js": "./js/wonder.js?v=2026-12-05q",
+      "./js/everything.js": "./js/everything.js?v=2026-12-05q",
+      "./js/boring.js": "./js/boring.js?v=2026-12-05q",
+      "./js/grid.js": "./js/grid.js?v=2026-12-05q",
+      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-05q",
+      "./js/environment.js": "./js/environment.js?v=2026-12-05q",
+      "./js/layers.js": "./js/layers.js?v=2026-12-05q",
+      "./js/stillness.js": "./js/stillness.js?v=2026-12-05q",
+      "./js/lists.js": "./js/lists.js?v=2026-12-05q",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-05q",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-05q",
+      "./js/riddle.js": "./js/riddle.js?v=2026-12-05q"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-05p"></script>
+  <script type="module" src="js/main.js?v=2026-12-05q"></script>
 </head>
 
 <body>

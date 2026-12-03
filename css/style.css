@@ -1840,6 +1840,8 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 }
 .scroll-hint.up { bottom: auto; top: calc(22px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -8px); }
 .scroll-hint.on { opacity: 1; transform: translate(-50%, 0); }
+.scroll-hint.on.rest { opacity: 0.45; }
+.scroll-hint.rest .scroll-hint-bar { visibility: hidden; }
 .scroll-hint.still { transition: none; }
 .scroll-hint-bar { width: 96px; height: 1px; background: var(--line); overflow: hidden; }
 .scroll-hint-bar i { display: block; height: 100%; background: var(--text); transform-origin: left; transform: scaleX(0); }
