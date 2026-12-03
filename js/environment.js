@@ -11,6 +11,8 @@
 //   mycelium    rest the pointer and threads grow along the grid lines from
 //               there, branching toward the spheres and flowering on them;
 //               old threads die back.
+//   floor       the same mycelium, grown on the tipped-back grid of the
+//               floor (css/style.css) in its perspective, gliding with it.
 // One 2D canvas behind the spheres and one in front (for world lines' lights),
 // neither taking the pointer; input.js asks islandAt() whether a press landed
 // on something here (a line or a tip). Styles: css/style.css, "Environments".
@@ -115,7 +117,7 @@ export function initEnvironment(scene) {
   return { set };
 }
 
-const DRAFTS = { worldlines, mycelium };
+const DRAFTS = { worldlines, mycelium: (env) => mycelium(env, flatSpace(env)), floor: (env) => mycelium(env, floorSpace(env)) };
 
 
 // ---------------------------------------------------------------- world lines
@@ -372,8 +374,67 @@ function worldlines(env) {
 
 
 // ---------------------------------------------------------------- mycelium
-function mycelium(env) {
+// Where mycelium grows: crossings (i, j) of a grid, and where each one is on
+// the screen. flatSpace is the page's grid; floorSpace the floor's.
+//   pos(i, j)    → [x, y] on the screen
+//   fade(i, j)   → 0…1, how much of a thread there shows (the floor's horizon fades)
+//   inside(i, j) → whether it can grow there
+//   node(x, y)   → the crossing nearest a point on the screen, or null
+//   step()       → once a frame, before the rest
+function flatSpace(env) {
+  return {
+    cell: G,
+    pos: (i, j) => [i * G, j * G],
+    fade: () => 1,
+    inside: (i, j) => i >= 0 && j >= 0 && i * G <= env.W && j * G <= env.H,
+    node: (x, y) => [Math.round(x / G), Math.round(y / G)],
+    start: () => [Math.round(env.W / G * 0.18), Math.round(env.H / G * 0.78)],
+    random: () => [Math.round(Math.random() * env.W / G), Math.random() < 0.5 ? 1 : Math.floor(env.H / G) - 1],
+    step() {},
+  };
+}
+
+// The floor in css/style.css: a plane 160vh deep whose top edge is at 40vh,
+// tipped back 64° about that edge with perspective(380px), its 48px squares
+// centered and gliding toward you (the grid-drift animation, read here so the
+// threads glide with the squares). Keep these in step with the CSS.
+function floorSpace(env) {
+  const TOP = 0.40, DEEP = 1.6, P = 380, TILT = 64 * Math.PI / 180, C = 48, FADE = 0.22;
+  const cos = Math.cos(TILT), sin = Math.sin(TILT);
+  let drift = 0, glide = null;
+  const v = (j) => j * C + drift;                          // how far down the plane, in px
+  const pos = (i, j) => {
+    const k = P / Math.max(1, P - v(j) * sin);
+    return [env.W / 2 + (i * C - C / 2) * k, env.H * TOP + v(j) * cos * k];
+  };
+  const node = (x, y) => {
+    const Y = y - env.H * TOP;
+    if (Y <= 0) return null;
+    const d = Y * P / (cos * P + Y * sin), k = P / (P - d * sin);
+    return [Math.round(((x - env.W / 2) / k + C / 2) / C), Math.round((d - drift) / C)];
+  };
+  return {
+    cell: C,
+    pos,
+    fade: (i, j) => Math.max(0, Math.min(1, v(j) / (FADE * DEEP * env.H))),
+    inside(i, j) {
+      if (v(j) < 0 || P - v(j) * sin < 40) return false;
+      const [x, y] = pos(i, j);
+      return x > -60 && x < env.W + 60 && y < env.H + 60;
+    },
+    node,
+    start: () => node(env.W * 0.18, env.H * 0.9),
+    random: () => node(Math.random() * env.W, env.H * (0.7 + 0.3 * Math.random())),
+    step() {
+      if (!glide || glide.playState === "idle") glide = document.getAnimations?.().find((a) => a.animationName === "grid-drift") ?? null;
+      drift = glide ? (glide.currentTime / 2400) * C : 0;     // 2.4s a square, as the CSS
+    },
+  };
+}
+
+function mycelium(env, space) {
   const { ctx } = env;
+  const G = space.cell;
   const SPEED = 26;                 // px/s a thread grows along a grid line
   const BRANCH = 0.2;               // chance of forking at a crossing
   const LIVE = 45, DIE = 20;        // s a thread lasts, then s it takes to fade
@@ -384,15 +445,19 @@ function mycelium(env) {
   let t = 0, lastSeed = -99;
 
   const key = (i, j) => i + "," + j;
-  const inside = (i, j) => i >= 0 && j >= 0 && i * G <= env.W && j * G <= env.H;
+  const inside = space.inside;
   const reach = () => Math.min(env.W, env.H) * 0.3;     // the spheres' outer edge, roughly
-  function seed(i, j) {
+  const fromMiddle = (i, j) => { const [x, y] = space.pos(i, j); return Math.hypot(x - env.W / 2, y - env.H / 2); };
+  function seed(at) {
+    if (!at) return;
+    const [i, j] = at;
     if (!inside(i, j) || tips.length > MOST_TIPS - 4) return;
     taken.set(key(i, j), t);
     for (const k of [0, 1, 2, 3]) if (Math.random() < 0.6) tips.push({ i, j, dir: k, u: 0, life: 12 + Math.random() * 22 });
     flowers.push({ i, j, t, seed: true });
   }
-  seed(Math.round(env.W / G * 0.18), Math.round(env.H / G * 0.78));
+  space.step();
+  seed(space.start());
 
   function arrive(tip) {
     const i = tip.i + DIRS[tip.dir][0], j = tip.j + DIRS[tip.dir][1];
@@ -400,14 +465,15 @@ function mycelium(env) {
     taken.set(key(i, j), t);
     tip.i = i; tip.j = j; tip.u = 0; tip.life--;
     // touching the spheres: it flowers and stops
-    if (Math.hypot(i * G - env.W / 2, j * G - env.H / 2) < reach()) { flowers.push({ i, j, t }); return false; }
+    if (fromMiddle(i, j) < reach()) { flowers.push({ i, j, t }); return false; }
     if (tip.life <= 0) return false;
     const free = [0, 1, 2, 3].filter((k) => k !== (tip.dir + 2) % 4 && inside(i + DIRS[k][0], j + DIRS[k][1]) && !taken.has(key(i + DIRS[k][0], j + DIRS[k][1])));
     if (!free.length) return false;
     // lean toward the spheres, and keep going straight a little more often than not
+    const here = fromMiddle(i, j), [x, y] = space.pos(i, j);
     const weight = (k) => {
-      const nx = (i + DIRS[k][0]) * G - env.W / 2, ny = (j + DIRS[k][1]) * G - env.H / 2;
-      return (k === tip.dir ? 2 : 1) * (1 + 1.6 * (Math.hypot(i * G - env.W / 2, j * G - env.H / 2) - Math.hypot(nx, ny)) / G);
+      const ni = i + DIRS[k][0], nj = j + DIRS[k][1], [nx, ny] = space.pos(ni, nj);
+      return (k === tip.dir ? 2 : 1) * (1 + 1.6 * (here - fromMiddle(ni, nj)) / Math.max(4, Math.hypot(nx - x, ny - y)));
     };
     const pick = () => {
       const ws = free.map((k) => Math.max(0.1, weight(k))), sum = ws.reduce((a, b) => a + b, 0);
@@ -425,15 +491,16 @@ function mycelium(env) {
     resize() {},
     step(dt) {
       t += dt;
+      space.step();
       // a resting pointer plants a colony
       const p = env.pointer;
       if (p.seen && p.rest > 0.8 && t - lastSeed > 2.5) {
         lastSeed = t;
-        const i = Math.round(p.x / G), j = Math.round(p.y / G);
-        if (Math.hypot(i * G - env.W / 2, j * G - env.H / 2) > reach()) seed(i, j);
+        const at = space.node(p.x, p.y);
+        if (at && fromMiddle(...at) > reach()) seed(at);
       }
       // if everything has died back, start again somewhere quiet
-      if (!tips.length && !edges.length) seed(Math.round(Math.random() * env.W / G), Math.random() < 0.5 ? 1 : Math.floor(env.H / G) - 1);
+      if (!tips.length && !edges.length) seed(space.random());
       for (let k = tips.length - 1; k >= 0; k--) {
         const tip = tips[k];
         tip.u += (SPEED * dt) / G;
@@ -453,27 +520,32 @@ function mycelium(env) {
       ctx.lineCap = "round";
       for (const e of edges) {
         const age = t - e.t;
-        const a = age < LIVE ? 0.5 - 0.25 * (age / LIVE) : 0.25 * (1 - (age - LIVE) / DIE);
+        const f = (space.fade(...e.a) + space.fade(...e.b)) / 2;
+        const a = f * (age < LIVE ? 0.5 - 0.25 * (age / LIVE) : 0.25 * (1 - (age - LIVE) / DIE));
         if (a <= 0) continue;
+        const [ax, ay] = space.pos(...e.a), [bx, by] = space.pos(...e.b);
         ctx.strokeStyle = env.ink(a);
-        ctx.beginPath(); ctx.moveTo(e.a[0] * G, e.a[1] * G); ctx.lineTo(e.b[0] * G, e.b[1] * G); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
       }
       // growing tips: the part of the line grown so far, and a bright point
       for (const tip of tips) {
-        const x = tip.i * G, y = tip.j * G, x2 = x + DIRS[tip.dir][0] * G * tip.u, y2 = y + DIRS[tip.dir][1] * G * tip.u;
-        ctx.strokeStyle = env.ink(0.6);
+        const f = space.fade(tip.i, tip.j);
+        const [x, y] = space.pos(tip.i, tip.j), [nx, ny] = space.pos(tip.i + DIRS[tip.dir][0], tip.j + DIRS[tip.dir][1]);
+        const x2 = x + (nx - x) * tip.u, y2 = y + (ny - y) * tip.u;
+        ctx.strokeStyle = env.ink(0.6 * f);
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
-        ctx.fillStyle = env.ink(0.95);
+        ctx.fillStyle = env.ink(0.95 * f);
         ctx.beginPath(); ctx.arc(x2, y2, 1.4, 0, Math.PI * 2); ctx.fill();
       }
       // flowers where threads touch the spheres (and where a colony began)
-      for (const f of flowers) {
-        const age = t - f.t, grow = Math.min(1, age / 1.5), a = Math.min(1, (24 - age) / 6);
+      for (const fl of flowers) {
+        const age = t - fl.t, grow = Math.min(1, age / 1.5), a = Math.min(1, (24 - age) / 6) * space.fade(fl.i, fl.j);
+        const [x, y] = space.pos(fl.i, fl.j);
         ctx.strokeStyle = env.ink(0.5 * a);
         ctx.fillStyle = env.ink(0.8 * a);
-        const r = f.seed ? 3 : 2 + 4 * grow;
-        ctx.beginPath(); ctx.arc(f.i * G, f.j * G, r, 0, Math.PI * 2); f.seed ? ctx.fill() : ctx.stroke();
-        if (!f.seed) { ctx.beginPath(); ctx.arc(f.i * G, f.j * G, 1.3, 0, Math.PI * 2); ctx.fill(); }
+        const r = fl.seed ? 3 : 2 + 4 * grow;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); fl.seed ? ctx.fill() : ctx.stroke();
+        if (!fl.seed) { ctx.beginPath(); ctx.arc(x, y, 1.3, 0, Math.PI * 2); ctx.fill(); }
       }
     },
   };

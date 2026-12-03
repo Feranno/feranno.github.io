@@ -106,15 +106,16 @@ body::before {
 :root[data-theme="light"] { --grid-line: rgba(0, 0, 0, 0.045); }
 
 /* The grid (js/grid.js, the dial under the palette): grid (the default, above),
-     floor   the same grid tipped back into a floor below the middle of the
-             page, fading into the horizon and gliding toward you
+     floor   the same grid tipped back into a floor starting 40% down the
+             page, fading into the horizon and gliding toward you; mycelium
+             grows on it (js/environment.js, floorSpace: keep it in step with this)
      dotted  a floor of dotted lines inside the 3D scene (js/scene.js, "Floor"),
              under the spheres and turning with them; the flat grid goes away */
 html[data-grid="floor"] body::before {
   inset: auto;
   left: -100vw;
   width: 300vw;
-  top: 56vh;
+  top: 40vh;
   height: 160vh;
   transform-origin: 50% 0;
   transform: perspective(380px) rotateX(64deg);
