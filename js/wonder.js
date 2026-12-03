@@ -3,7 +3,11 @@
 //
 // Point at it, or press it, and its letters churn through Greek and old
 // symbols, then settle into "press h". Move away and they churn back into
-// "wonder". The word itself changes nothing on the page.
+// "wonder". Pressing it rolls the spheres through three looks, in turn:
+//   dust   a soft cloud of points on each shell (js/scene.js, "Shapes")
+//   wire   lines of latitude and longitude, the original
+//   cloud  every shell throws off sparks (js/scene.js, "Wonder"); the page opens here
+// (cloud → dust → wire → cloud …). ?wonder=0 opens on the wire spheres.
 // H itself is handled in js/layers.js (it peels the spheres a layer at a
 // time).
 // Styles: css/style.css, ".motto-hint".
@@ -56,17 +60,23 @@ export function initWonder(scene) {
     button.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hovering = false; if (button.textContent !== WORDS.rest) scramble(WORDS.rest); } });
     button.addEventListener("focus", () => { if (!hovering && !on()) scramble(WORDS.hint); });
     button.addEventListener("blur", () => { if (!hovering && button.textContent !== WORDS.rest) scramble(WORDS.rest); });
-    // EXPERIMENT: pressing it bursts the spheres into rings of particles (scene.js, "Wonder");
-    // pressing it again brings them back. Without 3D it just churns, as before.
+    // Pressing it: cloud → dust → wire → cloud … Without 3D it just churns, as before.
     button.addEventListener("click", (e) => {
       if (e.detail) button.blur();       // a mouse click: no focus ring left behind
       if (!scene) { scramble(WORDS.hint); return; }
-      const next = !scene.wonder();
-      if (next && scene.everything?.()) document.querySelector(".motto-word")?.click();   // one experiment at a time
-      scene.setWonder(next);
-      button.setAttribute("aria-pressed", String(next));
+      const now = scene.wonder() ? "cloud" : scene.shape?.() === "dust" ? "dust" : "wire";
+      const next = { cloud: "dust", dust: "wire", wire: "cloud" }[now];
+      if (next === "cloud") {
+        scene.setShape?.("wire");        // the sparks come off the wire spheres
+        scene.setWonder(true);
+      } else {
+        if (now === "cloud") scene.setWonder(false);
+        scene.setShape?.(next);
+      }
+      button.setAttribute("aria-pressed", String(next === "cloud"));
       scramble(WORDS.rest);              // the word churns and settles back, marking the change
-      dispatchEvent(new Event(next ? "wonder-opened" : "wonder-closed"));   // js/layers.js starts its count over
+      if (next === "cloud") dispatchEvent(new Event("wonder-opened"));      // js/layers.js starts its count over
+      else if (now === "cloud") dispatchEvent(new Event("wonder-closed"));
     });
     // The spheres page opens in wonder: the particles are the default.
     // ?wonder=0 opens on the plain spheres instead.
