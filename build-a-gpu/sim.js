@@ -1,5 +1,6 @@
 // beyond-tinygpu, one clock at a time. Every `set` is a nonblocking assignment: all of
 // them land together at the end of the clock, the way <= does in always_ff.
+// trace: n also returns every register group's state in the first n clocks.
 const GPUSim = (() => {
   const OPS = { NOP:0, CMP:2, ADD:3, SUB:4, MUL:5, DIV:6, LDR:7, STR:8, CONST:9, RET:15 };
   const SPECIAL = { "%blockidx":13, "%blockdim":14, "%threadidx":15 };
@@ -42,7 +43,7 @@ const GPUSim = (() => {
     const pch = chans(c.pch, c.lat), dch = chans(c.dch, c.lat);
     const fps = slots.map((s) => s.fp), dps = slots.flatMap((s) => s.lanes.map((l) => l.p));
     let next = 0, finished = 0, done = false, cyc = 0; const total = Math.ceil(c.threads / T);
-    const stat = { math:0, control:0, memory:0, fetch:0, idle:0, alu:0, reads:0, writes:0, fetches:0, hits:0, instr:0 }, tl = Array.from({ length:c.cores }, () => []);
+    const stat = { math:0, control:0, memory:0, fetch:0, idle:0, alu:0, reads:0, writes:0, fetches:0, hits:0, instr:0 }, tl = Array.from({ length:c.cores }, () => []), trace = [];
     const ctl = (ps, chs, isP) => chs.forEach((h) => {
       // the memory outside the chip
       if (h.st === "WAITING") { if (!h.ready) { if (h.t === h.lat - 1) { set(h, "ready", true); set(h, "t", 0);
@@ -52,6 +53,7 @@ const GPUSim = (() => {
       else { set(h.who, "ready", false); h.who.taken = false; set(h, "st", "IDLE"); }
     });
     while (!done && cyc < c.max) {
+      if (cyc < c.trace) trace.push(slots.map((s) => ({ core:s.core, warp:s.w, block:s.block, st:s.st, pc:c.diverge ? Math.min(...s.pc.filter((_, i) => s.live[i]), 255) : s.pc[0], pcs:s.pc.slice(), live:s.live.slice(), f:s.f.st, fpc:s.f.pc, lsu:s.lanes.map((l) => l.lsu) })));
       // dispatcher: one free slot, one block
       for (const s of slots) {
         if (s.start) set(s, "start", false);
@@ -127,7 +129,7 @@ const GPUSim = (() => {
       for (let i = 0; i < q.length; i += 3) q[i][q[i + 1]] = q[i + 2]; q = [];
       cyc++; if (isDone) done = true;
     }
-    return { cycles:cyc, done, mem, stat, timeline:tl, busy:stat.alu / (cyc * c.cores * T), prog, finished };
+    return { cycles:cyc, done, mem, stat, timeline:tl, trace, busy:stat.alu / (cyc * c.cores * T), prog, finished };
   }
   return { assemble, run };
 })();
