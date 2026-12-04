@@ -862,12 +862,13 @@ async function openPopup(item, card) {
     a.textContent = item.note;
     popupNote.replaceChildren(a);
   }
-  if (item.link) {                                // a long note can end with a link
+  for (const link of [item.link ?? []].flat()) {  // a long note can end with a link, or a list of them
     const p = document.createElement("p");
     const a = document.createElement("a");
-    a.href = item.link.href;
-    a.textContent = item.link.text;
+    a.href = link.href;
+    a.textContent = link.text;
     p.appendChild(a);
+    if (link.note) p.append("\n" + link.note);    // what it is, on the line below
     popupNote.appendChild(p);
   }
 

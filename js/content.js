@@ -23,7 +23,8 @@
 //                              through them in the poster's place
 //             diagram: "sap1"  boxes over the video and the clock stepper
 //                              under it (js/sap1.js)
-//             link             { text, href } shown after the note
+//             link             { text, href } shown after the note, or a list of them;
+//                              add note: "..." for a line under the link
 //           In a note, "\n\n" starts a new paragraph, "## " a subheading,
 //           and "**words**" are bold.
 //   columns how many columns the cards stack in (3 on small screens)
@@ -168,10 +169,10 @@ export const SECTIONS = [
         ],
       },
       {
-        title: "scaling your gpu: warp scheduling + pipelining, memory hierarchy, branch divergence",
+        title: "beyond-tinygpu",
         tab: "2D",
-        image: "projects/cpu-vs-gpu/cover-h100.jpg",    // the H100 half of figure 1 (part1.svg)
-        // Point at the cover and it percolates, one after another, into the real thing:
+        image: "projects/beyond-tinygpu/cover-ball.png",  // data memory after the ball program (build-a-gpu/sim.js), 16 × 16 enlarged
+        // Point at the cover and it percolates, one after another, into NVIDIA's H100:
         // the module, the whole GH100 chip, then one SM. Leaving turns it back.
         hover: [
           { image: "projects/cpu-vs-gpu/h100-module.jpg", caption: "H100 SXM5 module · image: NVIDIA",
@@ -181,11 +182,21 @@ export const SECTIONS = [
           { image: "projects/cpu-vs-gpu/gh100-sm.jpg", caption: "one SM, top half · NVIDIA, Hopper Architecture In-Depth",
             href: "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/" },
         ],
-        subtitle: "Three programs, stepped through on a CPU and a GPU.",
-        link: { text: "open the step-through", href: "cpu-vs-gpu/" },   // the page: cpu-vs-gpu/index.html
+        subtitle: "Small GPU that draws a shaded ball, one thread per pixel. Simulated run time cut 92% by keeping instructions on the chip and switching threads instead of waiting.",
+        link: [
+          { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html
+            note: "17-step guide to building a GPU in SystemVerilog, starting from an 8-bit breadboard computer. In-browser simulator reports clocks and ALU utilization for each design change." },
+          { text: "Three programs on a CPU and a GPU", href: "cpu-vs-gpu/" }, // the step-through: cpu-vs-gpu/index.html
+        ],
         facts: [
-          ["CPU", "server core"],
-          ["GPU", "NVIDIA H100"],
+          // measured in build-a-gpu/sim.js: the ball, after step 10 (with divergence) and after step 15
+          ["Program", "16 × 16 image, 256 threads, 25 instructions each"],
+          ["Chip", "2 cores, 4 threads at a time in each, 8-bit arithmetic"],
+          ["Limits", "256 bytes of data memory, 10 cycles per memory access, one instruction read at a time"],
+          ["Problem", "78% of run time spent waiting for instructions"],
+          ["Fix", "each core stores 32 instructions, reads the next one early, and rotates between 4 groups of threads"],
+          ["Result", "20,258 → 1,579 clock cycles; arithmetic units in use 2% → 29% of the time"],
+          ["Status", "simulated; SystemVerilog in progress"],
         ],
         gallery: [
           { src: "projects/cpu-vs-gpu/warp-divergence.jpg", caption: "Warp divergence" },
