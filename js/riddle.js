@@ -8,7 +8,7 @@
 // To change it, put the hashes of the accepted spellings in ANSWERS.
 // ================================================================
 
-const QUESTION = "The alias Ging used in Greed Island, which brought Gon to Kite using Accompany On.";
+const QUESTION = "Ging used this alias on Greed Island";
 const DEST = "2026/index.html";
 const ANSWERS = [
   "8628cb9a93c32e710792fa96b298d08a60ebff719fe9cf7156a2d49dd2dc3529",
