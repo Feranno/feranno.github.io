@@ -241,6 +241,20 @@ th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-
 <li><strong>Steps 16 and 17</strong> are about real chips: how to have yours made, and what NVIDIA calls the parts you built.</li>
 </ul>
 <p>You need Icarus Verilog 12, which simulates the circuits, Python with cocotb, which runs the tests, and the <code>beyond-tinygpu</code> repository.</p>
+<p>Every step has a few short exercises that lead up to the real part, and most end with a design problem. You do them in the SV Playground, which comes with that repository. It has an editor, the tests and a map of the same exercises, which ticks them off as you go:</p>
+<pre><code>make playground</code></pre>
+<p>On a Mac, run <code>./playground/make-app.sh</code> once. After that, press Command-Space and type SV Playground.</p>
+<h3>Warm up: draw with wires</h3>
+<p>Your first circuits draw pictures. Each is told one pixel's column and row, and answers with how bright that pixel is. The last one is the ball from the top of this page.</p>
+<!-- map:pictures -->
+<ol>
+<li><code>fade.sv</code>: brighter from left to right.</li>
+<li><code>stripes.sv</code>: every other column white.</li>
+<li><code>box.sv</code>: a white box.</li>
+<li><code>ball.sv</code>: the ball your GPU will draw.</li>
+</ol>
+<p><strong>Design problem.</strong> <code>yours.sv</code>: draw anything you like. There's no goal picture.</p>
+<!-- /map -->
 <h3>How far to trust the numbers</h3>
 <p>Every clock count comes from a simulator in this page that follows the chip one clock at a time. The GPU you'll have at step 9 was also run in SystemVerilog, and it took 19,854 clocks where this page says 19,853. Steps 10 and 11 matched a SystemVerilog build too. Merged requests, overlapped instructions and warps exist only in the simulator, so treat those numbers as predictions.</p>
 <p>Gate counts are estimates from textbooks, not measurements: 6 gates for a flip-flop, 3 to choose between two wires, 5 to add one bit. Halving or doubling the price of any kind of part didn't change the main result: for the ball, the fastest chip always had at least 2 lanes, a 32-line cache and overlapped instructions.</p>
@@ -284,14 +298,17 @@ end</code></pre>
 <details class="opt"><summary>They swap: a is 7 and b is 3</summary><p>Correct. Each reads the other's old value.</p></details></div>
 <div class="then">
 <h3>Build</h3>
-<p>Write <code>register.sv</code>, <code>adder.sv</code> and <code>counter.sv</code>. The README beside them covers the rest of the syntax.</p>
-<pre><code>source .venv/bin/activate
-cd lessons/01-sv-basics
-make register
-make adder
-make counter</code></pre>
-<h3>Verify</h3>
-<p>Change one <code>&lt;=</code> in your counter to <code>=</code> and rerun the test. If it still passes, work out which circuit around the counter would expose the bug. Then change it back.</p>
+<!-- map:text -->
+<ol>
+<li><code>register.sv</code>: remember a number.</li>
+<li><code>adder.sv</code>: add and subtract.</li>
+<li><code>counter.sv</code>: count, or jump.</li>
+<li><code>scan.sv</code>: visit all 256 pixels, then stop.</li>
+<li>What should your counter do if <code>reset</code> and <code>count_enable</code> are both 1? Add that case to <code>test_counter.py</code>, and fix the counter if it gets it wrong.</li>
+</ol>
+<p><strong>Design problem.</strong> Change one <code>&lt;=</code> in your counter to <code>=</code>. If the test still passes, design a circuit around the counter that shows the bug.</p>
+<!-- /map -->
+<p class="quiet">The Guide tab beside each exercise covers the rest of the syntax.</p>
 </div></section>
 
 <section class="step" id="lanes" data-g="Build one core" data-t="Four ALUs, one program">
@@ -338,12 +355,18 @@ end</code></pre>
 <details class="opt"><summary>No</summary><p>Correct. There are four registers called R1, one in each lane.</p></details></div>
 <div class="then">
 <h3>Build</h3>
-<p><code>rtl/alu.sv</code> and <code>rtl/decoder.sv</code> are provided. Read both until you can say what drives every pin. Then write the 16 bits of <code>SUB R4, R4, R5</code>, and check them with the assembler, which is the script that turns instructions into bits:</p>
+<!-- map:lanes -->
+<ol>
+<li><code>four.sv</code>: draw four pixels at once.</li>
+<li><code>calc.sv</code>: choose which sum comes out.</li>
+<li>In the GPU's own <code>alu.sv</code>, change <code>rs - rt</code> to <code>rt - rs</code>. Predict which two of the five tests fail, check, then change it back.</li>
+<li>Write the 16 bits of <code>SUB R4, R4, R5</code> by hand, then check them with the assembler.</li>
+</ol>
+<p><strong>Design problem.</strong> The GPU needs an AND instruction. List every file that has to change, and how, before you touch any of them.</p>
+<!-- /map -->
+<p>The assembler is the script that turns instructions into bits. It prints the instruction's address, then four hexadecimal digits. Each digit is 4 of the bits.</p>
 <pre><code>echo "SUB R4, R4, R5" &gt; /tmp/one.asm
 python3 asm/assembler.py /tmp/one.asm</code></pre>
-<p>It prints the instruction's address, then four hexadecimal digits. Each digit is 4 of the bits.</p>
-<h3>Verify</h3>
-<p>In <code>alu.sv</code>, change <code>rs - rt</code> to <code>rt - rs</code>. Two of the five tests fail. Predict which, then run <code>make test-alu</code>. Restore the line.</p>
 </div></section>
 
 <section class="step" id="registers" data-t="Registers for each lane">
@@ -374,17 +397,23 @@ ADD R0, R0, R15       ;                     8 + 1 = 9</code></pre>
 <p>All 16 registers together, with the selectors, are a <dfn data-d="A thread's registers, with the selectors that choose which ones to read and write." data-m="device-hardware/register-file">register file</dfn>.</p>
 
 <h3>Build</h3>
-<p>Write <code>rtl/registers.sv</code>. It's one lane's register file. The core makes four copies.</p>
+<!-- map:registers -->
+<ol>
+<li><code>shelf.sv</code>: four registers, chosen by number.</li>
+<li><code>whoami.sv</code>: a register nobody can change.</li>
+<li><code>registers.sv</code>: the real one, with 16.</li>
+<li>Remove the protection on R15. Make sure a test fails, then put it back.</li>
+</ol>
+<p><strong>Design problem.</strong> Design a version with 8 registers instead of 16. What do you save, and what gets harder for the programs?</p>
+<!-- /map -->
+<p><code>registers.sv</code> is one lane's register file. The core makes four copies.</p>
 <ul>
 <li>R13 follows <code>block_id</code>. R14 and R15 are set at reset.</li>
 <li><code>rd_addr</code> chooses the register to write, and <code>reg_src</code> chooses what to write: the ALU's answer, a byte loaded from memory, or a number from the instruction.</li>
 <li>No instruction can change R13, R14 or R15.</li>
 <li>While <code>enable</code> is 0, nothing changes.</li>
 </ul>
-<pre><code>make test-registers</code></pre>
-<p class="quiet"><code>docs/exercises/01-registers.md</code> explains every pin.</p>
-<h3>Verify</h3>
-<p>Remove the protection on R15 and confirm that a test fails.</p>
+<p class="quiet">Its Guide tab explains every pin.</p>
 </section>
 
 <section class="step" id="lsu" data-t="Loading from slow memory">
@@ -438,17 +467,24 @@ assign pulse = (state == PRESSED);</code></pre>
 <details class="opt"><summary>It keeps <code>ready</code> high until <code>valid</code> drops</summary><p><code>ready</code> lasts one clock, whatever the LSU does. After that, <code>valid</code> and an address look like a new request, so the memory reads byte 42 again.</p></details></div>
 <div class="then">
 <h3>Build</h3>
-<p>Write <code>rtl/lsu.sv</code>. Start from the table: for each change of state, find the signal that caused it. Those are your rules.</p>
+<!-- map:lsu -->
+<ol>
+<li><code>busy.sv</code>: remember one thing.</li>
+<li><code>ask.sv</code>: ask, and keep asking.</li>
+<li><code>load.sv</code>: keep what arrives.</li>
+<li><code>lsu.sv</code>: the real one, which can also store.</li>
+<li>Lower <code>valid</code> one clock after you raise it. Three of the 8 tests still pass. Predict which, then put it back.</li>
+</ol>
+<p><strong>Design problem.</strong> Suppose memory never answers. Design a way for your circuit to notice, and decide what the program should see.</p>
+<!-- /map -->
+<p>For <code>lsu.sv</code>, start from the table: for each change of state, find the signal that caused it. Those are your rules.</p>
 <ul>
 <li>A load behaves as in the table.</li>
 <li>A store, <code>STR</code>, takes the same path through its own <code>mem_write</code> signals. It sends <code>rt_data</code> and gets nothing back.</li>
 <li>Any other instruction leaves the LSU in IDLE.</li>
 <li>While <code>enable</code> is 0, nothing changes.</li>
 </ul>
-<pre><code>make test-lsu</code></pre>
-<p class="quiet">Section 2 of <code>docs/exercises/02-lsu.md</code> explains every port. Section 4 gives most of the code away, so try without it first.</p>
-<h3>Verify</h3>
-<p>Once all 8 tests pass, break the first rule of the handshake: lower <code>valid</code> one clock after you raise it. Three tests still pass. Predict which, then run them.</p>
+<p class="quiet">Section 2 of its Guide tab explains every port. Section 4 gives most of the code away, so try without it first.</p>
 </div></section>
 
 <section class="step" id="scheduler" data-t="Waiting for all four">
@@ -470,16 +506,20 @@ assign pulse = (state == PRESSED);</code></pre>
 <p>The circuit that moves the lanes from step to step is the <dfn data-d="The circuit that decides which instruction moves forward, and when." data-m="device-hardware/warp-scheduler">scheduler</dfn>. Each LSU sends it one wire that means "still busy". You already know how to make a step wait. In your LSU, WAITING lasted as long as no line assigned <code>state</code>.</p>
 
 <h3>Build</h3>
-<p>Write <code>rtl/scheduler.sv</code>.</p>
+<!-- map:scheduler -->
+<ol>
+<li><code>steps.sv</code>: six steps, and one of them waits.</li>
+<li><code>scheduler.sv</code>: the real one.</li>
+<li>Make your scheduler wait for the first ALU only. All 6 tests still pass. Write one that fails, in <code>test_scheduler.py</code>.</li>
+</ol>
+<!-- /map -->
+<p><code>scheduler.sv</code> adds three things to the six steps:</p>
 <ul>
 <li>It starts when <code>start</code> is high, and goes round the six steps once per instruction.</li>
 <li>In UPDATE, it copies <code>next_pc</code> into <code>current_pc</code>. That's the program counter, so FETCH then reads the next instruction.</li>
 <li>RET is the last instruction of every kernel. After it, the scheduler raises <code>done</code> and stops.</li>
 </ul>
-<pre><code>make test-scheduler</code></pre>
-<p class="quiet">Section 2 of <code>docs/exercises/03-scheduler.md</code> explains every pin.</p>
-<h3>Verify</h3>
-<p>Make WAIT check only lane 0's busy wire. All 6 tests still pass, so they miss a serious bug. Find the line in <code>test/test_scheduler.py</code> that lets it through, and add a test that fails. Then fix the scheduler.</p>
+<p class="quiet">Section 2 of its Guide tab explains every pin.</p>
 </section>
 
 <section class="step" id="core" data-t="One complete core">
@@ -510,11 +550,14 @@ assign pulse = (state == PRESSED);</code></pre>
 <p>The other 6 clocks are spent starting and stopping. The ALUs work for 2% of the time. The rest of the guide improves that number.</p>
 
 <h3>Build</h3>
-<p>The repository has a finished <code>rtl/core.sv</code>. Run its tests first. They pass only if your three modules work together:</p>
-<pre><code>make test-core</code></pre>
-<p>Then write it yourself. Delete everything between the end of the pin list and <code>endmodule</code>, and rebuild it from the diagram. <code>git checkout rtl/core.sv</code> brings the original back.</p>
-<h3>Verify</h3>
-<p>Connect every lane's <code>rs</code> to lane 0's registers. Predict the four sums, then run the tests. Undo it.</p>
+<!-- map:core -->
+<ol>
+<li><code>core.sv</code>: passes when your parts work together.</li>
+<li>Connect all four ALUs to the first one's registers. Predict the four sums, run the tests, then undo it.</li>
+</ol>
+<p><strong>Design problem.</strong> Delete everything inside <code>core.sv</code> and wire it up again from the diagram.</p>
+<!-- /map -->
+<p>For the design problem, delete everything between the end of the pin list and <code>endmodule</code>. <code>git checkout rtl/core.sv</code> brings the original back.</p>
 </section>
 
 <section class="step" id="dispatcher" data-g="Build a whole GPU" data-t="Handing out the work">
@@ -536,12 +579,20 @@ assign pulse = (state == PRESSED);</code></pre>
 <p>When core 0 finishes block 0, its program counter points at RET and its registers hold old numbers. The dispatcher resets the core for a clock before it gives it block 2. While a core has no block, it stays in reset.</p>
 
 <h3>Build</h3>
-<p>Write <code>rtl/dispatcher.sv</code>. For each core it drives four things: <code>core_start</code>, <code>core_reset</code>, <code>core_block_id</code> and <code>core_thread_count</code>.</p>
-<pre><code>make test-dispatcher</code></pre>
-<p>Two cores can finish in the same clock. Decide what your counters do then, before the tests ask.</p>
-<p class="quiet">Section 2 of <code>docs/exercises/04-dispatcher.md</code> explains every pin.</p>
-<h3>Verify</h3>
-<p>Hand out the blocks in reverse order. Every result must stay the same, because no thread needs another's answer. Then look at the time a second core saves:</p>
+<!-- map:dispatcher -->
+<ol>
+<li><code>groups.sv</code>: how many groups?</li>
+<li><code>seats.sv</code>: how many in this group?</li>
+<li><code>finished.sv</code>: count them all.</li>
+<li><code>deal.sv</code>: hand out the next one.</li>
+<li><code>dispatcher.sv</code>: the real one.</li>
+<li>Hand out the blocks in reverse order. Every result must stay the same.</li>
+</ol>
+<p><strong>Design problem.</strong> Give each core its groups in advance, instead of when it's free. Find a job where that's slower.</p>
+<!-- /map -->
+<p>For each core, <code>dispatcher.sv</code> drives four things: <code>core_start</code>, <code>core_reset</code>, <code>core_block_id</code> and <code>core_thread_count</code>.</p>
+<p class="quiet">Section 2 of its Guide tab explains every pin.</p>
+<p>When it works, look at the time a second core saves:</p>
 <div class="sim" data-k="add" data-c='{"cores":1}' data-knobs="cores2"></div>
 <p>Twice the hardware, but not half the time. Look at what the cores are waiting for, and guess the cause before the next step.</p>
 </section>
@@ -567,11 +618,15 @@ assign pulse = (state == PRESSED);</code></pre>
 <p>Two different numbers describe a memory. <dfn data-d="How long one request takes.">Latency</dfn> is how long one request takes, here 10 clocks. <dfn data-d="How much a connection can carry in a given time." data-m="perf/memory-bandwidth">Bandwidth</dfn> is how much it can carry in a given time, here one instruction per 13 clocks. More cores need more bandwidth, and this GPU has none left. Step 11 fixes that.</p>
 
 <h3>Build</h3>
-<p>The repository has a finished <code>rtl/mem_controller.sv</code> and <code>rtl/gpu.sv</code>. Everything you've written now runs together:</p>
-<pre><code>make test-gpu</code></pre>
-<p>If that passes, you've built a GPU. Then delete the inside of <code>mem_controller.sv</code> and write your own. Make the number of channels, and of units that share them, adjustable, because the two controllers need different numbers.</p>
-<h3>Verify</h3>
-<p><code>test-gpu</code> prints how many loads each run made. Adding two lists of 8 numbers needs 16. Now let a free channel take a request during another channel's responding clock. The same run makes 24 loads, and every test still passes. Add a test that fails.</p>
+<!-- map:memory -->
+<ol>
+<li><code>gpu.sv</code>: passes when everything you've written works together.</li>
+<li>Predict how many loads it takes to add two lists of 8 numbers. The number is in the terminal output of that test.</li>
+<li>Let a free channel take a request during another channel's responding clock. The same run makes 8 extra loads, and every test still passes. Add one that fails.</li>
+</ol>
+<p><strong>Design problem.</strong> Delete the inside of <code>mem_controller.sv</code> and design your own.</p>
+<!-- /map -->
+<p>If the tests for <code>gpu.sv</code> pass, you've built a GPU. In your own memory controller, make the number of channels, and of units that share them, adjustable, because the GPU's two controllers need different numbers.</p>
 </section>
 
 <section class="step" id="picture" data-t="Draw a picture">
@@ -590,10 +645,18 @@ assign pulse = (state == PRESSED);</code></pre>
 <p>The edge is wrong. A core follows lane 0's branch for all four lanes. In one block, lane 0 is outside the ball and jumps, and lanes 2 and 3 are inside. They jump too, and never get shaded. In another, lane 0 is inside, and lanes outside the ball get shaded when they shouldn't.</p>
 
 <h3>Build</h3>
-<p>Write your own kernel in <code>kernels/</code>. A ball is fine, and anything with a branch will do. Copy <code>test_matadd</code> in <code>test/test_gpu.py</code>, launch your kernel, and save <code>mem.data</code> as a picture. PGM is the easiest format: the text <code>P2 16 16 255</code>, then the 256 numbers.</p>
+<!-- map:picture -->
+<ol>
+<li>Fade, as a program in <code>kernels/</code>.</li>
+<li>Stripes.</li>
+<li>The box, which needs a branch.</li>
+<li>The ball.</li>
+<li>46 pixels of the ball come out wrong. Group them by the ALU that drew them, and explain the pattern.</li>
+</ol>
+<!-- /map -->
+<p>Copy <code>test_matadd</code> in <code>test/test_gpu.py</code>, launch your kernel, and save <code>mem.data</code> as a picture. PGM is the easiest format: the text <code>P2 16 16 255</code>, then the 256 numbers.</p>
 <p>The number of threads travels on 8 wires, so you can launch 255 at most. Pixel 255 is a corner, and it stays black. The run needs <code>max_cycles=60000</code>.</p>
-<h3>Verify</h3>
-<p>Compute the right picture in Python and list the pixels that differ. For the ball there are 46. Group them by lane: none are in lane 0, 4 in lane 1, 18 in lane 2 and 24 in lane 3. Explain the pattern.</p>
+<p>To find the wrong pixels, compare your ball with the one <code>ball.sv</code> drew.</p>
 </section>
 
 <section class="step" id="divergence" data-g="Make it faster" data-t="When lanes disagree">
@@ -615,9 +678,16 @@ assign pulse = (state == PRESSED);</code></pre>
 <div class="sim" data-k="ball" data-c='{}' data-knobs="diverge"></div>
 
 <h3>Build</h3>
+<!-- map:divergence -->
+<ol>
+<li>Let each thread keep its own place in the program.</li>
+<li>Run the lowest place that any thread is at, with the others switched off.</li>
+<li>Draw the ball with no wrong pixels.</li>
+<li>Run a loop that repeats a different number of times in each thread.</li>
+</ol>
+<p><strong>Design problem.</strong> Write a program in which that rule brings the threads back together later than it needs to.</p>
+<!-- /map -->
 <p>Each lane already works out its own <code>next_pc</code> in <code>pc.sv</code>, and holds it while the lane is off. Change the core so that it uses all four. RET now finishes one thread, and the core is done when all of its threads are.</p>
-<h3>Verify</h3>
-<p>The ball must have no wrong pixels. Then run a loop that repeats a different number of times in each lane. Finally, write a kernel in which the rule brings the lanes back together later than it needs to, and explain why.</p>
 </section>
 
 <section class="step" id="cache" data-t="Keep the program on the chip">
@@ -636,9 +706,16 @@ assign pulse = (state == PRESSED);</code></pre>
 <p>With 16 lines, instructions 16 to 24 replace 0 to 8, and only 9 to 15 survive.</p>
 
 <h3>Build</h3>
-<p>Put a 32-line cache between each fetcher and the program memory controller. The fetcher shouldn't need to know that it's there.</p>
-<h3>Verify</h3>
-<p>Load a different kernel without resetting the chip, and run it. It will go wrong. Find out why, and fix it. Then set the simulator to 32 lines and 8 cores. Fetching no longer limits the time, so calculate what does.</p>
+<!-- map:cache -->
+<ol>
+<li>Keep a copy of the last instruction, and use it if it's asked for again.</li>
+<li>Keep 32, each with one place it's allowed to be.</li>
+<li>Check that a copy belongs to the address you asked for.</li>
+<li>In the simulator, choose 32 lines and 8 cores. Fetching no longer limits the time. Work out what does.</li>
+</ol>
+<p><strong>Design problem.</strong> Load a different program without resetting the chip. It goes wrong. Find out why and design a fix.</p>
+<!-- /map -->
+<p>The cache goes between each fetcher and the program memory controller. The fetcher shouldn't need to know that it's there.</p>
 </section>
 
 <section class="step" id="coalescing" data-t="One trip for four bytes">
@@ -658,9 +735,16 @@ assign pulse = (state == PRESSED);</code></pre>
 <p>With four channels it gains nothing. The four requests already travelled at the same time, one on each channel. Fewer trips help only if trips are what you're waiting for. A kernel like that is <dfn data-d="Limited by how fast data arrives from memory. The ALUs could do more if it came faster." data-m="perf/memory-bound">memory-bound</dfn>.</p>
 
 <h3>Build</h3>
-<p>Write <code>rtl/coalescer.sv</code>, and put it between a core's four LSUs and the data memory controller. The LSUs should still see the handshake from step 4. The controller, and the memory in <code>test/memory_model.py</code>, now carry 4 bytes.</p>
-<h3>Verify</h3>
-<p>Count the requests for each row of the table. Then have two lanes store different values to the same address. Decide what should happen, and test that it does.</p>
+<!-- map:coalescing -->
+<ol>
+<li>Given four addresses, mark the ones that can share the first one's trip.</li>
+<li>Make one trip, and give each ALU its own byte.</li>
+<li>Do the same for stores.</li>
+<li>Count the trips for each row of the table.</li>
+</ol>
+<p><strong>Design problem.</strong> Two threads store different values at the same address. Decide what should happen, and test that it does.</p>
+<!-- /map -->
+<p>Put <code>rtl/coalescer.sv</code> between a core's four LSUs and the data memory controller. The LSUs should still see the handshake from step 4. The controller, and the memory in <code>test/memory_model.py</code>, now carry 4 bytes.</p>
 </section>
 
 <section class="step" id="pipeline" data-t="Start the next one early">
@@ -685,9 +769,15 @@ assign pulse = (state == PRESSED);</code></pre>
 <div class="sim" data-k="ball" data-c='{"diverge":true,"icache":32,"coalesce":true}' data-knobs="pipeline"></div>
 
 <h3>Build</h3>
-<p>Start fetching the next instruction once DECODE is over, and overlap nothing else.</p>
-<h3>Verify</h3>
-<p>Every kernel must leave the same data in memory as before. Include one whose branch jumps over a STR. If you forget to throw away the wrong instruction, that store will happen.</p>
+<!-- map:pipeline -->
+<ol>
+<li>Fetch the next instruction while this one runs.</li>
+<li>After a jump, throw the wrong one away.</li>
+<li>Check that every program still leaves the same numbers in memory, including one that jumps over a store.</li>
+</ol>
+<p><strong>Design problem.</strong> Overlap one more step. Find two instructions that now give the wrong answer, and design a way round it.</p>
+<!-- /map -->
+<p>Start fetching the next instruction once DECODE is over, and overlap nothing else until the design problem. If you forget to throw away the wrong instruction, a store that should have been skipped will happen.</p>
 </section>
 
 <section class="step" id="warps" data-t="Work while others wait">
@@ -718,9 +808,16 @@ assign pulse = (state == PRESSED);</code></pre>
 <p>Each doubling gains less than the last. Use the four limits from <a href="#start">the first page</a> to find what holds back 8 warps.</p>
 
 <h3>Build</h3>
-<p>Change your core to run several warps, with the number adjustable. The dispatcher now gives a core one block for each warp. No warp may wait forever while others run.</p>
-<h3>Verify</h3>
-<p>With one warp, the clock count must match step 13 exactly. With several, run kernels that fill every register, and check that no warp changes another's.</p>
+<!-- map:warps -->
+<ol>
+<li>Give a core two sets of registers, and a selector.</li>
+<li>Give each set its own step and its own place in the program.</li>
+<li>Switch to whichever is ready.</li>
+<li>With one set, the clock count must not change. With several, no set may change another's numbers.</li>
+</ol>
+<p><strong>Design problem.</strong> Design the rule that picks who goes next. Nobody may wait forever.</p>
+<!-- /map -->
+<p>Make the number of warps adjustable. The dispatcher now gives a core one block for each warp. With one warp, the clock count must match step 13 exactly.</p>
 </section>
 
 <section class="step" id="clock" data-t="A faster clock">
@@ -740,14 +837,17 @@ assign pulse = (state == PRESSED);</code></pre>
 <p>The answer is <code>0100</code>, which is 4, and 1 is left over. Your 8-bit divider has 8 of those rows, one after another, all in a single clock. Put a register between the rows and each clock does one row. DIV then takes 8 clocks, and every other instruction gets a shorter one.</p>
 
 <h3>Build</h3>
-<ul>
-<li>Spread the division over several clocks. The scheduler already knows how to wait.</li>
-<li>Skip WAIT for instructions that don't use data memory.</li>
-</ul>
-<p>The simulator counts clocks, so it shows only the second change:</p>
+<!-- map:clock -->
+<ol>
+<li>Build one row of a division.</li>
+<li>Do one row in each clock.</li>
+<li>Skip the wait for instructions that don't use memory.</li>
+</ol>
+<p><strong>Design problem.</strong> Measure your slowest path. Which of your speed-ups made it longer, and was it worth it?</p>
+<!-- /map -->
+<p>The scheduler already knows how to wait for a division. The simulator counts clocks, so it shows only the last exercise:</p>
 <div class="sim" data-k="ball" data-c='{"diverge":true,"icache":32,"coalesce":true,"pipeline":true,"warps":4}' data-knobs="skipWait"></div>
-<h3>Verify</h3>
-<p><a href="https://yosyshq.net/yosys/">Yosys</a> turns SystemVerilog into gates. Its <code>ltp</code> command reports the longest path, counted in gates. It reads an older form of the language, which <a href="https://github.com/zachjs/sv2v">sv2v</a> converts yours into. Measure the path before and after. Then find out which of steps 10 to 14 made it longer.</p>
+<p>To measure a path, <a href="https://yosyshq.net/yosys/">Yosys</a> turns SystemVerilog into gates. Its <code>ltp</code> command reports the longest path, counted in gates. It reads an older form of the language, which <a href="https://github.com/zachjs/sv2v">sv2v</a> converts yours into.</p>
 </section>
 
 <section class="step" id="tapeout" data-t="Make a real chip">
@@ -762,9 +862,17 @@ assign pulse = (state == PRESSED);</code></pre>
 <p>Space comes in tiles. One tile holds about 320 flip-flops, and your 8 register files need 1,024 with one warp. You can buy more tiles, or build fewer lanes.</p>
 
 <h3>Build</h3>
-<p>Make it fit. The GPU itself should need only different settings, such as the number of lanes. The new part is an adapter between your valid/ready handshake and the pins. Read the <a href="https://tinytapeout.com/hdl/important/">design rules</a> and the <a href="https://tinytapeout.com/specs/memory/">memory options</a> first.</p>
-<h3>Verify</h3>
-<p>Draw the ball using only the 24 pins. Then run every test again on the gates instead of your SystemVerilog. The tools produce that list of gates and wires, which is called a <dfn data-d="A list of the gates in a circuit and the wires between them.">netlist</dfn>. Once the chip is made, you can't correct it.</p>
+<!-- map:tapeout -->
+<ol>
+<li>Send an address out on 8 pins, then read the answer from 8 others.</li>
+<li>Connect that to your GPU.</li>
+<li>Draw the ball through 24 pins.</li>
+<li>Run every test again on the gates instead of your SystemVerilog.</li>
+</ol>
+<p><strong>Design problem.</strong> It doesn't all fit. Decide what to keep, and defend it with numbers.</p>
+<!-- /map -->
+<p>The GPU itself should need only different settings, such as the number of lanes. The new part is an adapter between your valid/ready handshake and the pins. Read the <a href="https://tinytapeout.com/hdl/important/">design rules</a> and the <a href="https://tinytapeout.com/specs/memory/">memory options</a> first.</p>
+<p>The tools produce a list of the gates and the wires between them, which is called a <dfn data-d="A list of the gates in a circuit and the wires between them.">netlist</dfn>. Once the chip is made, you can't correct it.</p>
 </section>
 
 <section class="step" id="h100" data-g="Real GPUs" data-t="What NVIDIA calls it">
@@ -782,6 +890,16 @@ assign pulse = (state == PRESSED);</code></pre>
 <h3>Two parts you haven't built</h3>
 <p><strong>Memory inside a core.</strong> Your threads can exchange data only through data memory, 13 clocks away. Put a small memory inside the core and connect all the lanes to it. Now one thread can store a value that another loads a moment later. Unlike a cache, it holds only what the kernel puts there. NVIDIA calls it <dfn data-d="A small memory inside a core that its threads use to exchange data. The kernel decides what's in it." data-m="device-software/shared-memory">shared memory</dfn>.</p>
 <p><strong>An ALU for grids of numbers.</strong> AI programs mostly multiply grids of numbers, called matrices. One number in the answer comes from a row of the first grid and a column of the second. You multiply them in pairs and add the results: (1, 2, 3, 4) and (5, 6, 7, 8) give 5 + 12 + 21 + 32 = 70. Your ALU needs 4 multiplies and 3 adds for that, which is 7 instructions. Build 4 multipliers that feed 3 adders, and it takes one. Copy that circuit for every row and column, and you have a <dfn data-d="A unit that multiplies two small grids of numbers (matrices) and adds a third, in one instruction." data-m="device-hardware/tensor-core">Tensor Core</dfn>.</p>
+
+<h3>Build</h3>
+<!-- map:h100 -->
+<ol>
+<li>Cover the first column of the table, and name your own version of each part.</li>
+<li>Work out 1×5 + 2×6 + 3×7 + 4×8 with your ALU, and count the instructions.</li>
+<li>Build a circuit that does it in one.</li>
+</ol>
+<p><strong>Design problem.</strong> Design a small memory that all the ALUs in a core can share.</p>
+<!-- /map -->
 
 <h3>Where to go next</h3>
 <ul>
