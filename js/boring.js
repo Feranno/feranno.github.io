@@ -17,6 +17,7 @@
 
 import { SECTIONS } from "./content.js";
 import { openItem } from "./panel.js";
+import { toggleRiddle } from "./riddle.js";
 
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -30,8 +31,16 @@ const rich = (t) => {
   if (!Array.isArray(t)) return [String(t)];
   return t.map((part) => typeof part === "string"
     ? (part === "\n" ? el("br") : part)
-    : part.href ? el("a", { href: part.href }, part.text) : (part.mark ?? part.text ?? ""));
+    : part.href ? link(part) : (part.mark ?? part.text ?? ""));
 };
+function link(part) {
+  const a = el("a", { href: part.href }, part.text);
+  if (part.riddle) {                         // opens the riddle right under it (js/riddle.js)
+    a.setAttribute("aria-expanded", "false");
+    a.addEventListener("click", (e) => { e.preventDefault(); toggleRiddle(a); });
+  }
+  return a;
+}
 
 // A section's written blocks (About, Thoughts)
 function body(blocks) {
