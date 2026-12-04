@@ -194,7 +194,8 @@ export const SECTIONS = [
           ["Status", "simulated; SystemVerilog in progress"],
         ],
         gallery: [
-          // one per problem; drawn from build-a-gpu/sim.js
+          // the differences from tiny-gpu, then one per problem; numbers from build-a-gpu/sim.js
+          { src: "projects/beyond-tinygpu/overview.png",   caption: "What changed" },
           { src: "projects/beyond-tinygpu/divergence.png", caption: "Divergence" },
           { src: "projects/beyond-tinygpu/cores.png",      caption: "Cache" },
           { src: "projects/beyond-tinygpu/warps.png",      caption: "Warps" },

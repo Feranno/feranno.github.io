@@ -1405,6 +1405,10 @@ video.detail-media {
   list-style: none;
 }
 
+.detail-gallery:has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(2, 1fr);   /* four: two rows of two */
+}
+
 .detail-gallery button {
   width: 100%;
   padding: 0;
@@ -1419,7 +1423,7 @@ video.detail-media {
   width: 100%;
   aspect-ratio: 4 / 3;               /* a preview strip; click to see the whole diagram */
   object-fit: cover;
-  object-position: top;              /* diagrams read from the top */
+  object-position: left top;         /* diagrams read from the top left */
   border-radius: 8px;
   background: #fff;
   transition: transform 0.2s, filter 0.2s;
