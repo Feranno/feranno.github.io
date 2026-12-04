@@ -117,7 +117,7 @@ th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-
 <div class="sim" data-k="ball" data-c='{"diverge":true}' data-knobs="upto"></div>
 <p>Both designs have 8 ALUs and write the same 256 pixels. The second takes 92% fewer clock cycles.</p>
 <h3 id="versus">tiny-gpu and beyond-tinygpu</h3>
-<div class="scroll"><img class="fig" src="../projects/beyond-tinygpu/architecture.svg" width="900" height="726" alt="Block diagrams of tiny-gpu and beyond-tinygpu side by side. The table below lists the differences."></div>
+<div class="scroll"><img class="fig" src="../projects/beyond-tinygpu/architecture.svg?v=2" width="900" height="726" alt="Block diagrams of tiny-gpu and beyond-tinygpu side by side. The table below lists the differences."></div>
 <div class="scroll"><table class="vs"><thead><tr><th>Part of each core</th><th>tiny-gpu</th><th>beyond-tinygpu</th><th>Step</th></tr></thead><tbody>
 <tr><td>Program counters</td><td>1, shared by 4 threads. Branches are assumed to agree.</td><td>1 per thread, so threads may branch differently</td><td><a href="#divergence">10</a></td></tr>
 <tr><td>Instruction cache</td><td>none</td><td>32 lines, direct-mapped</td><td><a href="#cache">11</a></td></tr>

@@ -23,6 +23,7 @@
 //                              through them in the poster's place
 //             diagram: "sap1"  boxes over the video and the clock stepper
 //                              under it (js/sap1.js)
+//             scroll           2 scrolls the detail view twice as fast
 //             link             { text, href } shown after the note, or a list of them;
 //                              add note: "..." for a line under the link
 //           In a note, "\n\n" starts a new paragraph, "## " a subheading,
@@ -79,6 +80,7 @@ export const SECTIONS = [
       {
         title: "building a computer, carefully",
         tab: "3D",
+        scroll: 2,                                           // a long page: scrolls twice as fast
         image: "projects/computer/cover.jpg",                // card cover
         video: "projects/computer/conditional-jump-4k.mp4", // replaces the poster in the detail view
         poster: "projects/computer/video-poster-4k.jpg", // still frame shown before the video loads
@@ -169,19 +171,10 @@ export const SECTIONS = [
         ],
       },
       {
-        title: "scaling your gpu: warp scheduling + pipelining, instruction caching, branch divergence",
+        title: "scaling your gpu",
         tab: "2D",
-        image: "projects/beyond-tinygpu/architecture.jpg",  // tiny-gpu beside the final design, rendered from architecture.svg
-        // Point at the cover and it percolates, one after another, into NVIDIA's H100:
-        // the module, the whole GH100 chip, then one SM. Leaving turns it back.
-        hover: [
-          { image: "projects/cpu-vs-gpu/h100-module.jpg", caption: "H100 SXM5 module · image: NVIDIA",
-            href: "https://www.nvidia.com/en-us/data-center/h100/" },
-          { image: "projects/cpu-vs-gpu/gh100-chip.jpg", caption: "GH100, the full chip: 144 SMs · NVIDIA, Hopper Architecture In-Depth",
-            href: "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/" },
-          { image: "projects/cpu-vs-gpu/gh100-sm.jpg", caption: "one SM, top half · NVIDIA, Hopper Architecture In-Depth",
-            href: "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/" },
-        ],
+        scroll: 2,
+        image: "projects/beyond-tinygpu/architecture.jpg",  // the whole GPU and one core, rendered from cover.svg
         subtitle: "Extends tiny-gpu with divergence handling, an instruction cache, pipelining and warp scheduling. In simulation, renders a 16 × 16 image in 92% fewer clock cycles with the same 8 ALUs.",
         link: [
           { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html
@@ -201,12 +194,10 @@ export const SECTIONS = [
           ["Status", "simulated; SystemVerilog in progress"],
         ],
         gallery: [
-          { src: "projects/beyond-tinygpu/architecture.jpg", caption: "tiny-gpu and beyond-tinygpu" },
-          { src: "projects/beyond-tinygpu/ball-before.png",  caption: "One program counter per core" },
-          { src: "projects/beyond-tinygpu/cover-ball.png",   caption: "One per thread" },
-          { src: "projects/cpu-vs-gpu/warp-divergence.jpg", caption: "Warp divergence" },
-          { src: "projects/cpu-vs-gpu/tensor-core.jpg",     caption: "Tensor Core" },
-          { src: "projects/cpu-vs-gpu/fibonacci.jpg",       caption: "Fibonacci" },
+          // one per problem; drawn from build-a-gpu/sim.js
+          { src: "projects/beyond-tinygpu/divergence.png", caption: "Divergence" },
+          { src: "projects/beyond-tinygpu/cores.png",      caption: "Cache" },
+          { src: "projects/beyond-tinygpu/warps.png",      caption: "Warps" },
         ],
       },
       {

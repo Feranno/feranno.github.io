@@ -852,7 +852,38 @@ popupImg.addEventListener("dragstart", (e) => { if (slides) e.preventDefault(); 
 // The detail view on its own, for boring mode's rows (js/boring.js)
 export function openItem(item) { return openPopup(item); }
 
+// `scroll: 2` in content.js: the mouse wheel or trackpad moves the detail view
+// that many times as far, easing there so that wheel notches don't jump.
+let scrollTimes = 1, glide = null;                // glide: { el, at, to, last } while moving
+popup.addEventListener("wheel", (e) => {
+  if (scrollTimes === 1 || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  let el = e.target;
+  while (el !== popup && !(el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
+  if (el === popup) {                             // over the picture: scroll the text beside it
+    el = popup.querySelector(".detail-text");
+    if (!el || el.scrollHeight <= el.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(el).overflowY)) return;
+  }
+  e.preventDefault();
+  const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1) * scrollTimes;
+  const moving = glide?.el === el;
+  if (!moving) glide = { el, at: el.scrollTop, to: el.scrollTop, last: performance.now() };
+  glide.to = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, glide.to + px));
+  if (REDUCED_MOTION) { el.scrollTop = glide.to; glide = null; return; }
+  if (!moving) requestAnimationFrame(glideOn);
+}, { passive: false });
+function glideOn(now) {
+  if (!glide) return;
+  const g = glide;
+  g.at += (g.to - g.at) * (1 - Math.exp(-Math.max(0, now - g.last) / 30));
+  g.last = now;
+  const there = Math.abs(g.to - g.at) < 0.5;
+  g.el.scrollTop = there ? g.to : g.at;
+  if (there) glide = null; else requestAnimationFrame(glideOn);
+}
+
 async function openPopup(item, card) {
+  scrollTimes = item.scroll ?? 1;
+  glide = null;
   dispatchEvent(new CustomEvent("thing-opened", { detail: item }));
   popupTitle.textContent = item.title;
   popupNote.replaceChildren(...noteBlocks(item.note)); // empty if there's no note
