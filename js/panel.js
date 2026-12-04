@@ -170,8 +170,8 @@ phone.addEventListener("change", () => layColumns());
 // address: ?tabs=index
 //   "marks"    radio marks in a row, like huang-tiffany.github.io:
 //              ○ ALL ○ 1D ○ 2D ...  (projects)
-//   "index"    large serif tabs with a count, one tab at a time, and a small
-//              all · anime · films filter when the section has `kinds`
+//   "index"    plain underlined tabs, one at a time, with a small
+//              all · anime · films filter across from them when the section has `kinds`
 //   "shelves"  nothing hidden: every tab is a shelf with its own heading;
 //              the row above jumps to them
 
@@ -235,12 +235,7 @@ function showTabs(section) {
 
   if (tabStyle === "index") {
     const rows = [choiceRow(sectionTabs,
-      (b, name) => {
-        b.textContent = name;
-        const sup = document.createElement("sup");
-        sup.textContent = countIn(name);
-        b.appendChild(sup);
-      },
+      (b, name) => { b.textContent = name; },
       (name) => name === tab,
       (name) => { tab = name; layColumns(true); },
       "tab-years")];

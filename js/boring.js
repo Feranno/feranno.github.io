@@ -98,8 +98,7 @@ export function initBoring(scene) {
     out.push(...body(s.body ?? []));
     const items = s.items ?? [];
     if (items.length) {
-      // newest tab first, so the latest things are on top
-      const order = s.tabs ? [...s.tabs].reverse() : [null];
+      const order = s.tabs ?? [null];      // in the tabs' own order: past, then 2026
       const ul = el("ul", { class: "b-rows" });
       for (const tab of order) for (const item of items.filter((it) => !s.tabs || it.tab === tab)) ul.append(el("li", {}, row(item, s)));
       out.push(ul);
@@ -134,8 +133,7 @@ export function initBoring(scene) {
     document.body.classList.add("boring");
     root.hidden = false;
     scene?.setPaused?.(true);
-    mark();
-    buttons[current].focus({ preventScroll: true });
+    mark();                                // (the keys work without focusing a tab)
   }
   function leave() {
     if (!on) return;

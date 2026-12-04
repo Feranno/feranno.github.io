@@ -210,9 +210,9 @@ export const SECTIONS = [
     radius: 1.5,
     color: "#f472b6",
     blurb: "feranno is on a mission to be culturally literate",
-    // Tabs by when I read it, in the same serif year tabs as anime.
+    // Tabs by when I read it, in the same year tabs as anime.
     // Move a book by changing its `tab`.
-    tabs: ["past", "2026", "2027"],
+    tabs: ["past", "2026"],
     tabStyle: "index",
     tabTags: false,                 // don't print "( past )" under every cover
     items: [
@@ -274,7 +274,7 @@ export const SECTIONS = [
     color: "#34d399",
     blurb: "feranno discovered anime in 6th grade",
     // Tabs by when I watched it. Move a show by changing its `tab`.
-    tabs: ["past", "2026", "2027"],
+    tabs: ["past", "2026"],
     tabStyle: "index",              // "marks" (like projects), "index" or "shelves"; see showTabs in js/panel.js
     tabTags: false,                 // don't print "( past )" under every poster
     // Anime, films and TV series share the tabs; anything that isn't anime
@@ -359,7 +359,7 @@ export const SECTIONS = [
     items: [],
     body: [
       // "character analysis" opens the riddle right under it (js/riddle.js), which leads on to 2026/index.html
-      { text: ["feranno is obsessed with \u201c", { text: "character analysis", href: "riddle/", riddle: true }, "\u201d"] },
+      { text: ["feranno is obsessed with ", { text: "character analysis", href: "riddle/", riddle: true }] },
       { heading: "Collections" },
       { collections: [
         { text: "Lists", href: "lists/", sub: "things I like" },

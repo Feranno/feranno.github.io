@@ -722,7 +722,7 @@ main h2 {
    Three looks, set per section with tabStyle in content.js (panel.js builds
    them; ?tabs=marks|index|shelves previews one):
      .tabs-marks    radio marks in a row, like huang-tiffany.github.io (projects)
-     .tabs-index    large serif tabs with counts, plus an all · anime · films row
+     .tabs-index    plain underlined tabs, with an all · anime · films filter across
      .tabs-shelves  jump links; the cards below are grouped under headings */
 #tabs {
   margin: 8px 0 22px;
@@ -771,47 +771,34 @@ main h2 {
   box-shadow: inset 0 0 0 2px var(--bg);
 }
 
-/* Index: past²⁸ 2026⁰ 2027⁰ in the display serif, the chosen one underlined
-   in the section color; a quiet all · anime · films row beneath */
-.tab-years {
+/* Index: past 2026 on the left, all anime films series on the right, on one
+   quiet line; the chosen ones underlined, like boring mode's tabs */
+.tabs-index {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   align-items: baseline;
-  gap: 6px 30px;
+  gap: 8px 32px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
 
-.tab-years button {
-  padding-bottom: 6px;
-  border-bottom: 1px solid transparent;
-  font: 400 30px/1 var(--font-display);
-}
-
-.tab-years button[aria-pressed="true"] {
-  border-bottom-color: var(--accent, var(--text));
-}
-
-.tab-years sup {
-  margin-left: 4px;
-  font: 11px/1 var(--font-body);
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  vertical-align: super;
-}
-
+.tab-years,
 .tab-kinds {
   display: flex;
-  gap: 16px;
-  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 4px 20px;
 }
 
-.tab-kinds button {
-  font: 12px/1 var(--font-body);
-  letter-spacing: 0.06em;
-}
+.tab-kinds { gap: 4px 16px; }
 
-.tab-kinds button[aria-pressed="true"] {
+.tab-years button { font: 15px/1.6 var(--font-body); }
+.tab-kinds button { font: 13px/1.6 var(--font-body); }
+
+.tabs-index button[aria-pressed="true"] {
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
 }
 
 /* Shelves: the row only jumps to a heading; nothing is hidden */
@@ -1791,7 +1778,7 @@ body.boring .still-line { display: none !important; }
 .b-tabs button:hover { color: var(--text); }
 .b-tabs button[aria-selected="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 .b-tabs button:focus-visible,
-.b-row:focus-visible,
+.b-row:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
 .b-panel { padding-top: 20px; }
 .b-section + .b-section { margin-top: 56px; }
 .b-heading { margin: 0 0 10px; font: 400 26px/1.2 var(--font-display); color: var(--text); }
