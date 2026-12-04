@@ -169,9 +169,9 @@ export const SECTIONS = [
         ],
       },
       {
-        title: "beyond-tinygpu",
+        title: "scaling your gpu: warp scheduling + pipelining, instruction caching, branch divergence",
         tab: "2D",
-        image: "projects/beyond-tinygpu/cover-ball.png",  // data memory after the ball program (build-a-gpu/sim.js), 16 × 16 enlarged
+        image: "projects/beyond-tinygpu/architecture.jpg",  // tiny-gpu beside the final design, rendered from architecture.svg
         // Point at the cover and it percolates, one after another, into NVIDIA's H100:
         // the module, the whole GH100 chip, then one SM. Leaving turns it back.
         hover: [
@@ -182,23 +182,28 @@ export const SECTIONS = [
           { image: "projects/cpu-vs-gpu/gh100-sm.jpg", caption: "one SM, top half · NVIDIA, Hopper Architecture In-Depth",
             href: "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/" },
         ],
-        subtitle: "Small GPU that draws a shaded ball, one thread per pixel. Simulated run time cut 92% by keeping instructions on the chip and switching threads instead of waiting.",
+        subtitle: "Extends tiny-gpu with divergence handling, an instruction cache, pipelining and warp scheduling. In simulation, renders a 16 × 16 image in 92% fewer clock cycles with the same 8 ALUs.",
         link: [
           { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html
-            note: "17-step guide to building a GPU in SystemVerilog, starting from an 8-bit breadboard computer. In-browser simulator reports clocks and ALU utilization for each design change." },
+            note: "17-step guide to building a GPU in SystemVerilog, starting from an 8-bit breadboard computer. In-browser simulator reports clock cycles and ALU utilization for each design change." },
           { text: "Three programs on a CPU and a GPU", href: "cpu-vs-gpu/" }, // the step-through: cpu-vs-gpu/index.html
         ],
         facts: [
-          // measured in build-a-gpu/sim.js: the ball, after step 10 (with divergence) and after step 15
-          ["Program", "16 × 16 image, 256 threads, 25 instructions each"],
-          ["Chip", "2 cores, 4 threads at a time in each, 8-bit arithmetic"],
-          ["Limits", "256 bytes of data memory, 10 cycles per memory access, one instruction read at a time"],
-          ["Problem", "78% of run time spent waiting for instructions"],
-          ["Fix", "each core stores 32 instructions, reads the next one early, and rotates between 4 groups of threads"],
-          ["Result", "20,258 → 1,579 clock cycles; arithmetic units in use 2% → 29% of the time"],
+          // measured in build-a-gpu/sim.js on the ball, adding one change at a time (steps 10 to 15)
+          ["Workload", "256 threads, one per pixel; 25-instruction kernel"],
+          ["Design", "2 cores, 4 lanes per core, 4 warps per core, 8-bit ALUs"],
+          ["Memory", "256 bytes of data, 10-cycle latency, 1 instruction channel, 4 data channels"],
+          ["Divergence", "With one program counter per core, 46 of 256 pixels were wrong. With one per thread, none are."],
+          ["Cache", "Instruction fetch stalled the cores for 78% of cycles. A 32-line cache per core: 20,258 → 6,372 cycles."],
+          ["Pipelining", "Each fetch now overlaps the previous instruction: 6,372 → 4,960 cycles."],
+          ["Warps", "When one warp stalls, the core issues from another: 4,960 → 1,753 cycles."],
+          ["Result", "1,579 cycles after skipping unneeded stages; ALU utilization 2% → 29%"],
           ["Status", "simulated; SystemVerilog in progress"],
         ],
         gallery: [
+          { src: "projects/beyond-tinygpu/architecture.jpg", caption: "tiny-gpu and beyond-tinygpu" },
+          { src: "projects/beyond-tinygpu/ball-before.png",  caption: "One program counter per core" },
+          { src: "projects/beyond-tinygpu/cover-ball.png",   caption: "One per thread" },
           { src: "projects/cpu-vs-gpu/warp-divergence.jpg", caption: "Warp divergence" },
           { src: "projects/cpu-vs-gpu/tensor-core.jpg",     caption: "Tensor Core" },
           { src: "projects/cpu-vs-gpu/fibonacci.jpg",       caption: "Fibonacci" },

@@ -13,7 +13,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Keep the ALUs Busy</title>
-<meta name="description" content="Build a GPU in SystemVerilog, one module at a time, starting from an 8-bit breadboard computer.">
+<meta name="description" content="Build a GPU in SystemVerilog, from an 8-bit breadboard computer to a design equivalent to tiny-gpu, then add what tiny-gpu leaves out: divergence handling, an instruction cache, coalescing, pipelining and warp scheduling.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap">
@@ -40,6 +40,9 @@ h3 { font-size: 21px; font-weight: 500; margin: 40px 0 8px; line-height: 1.3; }
 p, ul, ol { margin: 0 0 16px; } ul, ol { padding-left: 22px; } li { margin-bottom: 6px; }
 dfn, strong { font-style: normal; font-weight: 600; }
 .quiet { color: var(--muted); font-size: 15px; }
+.lede { font-size: 20px; line-height: 1.5; text-wrap: pretty; }
+.fig { display: block; width: 100%; min-width: 600px; height: auto; border-radius: 12px; }
+.vs td:first-child { font-weight: 500; } .vs td:last-child { font-variant-numeric: tabular-nums; }
 
 .step { scroll-margin-top: 160px; }
 .path { font-size: 15px; line-height: 1.35; position: sticky; top: 24px; align-self: start; max-height: calc(100dvh - 48px); overflow-y: auto; }
@@ -108,488 +111,516 @@ th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-
 
 <section class="step" id="start" data-t="Start here">
 <h1>Keep the ALUs busy</h1>
-<p>You built an 8-bit computer with one ALU. A GPU is thousands of ALUs, and almost everything else on the chip exists to give them something to do.</p>
-<p>That's the goal of this guide, and the goal of GPU programming. You'll build a GPU in SystemVerilog one module at a time, then keep improving one number: how often its ALUs are doing arithmetic.</p>
+<p class="lede">Build a GPU in SystemVerilog, starting from what you know about an 8-bit breadboard computer. By step 8 you have a design equivalent to <a href="https://github.com/adam-maj/tiny-gpu">tiny-gpu</a>. Steps 10 to 15 add what tiny-gpu leaves out.</p>
+<p>This guide is for people who intend to write the hardware themselves. Almost every step ends with a module you wrote and a test it passes.</p>
+<p>One number tells you whether a change was worth making: <dfn data-d="ALU operations performed, divided by the most the ALUs could have performed in the same time: cycles × cores × lanes.">ALU utilization</dfn>. It's the number of ALU operations performed, divided by cycles × cores × lanes. Much of the hardware around a GPU's ALUs exists to raise it.</p>
 <div class="sim" data-k="ball" data-c='{"diverge":true}' data-knobs="upto"></div>
-<p>This ball is drawn by 256 threads running on the GPU you're going to write. The basic version works, but its ALUs are idle 98% of the time. Steps 11 to 15 draw the same ball in about a thirteenth of the clocks.</p>
-<h3>How each step works</h3>
+<p>Both designs have 8 ALUs and write the same 256 pixels. The second takes 92% fewer clock cycles.</p>
+<h3 id="versus">tiny-gpu and beyond-tinygpu</h3>
+<div class="scroll"><img class="fig" src="../projects/beyond-tinygpu/architecture.svg" width="900" height="726" alt="Block diagrams of tiny-gpu and beyond-tinygpu side by side. The table below lists the differences."></div>
+<div class="scroll"><table class="vs"><thead><tr><th>Part of each core</th><th>tiny-gpu</th><th>beyond-tinygpu</th><th>Step</th></tr></thead><tbody>
+<tr><td>Program counters</td><td>1, shared by 4 threads. Branches are assumed to agree.</td><td>1 per thread, so threads may branch differently</td><td><a href="#divergence">10</a></td></tr>
+<tr><td>Instruction cache</td><td>none</td><td>32 lines, direct-mapped</td><td><a href="#cache">11</a></td></tr>
+<tr><td>Memory requests</td><td>1 per thread</td><td>1 per 4-byte line, merged by a coalescer</td><td><a href="#coalescing">12</a></td></tr>
+<tr><td>Instruction timing</td><td>the next fetch starts after UPDATE</td><td>pipelined: the next fetch overlaps execution</td><td><a href="#pipeline">13</a></td></tr>
+<tr><td>Warps resident</td><td>1</td><td>4, chosen by a warp scheduler</td><td><a href="#warps">14</a></td></tr>
+<tr><td>ALUs</td><td>4</td><td>4</td><td></td></tr>
+</tbody></table></div>
+<p class="quiet">The tiny-gpu column describes the <a href="https://github.com/adam-maj/tiny-gpu/tree/master/src">source code</a> in its repository. Its README also describes a cache, marked as work in progress.</p>
+<h3>How to work through a step</h3>
 <ol>
-<li>Something on your current machine stops being enough.</li>
-<li>You guess how to fix it. Pick an answer before reading on. Wrong answers are worth opening too, because each one shows you where it breaks.</li>
-<li>You build one module and test it on its own.</li>
+<li><strong>Predict.</strong> Commit to an answer before you open one. The wrong answers explain what would fail.</li>
+<li><strong>Build.</strong> Write the module to the stated ports and behaviour. Early steps supply code, and later ones supply only the specification.</li>
+<li><strong>Verify.</strong> Write the test first, and make sure it fails for the right reason before it passes.</li>
 </ol>
-<p>The early steps give you most of the code. Later ones give you only the ports, then only the behaviour. New words are in <strong>bold</strong> where they're explained, and only when you need them.</p>
+<p>You need Icarus Verilog 12, Python with cocotb, and a repository for your design. File names here follow <code>beyond-tinygpu</code>.</p>
+<h3>How far to trust the numbers</h3>
+<p>The numbers come from a cycle-by-cycle simulator that runs in this page, with a memory latency of 10 cycles. The baseline, divergence, the instruction cache and stage skipping were checked against SystemVerilog, and matched on cycle count and memory contents in 24 of 24 runs. Coalescing, pipelining and warp scheduling exist only in the simulator. For those, treat the numbers as predictions that your hardware will test.</p>
 </section>
 
-<section class="step" id="text" data-g="What you already know" data-t="Your computer, as text">
-<h2>Your computer, as text</h2>
-<p>On your breadboard, the counter, the A register and the adder all work at the same time. Nothing takes turns. Python runs one line after another. SystemVerilog looks like Python but behaves like your breadboard.</p>
-<div class="ask"><p>Register a holds 3 and register b holds 7. Both load on the same clock edge: <code>a &lt;= b;</code> then <code>b &lt;= a;</code>. What do they hold afterwards?</p>
-<details class="opt"><summary>Both hold 7</summary><p>That's what Python would do: the second line would see the new a. But picture two 74LS173 chips wired to each other. When the clock rises, does one wait for the other to finish?</p></details>
-<details class="opt"><summary>They swap: a is 7 and b is 3</summary><p>Yes. Both chips read their inputs at the same instant, before either output changes. That's what <code>&lt;=</code> means.</p></details>
-<details class="opt"><summary>Nobody can say</summary><p>It would be a mess if chips looked at different times. That's the reason your breadboard has one clock wire going to every register.</p></details></div>
+<section class="step" id="text" data-g="What you already know" data-t="Registers and logic">
+<h2>Registers and logic</h2>
+<p>SystemVerilog describes hardware that all operates at once. It looks like a program that runs line by line, and reading it that way is the most common beginner's mistake. Your breadboard is the better model: the counter, the A register and the adder never take turns.</p>
+<div class="ask"><p>Register a holds 3 and register b holds 7. One <code>always_ff</code> block contains <code>a &lt;= b;</code> then <code>b &lt;= a;</code>. What do they hold after the clock edge?</p>
+<details class="opt"><summary>Both hold 7</summary><p>That's sequential execution, as in Python. Picture two 74LS173 registers wired to each other. When the clock rises, does one wait for the other to finish?</p></details>
+<details class="opt"><summary>They swap: a is 7 and b is 3</summary><p>Correct. Both right-hand sides are sampled at the edge, before either register changes. That's a nonblocking assignment.</p></details>
+<details class="opt"><summary>It's undefined</summary><p>It would be if registers sampled at different times. One clock drives every register so that they don't.</p></details></div>
 <div class="then">
-<p>A <dfn data-d="A chip written as text: named pins on the outside, hardware on the inside.">module</dfn> is a chip written as text. Inside it there are two kinds of hardware. <dfn data-d="Hardware whose output depends only on its inputs right now. No clock, no memory. Your adder.">Combinational</dfn> hardware, like your adder, follows its inputs right away. <dfn data-d="Hardware that changes only on a clock edge, so it remembers between edges. Your registers.">Sequential</dfn> hardware, like your registers, changes only on a clock edge.</p>
-<p>Here's your instruction register, finished. Read each line and name the chip or wire it stands for.</p>
+<p>A <dfn data-d="A unit of hardware in SystemVerilog, with named ports on the outside and logic inside.">module</dfn> is a unit of hardware with named ports. It contains two kinds of logic. The output of <dfn data-d="Logic whose output depends only on its present inputs. It stores nothing. Example: an adder.">combinational logic</dfn> depends only on its present inputs, like your adder. <dfn data-d="Logic that stores state and updates it only on a clock edge. Example: a register.">Sequential logic</dfn> stores state and updates it on a clock edge, like your registers.</p>
+<p>This is your instruction register. Match each line to a chip or wire on your breadboard.</p>
 <pre><code>module instruction_register (
   input  logic       clk,
   input  logic       load,   // your II control line
   input  logic [7:0] bus,
   output logic [7:0] q
 );
-  always_ff @(posedge clk)   // when the clock rises...
-    if (load) q &lt;= bus;      // ...copy the bus, if told to
+  always_ff @(posedge clk)   // on the rising clock edge
+    if (load) q &lt;= bus;      // otherwise q keeps its value
 endmodule</code></pre>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>Write the same three chips you already wired by hand: <code>register.sv</code>, <code>adder.sv</code> and <code>counter.sv</code>. Their pins are done. You write the inside. From the <code>beyond-tinygpu</code> folder:</p>
+<h3>Build</h3>
+<p>Write three modules you've already wired by hand: <code>register.sv</code>, <code>adder.sv</code> and <code>counter.sv</code>. The ports are given.</p>
 <pre><code>source .venv/bin/activate
 cd lessons/01-sv-basics
 make register      // then: make adder, make counter</code></pre>
-<h3>Prove it</h3>
-<p>Change one <code>&lt;=</code> to <code>=</code> in your counter. Does the test still pass? Explain why, then put it back.</p>
-<h3>Learn more</h3>
+<p>Use <code>&lt;=</code> in every <code>always_ff</code> block and <code>=</code> in every <code>always_comb</code> block. Follow this rule for the whole project.</p>
+<h3>Verify</h3>
+<p>Change one <code>&lt;=</code> in your counter to <code>=</code> and rerun the test. If it still passes, work out which circuit around the counter would expose the bug.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://hdlbits.01xz.net/wiki/Main_Page">HDLBits</a>: small Verilog exercises that mark themselves. Do the Combinational and Sequential Logic sections if a chip here feels shaky.</li>
-<li><a href="https://docs.cocotb.org/en/stable/writing_testbenches.html">Writing testbenches</a>: how the Python tests you just ran work, from the cocotb docs.</li>
+<li><a href="https://hdlbits.01xz.net/wiki/Main_Page">HDLBits</a>: Verilog exercises that are checked automatically. Do the Combinational Logic and Sequential Logic sections.</li>
+<li><a href="https://docs.cocotb.org/en/stable/writing_testbenches.html">Writing testbenches</a>: how cocotb drives your ports from Python.</li>
 </ul>
 </div></section>
 
-<section class="step" id="lanes" data-g="One core" data-t="Four ALUs">
-<h2>Four ALUs</h2>
-<p>You need to add four pairs of numbers. Your breadboard does one add at a time, so it runs the same program four times. Now you can buy more chips.</p>
-<div class="ask"><p>What's the least you have to copy to do all four adds at once?</p>
-<details class="opt"><summary>The ALU and its registers</summary><p>Yes. The instruction is the same for everyone, so one program counter and one set of control signals is enough. Only the numbers differ.</p></details>
-<details class="opt"><summary>The whole computer, four times</summary><p>That works, and it's called a four-core CPU. But look at the four control EEPROMs: every clock they put out exactly the same signals. Did you need all four?</p></details>
-<details class="opt"><summary>Only the ALU</summary><p>Then where do the four ALUs get their inputs? They'd all be wired to the same A and B registers, and you'd get the same sum four times.</p></details></div>
+<section class="step" id="lanes" data-g="One core" data-t="Lanes and the decoder">
+<h2>Lanes and the decoder</h2>
+<p>You need to add four pairs of numbers. Your breadboard has one ALU, so it executes the same program four times.</p>
+<div class="ask"><p>What is the minimum hardware you must duplicate to do all four additions in the same cycle?</p>
+<details class="opt"><summary>The ALU and its registers</summary><p>Correct. All four additions use the same instruction, so one program counter and one decoder are enough. Only the operands differ.</p></details>
+<details class="opt"><summary>The whole computer</summary><p>That's a four-core CPU, and it works. But all four decoders would output identical control signals in every cycle. Three of them are wasted.</p></details>
+<details class="opt"><summary>Only the ALU</summary><p>All four ALUs would then read the same A and B registers and produce the same sum.</p></details></div>
 <div class="then">
-<p>One ALU with its own registers is a <dfn data-d="One ALU with its own registers. All lanes in a core obey the same instruction." data-m="device-hardware/cuda-core">lane</dfn>. Driving several lanes with one instruction is called <dfn data-d="Single instruction, multiple data: one instruction applied to several numbers at once.">SIMD</dfn>: single instruction, multiple data. It's the most important idea in this guide. The part that turns an instruction into control signals is the <dfn data-d="Turns an instruction into control signals. Your two EEPROMs did this.">decoder</dfn>. On your breadboard it was two EEPROMs.</p>
+<p>An ALU with its own registers is a <dfn data-d="One ALU with its own registers. All lanes in a core receive the same instruction." data-m="device-hardware/cuda-core">lane</dfn>. The <dfn data-d="Logic that converts an instruction into control signals. On the breadboard, two EEPROMs did this.">decoder</dfn> converts an instruction into control signals, as your two EEPROMs did. Driving several lanes from one decoder is <dfn data-d="Single instruction, multiple data: one instruction applied to several operands at once.">SIMD</dfn>: single instruction, multiple data. It's why a GPU can spend more of its area on ALUs than a CPU can.</p>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p><code>alu.sv</code> and <code>decoder.sv</code> are already written, so this step is about reading. Below is how a core will place four ALUs. The loop doesn't run over time. It puts four chips on the board.</p>
+<h3>Build</h3>
+<p><code>alu.sv</code> and <code>decoder.sv</code> are provided. Read both until you can say what drives every port. Then study how a core instantiates four ALUs:</p>
 <pre><code>for (genvar i = 0; i &lt; 4; i++) begin : lane
   alu u_alu (
     .clk, .reset, .execute,
     .enable  (active[i]),
-    .alu_op,                // same wire to every lane
-    .alu_cmp,               // same wire to every lane
-    .rs      (rs[i]),       // this lane's own number
-    .rt      (rt[i]),       // this lane's own number
+    .alu_op,                // shared by every lane
+    .alu_cmp,               // shared by every lane
+    .rs      (rs[i]),       // this lane's operand
+    .rt      (rt[i]),       // this lane's operand
     .alu_out (alu_out[i])
   );
 end</code></pre>
-<h3>Prove it</h3>
-<p>In <code>alu.sv</code>, change <code>rs - rt</code> to <code>rt - rs</code>. Guess which test will fail, then run <code>make test-alu</code>. Put it back.</p>
-<h3>Learn more</h3>
+<p>A <code>generate</code> loop runs when the design is built. It creates four ALUs that exist side by side.</p>
+<h3>Verify</h3>
+<p>In <code>alu.sv</code>, change <code>rs - rt</code> to <code>rt - rs</code>. Predict which tests fail, then run <code>make test-alu</code>. Restore the line.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://modal.com/gpu-glossary/device-hardware/cuda-core">CUDA cores</a>: what a lane looks like on a real GPU.</li>
-<li><a href="https://fabiensanglard.net/cuda/">A history of NVIDIA stream multiprocessors</a>: how GPUs went from special-purpose units to rows of identical lanes.</li>
+<li><a href="https://modal.com/gpu-glossary/device-hardware/cuda-core">CUDA cores</a>: NVIDIA's equivalent of a lane's ALU.</li>
+<li><a href="https://fabiensanglard.net/cuda/">A history of NVIDIA stream multiprocessors</a>: how GPUs went from fixed-function units to identical lanes.</li>
 </ul>
 </div></section>
 
-<section class="step" id="registers" data-t="Which lane am I?">
-<h2>Which lane am I?</h2>
-<p>All four lanes get the instruction <code>LDR R1, R0</code>: read memory at the address in R0. If R0 is the same everywhere, all four lanes fetch the same number.</p>
-<div class="ask"><p>There's only one program. How can each lane end up with a different address?</p>
-<details class="opt"><summary>Write four programs</summary><p>Four programs need four program counters and four decoders. You just worked out how to avoid those. And an H100 would need thousands of programs.</p></details>
-<details class="opt"><summary>Give each lane a number it can read</summary><p>Yes. Lane 2 reads the number 2 and works out its own address from it. Same program, different answer.</p></details>
-<details class="opt"><summary>Have the control logic hand out addresses</summary><p>Then it would need to know what every program does with its data. One program walks an array forwards, another reads every third row. Who tells it?</p></details></div>
+<section class="step" id="registers" data-t="Register file">
+<h2>Register file</h2>
+<p>All four lanes receive <code>LDR R1, R0</code>, which loads from the address in R0. If R0 holds the same value in every lane, all four load the same byte.</p>
+<div class="ask"><p>There is one program. How does each lane compute a different address?</p>
+<details class="opt"><summary>Give each lane its own program</summary><p>That needs a program counter and a decoder per lane, which is the hardware you just avoided duplicating.</p></details>
+<details class="opt"><summary>Give each lane a read-only ID</summary><p>Correct. The program computes an address from the ID, so the same instructions produce different addresses.</p></details>
+<details class="opt"><summary>Have the control logic assign addresses</summary><p>Access patterns belong to the program. One kernel walks an array in order and another reads every third row. Fixed hardware can't anticipate both.</p></details></div>
 <div class="then">
-<p>A program that runs on a GPU is a <dfn data-d="A function launched on the GPU once and run by many threads. It returns nothing; it only changes memory." data-m="device-software/kernel">kernel</dfn>. Each copy of it running in a lane is a <dfn data-d="One run of the kernel, with its own registers. It uses one lane at a time." data-m="device-software/thread">thread</dfn>. Threads are sent to a core in groups called a <dfn data-d="Threads that are sent to the same core together and can cooperate there. Four in your GPU, up to 1,024 on NVIDIA's." data-m="device-software/thread-block">thread block</dfn>. Yours has four threads, one per lane. So nearly every kernel starts by asking "which piece of the work is mine?"</p>
+<p>A <dfn data-d="A function launched on the GPU and executed by many threads. It returns nothing; its results are what it writes to memory." data-m="device-software/kernel">kernel</dfn> is a function that many threads execute. A <dfn data-d="One execution of the kernel, with its own registers. It occupies one lane while it runs." data-m="device-software/thread">thread</dfn> is one execution of it, with its own registers. A <dfn data-d="A group of threads assigned to one core together. Four in this design, up to 1,024 on NVIDIA GPUs." data-m="device-software/thread-block">thread block</dfn> is a group of threads assigned to one core together. Here a block has four threads, one per lane. Most kernels begin by computing a global index:</p>
 <pre><code>MUL R0, %blockIdx, %blockDim
-ADD R0, R0, %threadIdx      // R0 = my piece</code></pre>
-<p>Those three special values live in R13 to R15 of the lane's <dfn data-d="The store that holds registers. The fastest memory there is. In your GPU each lane has one; on an H100 the threads in a core share one." data-m="device-hardware/register-file">register file</dfn>, next to 13 ordinary registers.</p>
+ADD R0, R0, %threadIdx      // R0 = global thread index</code></pre>
+<p>Each lane's <dfn data-d="The array of registers that holds threads' working values. In this design each lane has its own; on an H100 each SM has one, divided among its threads." data-m="device-hardware/register-file">register file</dfn> has 16 registers. R0 to R12 are general-purpose. R13 to R15 hold the three IDs and are read-only.</p>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>This is Exercise 1. Fill in <code>rtl/registers.sv</code>. It's your A register, 16 times, plus an address to choose one. The behaviour table and hints are in <code>docs/exercises/01-registers.md</code>.</p>
+<h3>Build</h3>
+<p>Exercise 1: implement <code>rtl/registers.sv</code>. It has two read ports and one write port. The behaviour table is in <code>docs/exercises/01-registers.md</code>.</p>
 <pre><code>make test-registers         // 7 tests</code></pre>
-<h3>Prove it</h3>
-<p>On paper: which piece of the work belongs to thread 2 of block 3? Then let a kernel write to R15 and watch which test catches it.</p>
-<h3>Learn more</h3>
+<h3>Verify</h3>
+<p>Calculate the global index of thread 2 in block 3. Then remove the write protection on R15 and confirm that a test fails.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://modal.com/gpu-glossary/device-software/thread-hierarchy">Thread hierarchy</a>: threads, blocks and grids in one picture.</li>
-<li><a href="https://developer.nvidia.com/blog/cuda-refresher-cuda-programming-model/">The CUDA programming model</a>: the same numbering, used in real code.</li>
+<li><a href="https://modal.com/gpu-glossary/device-software/thread-hierarchy">Thread hierarchy</a>: threads, blocks and grids.</li>
+<li><a href="https://developer.nvidia.com/blog/cuda-refresher-cuda-programming-model/">The CUDA programming model</a>: the same index calculation in CUDA.</li>
 </ul>
 </div></section>
 
-<section class="step" id="lsu" data-t="Memory that makes you wait">
-<h2>Memory that makes you wait</h2>
-<p>Your breadboard's RAM answers before the next clock edge. A GPU's main memory is on other chips. An answer might take 10 clocks, or 30 if other lanes are in the queue.</p>
-<div class="ask"><p>A lane has asked memory for a number. How does it know when the answer has arrived?</p>
-<details class="opt"><summary>Count 10 clocks</summary><p>That works until two lanes ask at once and the second one waits 20. At clock 10 it reads whatever happens to be on the wires, and nothing warns you.</p></details>
-<details class="opt"><summary>Watch the data wires until they change</summary><p>What if the new number is the same as the old one? You'd wait forever.</p></details>
-<details class="opt"><summary>Memory raises an extra wire when it's ready</summary><p>Yes. One wire from you says "I'm asking". One wire back says "here it is". Now any delay works.</p></details></div>
+<section class="step" id="lsu" data-t="Load/store unit">
+<h2>Load/store unit</h2>
+<p>Your breadboard's RAM responds within one cycle. A GPU's main memory is on separate chips, and its response time varies. It might take 10 cycles, or 30 if other requests are ahead of yours.</p>
+<div class="ask"><p>A lane has issued a load. How does it know when the data is valid?</p>
+<details class="opt"><summary>Count 10 cycles</summary><p>If another request is served first, yours takes 20. At cycle 10 the lane stores whatever is on the wires, and nothing reports an error.</p></details>
+<details class="opt"><summary>Watch the data wires for a change</summary><p>If the new value equals the old one, the wires never change and the lane waits forever.</p></details>
+<details class="opt"><summary>The memory asserts a signal</summary><p>Correct. The design then works for any response time.</p></details></div>
 <div class="then">
-<p>How long one request takes is its <dfn data-d="How long one request takes to answer.">latency</dfn>. The two wires are a <dfn data-d="Two wires that let two modules agree on when data moves: valid (I'm asking) and ready (here it is).">valid/ready handshake</dfn>, and you'll use it between modules from now on. The part of a lane that does the asking is the <dfn data-d="The unit that sends a thread's memory requests and collects the answers." data-m="device-hardware/load-store-unit">load/store unit</dfn> (LSU).</p>
-<p>The LSU has to remember what it's in the middle of, so it's a <dfn data-d="A register that holds &quot;what am I doing now&quot;, plus rules for what comes next.">state machine</dfn>: idle, requesting, waiting, done. Your breadboard had one too. It was the little counter that stepped through T0, T1, T2.</p>
+<p>The time from a request to its response is its <dfn data-d="The time from a request to its response.">latency</dfn>. The lane and the memory coordinate with a <dfn data-d="A two-signal protocol. The requester holds valid high until the other side answers with ready.">valid/ready handshake</dfn>: the requester holds <code>valid</code> high, with a stable address, until it sees <code>ready</code>. In this design <code>ready</code> also means that the load data is on the wires in this cycle. Industry protocols such as AXI use a separate handshake for the response.</p>
+<p>The <dfn data-d="The unit that issues a thread's loads and stores and receives the responses." data-m="device-hardware/load-store-unit">load/store unit</dfn> (LSU) carries this out. It's a finite <dfn data-d="Sequential logic with a fixed set of states and rules for moving between them.">state machine</dfn> with four states: IDLE, REQUESTING, WAITING and DONE. Your breadboard's T-state counter was one too.</p>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>This is Exercise 2, <code>rtl/lsu.sv</code>. Draw the four states as circles on paper first, with an arrow for each way out.</p>
+<h3>Build</h3>
+<p>Exercise 2: implement <code>rtl/lsu.sv</code>. Before you write any code, draw the state diagram and label each transition with its condition.</p>
 <pre><code>make test-lsu               // 8 tests</code></pre>
-<h3>Prove it</h3>
-<p>Drop <code>valid</code> one clock early on purpose. Which test notices, and what would a real memory chip have done?</p>
-<h3>Learn more</h3>
+<h3>Verify</h3>
+<p>Deassert <code>valid</code> one cycle early. Identify the test that fails and the protocol rule you broke.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://zipcpu.com/blog/2021/08/28/axi-rules.html">AXI handshaking rules</a>: the same two wires, as used in industry, with the mistakes people make. Read the first half.</li>
-<li><a href="https://modal.com/gpu-glossary/device-hardware/load-store-unit">Load/store units</a>: where yours sits in an H100.</li>
+<li><a href="https://zipcpu.com/blog/2021/08/28/axi-rules.html">AXI handshaking rules</a>: the industrial version, with common mistakes. Read the first half.</li>
+<li><a href="https://modal.com/gpu-glossary/device-hardware/load-store-unit">Load/store units</a>: the LSUs in an H100.</li>
 </ul>
 </div></section>
 
-<section class="step" id="scheduler" data-t="One instruction, four lanes">
-<h2>One instruction, four lanes</h2>
-<p>Four lanes ask memory for a number at the same moment. The answers arrive after 8, 9, 12 and 15 clocks. The next instruction is an ADD.</p>
-<div class="ask"><p>When can the ADD start?</p>
-<details class="opt"><summary>Each lane starts when its own number arrives</summary><p>Lane 1 now needs the control signals for ADD while lane 4 still needs the ones for LDR. How many decoders do you have?</p></details>
-<details class="opt"><summary>After 8 clocks, when the first arrives</summary><p>Three lanes would add whatever was left in their registers. The sums would look fine and be wrong.</p></details>
-<details class="opt"><summary>After 15 clocks, when the last arrives</summary><p>Yes. Three lanes sit and wait for the slowest one. That's the price of sharing a decoder, and you'll spend steps 11 to 14 winning it back.</p></details></div>
+<section class="step" id="scheduler" data-t="Scheduler">
+<h2>Scheduler</h2>
+<p>Four lanes issue a load in the same cycle. The responses arrive after 8, 9, 12 and 15 cycles. The next instruction is an ADD that uses the loaded values.</p>
+<div class="ask"><p>When can the ADD execute?</p>
+<details class="opt"><summary>In each lane, when its own data arrives</summary><p>One lane would need the control signals for ADD while another still needed those for LDR. The core has one decoder.</p></details>
+<details class="opt"><summary>After 8 cycles</summary><p>Three lanes would add stale register values. The results would be wrong, and nothing would report it.</p></details>
+<details class="opt"><summary>After 15 cycles</summary><p>Correct. The core waits for its slowest lane. That's the cost of sharing a decoder, and steps 13 and 14 recover much of it.</p></details></div>
 <div class="then">
-<p>Time spent waiting like this is a <dfn data-d="Time when the next instruction can't start because something it needs isn't ready." data-m="perf/warp-execution-state">stall</dfn>. The module that decides when everyone moves on is the <dfn data-d="Decides which instruction runs next, and when." data-m="device-hardware/warp-scheduler">scheduler</dfn>. It walks every instruction through six stages:</p>
-<div class="scroll"><table><thead><tr><th>Stage</th><th>What happens</th></tr></thead><tbody>
-<tr><td>FETCH</td><td>get the instruction from program memory</td></tr><tr><td>DECODE</td><td>turn it into control signals</td></tr><tr><td>REQUEST</td><td>read registers, start any memory request</td></tr><tr><td>WAIT</td><td>stay here while any lane's LSU is busy</td></tr><tr><td>EXECUTE</td><td>the ALUs do their work</td></tr><tr><td>UPDATE</td><td>save results, move the program counter</td></tr></tbody></table></div>
+<p>A <dfn data-d="A cycle in which an instruction can't advance because something it needs isn't available." data-m="perf/warp-execution-state">stall</dfn> is a cycle in which an instruction can't advance. The <dfn data-d="Logic that decides which instruction advances, and when." data-m="device-hardware/warp-scheduler">scheduler</dfn> decides when it can. It takes every instruction through six stages:</p>
+<div class="scroll"><table><thead><tr><th>Stage</th><th>Work done</th><th>Leaves when</th></tr></thead><tbody>
+<tr><td>FETCH</td><td>read the instruction from program memory</td><td>the fetcher has it</td></tr><tr><td>DECODE</td><td>generate control signals</td><td>1 cycle</td></tr><tr><td>REQUEST</td><td>read registers, start any load or store</td><td>1 cycle</td></tr><tr><td>WAIT</td><td>wait for memory</td><td>no LSU is busy</td></tr><tr><td>EXECUTE</td><td>ALU operation, next program counter</td><td>1 cycle</td></tr><tr><td>UPDATE</td><td>write registers and program counter</td><td>1 cycle</td></tr></tbody></table></div>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>This is Exercise 3. From here on there's no stub and no test file. Create <code>rtl/scheduler.sv</code> with these pins:</p>
+<h3>Build</h3>
+<p>Exercise 3: create <code>rtl/scheduler.sv</code>. From here on you write the tests as well.</p>
 <pre data-sv><code>module scheduler (
   input  logic            clk, reset,
-  input  logic            start,      // a block is ready for you
+  input  logic            start,      // a block has been assigned
   input  logic            fetched,    // the instruction has arrived
-  input  logic            ret,        // this instruction is RET
+  input  logic            ret,        // the instruction is RET
   input  logic [3:0][1:0] lsu_state,  // one per lane
   output logic            fetch, decode, request, execute, update,
   output logic            done
 );</code></pre>
-<p>Write <code>test/test_scheduler.py</code> before the module, using <code>test_lsu.py</code> as the pattern, and add <code>scheduler</code> to <code>UNITS</code> in the Makefile. Test that an ADD visits every stage once, that one slow lane holds everybody in WAIT, and that RET ends in <code>done</code>.</p>
-<p class="quiet">Write multi-lane pins as <code>[3:0][1:0] name</code>, not <code>[1:0] name [4]</code>. Icarus 12 can crash on the second form when you wire modules together.</p>
-<h3>Prove it</h3>
-<p>Make WAIT look at lane 0 only. If your tests still pass, they're missing one.</p>
-<h3>Learn more</h3>
+<p>Write <code>test/test_scheduler.py</code> first, modelled on <code>test_lsu.py</code>, and add <code>scheduler</code> to <code>UNITS</code> in the Makefile. Test these three properties:</p>
+<ul><li>An ADD enters each stage exactly once.</li><li>One busy LSU holds the whole core in WAIT.</li><li>RET asserts <code>done</code>.</li></ul>
+<p class="quiet">Declare multi-lane ports as packed arrays, <code>[3:0][1:0] name</code>. Icarus 12 can crash on unpacked ones, <code>[1:0] name [4]</code>, when you connect modules.</p>
+<h3>Verify</h3>
+<p>Make WAIT check only lane 0. If every test still passes, your second test is too weak.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://modal.com/gpu-glossary/device-hardware/warp-scheduler">Warp schedulers</a>: the grown-up version of this module. Step 14 builds it.</li>
+<li><a href="https://modal.com/gpu-glossary/device-hardware/warp-scheduler">Warp schedulers</a>: what this module becomes in step 14.</li>
 </ul>
 </div></section>
 
-<section class="step" id="core" data-t="Your first kernel">
-<h2>Your first kernel</h2>
-<p>You have modules that each pass their own tests and have never met. Wire them together and you have a <dfn data-d="One scheduler, fetcher and decoder, plus the lanes they drive. NVIDIA calls this an SM, and uses &quot;core&quot; for something much smaller." data-m="device-hardware/streaming-multiprocessor">core</dfn>. Its first job is to add two lists: <code>c[i] = a[i] + b[i]</code>. The kernel has 10 instructions, and 5 of them are arithmetic.</p>
-<div class="ask"><p>Memory takes 10 clocks to answer. How much of the time will the ALUs be doing arithmetic?</p>
-<details class="opt"><summary>About 2%</summary><p>Yes, and it's worth being shocked by. The run below shows where the rest of the time goes.</p></details>
-<details class="opt"><summary>About a tenth</summary><p>That would be right if fetching an instruction took one clock. But the program is in memory too, 10 clocks away.</p></details>
-<details class="opt"><summary>About half</summary><p>Half the <em>instructions</em> are arithmetic. But how many of an instruction's six stages use the ALU? And where does each instruction come from before it can start?</p></details></div>
+<section class="step" id="core" data-t="Core">
+<h2>Core</h2>
+<p>Your modules pass their own tests but have never been connected. Connect them and you have a <dfn data-d="One scheduler, fetcher and decoder, with the lanes they control. NVIDIA calls this an SM and uses &quot;core&quot; for a much smaller unit." data-m="device-hardware/streaming-multiprocessor">core</dfn>. Its first kernel adds two arrays: <code>c[i] = a[i] + b[i]</code>. Five of its ten instructions use the ALU.</p>
+<div class="ask"><p>Memory latency is 10 cycles. What will the ALU utilization be?</p>
+<details class="opt"><summary>About 2%</summary><p>Correct. The run below shows where the other 98% goes.</p></details>
+<details class="opt"><summary>About 10%</summary><p>That would be close if each fetch took one cycle. But instructions come from memory too, with the same 10-cycle latency.</p></details>
+<details class="opt"><summary>About 50%</summary><p>Half of the instructions use the ALU, but each uses it for only one cycle out of all its stages.</p></details></div>
 <div class="then">
 <div class="sim" data-k="add" data-c='{"cores":1,"threads":4}'></div>
-<p>The core spends most of its time waiting for instructions. Keep this number in mind. Steps 11 to 15 exist to raise it.</p>
-<p>It's close to what NVIDIA's tools call <dfn data-d="How much of a unit's top speed a kernel reaches. For your ALUs, the top speed is one operation per lane per clock." data-m="perf/pipe-utilization">pipe utilization</dfn>: how much of a unit's top speed you're using. Don't confuse it with the "GPU utilization" you see in <code>nvidia-smi</code>, which only says that some kernel was running. This core would score 100% on that.</p>
+<p>The core spends 61% of its cycles stalled on instruction fetch. This is the baseline that the rest of the guide improves.</p>
+<p>NVIDIA's profilers report a similar figure as <dfn data-d="How much of a hardware unit's peak throughput a kernel achieves." data-m="perf/pipe-utilization">pipe utilization</dfn>. The "GPU utilization" in <code>nvidia-smi</code> is a different measurement: the share of time in which any kernel was running. This core would score 100% on it.</p>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>First the <dfn data-d="Gets the next instruction from program memory.">fetcher</dfn>, <code>rtl/fetcher.sv</code>. It's your LSU again, but it only reads, and it reads instructions. Then <code>rtl/core.sv</code>, which is only wiring: one scheduler, one fetcher, one decoder, and four lanes.</p>
-<p>Each lane also gets a copy of <code>pc.sv</code>, though for now the core only listens to lane 0's. It looks wasteful. Keep it, and you'll see why in step 10.</p>
-<h3>Prove it</h3>
-<p>Have the test write the two lists into memory, run the kernel, and compare the result with the same sum done in Python. Count the clocks too. Yours should land near the number above.</p>
-<h3>Learn more</h3>
+<h3>Build</h3>
+<p>Write the <dfn data-d="The unit that reads the next instruction from program memory.">fetcher</dfn>, <code>rtl/fetcher.sv</code>. It's a read-only LSU for instructions. Then write <code>rtl/core.sv</code>, which connects one scheduler, one fetcher, one decoder and four lanes. It should contain no logic of its own.</p>
+<p>Instantiate <code>pc.sv</code> once per lane, but use only lane 0's result for now. Step 10 uses the others.</p>
+<h3>Verify</h3>
+<p>Load both arrays into memory, run the kernel, and compare every result with Python. Record the cycle count, which should be close to 245. If it's far off, find out why before you continue.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://modal.com/gpu-glossary/perf/pipe-utilization">Pipe utilization</a>: your 2% number, and how it's measured on real GPUs.</li>
-<li><a href="https://modal.com/blog/gpu-utilization-guide">How to use the whole GPU</a>: the three different things people call "utilization".</li>
+<li><a href="https://modal.com/gpu-glossary/perf/pipe-utilization">Pipe utilization</a>: how this is measured on real GPUs.</li>
+<li><a href="https://modal.com/blog/gpu-utilization-guide">How to use the whole GPU</a>: three different measurements that are all called utilization.</li>
 </ul>
 </div></section>
 
-<section class="step" id="dispatcher" data-g="A whole GPU" data-t="More work than lanes">
-<h2>More work than lanes</h2>
-<p>Your core runs four threads. Real jobs have thousands. So you add a second core, and something has to hand out the work.</p>
-<div class="ask"><p>You launch 10 threads, and each core has 4 lanes. What happens?</p>
-<details class="opt"><summary>2 blocks run, and 2 threads are left over</summary><p>Two pieces of the answer never get computed. Nobody would accept a GPU that only counts in fours.</p></details>
-<details class="opt"><summary>3 blocks run, and the last has 2 lanes switched off</summary><p>Yes. Every module you've written already has the pin for it: <code>enable</code>.</p></details>
-<details class="opt"><summary>3 blocks run, and the last repeats threads 0 and 1</summary><p>For adding lists, you'd get away with it. What if the kernel adds 1 to a number in memory?</p></details></div>
+<section class="step" id="dispatcher" data-g="A whole GPU" data-t="Dispatcher">
+<h2>Dispatcher</h2>
+<p>One core runs four threads at a time, and a real workload has thousands. You add a second core, and something must assign the work.</p>
+<div class="ask"><p>You launch 10 threads on cores that have 4 lanes each. What should run?</p>
+<details class="opt"><summary>2 blocks, leaving 2 threads over</summary><p>Two results would never be computed. The thread count must be allowed to be any number.</p></details>
+<details class="opt"><summary>3 blocks, the last with 2 lanes disabled</summary><p>Correct. That's the purpose of the <code>enable</code> port on every module you've written.</p></details>
+<details class="opt"><summary>3 blocks, the last repeating threads 0 and 1</summary><p>That's harmless for adding arrays. A kernel that increments a value in memory would increment it twice.</p></details></div>
 <div class="then">
-<p>A switched-off lane is a <dfn data-d="A lane switched off for the current instruction. The others carry on." data-m="perf/warp-divergence">masked lane</dfn>. Starting a kernel is a <dfn data-d="Telling the GPU to start a kernel with a given number of threads." data-m="device-software/kernel">launch</dfn>, and the computer that does it is the <dfn data-d="The computer, and its CPU, that launches kernels on the GPU.">host</dfn>. All the blocks of one launch together are the <dfn data-d="All the thread blocks of one launch. They can run in any order, so no block may depend on another." data-m="device-software/thread-block-grid">grid</dfn>. The module that cuts the launch into blocks and gives each free core the next one is the <dfn data-d="Cuts a launch into thread blocks and gives them to free cores. NVIDIA's is called the GigaThread Engine.">dispatcher</dfn>.</p>
+<p>A disabled lane is a <dfn data-d="A lane disabled for the current instruction. It writes no registers and issues no memory requests." data-m="perf/warp-divergence">masked lane</dfn>. The <dfn data-d="The computer, specifically its CPU, that launches kernels on the GPU.">host</dfn> is the computer that starts a kernel, and each start is a <dfn data-d="A request from the host to run a kernel with a given number of threads." data-m="device-software/kernel">launch</dfn>. All the blocks of one launch form a <dfn data-d="All the thread blocks of one launch. They may run in any order, so no block may depend on another." data-m="device-software/thread-block-grid">grid</dfn>. The <dfn data-d="Divides a launch into thread blocks and assigns them to free cores. NVIDIA's is the GigaThread Engine.">dispatcher</dfn> divides the launch into blocks and assigns each to a free core.</p>
 <div class="sim" data-k="add" data-c='{"cores":1}' data-knobs="cores2"></div>
-<p>Two cores should take half as long as one. They don't. Make a guess why, and take it to the next step.</p>
+<p>The second core cuts the time from 490 cycles to 294, not to 245. Form a hypothesis before the next step.</p>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>This is Exercise 4, <code>rtl/dispatcher.sv</code>.</p>
+<h3>Build</h3>
+<p>Exercise 4: create <code>rtl/dispatcher.sv</code>.</p>
 <pre data-sv><code>module dispatcher #(parameter int CORES = 2) (
   input  logic                  clk, reset, start,
-  input  logic [8:0]            thread_count,
+  input  logic [8:0]            thread_count, // 9 bits, to hold 256
   input  logic [CORES-1:0]      core_done,
   output logic [CORES-1:0]      core_start,
   output logic [CORES-1:0][7:0] block_id,
   output logic [CORES-1:0][3:0] lane_mask,
   output logic                  done
 );</code></pre>
-<h3>Prove it</h3>
-<p>Test launches of 1, 4, 5, 8 and 10 threads. Every thread must run exactly once. Then make both cores finish on the same clock, which is where dispatchers usually break. Last, hand the blocks out backwards. The answer mustn't change, because a GPU never promises an order.</p>
-<h3>Learn more</h3>
+<h3>Verify</h3>
+<ul>
+<li>Launch 1, 4, 5, 8 and 10 threads. Each thread must run exactly once.</li>
+<li>Make both cores finish in the same cycle. Dispatchers often lose a block here.</li>
+<li>Assign the blocks in reverse order. The results must not change, because a GPU guarantees no order between blocks.</li>
+</ul>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://modal.com/gpu-glossary/device-software/thread-block">Thread blocks</a>: why blocks have to work in any order.</li>
-<li><a href="https://github.com/adam-maj/tiny-gpu">tiny-gpu</a>: Adam Maj's dispatcher. Compare it with yours after you've written it, not before.</li>
+<li><a href="https://modal.com/gpu-glossary/device-software/thread-block">Thread blocks</a>: why blocks must be independent.</li>
+<li><a href="https://github.com/adam-maj/tiny-gpu/blob/master/src/dispatch.sv">tiny-gpu's dispatcher</a>: compare it with yours once yours passes.</li>
 </ul>
 </div></section>
 
-<section class="step" id="memory" data-t="Too many callers">
-<h2>Too many callers</h2>
-<p>Two cores have eight lanes that all want data memory, but it has only four doors, called channels. Program memory has one. Someone has to run the queue.</p>
-<div class="ask"><p>A 25-instruction kernel with 256 threads takes 30,848 clocks on 1 core and 19,853 on 2. About how long will it take on 8?</p>
-<details class="opt"><summary>About 4,000</summary><p>That's 1 core's time divided by 8. But 2 cores already missed half of 30,848 by a lot. What were they both waiting for?</p></details>
-<details class="opt"><summary>About 10,000</summary><p>You've noticed that each extra core helps less. But what if they're all waiting for the same thing?</p></details>
-<details class="opt"><summary>About 19,400</summary><p>Yes. Six more cores buy you 2%. Try it below.</p></details></div>
+<section class="step" id="memory" data-t="Memory controllers">
+<h2>Memory controllers</h2>
+<p>Eight lanes share four data-memory channels. Two fetchers share one program-memory channel. A channel handles one request at a time, so something must decide whose request goes next.</p>
+<div class="ask"><p>A 25-instruction kernel with 256 threads takes 30,848 cycles on 1 core and 19,853 on 2. How many will it take on 8?</p>
+<details class="opt"><summary>About 4,000</summary><p>That assumes perfect scaling, and the second core already fell well short of it.</p></details>
+<details class="opt"><summary>About 10,000</summary><p>You've seen that each extra core helps less. Now find the resource they all share.</p></details>
+<details class="opt"><summary>About 19,400</summary><p>Correct. The program-memory channel is the bottleneck, and more cores don't widen it.</p></details></div>
 <div class="then">
 <div class="sim" data-k="ball" data-c='{"cores":2}' data-knobs="cores" data-show="none"></div>
-<p>All the cores are lined up at one door for their next instruction. How much data a connection can move per second is its <dfn data-d="The most data a connection can move per second. Latency is how long one request takes." data-m="perf/memory-bandwidth">bandwidth</dfn>. Latency is how long one trip takes, and bandwidth is how many trips fit on the road. Here the road is full.</p>
+<p>You can derive this limit. The kernel makes 1,488 fetches, and each occupies the channel for 13 cycles: 10 of memory latency and 3 of handshake. 1,488 × 13 = 19,344 cycles, however many cores are waiting. The most a channel can transfer per unit of time is its <dfn data-d="The most data a connection can transfer per unit of time. Latency is how long one request takes." data-m="perf/memory-bandwidth">bandwidth</dfn>, and this one is saturated.</p>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>The module that runs the queue is the <dfn data-d="Takes requests from many lanes or cores and passes them to a few memory channels.">memory controller</dfn>, <code>rtl/mem_controller.sv</code>. Make the number of callers and channels parameters, so you can use one copy for data and one for programs. Then wire everything into <code>rtl/gpu.sv</code>.</p>
-<h3>Prove it</h3>
-<p>Let one lane ask once, with three channels idle, and count the requests that reach memory. There should be exactly one. The test machine behind this page sent two: when one channel finished, another saw <code>valid</code> still high and picked up the same request again.</p>
-<p>When this passes, you've built a machine on a par with tiny-gpu. Everything after this goes beyond it.</p>
-<h3>Learn more</h3>
+<h3>Build</h3>
+<p>Write the <dfn data-d="Arbitrates between many requesters and a smaller number of memory channels.">memory controller</dfn>, <code>rtl/mem_controller.sv</code>, which arbitrates between requesters and channels. Make both counts parameters and instantiate it twice, for data and for programs. Then connect everything in <code>rtl/gpu.sv</code>.</p>
+<h3>Verify</h3>
+<p>Issue one request while three channels are idle, and count the requests that reach memory. There must be exactly one. The first reference design for this guide sent two: when one channel finished, another saw <code>valid</code> still high and accepted the same request again.</p>
+<p>Once this passes, your design has the same architecture as tiny-gpu.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://modal.com/gpu-glossary/perf/memory-bandwidth">Memory bandwidth</a>: how full that road gets on real GPUs.</li>
-<li><a href="https://people.freebsd.org/~lstewart/articles/cpumemory.pdf">What every programmer should know about memory</a>: Ulrich Drepper on why memory is slow. Section 2 is the part you want.</li>
+<li><a href="https://modal.com/gpu-glossary/perf/memory-bandwidth">Memory bandwidth</a>: the same limit on real GPUs.</li>
+<li><a href="https://people.freebsd.org/~lstewart/articles/cpumemory.pdf">What every programmer should know about memory</a>: Ulrich Drepper on DRAM. Read section 2.</li>
 </ul>
 </div></section>
 
-<section class="step" id="picture" data-t="Draw something">
-<h2>Draw something</h2>
-<p>Data memory has 256 bytes. A 16 by 16 picture has 256 pixels. So launch 256 threads, and let each one work out the brightness of its own pixel and store it. To draw a ball, the kernel needs one decision: if this pixel is too far from the centre, leave it black.</p>
-<div class="ask"><p>A core follows lane 0's program counter. What will the ball look like?</p>
-<details class="opt"><summary>A ball with broken edges</summary><p>Yes. In every block, lanes 1 to 3 do whatever lane 0 decided, even where it's wrong for them.</p></details>
-<details class="opt"><summary>A clean ball</summary><p>Think about a block of four pixels that sits across the ball's edge. Lane 0 is outside and skips the colouring. What do the other three do?</p></details>
-<details class="opt"><summary>All black</summary><p>Only if lane 0 were outside the ball in every block. It's inside for plenty of them.</p></details></div>
+<section class="step" id="picture" data-t="Render an image">
+<h2>Render an image</h2>
+<p>Data memory holds 256 bytes, and a 16 × 16 greyscale image has 256 pixels. Launch 256 threads and let each compute and store one pixel. To draw a ball, the kernel needs one branch: pixels too far from the centre stay black.</p>
+<div class="ask"><p>The core takes its next program counter from lane 0. What will the image look like?</p>
+<details class="opt"><summary>A ball with a damaged edge</summary><p>Correct. Lanes 1 to 3 follow lane 0's branch, even where their own comparison came out differently.</p></details>
+<details class="opt"><summary>A correct ball</summary><p>Consider a block that crosses the ball's edge. Lane 0 is outside and skips the shading. What do the other three lanes do?</p></details>
+<details class="opt"><summary>All black</summary><p>That would need lane 0 to be outside the ball in every block. It's inside in many of them.</p></details></div>
 <div class="then">
 <div class="sim" data-k="ball" data-c='{}'></div>
-<p>A small program that works out one pixel is a <dfn data-d="A small program that works out something for the picture, such as one pixel's colour." data-m="device-hardware/cuda-device-architecture">shader</dfn>. GPUs were invented to run these, and the rest came later.</p>
-<h3>Build it</h3>
-<p>No new hardware. Write a short assembler in <code>asm/</code> so you can stop encoding by hand, and a Python script that saves memory as an image. Start with a gradient, which has no decisions: store your column number times 16. Then open the kernel above and write the ball yourself.</p>
-<h3>Prove it</h3>
-<p>Compare each pixel with the same formula in Python. Print which pixels differ, and say which lane each one belongs to. You should never see lane 0.</p>
-<h3>Learn more</h3>
+<p>46 of the 256 pixels are wrong. tiny-gpu takes the next program counter from its last thread instead, and this kernel gets 46 wrong that way too.</p>
+<p>A program that computes part of an image, such as one pixel, is a <dfn data-d="A program that computes part of an image, such as the colour of one pixel." data-m="device-hardware/cuda-device-architecture">shader</dfn>. Early GPUs existed to run them.</p>
+<h3>Build</h3>
+<p>This step needs no new hardware. Write an assembler in <code>asm/</code>, and a Python script that saves data memory as an image. Render a gradient first, since it has no branches: store column × 16. Then write the ball kernel yourself.</p>
+<h3>Verify</h3>
+<p>Compute the expected image in Python and list the pixels that differ, with the lane that wrote each one. Lane 0 must never appear. Explain why.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://thebookofshaders.com/">The Book of Shaders</a>: draw shapes by working out one pixel at a time. A good source of kernels to try.</li>
+<li><a href="https://thebookofshaders.com/">The Book of Shaders</a>: a source of kernels to port.</li>
 </ul>
 </div></section>
 
-<section class="step" id="divergence" data-g="Beyond tiny-gpu" data-t="When lanes disagree">
-<h2>When lanes disagree</h2>
-<p>At the ball's edge, two lanes want to jump to instruction 23 and two want to carry on at 19. You have one decoder, so only one instruction can run at a time.</p>
-<div class="ask"><p>Which lanes should go first?</p>
-<details class="opt"><summary>Both groups at once</summary><p>That needs two decoders. And with four lanes that all disagree, it needs four. You'd be back to copying the whole computer.</p></details>
-<details class="opt"><summary>The ones at 19</summary><p>Yes. They work down to 23, where the others are waiting, and all four finish together.</p></details>
-<details class="opt"><summary>The ones at 23</summary><p>They finish the kernel and leave. Then the others run 19 to 24 alone. You get the right picture, but 23 and 24 ran twice. Could the two groups have shared them?</p></details></div>
+<section class="step" id="divergence" data-g="Beyond tiny-gpu" data-t="Branch divergence">
+<h2>Branch divergence</h2>
+<p>At the ball's edge, two lanes branch to instruction 23 and two continue at 19. The core has one decoder, so it can execute only one of those instructions at a time.</p>
+<div class="ask"><p>Which lanes should run first?</p>
+<details class="opt"><summary>Both groups together</summary><p>That needs two decoders, and four lanes could need four. You'd be duplicating the hardware you set out to share.</p></details>
+<details class="opt"><summary>The lanes at 19</summary><p>Correct. They advance to 23, where the others are waiting, and all four continue together.</p></details>
+<details class="opt"><summary>The lanes at 23</summary><p>They'd finish the kernel, and then the others would execute 19 to 24 alone. The image is right, but instructions 23 and 24 execute twice.</p></details></div>
 <div class="then">
-<p>Lanes splitting up like this is <dfn data-d="Threads that run together take different sides of a branch, so some must wait while others run. NVIDIA calls it warp divergence." data-m="perf/warp-divergence">branch divergence</dfn>. Meeting again is <dfn data-d="Threads that split at a branch arriving at the same instruction again, so they can run together." data-m="perf/warp-divergence">reconvergence</dfn>. The rule you just found is enough for a first version: <strong>run the lowest-numbered instruction that any lane is on, and mask the lanes that aren't there.</strong></p>
+<p><dfn data-d="Threads that execute together take different paths at a branch. NVIDIA calls it warp divergence." data-m="perf/warp-divergence">Branch divergence</dfn> is when threads that execute together take different paths. <dfn data-d="The point where threads that diverged reach the same instruction and execute together again." data-m="perf/warp-divergence">Reconvergence</dfn> is when they reach the same instruction again. This design uses the minimum-PC rule: <strong>execute the lowest program counter held by any live thread, and mask every lane that isn't there.</strong></p>
 <div class="sim" data-k="ball" data-c='{}' data-knobs="diverge"></div>
-<p>Lanes that share a decoder but can each be at their own place in the program are called <dfn data-d="Single instruction, multiple threads: threads run one instruction together, but each can have its own place in the program." data-m="device-software/warp">SIMT</dfn>. Until this step, yours were only SIMD.</p>
-<p>The picture is fixed, and it costs about 400 extra clocks. That's why GPU programmers avoid <code>if</code> statements that neighbouring threads disagree on.</p>
+<p>A core whose threads share a decoder but each have a program counter is <dfn data-d="Single instruction, multiple threads: threads execute an instruction together, but each has its own program counter and may branch differently." data-m="device-software/warp">SIMT</dfn>: single instruction, multiple threads. Until this step, yours was SIMD.</p>
+<p>All 256 pixels are now correct, at a cost of 405 cycles. While some lanes are masked, their ALUs do nothing, so GPU programmers avoid branches on which neighbouring threads disagree.</p>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>Now you need those four copies of <code>pc.sv</code>. You won't have to change the file. In <code>core.sv</code>, keep one program counter per lane, pick the smallest, and use the comparison to drive each lane's <code>enable</code>. A lane that reaches RET is finished, but the core isn't until all of them are.</p>
-<h3>Prove it</h3>
-<p>Write a loop that runs once in lane 0, twice in lane 1, and so on. Check each lane's count.</p>
-<h3>Learn more</h3>
+<h3>Build</h3>
+<p><code>pc.sv</code> doesn't change. In <code>core.sv</code>, keep one program counter per lane, select the minimum over the live lanes, and drive each lane's <code>enable</code> from the comparison. RET ends one thread. The core is done when every thread has ended.</p>
+<h3>Verify</h3>
+<p>Write a loop that runs once in lane 0, twice in lane 1, and so on. Check every lane's count. Then construct a kernel in which the minimum-PC rule reconverges late, and explain why it does.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://modal.com/gpu-glossary/perf/warp-divergence">Warp divergence</a>: includes a trick compilers use to avoid the branch altogether.</li>
-<li><a href="https://modal.com/gpu-glossary/perf/branch-efficiency">Branch efficiency</a>: how to measure it.</li>
+<li><a href="https://modal.com/gpu-glossary/perf/warp-divergence">Warp divergence</a>: includes predication, which avoids the branch altogether.</li>
+<li><a href="https://modal.com/gpu-glossary/perf/branch-efficiency">Branch efficiency</a>: how divergence is measured.</li>
 </ul>
 </div></section>
 
-<section class="step" id="cache" data-t="Stop asking twice">
-<h2>Stop asking twice</h2>
-<p>The ball takes 64 blocks, and every block runs the same 25 instructions. Your cores fetch all 25 from memory every time. You could keep recent instructions on the chip.</p>
-<div class="ask"><p>You build a store that remembers the last 8 instructions. How much of the 20,258 clocks does it save?</p>
-<details class="opt"><summary>None</summary><p>Yes. Every instruction is thrown out just before it's needed again. Now try 32.</p></details>
-<details class="opt"><summary>About a third, since 8 is a third of 25</summary><p>It sounds fair. But instruction 9 pushes out instruction 1 before the next block comes back for it. The same thing happens to the other seven.</p></details>
-<details class="opt"><summary>Most of them</summary><p>Walk through it. After instruction 25, what are the last 8 you remember? Which one does the next block need first?</p></details></div>
+<section class="step" id="cache" data-t="Instruction cache">
+<h2>Instruction cache</h2>
+<p>The ball takes 64 blocks, and every block executes the same 25 instructions. The cores fetch them from memory again for each block. That takes 78% of all cycles.</p>
+<div class="ask"><p>You add a direct-mapped cache with 8 lines, one instruction per line. How many of the 20,258 cycles does it save?</p>
+<details class="opt"><summary>None</summary><p>Correct. Every line is replaced before the next block needs it. Now try 32 lines.</p></details>
+<details class="opt"><summary>About a third, since 8 is a third of 25</summary><p>Instruction 8 uses the same line as instruction 0, so it evicts it. By the time the next block starts, instruction 0 is gone.</p></details>
+<details class="opt"><summary>Most of them</summary><p>Trace it. After the last instruction, which addresses do the 8 lines hold, and which does the next block need first?</p></details></div>
 <div class="then">
 <div class="sim" data-k="ball" data-c='{"diverge":true}' data-knobs="icache"></div>
-<p>This store is a <dfn data-d="Small, fast memory on the chip that keeps copies of things you recently used." data-m="device-hardware/l1-data-cache">cache</dfn>. Finding what you want in it is a hit, and not finding it is a miss. It's built from <dfn data-d="Fast memory built on the chip itself. It takes far more room per bit than DRAM, which main memory is made of." data-m="device-hardware/gpu-ram">SRAM</dfn>, which is fast but takes a lot of room, so you can never have as much as you'd like.</p>
+<p>A <dfn data-d="Small, fast on-chip memory that holds copies of recently used data or instructions." data-m="device-hardware/l1-data-cache">cache</dfn> is small on-chip memory that holds copies of recently used data or instructions. A lookup that finds its address is a hit, and any other is a miss. In a <dfn data-d="A cache in which each address can be stored in exactly one line.">direct-mapped</dfn> cache, each address can be stored in exactly one line. Caches are built from <dfn data-d="Fast memory that can be built on the same chip as logic. It takes much more area per bit than DRAM, which main memory uses." data-m="device-hardware/gpu-ram">SRAM</dfn>, which takes much more area per bit than main memory.</p>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>Put it inside the fetcher. For 32 lines, the low 5 bits of the program counter pick a line. Each line holds an instruction, the remaining 3 bits of its address, and one bit that says "this line has been filled".</p>
-<h3>Prove it</h3>
-<p>Count hits and misses. They must add up to the number of instructions fetched. Then load a new kernel without a reset. What does the cache do?</p>
-<p>Go back to <a href="#memory">step 8</a> afterwards. With this cache, 8 cores finish in about 3,000 clocks instead of 19,400.</p>
-<h3>Learn more</h3>
+<h3>Build</h3>
+<p>Put the cache in front of the fetcher. With 32 lines and an 8-bit program counter:</p>
+<ul>
+<li><strong>Index:</strong> <code>pc[4:0]</code> selects the line.</li>
+<li><strong>Tag:</strong> <code>pc[7:5]</code> is stored with the instruction, and must match for a hit.</li>
+<li><strong>Valid bit:</strong> cleared on reset, set when the line is filled.</li>
+</ul>
+<h3>Verify</h3>
+<p>Count hits and misses. Their sum must equal the number of fetches. Then load a different kernel without a reset, find the bug, and add an invalidate signal.</p>
+<p>Return to <a href="#memory">step 8</a> and recalculate its limit. With this cache, 8 cores take 3,028 cycles instead of 19,396.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://www.lighterra.com/papers/modernmicroprocessors/">Modern microprocessors</a>: a 90-minute guide to CPUs. Read the parts on caches now and the rest after step 14.</li>
+<li><a href="https://www.lighterra.com/papers/modernmicroprocessors/">Modern microprocessors</a>: a 90-minute guide to CPU design. Read the sections on caches now and the rest after step 14.</li>
 </ul>
 </div></section>
 
-<section class="step" id="coalescing" data-t="Ask together">
-<h2>Ask together</h2>
-<p>Four lanes store four pixels that sit side by side in memory. That's four requests for neighbouring bytes. Real memory chips already send a whole run of neighbours each time you ask, so one request could do.</p>
-<div class="ask"><p>Merging them cuts the ball's requests from 256 to 64. How much faster is the ball?</p>
-<details class="opt"><summary>Four times</summary><p>Only if storing pixels were the whole job. Look at the last step's chart again. How much of the time went on waiting for data?</p></details>
-<details class="opt"><summary>A little</summary><p>Good instinct, since data is a small slice. But there are four data channels. Four separate requests already travelled side by side.</p></details>
-<details class="opt"><summary>Not at all</summary><p>Yes. You fixed something that wasn't the problem. Before you speed anything up, find out what it's waiting for.</p></details></div>
+<section class="step" id="coalescing" data-t="Memory coalescing">
+<h2>Memory coalescing</h2>
+<p>Four lanes store four adjacent pixels, which makes four requests for neighbouring bytes. DRAM transfers a run of adjacent bytes per access anyway, so one request could serve all four.</p>
+<div class="ask"><p>Merging them reduces the ball's data requests from 256 to 64. How much faster does the ball run?</p>
+<details class="opt"><summary>4 times</summary><p>Only if stores took all the time. Check the last step's breakdown for the share spent on memory stalls.</p></details>
+<details class="opt"><summary>Slightly</summary><p>That's a reasonable guess, as memory stalls are a small share. But there are four data channels, so the four requests were already served in parallel.</p></details>
+<details class="opt"><summary>No faster</summary><p>Correct. Data requests weren't the bottleneck. Measure what limits a design before you optimize it.</p></details></div>
 <div class="then">
-<p>Merging requests for neighbouring addresses is <dfn data-d="Serving several lanes' requests for neighbouring addresses with one trip to memory." data-m="perf/memory-coalescing">coalescing</dfn>. Whether it helps depends on what's limiting your kernel, and there are three possibilities:</p>
+<p>Merging requests to neighbouring addresses is <dfn data-d="Merging several threads' requests to neighbouring addresses into one memory access." data-m="perf/memory-coalescing">coalescing</dfn>. Whether it helps depends on what limits the kernel:</p>
 <ul>
-<li><dfn data-d="Limited by memory bandwidth: the ALUs could do more if data arrived faster." data-m="perf/memory-bound">Memory-bound</dfn>: it can't get data any faster.</li>
-<li><dfn data-d="Limited by arithmetic: data arrives in time, and the ALUs are running flat out." data-m="perf/compute-bound">Compute-bound</dfn>: the data arrives, and the ALUs can't work any faster.</li>
-<li><dfn data-d="Time when the hardware is neither calculating nor moving data at full speed." data-m="perf/overhead">Overhead</dfn>: neither. Something else is in the way.</li>
+<li><dfn data-d="Limited by memory bandwidth: the ALUs could do more if data arrived faster." data-m="perf/memory-bound">Memory-bound</dfn>: limited by memory bandwidth.</li>
+<li><dfn data-d="Limited by arithmetic throughput: data arrives in time and the ALUs are saturated." data-m="perf/compute-bound">Compute-bound</dfn>: limited by ALU throughput.</li>
+<li><dfn data-d="Time in which neither the ALUs nor the memory system is the limit." data-m="perf/overhead">Overhead</dfn>: limited by neither.</li>
 </ul>
-<p>The ball is the third kind. Its ALUs are only 7% busy, and it rarely waits for data. Most of its time goes on fetching instructions and walking them through the stages, which is what steps 13 and 14 fix.</p>
-<p>You can guess the answer before running anything, by counting arithmetic operations per byte moved. That's <dfn data-d="Arithmetic operations per byte moved to or from memory. Low means probably memory-bound." data-m="perf/arithmetic-intensity">arithmetic intensity</dfn>. The ball does about 14 per byte. The kernel below brightens a picture by reading each pixel and writing it back, and does 1.5. With one data channel it's memory-bound, and coalescing matters a lot.</p>
+<p>The ball is limited by overhead. ALU utilization is 7%, and memory stalls take 8% of cycles. Most of the rest goes on instruction fetch and on moving instructions through the stages, which steps 13 and 14 address.</p>
+<p>You can estimate the limit before you run anything from <dfn data-d="Arithmetic operations per byte transferred to or from memory. A low value suggests a memory-bound kernel." data-m="perf/arithmetic-intensity">arithmetic intensity</dfn>, the number of arithmetic operations per byte transferred. The ball's is about 14. The kernel below reads, brightens and writes each pixel, and its intensity is 1.5. With one data channel it's memory-bound, and coalescing cuts it from 7,011 cycles to 2,688.</p>
 <div class="sim" data-k="brighten" data-c='{"diverge":true,"icache":32,"dch":1}' data-knobs="coalesce,dch"></div>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>Write <code>rtl/coalescer.sv</code>, which sits between a core's four LSUs and the memory controller. Two addresses belong together when everything except their lowest 2 bits matches. Memory now has to return four bytes at a time, so your test's memory changes as well. An NVIDIA GPU does the same with up to 128 bytes: one 4-byte number for each of a warp's 32 threads.</p>
-<h3>Prove it</h3>
-<p>Try addresses 0, 1, 2, 3, then 3, 4, 5, 6, then 0, 64, 128, 192. Predict the number of requests for each before you run it.</p>
-<h3>Learn more</h3>
+<h3>Build</h3>
+<p>Write <code>rtl/coalescer.sv</code> between a core's four LSUs and the data-memory controller. Two requests merge when <code>addr[7:2]</code> matches. Memory must now transfer 4 bytes per request, with a write-enable bit for each byte, so update your test's memory model too.</p>
+<h3>Verify</h3>
+<p>Predict the number of requests for each set of addresses, then test it: 0, 1, 2, 3; then 3, 4, 5, 6; then 0, 64, 128, 192. Add a case in which two lanes store to the same address, and document which one wins.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://modal.com/gpu-glossary/perf/memory-coalescing">Memory coalescing</a>: with measurements of how much speed you lose when threads read further apart.</li>
-<li><a href="https://modal.com/gpu-glossary/perf/roofline-model">The roofline model</a>: one chart that shows whether a kernel is memory-bound.</li>
-<li><a href="https://horace.io/brrr_intro.html">Making deep learning go brrrr</a>: compute, memory and overhead, explained for AI.</li>
+<li><a href="https://modal.com/gpu-glossary/perf/memory-coalescing">Memory coalescing</a>: measured cost of spreading accesses out.</li>
+<li><a href="https://modal.com/gpu-glossary/perf/roofline-model">The roofline model</a>: a chart that shows which limit applies.</li>
+<li><a href="https://horace.io/brrr_intro.html">Making deep learning go brrrr</a>: the same three limits in AI workloads.</li>
 </ul>
 </div></section>
 
-<section class="step" id="pipeline" data-t="Start the next one early">
-<h2>Start the next one early</h2>
-<p>While the ALUs run instruction 5, the fetcher does nothing. It could be getting instruction 6.</p>
-<div class="ask"><p>Guessing that 6 comes after 5 is usually right. When is it wrong?</p>
-<details class="opt"><summary>After a load</summary><p>A load changes what's in a register. Does it change which instruction comes next?</p></details>
-<details class="opt"><summary>After a jump that's taken</summary><p>Yes. Then you throw the early one away and fetch the right one. You've lost nothing compared with not guessing.</p></details>
-<details class="opt"><summary>Never, since programs run in order</summary><p>Your breadboard counted from 255 down to 0 and then started again. What did JZ do to the program counter?</p></details></div>
+<section class="step" id="pipeline" data-t="Pipelining">
+<h2>Pipelining</h2>
+<p>While instruction 5 executes, the fetcher is idle. It could be fetching instruction 6.</p>
+<div class="ask"><p>The fetcher always assumes that the next address is PC + 1. When is it wrong?</p>
+<details class="opt"><summary>After a load</summary><p>A load changes a register. It doesn't change the program counter.</p></details>
+<details class="opt"><summary>After a taken branch</summary><p>Correct. Discard the fetched instruction and fetch the branch target.</p></details>
+<details class="opt"><summary>Never</summary><p>That holds only for a program without branches. What did JZ do to your breadboard's program counter?</p></details></div>
 <div class="then">
-<p>Overlapping instructions like this is <dfn data-d="Starting the next instruction before the current one has finished, so more of the hardware is in use at once.">pipelining</dfn>. Your guess, "the next line", is the simplest possible <dfn data-d="CPU hardware that guesses which way a branch will go, so the next instructions can start early.">branch predictor</dfn>. Modern CPUs have very large ones that are right more than 95% of the time. NVIDIA's cores don't guess at branches at all, and the next step shows why they can afford not to.</p>
+<p><dfn data-d="Overlapping the execution of instructions, so that different stages work on different instructions in the same cycle.">Pipelining</dfn> overlaps instructions, so that different stages work in the same cycle. Assuming PC + 1 is the simplest form of <dfn data-d="Guessing the outcome of a branch so that the next instructions can start early.">branch prediction</dfn>, called predict-not-taken. Modern CPUs use large predictors that are right more than 95% of the time. NVIDIA GPUs don't predict branches, and the next step shows what they do instead.</p>
 <div class="sim" data-k="ball" data-c='{"diverge":true,"icache":32,"coalesce":true}' data-knobs="pipeline"></div>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>Overlap only the fetch for now. Let the fetcher start on the next line once DECODE is over, and remember which line it fetched. In UPDATE, compare that with where the program really goes.</p>
-<p>Why not overlap everything? Try it on paper with <code>ADD R1, R2, R3</code> followed by <code>ADD R4, R1, R1</code>. The second one reads R1 before the first has saved it. That's called a <dfn data-d="An instruction needs a result that an earlier, overlapping instruction hasn't saved yet." data-m="perf/scoreboard-stall">data hazard</dfn>, and the next step gets around it.</p>
-<h3>Prove it</h3>
-<p>Run every kernel you have with the pipeline on and off. Memory must come out identical.</p>
-<h3>Learn more</h3>
+<h3>Build</h3>
+<p>Overlap only the fetch. After DECODE, start fetching PC + 1 and store that address beside the instruction. In UPDATE, compare it with the actual next program counter. If they differ, discard the instruction and fetch again.</p>
+<p>Don't overlap the other stages yet. Consider <code>ADD R1, R2, R3</code> followed by <code>ADD R4, R1, R1</code>. If they overlap, the second reads R1 before the first writes it. That's a <dfn data-d="An instruction depends on the result of an earlier one that hasn't been written yet." data-m="perf/scoreboard-stall">data hazard</dfn>.</p>
+<h3>Verify</h3>
+<p>Run every kernel with pipelining on and off. Memory must be identical. Add a kernel in which a taken branch skips a STR, and confirm that the skipped STR never reaches memory.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://zipcpu.com/blog/2017/08/14/strategies-for-pipelining.html">Strategies for pipelining</a>: four ways to do it in Verilog, simplest first.</li>
-<li><a href="https://danluu.com/branch-prediction/">Branch prediction</a>: from "always guess the same" to modern CPUs.</li>
+<li><a href="https://zipcpu.com/blog/2017/08/14/strategies-for-pipelining.html">Strategies for pipelining</a>: four approaches in Verilog, simplest first.</li>
+<li><a href="https://danluu.com/branch-prediction/">Branch prediction</a>: from predict-taken to modern predictors.</li>
 </ul>
 </div></section>
 
-<section class="step" id="warps" data-t="Never wait">
-<h2>Never wait</h2>
-<p>A core still stops dead whenever its block waits for memory. And at any moment only one of its stages is in use.</p>
-<div class="ask"><p>Suppose a second block is parked inside the core, ready to run whenever the first one is stuck. What does it need of its own?</p>
-<details class="opt"><summary>Its own ALUs</summary><p>Then you've built another core. The ALUs are the part that's sitting idle. Why buy more?</p></details>
-<details class="opt"><summary>Its own registers and program counters</summary><p>Yes. Keep its place in the program and its numbers, and you can switch to it in one clock. Nothing has to be saved or put back.</p></details>
-<details class="opt"><summary>Its own copy of the program</summary><p>Every thread runs the same kernel. One copy serves them all.</p></details></div>
+<section class="step" id="warps" data-t="Warp scheduling">
+<h2>Warp scheduling</h2>
+<p>The core still stalls whenever its threads wait for memory. And apart from the fetcher, only one stage is in use at a time.</p>
+<div class="ask"><p>You keep a second group of four threads in the core, ready to run when the first one stalls. What hardware must it have of its own?</p>
+<details class="opt"><summary>ALUs</summary><p>That would be a second core. The ALUs are the resource that's underused.</p></details>
+<details class="opt"><summary>Registers and program counters</summary><p>Correct. Those hold a thread's entire state. With both sets resident, switching takes no extra cycles, because nothing is saved or restored.</p></details>
+<details class="opt"><summary>Program memory</summary><p>Every thread executes the same kernel, so they share one copy.</p></details></div>
 <div class="then">
-<p>A group of threads that moves together and can be parked like this is a <dfn data-d="A group of threads that are scheduled together and normally run the same instruction at the same time. 4 in your GPU, 32 on NVIDIA's." data-m="device-software/warp">warp</dfn>. With several in a core, one can decode while another reads registers and a third does arithmetic. They're different threads, so they don't wait for each other's registers and the data hazard disappears. On a real GPU a thread block is usually several warps. Yours is just one.</p>
+<p>A <dfn data-d="A group of threads that are scheduled together and execute the same instruction. 4 in this design, 32 on NVIDIA GPUs." data-m="device-software/warp">warp</dfn> is a group of threads that are scheduled together. In this design a thread block is one warp. On NVIDIA GPUs a block usually contains several.</p>
+<p>With four warps resident, one can decode while another reads registers and a third executes. Switching between them from cycle to cycle is <dfn data-d="Interleaving instructions from several threads or warps on one core, switching as often as every cycle.">fine-grained multithreading</dfn>. Each warp has only one instruction in progress, so the data hazard from step 13 can't occur.</p>
 <div class="sim" data-k="ball" data-c='{"diverge":true,"icache":32,"coalesce":true,"pipeline":true}' data-knobs="warps"></div>
-<p><strong>This is where CPUs and GPUs part ways.</strong> Both lose hundreds of clocks when they go to main memory. A CPU tries to avoid the wait, with big caches, branch prediction, and <dfn data-d="Running one thread's instructions as soon as their inputs are ready, instead of in program order. CPUs do this; NVIDIA's cores don't." data-m="device-hardware/streaming-multiprocessor">out-of-order execution</dfn>. A GPU accepts the wait and runs another warp, which is called <dfn data-d="Running other warps while one waits, so a slow operation doesn't leave the hardware idle." data-m="perf/latency-hiding">latency hiding</dfn>.</p>
-<p>The share of warp slots you've filled is <dfn data-d="The share of a core's warp slots that are filled. You need enough to hide latency, and more than that can hurt." data-m="perf/occupancy">occupancy</dfn>. Higher isn't always better: going from 4 warps to 8 barely helped the ball. So how many is enough? <dfn data-d="Work in flight = latency × throughput. It tells you how much you need running at once to hide a wait." data-m="perf/littles-law">Little's law</dfn> says: work in flight = latency × throughput. To hide a 10-clock wait at one instruction per clock, you need about 10 other instructions ready to go.</p>
+<p><strong>This is the main difference between CPU and GPU design.</strong> Both can lose hundreds of cycles to a main-memory access. A CPU tries to shorten or avoid the stall, with large caches, branch prediction and <dfn data-d="Executing one thread's instructions as soon as their operands are ready, rather than in program order. CPUs do this; NVIDIA GPUs don't." data-m="device-hardware/streaming-multiprocessor">out-of-order execution</dfn>. A GPU accepts the stall and issues from another warp. That's <dfn data-d="Running other warps while one is stalled, so that a slow operation doesn't leave the hardware idle." data-m="perf/latency-hiding">latency hiding</dfn>.</p>
+<p>How many warps do you need? <dfn data-d="Operations in flight = latency × throughput." data-m="perf/littles-law">Little's law</dfn> says that operations in flight = latency × throughput. Hiding a 10-cycle latency at one instruction per cycle takes 10 instructions in flight. The share of a core's warp slots in use is its <dfn data-d="The share of a core's warp slots that are in use." data-m="perf/occupancy">occupancy</dfn>. Returns diminish: going from 1 warp to 4 saves 3,207 cycles on the ball, and going from 4 to 8 saves 282.</p>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>Give the register files, program counters and LSUs a warp number. The scheduler becomes a chooser. A warp is <dfn data-d="Describes a warp that could issue its next instruction right now. If it can't, it's stalled." data-m="perf/warp-execution-state">eligible</dfn> when all three of these are true:</p>
-<ol><li>its next instruction has arrived,</li><li>the stage it needs is free,</li><li>the results it depends on are ready.</li></ol>
-<p>Each clock, pick an eligible warp and move it on. Start with two warps.</p>
-<h3>Prove it</h3>
-<p>Run one warp in the new design. It should match the old one clock for clock. Then give every warp a different answer to compute and check that none of them mix.</p>
-<h3>Learn more</h3>
+<h3>Build</h3>
+<p>Replicate the register files, program counters and LSU state for each warp. Keep one decoder and one set of ALUs. Each cycle, the scheduler advances warps that are <dfn data-d="Able to issue its next instruction in this cycle. A warp that can't is stalled." data-m="perf/warp-execution-state">eligible</dfn>. A warp is eligible when:</p>
+<ol><li>its next instruction has been fetched,</li><li>its previous instruction has finished UPDATE,</li><li>the stage it needs is free.</li></ol>
+<p>Start with two warps, and break ties round-robin so that none is starved.</p>
+<h3>Verify</h3>
+<p>Configure one warp. The cycle count must match step 13 exactly. Then give each warp a different result to compute, and check that no warp writes another's registers.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://modal.com/gpu-glossary/perf/latency-hiding">Latency hiding</a>: this step on an H100, with real cycle counts.</li>
-<li><a href="https://modal.com/gpu-glossary/perf/warp-execution-state">Warp states</a>: active, eligible, stalled and selected. It reads like a spec for your scheduler.</li>
-<li><a href="https://github.com/vortexgpgpu/vortex">Vortex</a>: an open-source GPU with warps that you can read and run.</li>
+<li><a href="https://modal.com/gpu-glossary/perf/latency-hiding">Latency hiding</a>: this technique on an H100, with cycle counts.</li>
+<li><a href="https://modal.com/gpu-glossary/perf/warp-execution-state">Warp execution states</a>: close to a specification for your scheduler.</li>
+<li><a href="https://github.com/vortexgpgpu/vortex">Vortex</a>: an open-source GPU with warp scheduling.</li>
 </ul>
 </div></section>
 
-<section class="step" id="clock" data-t="A faster clock">
-<h2>A faster clock</h2>
-<p>So far you've used fewer clocks. You can also make each clock shorter. A clock has to last long enough for the slowest signal to get from one register, through the logic, to the next.</p>
-<div class="ask"><p>Which part of your GPU forces the clock to be slow?</p>
-<details class="opt"><summary>The divider</summary><p>Yes. <code>rs / rt</code> is one short line in <code>alu.sv</code> and a huge amount of hardware. Every ADD waits for a clock long enough for DIV.</p></details>
-<details class="opt"><summary>Picking one of 16 registers</summary><p>It's a few layers of gates. Something else in the same lane goes through many more.</p></details>
-<details class="opt"><summary>The adder</summary><p>A carry ripples through 8 bits, as on your breadboard. But one of the ALU's other operations is like doing 8 subtractions in a row.</p></details></div>
+<section class="step" id="clock" data-t="Clock period">
+<h2>Clock period</h2>
+<p>Run time = clock cycles × clock period. So far you've reduced only the first. The period must be long enough for the slowest signal to travel from one register, through the logic between, to the next.</p>
+<div class="ask"><p>Which part of your design most likely sets the period?</p>
+<details class="opt"><summary>The divider</summary><p>Correct. <code>rs / rt</code> is one expression in <code>alu.sv</code> and a deep chain of logic. Every ADD runs at a clock slow enough for DIV.</p></details>
+<details class="opt"><summary>The register read multiplexer</summary><p>Selecting one of 16 registers takes only a few levels of logic.</p></details>
+<details class="opt"><summary>The adder</summary><p>The carry does pass through 8 bits. But another ALU operation is equivalent to 8 subtractions in a row.</p></details></div>
 <div class="then">
-<p>The slowest route between two registers is the <dfn data-d="The slowest route between two registers. It sets how short a clock can be.">critical path</dfn>. Time is clocks multiplied by the length of a clock, so check both whenever you change something.</p>
+<p>The slowest path between two registers is the <dfn data-d="The slowest path between two registers. It sets the minimum clock period.">critical path</dfn>. It sets the minimum period. The changes in steps 10 to 14 added logic, and may have made it longer.</p>
 <div class="mach"></div>
-<h3>Build it</h3>
+<h3>Build</h3>
 <ol>
-<li><strong>Split the divider.</strong> Make it a small state machine that does one subtraction per clock. The scheduler already knows how to wait for a slow unit.</li>
-<li><strong>Skip empty stages.</strong> An ADD passes through WAIT with nothing to wait for. Go straight to EXECUTE.</li>
-<li><strong>Use fewer registers.</strong> The ball kernel uses all 13. How few can you manage? It matters in the next step, and on a real GPU too: the more registers each thread takes, the fewer warps fit in a core. That's called <dfn data-d="So many registers per thread that fewer warps fit in a core, which makes waits harder to hide." data-m="perf/register-pressure">register pressure</dfn>.</li>
+<li><strong>Make the divider multi-cycle.</strong> Replace it with a state machine that does one subtraction per cycle, and hold the warp until it finishes.</li>
+<li><strong>Skip WAIT for instructions that don't access memory.</strong> Go from REQUEST straight to EXECUTE.</li>
+<li><strong>Use fewer registers.</strong> The ball kernel uses all 13. The more registers each thread needs, the fewer warps fit in a core, which is <dfn data-d="Demand for registers that limits how many warps fit in a core." data-m="perf/register-pressure">register pressure</dfn>.</li>
 </ol>
 <div class="sim" data-k="ball" data-c='{"diverge":true,"icache":32,"coalesce":true,"pipeline":true,"warps":4}' data-knobs="skipWait"></div>
-<p class="quiet">The simulation counts clocks, so it shows the second change but not the first.</p>
-<h3>Prove it</h3>
-<p>Convert your code with <code>sv2v</code>, then have Yosys report the longest path with <code>ltp</code>. Do it before and after the new divider.</p>
-<h3>Learn more</h3>
+<p class="quiet">The simulator counts cycles, so it shows the second change only.</p>
+<h3>Verify</h3>
+<p>Convert the design with <code>sv2v</code>, and report its longest path with Yosys's <code>ltp</code> command. Record it before and after each change since step 8. <code>ltp</code> counts levels of logic, so treat it as an estimate. Only timing analysis for a specific chip process gives a real period.</p>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://yosyshq.readthedocs.io/projects/yosys/en/latest/cmd/index_passes_status.html#ltp-print-longest-topological-path">Yosys ltp</a>: the command that finds the longest path.</li>
-<li><a href="https://github.com/zachjs/sv2v">sv2v</a>: turns SystemVerilog into the plain Verilog that Yosys reads best.</li>
-<li><a href="https://modal.com/gpu-glossary/perf/register-pressure">Register pressure</a>: why fewer registers can mean a faster kernel.</li>
+<li><a href="https://yosyshq.readthedocs.io/projects/yosys/en/latest/cmd/index_passes_status.html#ltp-print-longest-topological-path">Yosys ltp</a>: reports the longest path.</li>
+<li><a href="https://github.com/zachjs/sv2v">sv2v</a>: converts SystemVerilog to Verilog for Yosys.</li>
+<li><a href="https://modal.com/gpu-glossary/perf/register-pressure">Register pressure</a>: why fewer registers can make a kernel faster.</li>
 </ul>
 </div></section>
 
-<section class="step" id="tapeout" data-t="Make it a real chip">
-<h2>Make it a real chip</h2>
-<p>Tiny Tapeout puts hundreds of people's designs on one chip and mails you the result. You get 24 signal pins: 8 in, 8 out, and 8 that can do either. Your GPU has about 150 wires to the outside.</p>
-<div class="ask"><p>How do you fit it?</p>
-<details class="opt"><summary>Cut it to one data channel</summary><p>Good first step, and now you're at about 65 wires. An instruction alone is 16 of them.</p></details>
-<details class="opt"><summary>Put the memory inside</summary><p>256 bytes is 2,048 flip-flops. One tile fits about 320, before any logic.</p></details>
-<details class="opt"><summary>Send a few bits at a time</summary><p>Yes. An outside memory chip can talk over 4 wires if you're willing to wait longer. And you've just built a machine that's good at waiting.</p></details></div>
+<section class="step" id="tapeout" data-t="Tapeout">
+<h2>Tapeout</h2>
+<p>Tiny Tapeout manufactures many people's designs on one chip. Each design gets 24 signal pins: 8 inputs, 8 outputs and 8 bidirectional. Your GPU has about 150 external signals.</p>
+<div class="ask"><p>How do you connect it?</p>
+<details class="opt"><summary>Reduce it to one data channel</summary><p>That's a good first step, and leaves about 65 signals. An instruction alone is 16 bits wide.</p></details>
+<details class="opt"><summary>Move the memory onto the chip</summary><p>256 bytes is 2,048 flip-flops. One tile fits about 320, before any logic.</p></details>
+<details class="opt"><summary>Serialize the memory interface</summary><p>Correct. An external memory chip can use 4 wires in exchange for higher latency, and your design can hide latency.</p></details></div>
 <div class="then">
-<p>Sending a design off to be made is a <dfn data-d="Sending a finished chip design to the factory.">tapeout</dfn>. Those 4 wires are <dfn data-d="A way to talk to a chip over about four wires, one bit at a time.">SPI</dfn>.</p>
-<p>It also has to fit. Your register files alone are 2 cores × 4 lanes × 16 registers × 8 bits = 1,024 flip-flops, over three tiles. One core with 2 lanes and 8 registers is 128. Your modules have parameters, so shrinking should mean changing a few numbers.</p>
+<p>A <dfn data-d="Submitting a finished chip design for manufacture.">tapeout</dfn> is the submission of a finished design for manufacture. <dfn data-d="Serial Peripheral Interface: a protocol that transfers data one bit at a time, usually over four wires.">SPI</dfn> is a common serial protocol that uses four wires.</p>
+<p>Area is the second constraint. With one warp, the register files need 2 cores × 4 lanes × 16 registers × 8 bits = 1,024 flip-flops, which is more than three tiles. One core with 2 lanes and 8 registers needs 128. If your modules are properly parameterized, this is a change of constants.</p>
 <div class="mach"></div>
-<h3>Build it</h3>
-<p>tiny-gpu's list says Tiny Tapeout 7, which closed in June 2024. As of December 2026, the next runs are planned for March, April and May 2027. <a href="https://tinytapeout.com/runs/">Check the dates</a>, and the tile size for the run you pick. Every design needs the same outer module:</p>
+<h3>Build</h3>
+<p>tiny-gpu's roadmap names Tiny Tapeout 7, which closed in June 2024. As of December 2026, the next runs are planned for March, April and May 2027. <a href="https://tinytapeout.com/runs/">Check the dates</a> and the tile size for your run. Every design uses this top-level interface:</p>
 <pre data-sv><code>module tt_um_beyond_tinygpu (
-  input  wire [7:0] ui_in,    // 8 inputs
-  output wire [7:0] uo_out,   // 8 outputs
-  input  wire [7:0] uio_in,   // 8 that go either way...
-  output wire [7:0] uio_out,
-  output wire [7:0] uio_oe,   // ...and which way each one goes
+  input  wire [7:0] ui_in,    // inputs
+  output wire [7:0] uo_out,   // outputs
+  input  wire [7:0] uio_in,   // bidirectional: input side
+  output wire [7:0] uio_out,  // bidirectional: output side
+  output wire [7:0] uio_oe,   // bidirectional: 1 = output
   input  wire       ena, clk, rst_n
 );</code></pre>
-<p>Inside it, write an adapter with your valid/ready handshake on one side and SPI on the other. The GPU itself shouldn't notice.</p>
-<h3>Prove it</h3>
-<p>Draw the ball through the adapter, using only the 24 pins. You can't fix a chip after it's made, so run every test you own.</p>
-<h3>Learn more</h3>
+<p>Inside it, write an adapter between your valid/ready handshake and SPI. The GPU itself should need no changes.</p>
+<h3>Verify</h3>
+<p>Render the ball through the 24 pins alone. Then rerun every test on the synthesized netlist as well as on your source code. A manufactured chip can't be corrected.</p>
+<h3>References</h3>
 <ul class="more">
 <li><a href="https://tinytapeout.com/hdl/important/">Tiny Tapeout: Important!</a>: read this before you write the adapter.</li>
-<li><a href="https://tinytapeout.com/specs/memory/">Tiny Tapeout: Memory</a>: how many bits fit in a tile.</li>
-<li><a href="https://tinytapeout.com/specs/pinouts/">Tiny Tapeout: Pinouts</a>: what each of the 24 pins is usually for.</li>
+<li><a href="https://tinytapeout.com/specs/memory/">Tiny Tapeout: Memory</a>: storage per tile.</li>
+<li><a href="https://tinytapeout.com/specs/pinouts/">Tiny Tapeout: Pinouts</a>: conventional pin assignments.</li>
 </ul>
 </div></section>
 
-<section class="step" id="h100" data-g="The real thing" data-t="Read an H100">
-<h2>Read an H100</h2>
-<p>You've now built a small version of most of the boxes on an NVIDIA H100 diagram. The names are different.</p>
+<section class="step" id="h100" data-g="The real thing" data-t="Compare with an H100">
+<h2>Compare with an H100</h2>
+<p>Most of the blocks on an NVIDIA H100 diagram have a counterpart in your design. The names differ.</p>
 <div class="ask"><p>Which of these have you not built?</p>
-<details class="opt"><summary>GigaThread Engine</summary><p>It receives a launch and hands thread blocks to cores that have room. You called it the dispatcher.</p></details>
-<details class="opt"><summary>Tensor Core</summary><p>Right. It multiplies two small grids of numbers in one instruction, and it does most of an H100's arithmetic for AI.</p></details>
-<details class="opt"><summary>Warp scheduler</summary><p>Each clock, it picks a warp that's ready. You wrote one in step 14.</p></details></div>
+<details class="opt"><summary>GigaThread Engine</summary><p>It assigns thread blocks to SMs with free capacity. That's your dispatcher.</p></details>
+<details class="opt"><summary>Tensor Core</summary><p>Correct. It performs a small matrix multiplication in one instruction, and supplies most of an H100's arithmetic throughput for AI.</p></details>
+<details class="opt"><summary>Warp scheduler</summary><p>It issues an instruction from an eligible warp each cycle. You built one in step 14.</p></details></div>
 <div class="then">
-<div class="scroll"><table><thead><tr><th>Yours</th><th>On an H100</th><th>What's different</th></tr></thead><tbody>
+<div class="scroll"><table><thead><tr><th>Your design</th><th>H100</th><th>Difference</th></tr></thead><tbody>
 <tr><td>Core</td><td><dfn data-d="Streaming multiprocessor: NVIDIA's name for what this guide calls a core." data-m="device-hardware/streaming-multiprocessor">SM</dfn></td><td>132 of them</td></tr>
-<tr><td>Lane</td><td><dfn data-d="NVIDIA's name for the arithmetic unit in one lane. It can't fetch or schedule anything by itself." data-m="device-hardware/cuda-core">CUDA core</dfn></td><td>128 per SM. So NVIDIA's "core" is your lane, and its SM is your core.</td></tr>
-<tr><td>Scheduler</td><td>Warp scheduler</td><td>4 per SM, each driving a warp of 32 threads every clock</td></tr>
-<tr><td>Up to 8 warps</td><td>64 warp slots</td><td>2,048 threads parked in each SM</td></tr>
-<tr><td>Register files</td><td>Register file</td><td>one 256 KB store per SM, shared out among its threads</td></tr>
-<tr><td>Dispatcher</td><td>GigaThread Engine</td><td>the same job</td></tr>
-<tr><td>Data memory</td><td><dfn data-d="The memory every thread in a launch can reach. Large, off the chip, and slow." data-m="device-software/global-memory">Global memory</dfn></td><td>80 GB, kept in <dfn data-d="High-bandwidth memory: stacks of memory chips placed right beside the GPU." data-m="device-hardware/gpu-ram">HBM</dfn> next to the chip</td></tr>
-<tr><td>Not built yet</td><td><dfn data-d="Small, fast memory in a core that a thread block uses to share data. The programmer decides what goes in it." data-m="device-software/shared-memory">Shared memory</dfn></td><td>lets a thread block share results inside the SM</td></tr>
-<tr><td>Not built yet</td><td><dfn data-d="A unit that multiplies two small grids of numbers and adds a third, all in one instruction." data-m="device-hardware/tensor-core">Tensor Core</dfn></td><td>2,048 multiply-adds from one instruction</td></tr>
+<tr><td>Lane</td><td><dfn data-d="NVIDIA's name for the arithmetic unit of one lane. It doesn't fetch or schedule instructions." data-m="device-hardware/cuda-core">CUDA core</dfn></td><td>128 per SM. NVIDIA's "core" is your lane, and its SM is your core.</td></tr>
+<tr><td>Warp scheduler</td><td>Warp scheduler</td><td>4 per SM, each issuing to a warp of 32 threads</td></tr>
+<tr><td>4 warps per core</td><td>64 warps per SM</td><td>2,048 resident threads per SM</td></tr>
+<tr><td>Register files</td><td>Register file</td><td>256 KB per SM, divided among its threads</td></tr>
+<tr><td>Dispatcher</td><td>GigaThread Engine</td><td>same function</td></tr>
+<tr><td>Data memory</td><td><dfn data-d="Memory that every thread in a launch can access. Large, off-chip, and slow." data-m="device-software/global-memory">Global memory</dfn></td><td>80 GB of <dfn data-d="High-bandwidth memory: stacked DRAM placed in the same package as the GPU." data-m="device-hardware/gpu-ram">HBM</dfn></td></tr>
+<tr><td>Not built</td><td><dfn data-d="Fast memory in a core that the threads of a block use to share data. The programmer manages its contents." data-m="device-software/shared-memory">Shared memory</dfn></td><td>lets the threads of a block exchange data on-chip</td></tr>
+<tr><td>Not built</td><td><dfn data-d="A unit that multiplies two small matrices and adds a third in one instruction." data-m="device-hardware/tensor-core">Tensor Core</dfn></td><td>2,048 multiply-adds from one instruction</td></tr>
 </tbody></table></div>
-<p>Open <a href="../cpu-vs-gpu/">CPU vs GPU</a> and go through the drawings. Cover the labels and name each part of the GPU side before you look.</p>
+<p>Open <a href="../cpu-vs-gpu/">CPU vs GPU</a>, cover the labels, and name each part of the GPU.</p>
 <h3>Where to go next</h3>
 <ul>
-<li><strong>Towards writing real kernels:</strong> learn some CUDA. Most kernels start with <code>blockIdx.x * blockDim.x + threadIdx.x</code>, which is the line you wrote in step 3.</li>
-<li><strong>Towards AI chips:</strong> add an instruction that multiplies and adds in one go, then a small grid of those.</li>
-<li><strong>Towards modern CPUs:</strong> go back to your 8-bit computer, write it in SystemVerilog, and overlap its stages. You'll run straight into the data hazard from step 13, and this time there's no other warp to switch to. Everything clever in a CPU starts there.</li>
+<li><strong>GPU programming:</strong> learn CUDA. Most kernels begin with <code>blockIdx.x * blockDim.x + threadIdx.x</code>, the calculation you built hardware for in step 3.</li>
+<li><strong>AI accelerators:</strong> add a multiply-accumulate instruction, then an array of multiply-accumulate units.</li>
+<li><strong>CPU design:</strong> write your 8-bit computer in SystemVerilog and pipeline it. You'll meet the data hazard from step 13 with no second warp to issue from, and much of CPU design is a response to that.</li>
 </ul>
-<h3>Learn more</h3>
+<h3>References</h3>
 <ul class="more">
-<li><a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">Hopper architecture in depth</a>: NVIDIA's own tour of the H100. You can now read most of it.</li>
-<li><a href="https://modal.com/gpu-glossary/device-hardware/tensor-core">Tensor Cores</a>: what that one instruction does, step by step.</li>
+<li><a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">Hopper architecture in depth</a>: NVIDIA's description of the H100.</li>
+<li><a href="https://modal.com/gpu-glossary/device-hardware/tensor-core">Tensor Cores</a>: what one instruction does.</li>
 <li><a href="https://siboehm.com/articles/22/CUDA-MMM">Optimizing a matrix multiply</a>: ten versions of one kernel, each faster than the last.</li>
 </ul>
 </div></section>
 
 <section class="step ref" id="glossary" data-g="Look things up" data-t="Glossary">
 <h2>Glossary</h2>
-<p>Every bold word in the guide, plus a few you'll meet in NVIDIA's documents. The definitions were written for this guide and checked against <a href="https://modal.com/gpu-glossary">Modal's GPU Glossary</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). "More" opens its page on that word.</p>
+<p>Every term defined in the guide, and others you'll meet in NVIDIA's documentation. The definitions were written for this guide and checked against <a href="https://modal.com/gpu-glossary">Modal's GPU Glossary</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). "More" opens its page on that term.</p>
 <dl class="gloss"></dl>
 <template id="extra"><dfn data-d="NVIDIA's name for three things at once: how its GPUs are designed, how you think about programming them, and the tools you use." data-m="device-software/cuda-programming-model">CUDA</dfn><dfn data-d="An in-between instruction set that NVIDIA's compiler targets, so old programs keep working on new GPUs." data-m="device-software/parallel-thread-execution">PTX</dfn><dfn data-d="The actual machine instructions of one kind of NVIDIA GPU. The equivalent of your 16-bit instructions." data-m="device-software/streaming-assembler">SASS</dfn><dfn data-d="Cooperative thread array: the name for a thread block in PTX and SASS." data-m="device-software/cooperative-thread-array">CTA</dfn><dfn data-d="GPU processing cluster: a group of SMs. An H100 has 8." data-m="device-hardware/graphics-processing-cluster">GPC</dfn><dfn data-d="Texture processing cluster: a pair of neighbouring SMs." data-m="device-hardware/texture-processing-cluster">TPC</dfn><dfn data-d="Tensor memory accelerator: copies blocks of data from global to shared memory without using registers." data-m="device-hardware/tensor-memory-accelerator">TMA</dfn><dfn data-d="Special function unit: works out things like exp, sin and cos." data-m="device-hardware/special-function-unit">SFU</dfn><dfn data-d="Registers for one thread, shared memory for a block, global memory for everyone. Each is bigger and slower than the last." data-m="device-software/memory-hierarchy">Memory hierarchy</dfn><dfn data-d="Several threads want different addresses in the same slice of shared memory, so they take turns." data-m="perf/bank-conflict">Bank conflict</dfn><dfn data-d="The share of clocks in which a warp scheduler had an instruction to send." data-m="perf/issue-efficiency">Issue efficiency</dfn><dfn data-d="The most work the hardware could do if nothing ever waited." data-m="perf/peak-rate">Peak rate</dfn><dfn data-d="A chart that shows whether arithmetic or memory limits a kernel." data-m="perf/roofline-model">Roofline model</dfn></template>
 </section>
@@ -599,19 +630,19 @@ ADD R0, R0, %threadIdx      // R0 = my piece</code></pre>
 <p>Each step has its own links. These are the ones worth keeping open for the whole project.</p>
 <h3>While you build</h3>
 <ul class="more">
-<li><a href="https://modal.com/gpu-glossary">Modal's GPU Glossary</a>: look up any GPU word. It covers hardware, software and performance.</li>
+<li><a href="https://modal.com/gpu-glossary">Modal's GPU Glossary</a>: definitions for GPU hardware, software and performance.</li>
 <li><a href="https://github.com/adam-maj/tiny-gpu">tiny-gpu</a>: the project yours goes beyond. Use it to check your design once you have one.</li>
-<li><a href="https://eater.net/8bit">Ben Eater's 8-bit computer</a>: go back here when a SystemVerilog idea won't click, and find the chip it describes.</li>
+<li><a href="https://eater.net/8bit">Ben Eater's 8-bit computer</a>: when a SystemVerilog construct is unclear, find the chip it describes.</li>
 </ul>
 <h3>After step 8</h3>
 <ul class="more">
 <li><a href="https://link.springer.com/book/10.1007/978-3-031-01759-9">General-Purpose Graphics Processor Architectures</a>, by Aamodt, Fung and Rogers (2018): a short book on how GPU cores work inside. The closest thing to a textbook for steps 10 to 14.</li>
-<li><a href="https://github.com/vortexgpgpu/vortex">Vortex</a>: a complete open-source GPU. Look up how it did whatever you're about to do.</li>
+<li><a href="https://github.com/vortexgpgpu/vortex">Vortex</a>: a complete open-source GPU. Compare its design with yours at each step.</li>
 </ul>
 <h3>After step 14</h3>
 <ul class="more">
 <li><a href="https://www.cs.cmu.edu/afs/cs/academic/class/15869-f11/www/readings/lindholm08_tesla.pdf">NVIDIA Tesla: a unified graphics and computing architecture</a> (2008): the paper that introduced warps and SIMT. You'll recognize most of it.</li>
-<li><a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/2016/EECS-2016-143.pdf">Vasily Volkov's thesis</a> (2016): how many warps it takes to hide a wait, measured on real GPUs.</li>
+<li><a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/2016/EECS-2016-143.pdf">Vasily Volkov's thesis</a> (2016): how many warps it takes to hide latency, measured on real GPUs.</li>
 <li><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/index.html">CUDA Programming Guide</a>: NVIDIA's reference, for when you start writing real kernels.</li>
 </ul>
 </section>
@@ -645,7 +676,7 @@ function machine(n) {
     `<a class="${p[3]}${p[2] === n || (p[4] || []).includes(n) ? " new" : ""}" href="#${steps[p[2]].id}">${p[1]}${n >= 14 && p[1] === "Registers" ? " ×4" : ""}</a>`).join("");
   const wrap = (w) => { const r = row(w); return r && `<div class="row">${r}</div>`; }, L = n < 2 ? 1 : 4;
   const lanes = `<div class="lanes" style="grid-template-columns:repeat(${L},minmax(0,1fr))">${Array.from({ length: L }, (_, i) => `<div class="lane">${L > 1 ? `<small>lane ${i}</small>` : ""}${row("lane")}</div>`).join("")}</div>`;
-  return `<h3>Where it goes</h3>${wrap("top")}<div class="core">${n > 5 ? `<small>core 0</small>` : ""}${wrap("ctl")}${lanes}${wrap("join")}</div>${n >= 7 ? `<div class="twin">core 1: the same again</div>` : ""}${wrap("mc")}${n >= 8 ? `<div style="height:6px"></div>` : ""}${wrap("pins")}${n >= 16 ? `<div style="height:6px"></div>` : ""}${wrap("mem")}<p class="quiet" style="margin-top:10px">Outlined parts are new or changed in this step.</p>`;
+  return `<h3>Where it fits</h3>${wrap("top")}<div class="core">${n > 5 ? `<small>core 0</small>` : ""}${wrap("ctl")}${lanes}${wrap("join")}</div>${n >= 7 ? `<div class="twin">core 1: identical</div>` : ""}${wrap("mc")}${n >= 8 ? `<div style="height:6px"></div>` : ""}${wrap("pins")}${n >= 16 ? `<div style="height:6px"></div>` : ""}${wrap("mem")}<p class="quiet" style="margin-top:10px">Outlined parts are new or changed in this step.</p>`;
 }
 
 /* simulations */
@@ -697,8 +728,8 @@ STR R0, R1              ; write it back
 RET` } };
 const YN = [["Off", false], ["On", true]], n = (k, t, ...v) => [k, t, v.map((x) => [String(x), x])];
 const ALL = { diverge: true, icache: 32, coalesce: true, pipeline: true, warps: 4, skipWait: true };
-const KNOBS = { upto: ["_set", "Your GPU after", [["Step 10", {}], ["Step 15", ALL]]], cores2: n("cores", "Cores", 1, 2), cores: n("cores", "Cores", 1, 2, 4, 8), diverge: ["diverge", "Lanes can disagree", YN], icache: n("icache", "Instructions remembered", 0, 8, 16, 32), coalesce: ["coalesce", "Coalescing", YN], dch: n("dch", "Data channels", 1, 4), pipeline: ["pipeline", "Fetch early", YN], warps: n("warps", "Warps per core", 1, 2, 4, 8), skipWait: ["skipWait", "Skip empty WAIT", YN] };
-const WHY = [["math", "Doing arithmetic", "#d3873a"], ["fetch", "Waiting for instructions", "#4a6fb5"], ["memory", "Waiting for data", "#d0475e"], ["control", "Other stages", "#8a63a8"], ["idle", "No work to do", "#b9aea8"]];
+const KNOBS = { upto: ["_set", "Design after", [["Step 10", {}], ["Step 15", ALL]]], cores2: n("cores", "Cores", 1, 2), cores: n("cores", "Cores", 1, 2, 4, 8), diverge: ["diverge", "Program counters", [["One per core", false], ["One per thread", true]]], icache: n("icache", "Cache lines", 0, 8, 16, 32), coalesce: ["coalesce", "Coalescing", YN], dch: n("dch", "Data channels", 1, 4), pipeline: ["pipeline", "Pipelining", YN], warps: n("warps", "Warps per core", 1, 2, 4, 8), skipWait: ["skipWait", "Skip unneeded WAIT", YN] };
+const WHY = [["math", "ALU operation", "#d3873a"], ["fetch", "Stalled on instruction fetch", "#4a6fb5"], ["memory", "Stalled on data memory", "#d0475e"], ["control", "Other stages", "#8a63a8"], ["idle", "No block assigned", "#b9aea8"]];
 let uid = 0;
 function mount(box) {
   if (box.childElementCount) return;
@@ -709,12 +740,12 @@ function mount(box) {
     const c = { ...cfg };
     knobs.forEach(([k, , v], i) => { const x = v[+$(`input[name="s${id}-${i}"]:checked`, box).value][1]; k === "_set" ? Object.assign(c, x) : c[k] = x; });
     const err = $(".err", box); let r;
-    try { r = GPUSim.run($("textarea", box).value, { ...c, max: 60000 }); if (!r.done) throw Error("Stopped after 60,000 clocks. Does every thread reach RET?"); err.hidden = true; } catch (e) { err.textContent = e.message; err.hidden = false; return; }
+    try { r = GPUSim.run($("textarea", box).value, { ...c, max: 60000 }); if (!r.done) throw Error("Stopped after 60,000 cycles. Does every thread reach RET?"); err.hidden = true; } catch (e) { err.textContent = e.message; err.hidden = false; return; }
     if (pic) { const x = $("canvas", box).getContext("2d"), im = x.createImageData(16, 16); r.mem.forEach((v, i) => im.data.set([v, v, v, 255], i * 4)); x.putImageData(im, 0, 0); }
     const tot = WHY.reduce((a, [k]) => a + r.stat[k], 0), pc = (v) => { const p = v / tot * 100; return p && p < 1 ? "<1%" : Math.round(p) + "%"; };
-    $(".nums", box).innerHTML = `<div class="big"><div><b>${r.cycles.toLocaleString("en-US")}</b><span>clocks</span></div><div><b>${(r.busy * 100).toFixed(r.busy < .1 ? 1 : 0)}%</b><span>of ALU time used</span></div>${(box.dataset.knobs || "").includes("coalesce") ? `<div><b>${r.stat.reads + r.stat.writes}</b><span>data requests</span></div>` : ""}</div>`
+    $(".nums", box).innerHTML = `<div class="big"><div><b>${r.cycles.toLocaleString("en-US")}</b><span>clock cycles</span></div><div><b>${(r.busy * 100).toFixed(r.busy < .1 ? 1 : 0)}%</b><span>ALU utilization</span></div>${(box.dataset.knobs || "").includes("coalesce") ? `<div><b>${r.stat.reads + r.stat.writes}</b><span>data requests</span></div>` : ""}</div>`
       + (box.dataset.k === "add" ? `<p class="mem">c = ${[...r.mem.slice(16, 16 + c.threads)].join(" ")}</p>` : "")
-      + `<div class="bar" aria-hidden="true">${WHY.filter(([k]) => r.stat[k]).map(([k, , col]) => `<i data-k="${k}" style="flex:${r.stat[k]} 0 0;background:${col}"></i>`).join("")}</div><table class="why"><caption style="text-align:left;color:var(--muted);padding-bottom:4px">What the cores were doing</caption><tbody>${WHY.map(([k, t, col]) => `<tr data-k="${k}"><td><i style="background:${col}"></i>${t}</td><td>${pc(r.stat[k]).replace("<", "&lt;")}</td></tr>`).join("")}</tbody></table>`;
+      + `<div class="bar" aria-hidden="true">${WHY.filter(([k]) => r.stat[k]).map(([k, , col]) => `<i data-k="${k}" style="flex:${r.stat[k]} 0 0;background:${col}"></i>`).join("")}</div><table class="why"><caption style="text-align:left;color:var(--muted);padding-bottom:4px">Core cycles, by activity</caption><tbody>${WHY.map(([k, t, col]) => `<tr data-k="${k}"><td><i style="background:${col}"></i>${t}</td><td>${pc(r.stat[k]).replace("<", "&lt;")}</td></tr>`).join("")}</tbody></table>`;
   };
   box.addEventListener("input", (e) => { if (e.target.matches("textarea")) { clearTimeout(box.t); box.t = setTimeout(go, 400); } else go(); });
   box.addEventListener("pointerover", (e) => { const k = e.target.closest("[data-k]"); $$(".why tr", box).forEach((t) => t.classList.toggle("on", !!k && k !== box && k.dataset.k === t.dataset.k)); });
@@ -728,13 +759,13 @@ steps.forEach((s, i) => {
   const foot = document.createElement("div");
   if (i && i <= LAST) {
     const words = steps.slice(0, i + 1).flatMap((x) => $$("dfn", x));
-    foot.innerHTML = `<label class="tick"><input type="checkbox" ${saved["d-" + s.id] ? "checked" : ""}><span>${i === LAST ? "I can name every part." : "It passes, and I can explain every line without notes."}</span></label>
-      <details class="words"><summary>Check yourself on the ${words.length} words so far</summary><ul>${words.map((w, j) => `<li><button type="button" aria-pressed="false" data-j="${j}">${cap(w.textContent)}</button></li>`).join("")}</ul><output>Say what a word means out loud, then tap it.</output></details>`;
+    foot.innerHTML = `<label class="tick"><input type="checkbox" ${saved["d-" + s.id] ? "checked" : ""}><span>${i === LAST ? "I can name every part." : "My tests pass, and I can explain every line without notes."}</span></label>
+      <details class="words"><summary>Check yourself on the ${words.length} terms so far</summary><ul>${words.map((w, j) => `<li><button type="button" aria-pressed="false" data-j="${j}">${cap(w.textContent)}</button></li>`).join("")}</ul><output>Define a term out loud, then tap it to check.</output></details>`;
     $(".tick input", foot).addEventListener("change", (e) => { saved["d-" + s.id] = e.target.checked; save(); show(); });
     $(".words ul", foot).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("button", foot).forEach((x) => x.setAttribute("aria-pressed", x === b)); const w = words[b.dataset.j]; $("output", foot).innerHTML = esc(w.dataset.d) + (w.dataset.m ? ` <a href="${MODAL}${w.dataset.m}">More</a>` : ""); });
   }
   const p = steps[i - 1], q = steps[i + 1];
-  foot.insertAdjacentHTML("beforeend", i ? `<nav class="next" aria-label="Steps"><a href="#${p.id}">Back</a>${q ? `<a class="go" href="#${q.id}">${q.dataset.t}</a>` : ""}</nav>` : `<p style="margin-top:28px"><a class="go" href="#${q.id}">Start with your breadboard</a></p>`);
+  foot.insertAdjacentHTML("beforeend", i ? `<nav class="next" aria-label="Steps"><a href="#${p.id}">Back</a>${q ? `<a class="go" href="#${q.id}">${q.dataset.t}</a>` : ""}</nav>` : `<p style="margin-top:28px"><a class="go" href="#${q.id}">Start with registers and logic</a></p>`);
   (then || s).append(foot);
   if (then) {
     then.hidden = !saved["a-" + s.id];
