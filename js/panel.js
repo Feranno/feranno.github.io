@@ -955,10 +955,7 @@ async function openPopup(item, card) {
     popupVideo.removeAttribute("src");
     popupVideo.load();                             // drop any earlier video
   }
-  if (!hasVideo && item.image) {
-    popupImg.src = item.image;
-    popupImg.alt = item.title;
-  }
+  if (!hasVideo && item.image) popupImg.alt = item.title;
   showSlides(hasVideo ? {} : item);
 
   closing = false;
@@ -966,11 +963,12 @@ async function openPopup(item, card) {
   const media = hasVideo ? popupFrame : (item.image ? popupImg : null);
 
   // Size the poster before showing it, so it never flashes at the wrong size.
-  // The card already loaded this image, so decoding it is nearly instant.
+  // It starts as the card's small copy, which the card already loaded, so this
+  // is nearly instant; the full-size original replaces it once it arrives.
   if (media === popupImg) {
     popupImg.style.visibility = "hidden";
     popupImg.style.width = popupImg.style.height = "";
-    await popupImg.decode().catch(() => {});
+    await startPoster(item.image);
   }
 
   popup.showModal();
@@ -983,6 +981,30 @@ async function openPopup(item, card) {
 
   // Autoplay (muted) unless the visitor prefers reduced motion; then it waits for play
   if (hasVideo && !REDUCED_MOTION) popupVideo.play().catch(() => {});
+}
+
+// The detail view opens on the card's small copy (thumbs/…webp, see thumbOf)
+// instead of waiting for the original to download, then swaps the original in
+// once it has arrived and decoded. Both have the same shape, and fitPoster()
+// sets the size in pixels, so the swap only sharpens the picture. A late
+// original is dropped if the view closed, or moved on to another card or slide.
+let posterRun = 0;
+async function startPoster(src) {
+  const run = ++posterRun;
+  const small = thumbOf(src);
+  popupImg.src = small;
+  const ready = await popupImg.decode().then(() => true, () => false);
+  if (small === src) return;
+  if (!ready) {                                    // no small copy: wait for the original, as before
+    popupImg.src = src;
+    await popupImg.decode().catch(() => {});
+    return;
+  }
+  const full = new Image();
+  full.src = src;
+  full.decode().then(() => {
+    if (run === posterRun && popupImg.getAttribute("src") === small) popupImg.src = src;
+  }, () => {});
 }
 
 // Every poster gets the same height, scaled up or down from its file, and never
@@ -1183,6 +1205,7 @@ function resetPopup() {
   openedFrom = null;
   popupVideo.pause();                              // stop playing once hidden
   diagramRun++;
+  posterRun++;                                     // a late original stays out
   closeDiagram?.();
   closeDiagram = null;
 }
@@ -1194,7 +1217,7 @@ function buildThumb({ src, caption }) {
   button.type = "button";
   button.setAttribute("aria-label", `Enlarge: ${caption}`);
   const img = document.createElement("img");
-  img.src = src;
+  setThumb(img, src);                              // the small copy; the lightbox shows the original
   img.alt = "";                                    // the caption below names it
   img.loading = "lazy";
   const label = document.createElement("span");
