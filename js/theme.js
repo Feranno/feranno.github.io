@@ -2,14 +2,17 @@
 // THEME: which palette the site wears. Pressing the name in the top-right
 // rolls through them: cell (midnight with each section's own color, the
 // original), light (white, like anandmaj's), and the palette experiments
-// below (titanium, forest, sea glass). The site always opens on sea glass
-// unless the address says ?palette=…; the choice lasts for the visit only.
+// below (titanium, forest, sea glass). The bare address opens on titanium
+// (js/config.js, ASKED); any other opens on sea glass unless it says
+// ?palette=…; the choice lasts for the visit only.
 // (index.html's theme-color, the button's label and <html>'s inline
 // background match sea glass, so the first frame doesn't flash.)
 //
 //   Page colors   css/style.css (:root for midnight, [data-theme="light"])
 //   3D colors     PALETTES below, read by scene.js
 // ================================================================
+
+import { ASKED } from "./config.js";
 
 // The 3D colors of each theme.
 //   shades   light mode's sphere colors, outermost sphere first, from pale
@@ -101,7 +104,7 @@ const paletteOf = (id) => EXPERIMENTS[id]
   : PALETTES[id === "light" ? "light" : "midnight"];
 
 const DEFAULT = "seaglass";
-let asked = new URLSearchParams(location.search).get("palette");
+let asked = ASKED.get("palette");
 if (asked === "home") asked = "cell";                  // old links
 let current = CHOICES.some((c) => c.id === asked) ? asked : DEFAULT;
 const listeners = new Set();

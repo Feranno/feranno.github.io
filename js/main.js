@@ -9,7 +9,6 @@ import { placeLists } from "./lists.js";
 // 0. Put the links list where js/lists.js says (a page, inside thoughts, or
 //    its own sphere), before the menu and spheres are built from SECTIONS.
 placeLists(SECTIONS);
-import { createScene } from "./scene.js";
 import { initLogo } from "./logo.js";
 import { initWonder } from "./wonder.js";
 import { initEverything } from "./everything.js";
@@ -20,6 +19,7 @@ import { initLayers } from "./layers.js";
 import { initStillness } from "./stillness.js";
 import { initInput } from "./input.js";
 import { initTheme } from "./theme.js";
+import { ASKED } from "./config.js";
 
 
 // 1. The menu, panel and popup. Plain HTML, works on every browser.
@@ -28,30 +28,20 @@ initPanel();
 // 2. The midnight/light switch.
 initTheme();
 
-// 3. The 3D scene. If the browser can't do WebGL (old device, disabled
-//    graphics), skip it: the menu still opens every section.
-let scene = null;
-try {
-  scene = createScene();
-} catch (error) {
-  console.warn("3D disabled: WebGL is not available.", error);
-  document.body.classList.add("no-webgl");
-}
+// 3. The 3D scene, loaded only when the spheres are about to be seen. The
+//    bare address opens boring mode (a plain index, no canvas), so most
+//    visits never download three.js (~480 KB) at all. Until it arrives,
+//    `scene` is a stand-in: see lazyScene() below.
+const scene = lazyScene();
 
-// 4. Put the canvas behind the page, connect the mouse, start animating.
+// 4. The rest of the page. (The canvas, mouse and animation start in
+//    lazyScene's load(), once the real scene exists.)
 // The logo: press it for the next of the three marks (js/logo.js)
 initLogo();
 // "wonder" in the motto churns into "press h"
 initWonder(scene);
 // "Thauma" shows every palette at once (EXPERIMENT)
 initEverything(scene);
-
-if (scene) {
-  document.body.prepend(scene.canvas);
-  initInput(scene);
-  addEventListener("resize", scene.resize);
-  scene.start();
-}
 
 // 4b. H peels the spheres a layer at a time (js/layers.js); holding still
 //     quiets everything and shows a line of writing (js/stillness.js)
@@ -69,3 +59,86 @@ initScrollSections(boring);
 const asked = new URLSearchParams(location.search).get("open");
 const opening = SECTIONS.find((section) => section.name === asked);
 if (opening) openSection(opening);
+
+
+// ----------------------------------------------------------------
+// The stand-in scene. It answers the questions the other modules ask
+// (which shape? in wonder?) from what it has been told, and remembers the
+// last value each setter was given. As soon as the spheres would show
+// (a shape other than boring, not paused), it imports js/scene.js, builds
+// the real scene, hands it those settings, and from then on passes every
+// call straight through. Pointing at Thauma (the way out of boring mode)
+// starts the download early, so the spheres are usually ready on the click.
+// If the browser can't do WebGL, the canvas never comes: the menu still
+// opens every section.
+// ----------------------------------------------------------------
+function lazyScene() {
+  const SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];      // as in js/scene.js
+  const asked = ASKED.get("shape");
+  const told = { shape: SHAPES.includes(asked) ? asked : "wire", wonder: false, everything: false, paused: false };
+  const later = new Map();          // setter name → its last arguments, in the order last set
+  let real = null, loading = null;
+
+  const fetchScene = () => import("./scene.js");
+  function load() {
+    loading ??= fetchScene().then(({ createScene }) => {
+      real = createScene();
+      for (const [name, args] of later) real[name]?.(...args);
+      later.clear();
+      if (told.paused) real.setPaused(true);
+      document.body.prepend(real.canvas);
+      initInput(stand);
+      addEventListener("resize", real.resize);
+      real.start();
+    }).catch((error) => {
+      console.warn("3D disabled: WebGL is not available.", error);
+      document.body.classList.add("no-webgl");
+    });
+  }
+  const maybeLoad = () => { if (told.shape !== "boring" && !told.paused) load(); };
+
+  // A setter: passed through once the scene exists; until then remembered
+  // (only its latest call: these all set a state, so earlier ones don't matter)
+  const setter = (name, note) => (...args) => {
+    if (real) return real[name](...args);
+    note?.(...args);
+    later.delete(name);
+    later.set(name, args);
+    maybeLoad();
+  };
+
+  const stand = {
+    get canvas() { return real?.canvas ?? null; },
+    shape: () => real ? real.shape() : told.shape,
+    wonder: () => real ? real.wonder() : told.wonder,
+    everything: () => real ? real.everything() : told.everything,
+    layers: () => real ? real.layers() : SECTIONS,         // one sphere per section, outermost first
+    sectionAt: (...a) => real?.sectionAt(...a) ?? null,
+    worldAt: (...a) => real?.worldAt(...a) ?? null,
+    setShape: setter("setShape", (s) => { if (SHAPES.includes(s)) told.shape = s; }),
+    setWonder: setter("setWonder", (on) => { told.wonder = on; if (on) told.everything = false; }),
+    setEverything: setter("setEverything", (on) => { told.everything = on; if (on) told.wonder = false; }),
+    setPaused(on) {
+      if (real) return real.setPaused(on);
+      told.paused = on;
+      maybeLoad();
+    },
+    setRings: setter("setRings"),
+    setCalm: setter("setCalm"),
+    setGrid: setter("setGrid"),
+    holdDust: setter("holdDust"),
+    chooseShape: setter("chooseShape"),
+    hoverWorld: setter("hoverWorld"),
+    // Peeling only happens with the spheres on screen, so before then there is nothing to do
+    peel: (...a) => real?.peel(...a),
+    peelWonder: (...a) => real?.peelWonder(...a),
+    restore: (...a) => real?.restore(...a),
+  };
+
+  // Warm the download when a visitor heads for the way out of boring mode
+  const thauma = document.querySelector(".motto-word");
+  for (const type of ["pointerenter", "focus", "touchstart"]) thauma?.addEventListener(type, fetchScene, { once: true, passive: true });
+
+  maybeLoad();                      // any address that opens on spheres loads at once
+  return stand;
+}

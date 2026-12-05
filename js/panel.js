@@ -7,7 +7,7 @@ import { SECTIONS } from "./content.js";
 import { REDUCED_MOTION } from "./config.js";
 import { state } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
-import { initSap1 } from "./sap1.js";
+// js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
 import { toggleRiddle } from "./riddle.js";
 import { newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
@@ -29,6 +29,7 @@ const popupFrame = document.querySelector("#popup-frame");        // the video, 
 const popupOverlay = document.querySelector("#popup-overlay");
 const popupDiagram = document.querySelector("#popup-diagram");    // the clock stepper under the video
 let closeDiagram = null;
+let diagramRun = 0;                     // which opening a late-arriving sap1.js belongs to
 const popupSubtitle = document.querySelector("#popup-subtitle");
 const popupFacts = document.querySelector("#popup-facts");
 const popupGallery = document.querySelector("#popup-gallery");
@@ -937,7 +938,14 @@ async function openPopup(item, card) {
   popup.querySelector(".detail").classList.toggle("has-diagram", hasDiagram);
   popupDiagram.hidden = !hasDiagram;
   popupOverlay.hidden = !hasDiagram;
-  if (hasDiagram) closeDiagram = initSap1(popupDiagram, popupOverlay, popupVideo);
+  if (hasDiagram) {
+    // Fetched on first use, so visitors who never open it don't download it.
+    // If the popup closes (or another opens) before it arrives, it is dropped.
+    const run = ++diagramRun;
+    import("./sap1.js").then(({ initSap1 }) => {
+      if (run === diagramRun) closeDiagram = initSap1(popupDiagram, popupOverlay, popupVideo);
+    });
+  }
   popupImg.hidden = hasVideo || !item.image;
   if (hasVideo) {
     popupVideo.poster = item.poster ?? "";
@@ -1174,6 +1182,7 @@ function resetPopup() {
   if (openedFrom) openedFrom.style.visibility = "";
   openedFrom = null;
   popupVideo.pause();                              // stop playing once hidden
+  diagramRun++;
   closeDiagram?.();
   closeDiagram = null;
 }

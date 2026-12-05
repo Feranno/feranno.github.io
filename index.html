@@ -23,15 +23,10 @@
 
 <head>
   <meta charset="utf-8">
-  <!-- Background: mycelium unless the address says ?grid=flat|floor|worldlines (js/grid.js, js/environment.js), set before the first paint -->
-  <script>{ const g = new URLSearchParams(location.search).get("grid"); if (g !== "flat" && new URLSearchParams(location.search).get("shape") !== "boring") document.documentElement.dataset.grid = ["floor", "worldlines", "mycelium"].includes(g) ? g : "mycelium"; }</script>
-  <script>
-    // The bare address (feranno.github.io, no ?… or #…) opens the default:
-    // boring mode in titanium. Thauma or Esc brings the wire spheres (wonder=0).
-    // Any address with ?… or #… opens as asked. replace() keeps the bare one
-    // out of history, so Back doesn't bounce.
-    if (!location.search && !location.hash) location.replace("?palette=titanium&shape=boring&wonder=0");
-  </script>
+  <!-- Background: mycelium unless the address says ?grid=flat|floor|worldlines (js/grid.js, js/environment.js), set before the first paint.
+       The bare address (no ?… or #…) opens boring mode, which has none. It
+       stays bare instead of reloading with the defaults spelled out: js/config.js, ASKED. -->
+  <script>{ const q = new URLSearchParams(location.search || location.hash ? location.search : "shape=boring"), g = q.get("grid"); if (g !== "flat" && q.get("shape") !== "boring") document.documentElement.dataset.grid = ["floor", "worldlines", "mycelium"].includes(g) ? g : "mycelium"; }</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
   <meta name="theme-color" content="#071a24">
@@ -51,7 +46,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-06g">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-06h">
 
   <!-- The site always opens in midnight (dark); the light switch lasts for
        the visit only. js/theme.js. -->
@@ -63,33 +58,33 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-06g",
-      "./js/main.js": "./js/main.js?v=2026-12-06g",
-      "./js/panel.js": "./js/panel.js?v=2026-12-06g",
-      "./js/scene.js": "./js/scene.js?v=2026-12-06g",
-      "./js/input.js": "./js/input.js?v=2026-12-06g",
-      "./js/config.js": "./js/config.js?v=2026-12-06g",
-      "./js/content.js": "./js/content.js?v=2026-12-06g",
-      "./js/state.js": "./js/state.js?v=2026-12-06g",
-      "./js/theme.js": "./js/theme.js?v=2026-12-06g",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-06g",
-      "./js/logo.js": "./js/logo.js?v=2026-12-06g",
-      "./js/wonder.js": "./js/wonder.js?v=2026-12-06g",
-      "./js/everything.js": "./js/everything.js?v=2026-12-06g",
-      "./js/boring.js": "./js/boring.js?v=2026-12-06g",
-      "./js/grid.js": "./js/grid.js?v=2026-12-06g",
-      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-06g",
-      "./js/environment.js": "./js/environment.js?v=2026-12-06g",
-      "./js/layers.js": "./js/layers.js?v=2026-12-06g",
-      "./js/stillness.js": "./js/stillness.js?v=2026-12-06g",
-      "./js/lists.js": "./js/lists.js?v=2026-12-06g",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-06g",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-06g",
-      "./js/riddle.js": "./js/riddle.js?v=2026-12-06g"
+      "three": "./js/vendor/three.js?v=2026-12-06h",
+      "./js/main.js": "./js/main.js?v=2026-12-06h",
+      "./js/panel.js": "./js/panel.js?v=2026-12-06h",
+      "./js/scene.js": "./js/scene.js?v=2026-12-06h",
+      "./js/input.js": "./js/input.js?v=2026-12-06h",
+      "./js/config.js": "./js/config.js?v=2026-12-06h",
+      "./js/content.js": "./js/content.js?v=2026-12-06h",
+      "./js/state.js": "./js/state.js?v=2026-12-06h",
+      "./js/theme.js": "./js/theme.js?v=2026-12-06h",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-06h",
+      "./js/logo.js": "./js/logo.js?v=2026-12-06h",
+      "./js/wonder.js": "./js/wonder.js?v=2026-12-06h",
+      "./js/everything.js": "./js/everything.js?v=2026-12-06h",
+      "./js/boring.js": "./js/boring.js?v=2026-12-06h",
+      "./js/grid.js": "./js/grid.js?v=2026-12-06h",
+      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-06h",
+      "./js/environment.js": "./js/environment.js?v=2026-12-06h",
+      "./js/layers.js": "./js/layers.js?v=2026-12-06h",
+      "./js/stillness.js": "./js/stillness.js?v=2026-12-06h",
+      "./js/lists.js": "./js/lists.js?v=2026-12-06h",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-06h",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-06h",
+      "./js/riddle.js": "./js/riddle.js?v=2026-12-06h"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-06g"></script>
+  <script type="module" src="js/main.js?v=2026-12-06h"></script>
 </head>
 
 <body>

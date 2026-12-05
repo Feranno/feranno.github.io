@@ -15,6 +15,7 @@
 // ================================================================
 
 import { initEnvironment } from "./environment.js";
+import { ASKED } from "./config.js";
 
 const KINDS = ["flat", "floor", "worldlines", "mycelium"];
 const LABELS = { flat: "grid", worldlines: "world lines" };
@@ -23,7 +24,7 @@ export function initGrid(scene) {
   const now = document.querySelector("#grid-current");
   if (!now) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const asked = new URLSearchParams(location.search).get("grid");
+  const asked = ASKED.get("grid");
   // (boring mode has no background: ?shape=boring opens on the grid)
   // mycelium unless the address asks for another (boring mode has no background)
   let kind = scene?.shape?.() === "boring" ? "flat" : (KINDS.includes(asked) ? asked : "mycelium");

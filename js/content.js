@@ -82,8 +82,8 @@ export const SECTIONS = [
         tab: "3D",
         scroll: 2,                                           // a long page: scrolls twice as fast
         image: "projects/computer/cover.jpg",                // card cover
-        video: "projects/computer/conditional-jump-4k.mp4", // replaces the poster in the detail view
-        poster: "projects/computer/video-poster-4k.jpg", // still frame shown before the video loads
+        video: "projects/computer/conditional-jump-1080p.mp4", // replaces the poster in the detail view
+        poster: "projects/computer/video-poster-1080p.jpg", // still frame shown before the video loads
         subtitle: "There Is No Magic: Building an 8-Bit Computer from TTL Logic",
         date: "November 30, 2026",                  // shown under the subtitle as "Date: …"
         diagram: "sap1",

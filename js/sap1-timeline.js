@@ -2,7 +2,7 @@
 // SAP-1 timeline: when, in the project video, the display changes.
 // Pairs of [video frame, OUT count]: the Nth time the program ran OUT after
 // reset, the display changed in that frame. Read from every frame of
-// projects/computer/conditional-jump-4k.mp4 (29.97 frames a second).
+// projects/computer/conditional-jump-1080p.mp4 (29.97 frames a second).
 // OUT counts: 0..255 counting up, 256 = 255 shown again, then 511 - n
 // counting down, 512 = 0 shown again, 513 + n counting up again.
 // js/sap1.js uses it to keep the clock stepper in step with the video.

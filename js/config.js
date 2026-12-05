@@ -26,3 +26,11 @@ export const UI_ELEMENTS = "button, dialog, a";
 // True if the visitor asked their OS to reduce motion. We then skip
 // decorative animation (auto-spin, panel slides, card cascades).
 export const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// What the address asks for. The bare address (feranno.github.io, no ?… or
+// #…) opens the default look: boring mode in titanium, plain spheres
+// (wonder=0), and stays bare, so it's what visitors copy and share. Any
+// address with ?… or #… opens exactly as asked. (index.html's first script
+// follows the same rule for the background.)
+export const ASKED = new URLSearchParams(
+  location.search || location.hash ? location.search : "palette=titanium&shape=boring&wonder=0");

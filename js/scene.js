@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { SECTIONS } from "./content.js";
 import {
   HOME_DISTANCE, CAMERA_EASE, RING_RADIUS, DOTS_PER_RING, RING_TILTS,
-  SPARK_COUNT, SPARK_TRAVEL, REDUCED_MOTION,
+  SPARK_COUNT, SPARK_TRAVEL, REDUCED_MOTION, ASKED,
 } from "./config.js";
 import { state } from "./state.js";
 import { palette, sectionColor, onThemeChange } from "./theme.js";
@@ -337,7 +337,7 @@ export function createScene() {
     return { group, parts };
   }
 
-  const askedShape = new URLSearchParams(location.search).get("shape");
+  const askedShape = ASKED.get("shape");
   let shape = SHAPES.includes(askedShape) ? askedShape : "wire";
   const shapeWeight = Object.fromEntries(SHAPES.map((s) => [s, s === shape ? 1 : 0]));
 

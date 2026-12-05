@@ -13,7 +13,7 @@
 // Styles: css/style.css, ".motto-hint".
 // ================================================================
 
-import { REDUCED_MOTION } from "./config.js";
+import { REDUCED_MOTION, ASKED } from "./config.js";
 
 const WORDS = { rest: "wonder", hint: "press h" };
 const GLYPHS = "θαῦμΣΨΩΔλξπφχψ∴∵※⁂ϟϞᚠᚱᛟ";
@@ -82,7 +82,7 @@ export function initWonder(scene) {
     addEventListener("set-look", (e) => { if (scene) go(e.detail); });
     // The spheres page opens in wonder: the particles are the default.
     // ?wonder=0 opens on the plain spheres instead.
-    if (scene && new URLSearchParams(location.search).get("wonder") !== "0") {
+    if (scene && ASKED.get("wonder") !== "0") {
       scene.setWonder(true);
       button.setAttribute("aria-pressed", "true");
     }
