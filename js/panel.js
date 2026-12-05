@@ -480,13 +480,18 @@ function buildReel() {
     row.appendChild(a);
     list.appendChild(row);
     animate(row, [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }],
-      { duration: 500, delay: 200 + index * 50, easing: "ease-out", fill: "backwards" });
+      { duration: 500, delay: cascade(index), easing: "ease-out", fill: "backwards" });
   });
   return list;
 }
 
 
 // ---------- Cards ----------
+
+// When card `index` starts fading in. The first few follow one another; the
+// rest come together, so a long section (fiction has 65 cards) is all there
+// within a second instead of trickling in for four.
+const cascade = (index) => 120 + Math.min(index, 8) * 40;
 
 // Make one card. `raw` is plain text or a { title, image, note } object.
 // `index` sets the stagger, so the cards cascade in one after another.
@@ -541,7 +546,7 @@ function buildCard(raw, index) {
   card.addEventListener("click", () => openPopup(item, frame));
 
   animate(card, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
-    { duration: 500, delay: 200 + index * 50, easing: "ease-out", fill: "backwards" });
+    { duration: 500, delay: cascade(index), easing: "ease-out", fill: "backwards" });
 
   return card;
 }
@@ -559,7 +564,7 @@ function buildPhoto(item, index) {
   button.addEventListener("click", () => expandPhoto(button, item));
 
   animate(button, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
-    { duration: 500, delay: 200 + index * 50, easing: "ease-out", fill: "backwards" });
+    { duration: 500, delay: cascade(index), easing: "ease-out", fill: "backwards" });
 
   return button;
 }

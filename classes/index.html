@@ -48,8 +48,11 @@
     /* Cover: Raphael's The School of Athens */
     /* Cover: the School of Athens, and under the cursor Voltolina's lecture
        (percolate.js). Wider than the text column; both paintings are close to
-       1.26 : 1, so the frame is too and almost nothing is cropped. */
-    .cover { --w: min(980px, calc(100vw - 48px)); width: var(--w); margin: 0 0 44px calc((100% - var(--w)) / 2); }
+       1.26 : 1, so the frame is too and almost nothing is cropped.
+       Its width is also held to 68% of the window's height (so it stands
+       about 54% of the screen tall): on a laptop it fits on screen with the
+       title, instead of filling it and more. */
+    .cover { --w: min(980px, calc(100vw - 48px), 68vh); width: var(--w); margin: 0 0 44px calc((100% - var(--w)) / 2); }
     .cover-frame { position: relative; aspect-ratio: 1.26; overflow: hidden; border-radius: 6px; background: var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
     .cover-frame img, .cover-frame canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
     .cover-frame canvas { opacity: 0; cursor: crosshair; outline: none; }
