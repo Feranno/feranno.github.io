@@ -178,11 +178,12 @@ export const SECTIONS = [
         subtitle: "A GPU I wrote in SystemVerilog, from the ALU up. It runs nine real programs, checked word for word in your browser. Most of the time its ALUs sit idle; four changes keep them busy.",
         link: [
           { text: "Nine programs, live", href: "projects/beyond-tinygpu/nine/",  // built by beyond-tinygpu: sh programs/web/build.sh
-            note: "It works. Tumour classification, spike detection, handwritten digits, CRISPR search, option pricing, edge detection, heat flow, the Mandelbrot set and XTEA run on the GPU in your browser, every clock simulated from the SystemVerilog and every output word checked against a saved run." },
+            note: "It works. Tumour classification, spike detection, handwritten digits, CRISPR search, option pricing, edge detection, heat flow, the Mandelbrot set and XTEA run on the GPU in your browser, every clock simulated from the SystemVerilog and every output word checked against a saved run. A before-and-after report runs them on tiny-gpu and on the GPU with the instruction cache, divergence and 4 warps." },
           { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html
             note: "Why it's slow, and the fix. Divergence handling, an instruction cache, pipelining and warp scheduling, each measured in a cycle-level simulator: 92% fewer clock cycles on the same 8 ALUs." },
           { text: "One step", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/; run with make playground
             note: "Build it yourself, one module at a time, from the ALU to the full GPU. Each module opens with its finished form and where it fits, and its tests catch the usual mistakes. Solutions included." },
+          { text: "Three programs on a CPU and a GPU", href: "cpu-vs-gpu/" }, // the step-through: cpu-vs-gpu/index.html
         ],
         facts: [
           // programs: beyond-tinygpu/programs; cycles: build-a-gpu/sim.js on the ball, one change at a time
@@ -191,7 +192,8 @@ export const SECTIONS = [
           ["Bottleneck", "ALUs busy 2% of the time; instruction fetch stalled the cores 78% of cycles"],
           ["Fixes", "Instruction cache 20,258 → 6,372 cycles; pipelining → 4,960; warps → 1,753; skipping unneeded stages → 1,579"],
           ["Result", "92% fewer cycles, ALU utilization 2% → 29%, on a 16 × 16 image"],
-          ["Status", "Baseline GPU in SystemVerilog runs; the four fixes are simulated, not yet in SystemVerilog"],
+          ["SystemVerilog", "Instruction cache, divergence and 4 warps built and measured on the nine programs: 4.3× fewer clocks (median), identical output"],
+          ["Status", "Pipelining is still only in the cycle-level model"],
         ],
         gallery: [
           // the differences from tiny-gpu, then one per problem; numbers from build-a-gpu/sim.js
