@@ -178,13 +178,13 @@ export const SECTIONS = [
         subtitle: "Extends tiny-gpu with divergence handling, an instruction cache, pipelining and warp scheduling. In simulation, renders a 16 × 16 image in 92% fewer clock cycles with the same 8 ALUs.",
         link: [
           { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html
-            note: "17-step guide to building a GPU in SystemVerilog, starting from an 8-bit breadboard computer. In-browser simulator reports clock cycles and ALU utilization for each design change." },
+            note: "Guide to designing a GPU, starting from an 8-bit breadboard computer. An in-browser simulator reports clock cycles and ALU utilization for each design change, and the SystemVerilog exercises run in the SV Playground." },
           { text: "Three programs on a CPU and a GPU", href: "cpu-vs-gpu/" }, // the step-through: cpu-vs-gpu/index.html
         ],
         facts: [
-          // measured in build-a-gpu/sim.js on the ball, adding one change at a time (steps 10 to 15)
+          // measured in build-a-gpu/sim.js on the ball, adding one change at a time
           ["Workload", "256 threads, one per pixel; 25-instruction kernel"],
-          ["Design", "2 cores, 4 lanes per core, 4 warps per core, 8-bit ALUs"],
+          ["Design", "2 cores, 4 lanes per core, 4 warps per core, 8-bit ALUs, merged memory requests"],
           ["Memory", "256 bytes of data, 10-cycle latency, 1 instruction channel, 4 data channels"],
           ["Divergence", "With one program counter per core, 46 of 256 pixels were wrong. With one per thread, none are."],
           ["Cache", "Instruction fetch stalled the cores for 78% of cycles. A 32-line cache per core: 20,258 → 6,372 cycles."],

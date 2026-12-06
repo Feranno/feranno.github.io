@@ -234,14 +234,8 @@ th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-
 </div>
 
 <h2 class="then-build">Now build it</h2>
-<p>You know what each part is for. The 17 steps build them in SystemVerilog, and each one starts from the circuit you built last.</p>
-<ul>
-<li><strong>Steps 1 to 9</strong> build a complete GPU with 2 cores of 4 lanes. You write every module yourself, starting from an empty file with only its pins. The tests, the assembler and one file of shared names, <code>gpu_pkg.sv</code>, are all you get.</li>
-<li><strong>Steps 10 to 15</strong> make that GPU faster. Each explains the idea and shows what it changes, clock by clock. You build at most one of them: the one that saves the most clocks.</li>
-<li><strong>Steps 16 and 17</strong> are about real chips: how to have yours made, and what NVIDIA calls the parts you built.</li>
-</ul>
-<p>You need Icarus Verilog 12, which simulates the circuits, Python with cocotb, which runs the tests, and the <code>beyond-tinygpu</code> repository.</p>
-<p>Steps 1 to 9 each have a few short exercises that lead up to the real part. You do them in the SV Playground, which comes with that repository. It has an editor, the tests and a map of the same exercises, which ticks them off as you go:</p>
+<p>You know what each part is for. Now build them in SystemVerilog, one small circuit at a time. Each circuit has a test that answers in seconds, with a picture or PASS and FAIL.</p>
+<p>You need Icarus Verilog 12, which simulates the circuits, Python with cocotb, which runs the tests, and the <code>beyond-tinygpu</code> repository. You do the exercises in the SV Playground, which comes with that repository. It has an editor, the tests and the pictures your circuits draw:</p>
 <pre><code>make playground</code></pre>
 <p>On a Mac, run <code>./playground/make-app.sh</code> once. After that, press Command-Space and type SV Playground.</p>
 <h3>Warm up: draw with wires</h3>
@@ -255,10 +249,11 @@ th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-
 </ol>
 <p><strong>Design problem.</strong> <code>yours.sv</code>: draw anything you like. There's no goal picture.</p>
 <!-- /map -->
+<p>After the pictures come a register, an adder and a program counter, then the ball drawn two and four pixels at a time. The next exercises are added once those pass.</p>
 <h3>How far to trust the numbers</h3>
-<p>Every clock count comes from a simulator in this page that follows the chip one clock at a time. The GPU you'll have at step 9 was also run in SystemVerilog, and it took 19,854 clocks where this page says 19,853. Steps 10 and 11 matched a SystemVerilog build too. Merged requests, overlapped instructions and warps exist only in the simulator, so treat those numbers as predictions.</p>
+<p>Every clock count comes from a simulator in this page that follows the chip one clock at a time. A GPU with 2 cores of 4 lanes and none of the speed-ups was also run in SystemVerilog, and it took 19,854 clocks where this page says 19,853. Giving each lane its own branch and adding the instruction cache matched a SystemVerilog build too. Merged requests, overlapped instructions and warps exist only in the simulator, so treat those numbers as predictions.</p>
 <p>Gate counts are estimates from textbooks, not measurements: 6 gates for a flip-flop, 3 to choose between two wires, 5 to add one bit. Halving or doubling the price of any kind of part didn't change the main result: for the ball, the fastest chip always had at least 2 lanes, a 32-line cache and overlapped instructions.</p>
-<p>The simulator counts clocks, not seconds. A larger chip usually needs a slower clock, which step 15 is about. Across all 22,680 runs, no chip beat its largest limit by more than 0.3%. For half the runs the limit was at least 95% of the real time.</p>
+<p>The simulator counts clocks, not seconds. A larger chip usually needs a slower clock, which these numbers leave out. Across all 22,680 runs, no chip beat its largest limit by more than 0.3%. For half the runs the limit was at least 95% of the real time.</p>
 </section>
 
 </main>
