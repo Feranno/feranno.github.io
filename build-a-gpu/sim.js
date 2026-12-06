@@ -53,7 +53,7 @@ const GPUSim = (() => {
       else { set(h.who, "ready", false); h.who.taken = false; set(h, "st", "IDLE"); }
     });
     while (!done && cyc < c.max) {
-      if (cyc < c.trace) trace.push(slots.map((s) => ({ core:s.core, warp:s.w, block:s.block, st:s.st, pc:c.diverge ? Math.min(...s.pc.filter((_, i) => s.live[i]), 255) : s.pc[0], pcs:s.pc.slice(), live:s.live.slice(), f:s.f.st, fpc:s.f.pc, lsu:s.lanes.map((l) => l.lsu) })));
+      if (cyc < c.trace) trace.push(slots.map((s) => ({ core:s.core, warp:s.w, block:s.block, st:s.st, pc:c.diverge ? Math.min(...s.pc.filter((_, i) => s.live[i]), 255) : s.pc[0], pcs:s.pc.slice(), live:s.live.slice(), f:s.f.st, fpc:s.f.pc, lsu:s.lanes.map((l) => l.lsu), op:s.ins.op, regs:s.lanes.map((l) => Array.from(l.r)) })));
       // dispatcher: one free slot, one block
       for (const s of slots) {
         if (s.start) set(s, "start", false);
