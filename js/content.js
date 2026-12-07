@@ -175,32 +175,18 @@ export const SECTIONS = [
         tab: "2D",
         scroll: 2,
         image: "projects/beyond-tinygpu/architecture.jpg",  // the whole GPU and one core, rendered from cover.svg
-        subtitle: "A GPU I wrote in SystemVerilog, from the ALU up. It runs nine real programs, checked word for word in your browser. Most of the time its ALUs sit idle; four changes keep them busy.",
+        subtitle: "Build a GPU in SystemVerilog, one module at a time, from the ALU up. Each module opens with a picture of the finished part and where it sits in the GPU, and its solution is one click away.",
         link: [
-          { text: "Nine programs, live", href: "projects/beyond-tinygpu/nine/",  // built by beyond-tinygpu: sh programs/web/build.sh
-            note: "It works. Tumour classification, spike detection, handwritten digits, CRISPR search, option pricing, edge detection, heat flow, the Mandelbrot set and XTEA run on the GPU in your browser, every clock simulated from the SystemVerilog and every output word checked against a saved run. A before-and-after report runs them on tiny-gpu and on the GPU with the instruction cache, divergence and 4 warps." },
-          { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html
-            note: "Why it's slow, and the fix. Divergence handling, an instruction cache, pipelining and warp scheduling, each measured in a cycle-level simulator: 92% fewer clock cycles on the same 8 ALUs." },
-          { text: "One step", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/; run with make playground
-            note: "Build it yourself, one module at a time, from the ALU to the full GPU. Each module opens with its finished form and where it fits, and its tests catch the usual mistakes. Solutions included." },
+          { text: "One step", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
+            note: "Clone the repo and run make playground; it opens in your browser." },
+          { text: "End result: one generation of Life, clock by clock", href: "projects/beyond-tinygpu/life/",  // beyond-tinygpu: programs/life/life.py
+            note: "The One step GPU and three versions of it (instruction cache, then pipelining, then 4 warps) run the same Life program and write the same grid. Step through every clock of each: 67,972 clocks down to 10,919 on the same 8 ALUs." },
           { text: "Three programs on a CPU and a GPU", href: "cpu-vs-gpu/" }, // the step-through: cpu-vs-gpu/index.html
         ],
         facts: [
-          // programs: beyond-tinygpu/programs; cycles: build-a-gpu/sim.js on the ball, one change at a time
-          ["Programs", "9 real programs on the SystemVerilog GPU; outputs and clock counts match two simulators (Icarus, Verilator)"],
+          // cycles: build-a-gpu/sim.js on the ball, one change at a time
           ["Design", "2 cores × 4 threads = 8 ALUs; the simulated design adds 4 warps per core"],
-          ["Bottleneck", "ALUs busy 2% of the time; instruction fetch stalled the cores 78% of cycles"],
           ["Fixes", "Instruction cache 20,258 → 6,372 cycles; pipelining → 4,960; warps → 1,753; skipping unneeded stages → 1,579"],
-          ["Result", "92% fewer cycles, ALU utilization 2% → 29%, on a 16 × 16 image"],
-          ["SystemVerilog", "Instruction cache, divergence and 4 warps built and measured on the nine programs: 4.3× fewer clocks (median), identical output"],
-          ["Status", "Pipelining is still only in the cycle-level model"],
-        ],
-        gallery: [
-          // the differences from tiny-gpu, then one per problem; numbers from build-a-gpu/sim.js
-          { src: "projects/beyond-tinygpu/overview.png",   caption: "What changed" },
-          { src: "projects/beyond-tinygpu/divergence.png", caption: "Divergence" },
-          { src: "projects/beyond-tinygpu/cores.png",      caption: "Cache" },
-          { src: "projects/beyond-tinygpu/warps.png",      caption: "Warps" },
         ],
       },
       {
