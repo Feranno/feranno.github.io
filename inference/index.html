@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!--
+  llm inference performance: the reading links, one module per technique,
+  opened from the "llm inference performance" card in Projects (js/content.js).
+  Each module is one change, measured against the module before it.
+  Module 1 has an exercise (01-memory-wall.ipynb); add the next module's
+  exercise after that one passes. Every link was checked on 2026-12-07.
+  The earlier long plan (titles, exercises, hours) is in practice/inference-plan/.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>llm inference performance</title>
+  <script src="../js/page-theme.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap">
+  <style>
+    :root { --bg: #0b0d17; --text: #e8e8ef; --muted: #8a8fa3; --faint: #5d6177; --line: rgba(255, 255, 255, 0.09); --underline: rgba(255, 255, 255, 0.25); --accent: #a78bfa; color-scheme: dark; }
+    :root[data-theme="light"] { --bg: #fff; --text: #171717; --muted: #6b6b6b; --faint: #a3a3a3; --line: rgba(0, 0, 0, 0.1); --underline: rgba(0, 0, 0, 0.25); --accent: #7c3aed; color-scheme: light; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Inter", sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 80px 24px 120px; }
+    a { color: var(--text); text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 3px; }
+    a:hover { text-decoration-color: var(--accent); }
+    .home { color: var(--muted); font-size: 13px; text-decoration: none; }
+    h1 { margin: 18px 0 8px; font: 400 48px/1 "Instrument Serif", serif; }
+    .sub { margin: 0 0 40px; color: var(--muted); font-size: 14px; }
+    section { display: grid; grid-template-columns: 2em 1fr; gap: 0 12px; padding: 18px 0; border-top: 1px solid var(--line); }
+    section:last-of-type { border-bottom: 1px solid var(--line); }
+    .n { color: var(--faint); font: 22px/1.2 "Instrument Serif", serif; }
+    .now .n { color: var(--accent); }
+    h2 { margin: 0 0 6px; font: 500 15px/1.6 "Inter", sans-serif; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { padding: 3px 0; }
+    span { color: var(--muted); font-size: 13px; }
+    .ex { margin-top: 6px; }
+  </style>
+</head>
+<body>
+<main>
+  <a class="home" href="../?open=projects">home</a>
+  <h1>llm inference performance</h1>
+  <p class="sub">One technique per module, each measured against the module before it.</p>
+
+  <section>
+    <div class="n">0</div>
+    <div><h2>transformer architecture</h2><ul>
+      <li><a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Let's build GPT: from scratch, in code, spelled out</a> <span>Karpathy</span></li>
+      <li><a href="https://github.com/karpathy/nanoGPT">nanoGPT</a> <span>Karpathy</span></li>
+      <li><a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer</a> <span>Alammar</span></li>
+    </ul></div>
+  </section>
+
+  <section class="now">
+    <div class="n">1</div>
+    <div><h2>memory-bound decoding</h2><ul>
+      <li><a href="https://horace.io/brrr_intro.html">Making Deep Learning Go Brrrr From First Principles</a> <span>He</span></li>
+      <li><a href="https://kipp.ly/transformer-inference-arithmetic/">Transformer Inference Arithmetic</a> <span>kipply</span></li>
+      <li class="ex">exercise: <a href="https://colab.research.google.com/github/Feranno/feranno.github.io/blob/main/inference/01-memory-wall.ipynb">01-memory-wall</a> <span>Colab · <a href="01-memory-wall.ipynb" download>.ipynb</a></span></li>
+    </ul></div>
+  </section>
+
+  <section>
+    <div class="n">2</div>
+    <div><h2>batching</h2><ul>
+      <li><a href="https://jax-ml.github.io/scaling-book/inference/">How to Scale Your Model: Inference</a> <span>Google DeepMind</span></li>
+    </ul></div>
+  </section>
+
+  <section>
+    <div class="n">3</div>
+    <div><h2>KV cache</h2><ul>
+      <li><a href="https://arxiv.org/abs/2211.05102">Efficiently Scaling Transformer Inference</a> <span>Pope et al., 2022</span></li>
+    </ul></div>
+  </section>
+
+  <section>
+    <div class="n">4</div>
+    <div><h2>quantization</h2><ul>
+      <li><a href="https://arxiv.org/abs/2208.07339">LLM.int8()</a> <span>Dettmers et al., 2022</span></li>
+      <li><a href="https://arxiv.org/abs/2210.17323">GPTQ</a> <span>Frantar et al., 2022</span></li>
+      <li><a href="https://arxiv.org/abs/2306.00978">AWQ</a> <span>Lin et al., 2023</span></li>
+    </ul></div>
+  </section>
+
+  <section>
+    <div class="n">5</div>
+    <div><h2>kernel fusion</h2><ul>
+      <li><a href="https://triton-lang.org/main/getting-started/tutorials/index.html">Triton tutorials</a> <span>vector add, fused softmax, matmul</span></li>
+      <li><a href="https://siboehm.com/articles/22/CUDA-MMM">How to Optimize a CUDA Matmul Kernel</a> <span>Boehm</span></li>
+      <li><a href="https://arxiv.org/abs/2205.14135">FlashAttention</a> <span>Dao et al., 2022</span></li>
+    </ul></div>
+  </section>
+
+  <section>
+    <div class="n">6</div>
+    <div><h2>continuous batching and paged attention</h2><ul>
+      <li><a href="https://www.usenix.org/conference/osdi22/presentation/yu">Orca</a> <span>Yu et al., OSDI 2022</span></li>
+      <li><a href="https://arxiv.org/abs/2309.06180">vLLM / PagedAttention</a> <span>Kwon et al., 2023</span></li>
+    </ul></div>
+  </section>
+
+  <section>
+    <div class="n">7</div>
+    <div><h2>speculative decoding</h2><ul>
+      <li><a href="https://arxiv.org/abs/2211.17192">Fast Inference from Transformers via Speculative Decoding</a> <span>Leviathan et al., 2023</span></li>
+    </ul></div>
+  </section>
+
+  <section>
+    <div class="n">+</div>
+    <div><h2>courses</h2><ul>
+      <li><a href="https://stanford-cs336.github.io/">CS336: Language Modeling from Scratch</a> <span>Stanford</span></li>
+      <li><a href="https://github.com/gpu-mode/lectures">GPU MODE lectures</a></li>
+    </ul></div>
+  </section>
+</main>
+</body>
+</html>

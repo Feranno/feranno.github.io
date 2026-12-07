@@ -184,6 +184,13 @@ export const SECTIONS = [
                 note: "Clone the repo and run make playground; it opens in your browser." },
       },
       {
+        title: "llm inference performance",
+        tab: "2D",
+        image: "projects/inference/cover.jpg",     // a staircase (projects/inference/cover.svg)
+        note: "links",
+        noteHref: "inference/",     // the page: inference/index.html
+      },
+      {
         title: "classes",
         tab: "1D",
         image: "projects/classes/cover-quad.jpg",  // McCarthy Quad at night (images/imagination/mccarthy-quad-at-night-1.jpg, cropped)
