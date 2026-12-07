@@ -175,6 +175,19 @@ export const SECTIONS = [
         tab: "2D",
         scroll: 2,
         image: "projects/beyond-tinygpu/architecture.jpg",  // the whole GPU and one core, rendered from cover.svg
+        slides: [
+          { src: "projects/beyond-tinygpu/architecture.jpg", caption: "The GPU: two cores, and inside one core" },
+          { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "One step: build each part in the playground" },  // registers, part 2 of 3
+          { src: "projects/beyond-tinygpu/chip.jpg",         caption: "The finished chip: 0.51 × 0.23 mm of sky130" },  // the GDS from branch tinytapeout-layout
+          { video: "projects/beyond-tinygpu/chip-tour.mp4", poster: "projects/beyond-tinygpu/chip-tour-poster.jpg",
+            caption: "A tour of the chip, down to one flip-flop",   // 109 s, rendered from the same GDS
+            text: [
+              "**The whole chip** (shots 1–3). 509 × 226 µm, about five hairs wide. The 24 pins along the top are how numbers get in and out. The stripes carry power to every part.",
+              "**What's inside it** (shots 4, 6). 17,519 parts in tidy rows. Most are spacers. The rest are 4,361 **logic gates** that calculate, 1,027 **flip-flops** that remember one bit each, and helpers that keep everything in time with the **clock**.",
+              "**One flip-flop** (shots 7–10). On every tick of the clock, it copies the bit coming in and holds it until the next tick. Strip away its wiring and you see 26 **transistors**, tiny on-off switches, wherever a red strip crosses a green one. The wiring is what turns those switches into memory.",
+              "**Back out** (shot 11). About 94,500 switches and 249 mm of wire, drawn by free software from my code in 25 minutes.",
+            ].join("\n\n") },
+        ],
         subtitle: "Extends tiny-gpu with divergence handling, an instruction cache, pipelining and warp scheduling. In simulation, renders a 16 × 16 image in 92% fewer clock cycles with the same 8 ALUs.",
         // the card's own text, two questions; numbers from build-a-gpu/sim.js (same as facts)
         note: [
@@ -183,7 +196,7 @@ export const SECTIONS = [
           "My breadboard computer has one ALU and can only count to 255 and back. tiny-gpu has eight ALUs and draws a 16 × 16 image correctly. It takes 20,258 **clock cycles** (ticks of the chip's clock), and its ALUs do useful work in only 2% of them. I want to work on inference, so I need to understand this from the inside: when a model runs slowly on a GPU, what is it waiting on? Each fix below answers that for one kind of wait:",
           "• **Waiting on a wrong answer.** Threads that took different branches of an if couldn't both be followed by one **program counter**, the pointer to the next instruction. That was **divergence**, and it made 46 of 256 pixels wrong. Giving each thread its own program counter fixes it.\n• **Waiting on memory.** Fetching instructions stalled the cores for 78% of cycles. A small, fast **cache** beside each core brought the run down to 6,372 cycles.\n• **Waiting on the previous instruction.** **Pipelining** fetches the next instruction while the current one runs, like an assembly line. The run drops to 4,960 cycles.\n• **Waiting on one group of threads.** Threads move in groups called **warps**. When one warp stalls, the core switches to another. The run drops to 1,753 cycles.",
           "The final count is 1,579 cycles, 92% fewer than at the start, with the same eight ALUs.",
-          "## How do you know a chip works before you can touch it?",
+          "## How do you prove a chip works before it is manufactured?",
           "A clock glitch on my breadboard took ages to find. Every time I had to re-check the whole stack, because I had no record of which layers I had already proven. At least I could put a probe on any wire. A real GPU has billions of transistors, nothing to probe, and no way to patch it once it's made. **Verification** is how chip teams keep that record. Each part of my GPU is written in **SystemVerilog**, a language that describes circuits, and gets a **testbench**: code that feeds the part inputs and fails on the usual mistakes. A part counts as done only when its tests pass. After that come the **EDA flow** (the tools that turn the description into the chip's physical **layout**), the **design rule checks** that every layout must pass, and a **tapeout**, which means sending the layout to be manufactured.",
         ].join("\n\n"),
         link: [
@@ -191,10 +204,11 @@ export const SECTIONS = [
             note: "Guide to designing a GPU, starting from an 8-bit breadboard computer. An in-browser simulator reports clock cycles and ALU utilization for each design change." },
           { text: "One step playground", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
             note: "Build the GPU yourself in SystemVerilog, written for someone who has never touched a GPU or a hardware language. A local web page with the lesson on the left and an editor on the right. Each module comes in small parts, one new idea per part: answer a short question first, then write the circuit, then press ⌘↵ to run real tests (Icarus Verilog and cocotb) that are written to catch the usual mistakes. A part unlocks only when the one before it passes. 16 steps: the ALU up to the full GPU, then warps, pipelining, a cache and divergence, each measured in clock cycles. The ALU and registers are written; each later step is written when you reach it. Worked solutions for every written part, plus the complete working GPU. Run: make playground" },
-          { text: "Nine programs, live", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/programs",  // beyond-tinygpu: programs/show.py
-            note: "Nine real programs running on the finished GPU in simulation: tumour classification, spike detection for brain implants, handwritten digits, CRISPR off-target search, option pricing, edge detection, heat flow, the Mandelbrot set and XTEA encryption. A local page runs each one clock by clock, checks every output word and the clock count against a saved run, and lets you step through the instructions with four threads side by side. Each program comes with its algorithm in Python, the result pictures and foundational sources. Run: python3 programs/show.py" },
-          { text: "Three programs on a CPU and a GPU", href: "cpu-vs-gpu/" }, // the step-through: cpu-vs-gpu/index.html
-          { text: "The GPU from the top down", href: "gpu-top-down/" },     // the explainer: gpu-top-down/index.html
+          { text: "Explore the chip in 3D",   // the Tiny Tapeout viewer, loading the GDS the live site hosts (added on main in 6b771c2)
+            href: "https://gds-viewer.tinytapeout.com/?model=https://feranno.github.io/projects/beyond-tinygpu/tt_um_beyond_tinygpu.gds",
+            note: "The real layout in Tiny Tapeout's viewer. Drag to orbit, scroll to zoom. Click a cell, then: 3 isolates it (3 again goes back), 4 zooms to it, Esc clears. 1 hides the filler cells; 2 hides the top-level wiring." },
+          { text: "The chip", href: "https://github.com/Feranno/beyond-tinygpu/tree/tinytapeout",    // the Tiny Tapeout project; GitHub Actions builds the layout
+            note: "Step 17 wraps the GPU in Tiny Tapeout's 24 pins; free tools turn it into this layout." },
         ],
         facts: [
           // measured in build-a-gpu/sim.js on the ball, adding one change at a time
