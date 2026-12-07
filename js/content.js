@@ -180,18 +180,8 @@ export const SECTIONS = [
           { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "One step: build each part in the playground" },  // registers, part 2 of 3
         ],
         subtitle: "Build a GPU in SystemVerilog, one module at a time, from the ALU up. Each module opens with a picture of the finished part and where it sits in the GPU, and its solution is one click away.",
-        link: [
-          { text: "One step", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
-            note: "Clone the repo and run make playground; it opens in your browser." },
-          { text: "End result: one generation of Life, clock by clock", href: "projects/beyond-tinygpu/life/",  // beyond-tinygpu: programs/life/life.py
-            note: "The One step GPU and three versions of it (instruction cache, then pipelining, then 4 warps) run the same Life program and write the same grid. Step through every clock of each: 67,972 clocks down to 10,919 on the same 8 ALUs." },
-          { text: "Three programs on a CPU and a GPU", href: "cpu-vs-gpu/" }, // the step-through: cpu-vs-gpu/index.html
-        ],
-        facts: [
-          // cycles: build-a-gpu/sim.js on the ball, one change at a time
-          ["Design", "2 cores × 4 threads = 8 ALUs; the simulated design adds 4 warps per core"],
-          ["Fixes", "Instruction cache 20,258 → 6,372 cycles; pipelining → 4,960; warps → 1,753; skipping unneeded stages → 1,579"],
-        ],
+        link: { text: "One step", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
+                note: "Clone the repo and run make playground; it opens in your browser." },
       },
       {
         title: "classes",
