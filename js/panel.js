@@ -500,6 +500,21 @@ const cascade = (index) => 120 + Math.min(index, 8) * 40;
 function thumbOf(src) {
   return /\.(jpe?g|png|webp)$/i.test(src) ? "thumbs/" + src.replace(/\.[^.]+$/, ".webp") : src;
 }
+// The detail view's copy: at most 1600 x 1000 px (tools/make-thumbs.py), not the
+// multi-megabyte original. Photos keep their originals; so do the lightbox and percolate.
+function mediumOf(src) {
+  return /\.(jpe?g|png|webp)$/i.test(src) && !src.startsWith("photos/")
+    ? "medium/" + src.replace(/\.[^.]+$/, ".webp") : src;
+}
+// Load src's detail copy into an Image, or the original if the copy is missing
+async function loadMedium(src) {
+  const img = new Image();
+  img.src = mediumOf(src);
+  if (await img.decode().then(() => true, () => false)) return img;
+  img.src = src;
+  await img.decode().catch(() => {});
+  return img;
+}
 function setThumb(img, src) {
   const small = thumbOf(src);
   img.src = small;
@@ -836,9 +851,7 @@ async function goSlide(k, dir) {
   const leaving = popupFrame.hidden ? popupImg : popupFrame;
   let next = null;
   if (!slide.video) {
-    next = new Image();
-    next.src = slide.src;
-    await next.decode().catch(() => {});
+    next = await loadMedium(slide.src);
   }
   if (!REDUCED_MOTION) {
     await leaving.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-40 * dir}px)`, opacity: 0 }],
@@ -1059,16 +1072,14 @@ async function startPoster(src) {
   popupImg.src = small;
   const ready = await popupImg.decode().then(() => true, () => false);
   if (small === src) return;
-  if (!ready) {                                    // no small copy: wait for the original, as before
-    popupImg.src = src;
+  if (!ready) {                                    // no small copy: wait for the detail copy, as before
+    popupImg.src = (await loadMedium(src)).src;
     await popupImg.decode().catch(() => {});
     return;
   }
-  const full = new Image();
-  full.src = src;
-  full.decode().then(() => {
-    if (run === posterRun && popupImg.getAttribute("src") === small) popupImg.src = src;
-  }, () => {});
+  loadMedium(src).then((full) => {
+    if (run === posterRun && popupImg.getAttribute("src") === small) popupImg.src = full.src;
+  });
 }
 
 // Every poster gets the same height, scaled up or down from its file, and never

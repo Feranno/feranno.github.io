@@ -80,13 +80,20 @@ function lazyScene() {
   let real = null, loading = null;
 
   const fetchScene = () => import("./scene.js");
+  // The page first: build the scene only once the cards are painted and the
+  // browser has a quiet moment (at most a second later). The download starts at once.
+  const afterPaint = () => new Promise((done) => requestAnimationFrame(() => setTimeout(() =>
+    window.requestIdleCallback ? requestIdleCallback(done, { timeout: 1000 }) : setTimeout(done, 200))));
   function load() {
-    loading ??= fetchScene().then(({ createScene }) => {
+    loading ??= Promise.all([fetchScene(), afterPaint()]).then(async ([{ createScene }]) => {
       real = createScene();
       for (const [name, args] of later) real[name]?.(...args);
       later.clear();
+      await real.warm();
       if (told.paused) real.setPaused(true);
+      real.canvas.classList.add("scene-canvas", "arriving");     // fades in (css/style.css)
       document.body.prepend(real.canvas);
+      requestAnimationFrame(() => requestAnimationFrame(() => real.canvas.classList.remove("arriving")));
       initInput(stand);
       addEventListener("resize", real.resize);
       real.start();
@@ -119,8 +126,8 @@ function lazyScene() {
     setWonder: setter("setWonder", (on) => { told.wonder = on; if (on) told.everything = false; }),
     setEverything: setter("setEverything", (on) => { told.everything = on; if (on) told.wonder = false; }),
     setPaused(on) {
+      told.paused = on;                 // kept current: load() reads it after warming up
       if (real) return real.setPaused(on);
-      told.paused = on;
       maybeLoad();
     },
     setRings: setter("setRings"),

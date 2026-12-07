@@ -83,6 +83,9 @@ canvas {
   left: 0;
   z-index: 0;
 }
+/* The 3D scene fades in once built (js/main.js) */
+canvas.scene-canvas { transition: opacity 0.6s ease-out; }
+canvas.scene-canvas.arriving { opacity: 0; }
 
 header, nav, main {
   z-index: 1;              /* above the canvas (z-index needs a position set) */

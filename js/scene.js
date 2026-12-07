@@ -19,7 +19,7 @@ export function createScene() {
   // ---------- Renderer, camera, lights ----------
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });  // alpha: see-through background
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));   // sharp on retina, capped for speed
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // sharp enough on retina, ~44% fewer pixels than 2x
   renderer.setSize(innerWidth, innerHeight);
 
   const scene = new THREE.Scene();
@@ -711,16 +711,25 @@ export function createScene() {
   const clock = new THREE.Clock();
   const autoSpin = REDUCED_MOTION ? 0 : 1;
 
-  // Boring mode (js/boring.js) hides the canvas; nothing needs drawing then
-  let paused = false;
-  function setPaused(on) {
+  // Nothing needs drawing when boring mode (js/boring.js) hides the canvas, or
+  // while a detail view or an enlarged picture covers it: the blurred spheres
+  // behind it just hold still, and the blur isn't redone every frame.
+  let paused = false, asked = false, covered = false;
+  function update() {
+    const on = asked || covered;
     if (on === paused) return;
     paused = on;
     if (!on) { clock.getDelta(); requestAnimationFrame(loop); }   // pick up without a jump
   }
+  function setPaused(on) { asked = on; update(); }
+  const dialogs = [...document.querySelectorAll("#popup, #lightbox")];
+  const watchDialogs = () => { covered = dialogs.some((d) => d.open); update(); };
+  new MutationObserver(watchDialogs).observe(document.body, { attributes: true, attributeFilter: ["open"], subtree: true });
 
+  let skip = false;                      // once everything has gone still: every other frame
   function loop() {
     if (paused) return;
+    if (calm > 0.99 && (skip = !skip)) { requestAnimationFrame(loop); return; }
     const dt = clock.getDelta();         // seconds since the last frame
     const t = clock.elapsedTime;         // seconds since the start
 
@@ -772,6 +781,12 @@ export function createScene() {
     layers: () => spheres.map((s) => s.section),
     resize,
     start: loop,
+    // Compile the shaders before the first frame, off the main thread where the
+    // browser can (KHR_parallel_shader_compile), so starting doesn't freeze the page
+    warm: async () => {
+      if (renderer.extensions.has("KHR_parallel_shader_compile")) await renderer.compileAsync(scene, camera).catch(() => {});
+      else renderer.compile(scene, camera);          // no parallel compile here: do it now, before the fade-in
+    },
   };
 }
 
