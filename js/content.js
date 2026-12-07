@@ -177,39 +177,31 @@ export const SECTIONS = [
         scroll: 2,
         image: "projects/beyond-tinygpu/architecture.jpg",  // the whole GPU and one core, rendered from cover.svg
         slides: [
-          { src: "projects/beyond-tinygpu/architecture.jpg", caption: "The GPU: two cores, and inside one core" },
-          { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "One step: build each part in the playground" },  // registers, part 2 of 3
-          { src: "projects/beyond-tinygpu/chip.jpg",         caption: "The finished chip: 0.51 × 0.23 mm of sky130" },  // the GDS from branch tinytapeout-layout
+          { src: "projects/beyond-tinygpu/architecture.jpg", caption: "Two cores, and one opened up. Black outlines mark what's new: four warps, a prefetching fetcher, an instruction cache and a program counter per thread." },
+          { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "The playground, step 2 of 16: a 16-entry register file with two read ports. The lesson is on the left; ⌘↵ runs the tests on your SystemVerilog." },  // registers, part 2 of 3
+          { src: "projects/beyond-tinygpu/chip.jpg",         caption: "The sky130 layout from above: 509 × 226 µm, 17,519 cells, about 94,500 transistors. The pink stripes carry power." },  // the GDS from branch tinytapeout-layout
           { video: "projects/beyond-tinygpu/chip-tour.mp4", poster: "projects/beyond-tinygpu/chip-tour-poster.jpg",
-            caption: "A tour of the chip, down to one flip-flop",   // 109 s, rendered from the same GDS
+            caption: "From the whole layout down to one flip-flop: 26 transistors in 7.82 × 2.72 µm.",   // 109 s, rendered from the same GDS
             text: [
-              "**The whole chip** (shots 1–3). 509 × 226 µm, about five hairs wide. The 24 pins along the top are how numbers get in and out. The stripes carry power to every part.",
+              "**The whole chip** (shots 1–3). 509 × 226 µm, about five hairs wide. The pins along the top edge carry 24 signal lines in and out, plus the clock and reset. The stripes carry power to every part.",
               "**What's inside it** (shots 4, 6). 17,519 parts in tidy rows. Most are spacers. The rest are 4,361 **logic gates** that calculate, 1,027 **flip-flops** that remember one bit each, and helpers that keep everything in time with the **clock**.",
               "**One flip-flop** (shots 7–10). On every tick of the clock, it copies the bit coming in and holds it until the next tick. Strip away its wiring and you see 26 **transistors**, tiny on-off switches, wherever a red strip crosses a green one. The wiring is what turns those switches into memory.",
               "**Back out** (shot 11). About 94,500 switches and 249 mm of wire, drawn by free software from my code in 25 minutes.",
             ].join("\n\n") },
         ],
-        subtitle: "Extends tiny-gpu with divergence handling, an instruction cache, pipelining and warp scheduling. In simulation, renders a 16 × 16 image in 92% fewer clock cycles with the same 8 ALUs.",
-        // the card's own text, two questions; numbers from build-a-gpu/sim.js (same as facts)
+        subtitle: "Extends tiny-gpu with divergence handling, an instruction cache, pipelining and warp scheduling. In simulation, it draws the same 16 × 16 image in 92% fewer clock cycles with the same eight ALUs.",
+        // the card's own text: the problem, each stall taken apart, how it becomes a circuit. Numbers from build-a-gpu/sim.js (same as facts)
         note: [
-          "The chip in my GPU card looks cool and all, but what can it do? A **GPU** runs one short program, called a **kernel**, on thousands of numbers at once. Each number gets its own **thread**. The arithmetic is the easy part. The hard part is keeping the arithmetic units, the **ALUs**, busy.",
-          "## Why do eight ALUs sit idle 98% of the time?",
-          "My breadboard computer has one ALU and can only count to 255 and back. tiny-gpu has eight ALUs and draws a 16 × 16 image correctly. It takes 20,258 **clock cycles** (ticks of the chip's clock), and its ALUs do useful work in only 2% of them. I want to work on inference, so I need to understand this from the inside: when a model runs slowly on a GPU, what is it waiting on? Each fix below answers that for one kind of wait:",
-          "• **Waiting on a wrong answer.** Threads that took different branches of an if couldn't both be followed by one **program counter**, the pointer to the next instruction. That was **divergence**, and it made 46 of 256 pixels wrong. Giving each thread its own program counter fixes it.\n• **Waiting on memory.** Fetching instructions stalled the cores for 78% of cycles. A small, fast **cache** beside each core brought the run down to 6,372 cycles.\n• **Waiting on the previous instruction.** **Pipelining** fetches the next instruction while the current one runs, like an assembly line. The run drops to 4,960 cycles.\n• **Waiting on one group of threads.** Threads move in groups called **warps**. When one warp stalls, the core switches to another. The run drops to 1,753 cycles.",
-          "The final count is 1,579 cycles, 92% fewer than at the start, with the same eight ALUs.",
-          "## How do you prove a chip works before it is manufactured?",
-          "A clock glitch on my breadboard took ages to find. Every time I had to re-check the whole stack, because I had no record of which layers I had already proven. At least I could put a probe on any wire. A real GPU has billions of transistors, nothing to probe, and no way to patch it once it's made. **Verification** is how chip teams keep that record. Each part of my GPU is written in **SystemVerilog**, a language that describes circuits, and gets a **testbench**: code that feeds the part inputs and fails on the usual mistakes. A part counts as done only when its tests pass. After that come the **EDA flow** (the tools that turn the description into the chip's physical **layout**), the **design rule checks** that every layout must pass, and a **tapeout**, which means sending the layout to be manufactured.",
+          "tiny-gpu has eight ALUs. On a 16 × 16 shading kernel it takes 20,258 cycles, gets 46 of 256 pixels wrong, and keeps its ALUs busy 2% of the time. LLM decoding has the same shape of problem: the arithmetic is cheap, and the units sit idle waiting on memory. I wanted to take each kind of wait apart on hardware small enough to see all of it.",
+          "Correctness came first: a program counter per thread handles divergence and fixes all 46 pixels, for 2% more cycles. Then the stalls, one at a time. Instruction fetch stalled the cores for 78% of cycles, and a 32-line instruction cache per core cuts the run to 6,372. Fetching the next instruction during the current one brings it to 4,960. Four warps per core, issuing from whichever is ready, bring it to 1,753. Skipping stages an instruction doesn't need brings it to 1,579. That's 92% fewer cycles on the same eight ALUs, with utilization up from 2% to 29%.",
+          "Those numbers come from a cycle-level simulator. The SystemVerilog version is built one module at a time, and each module must pass its own testbench before the next starts. On my breadboard, one clock glitch took ages to find because I had no record of what I had already proven. The open-source flow turns the design into a sky130 layout: 509 × 226 µm, about 94,500 transistors.",
         ].join("\n\n"),
         link: [
-          { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html
-            note: "Guide to designing a GPU, starting from an 8-bit breadboard computer. An in-browser simulator reports clock cycles and ALU utilization for each design change." },
           { text: "One step playground", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
-            note: "Build the GPU yourself in SystemVerilog, written for someone who has never touched a GPU or a hardware language. A local web page with the lesson on the left and an editor on the right. Each module comes in small parts, one new idea per part: answer a short question first, then write the circuit, then press ⌘↵ to run real tests (Icarus Verilog and cocotb) that are written to catch the usual mistakes. A part unlocks only when the one before it passes. 16 steps: the ALU up to the full GPU, then warps, pipelining, a cache and divergence, each measured in clock cycles. The ALU and registers are written; each later step is written when you reach it. Worked solutions for every written part, plus the complete working GPU. Run: make playground" },
+            note: "Build this GPU yourself in SystemVerilog, one small tested part at a time, starting from no hardware experience. Run: make playground" },
           { text: "Explore the chip in 3D",   // projects/beyond-tinygpu/chip-3d/: a guided tour drawn from the GDS (chip.json is extracted from it); links on to Tiny Tapeout's viewer
             href: "projects/beyond-tinygpu/chip-3d/",
-            note: "A guided tour of the real layout in eight checkpoints, from the whole chip down to one flip-flop's 26 transistors. The camera does the moving: press Next. On any step, \"Go deeper\" gives the real names and how that part works." },
-          { text: "The chip", href: "https://github.com/Feranno/beyond-tinygpu/tree/tinytapeout",    // the Tiny Tapeout project; GitHub Actions builds the layout
-            note: "Step 17 wraps the GPU in Tiny Tapeout's 24 pins; free tools turn it into this layout." },
+            note: "A guided tour of the finished layout, from the whole chip down to one flip-flop's 26 transistors." },
         ],
         facts: [
           // measured in build-a-gpu/sim.js on the ball, adding one change at a time
