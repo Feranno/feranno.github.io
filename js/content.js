@@ -171,7 +171,7 @@ export const SECTIONS = [
         ],
       },
       {
-        title: "scaling your gpu",
+        title: "a SIMT GPU in SystemVerilog",
         tab: "2D",
         scroll: 2,
         image: "projects/beyond-tinygpu/architecture.jpg",  // the whole GPU and one core, rendered from cover.svg
@@ -179,7 +179,7 @@ export const SECTIONS = [
           { src: "projects/beyond-tinygpu/architecture.jpg", caption: "The GPU: two cores, and inside one core" },
           { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "One step: build each part in the playground" },  // registers, part 2 of 3
         ],
-        subtitle: "Build a GPU in SystemVerilog, one module at a time, from the ALU up. Each module opens with a picture of the finished part and where it sits in the GPU, and its solution is one click away.",
+        subtitle: "Parameterized SIMT GPU in RTL: 2 cores × 4 lockstep lanes, 8-bit datapath, 16-bit ISA, a six-stage, non-pipelined core (fetch, decode, request, wait, execute, update), 4-channel data memory arbiter. Each module unit-tested in Icarus Verilog with cocotb. Reference design: tiny-gpu.",
         link: { text: "One step", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
                 note: "Clone the repo and run make playground; it opens in your browser." },
       },
