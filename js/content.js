@@ -181,7 +181,23 @@ export const SECTIONS = [
           { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "One step: build each part in the playground" },  // registers, part 2 of 3
           { src: "projects/beyond-tinygpu/chip.jpg",         caption: "The finished chip: 0.51 × 0.23 mm of sky130" },  // the GDS from branch tinytapeout-layout
           { video: "projects/beyond-tinygpu/chip-tour.mp4", poster: "projects/beyond-tinygpu/chip-tour-poster.jpg",
-            caption: "A tour of the chip, down to one flip-flop" },   // 109 s, rendered from the same GDS
+            caption: "A tour of the chip, down to one flip-flop",   // 109 s, rendered from the same GDS
+            text: [
+              "**How I worked out the shots.** The model is the Tiny Tapeout 3D layout viewer, whose moves are: orbit the whole chip, dive into the rows of cells, isolate one cell, and turn the layers on and off. Instead of running that viewer, I wrote a small 3D renderer: each layer of the chip is a flat image placed at its real height above the silicon. The first shot shows the plan. The boxes are where each later shot frames the chip, and the line is the path the camera flies.",
+              "**What each shot shows.** The numbers match the labels in the video.",
+              "**1. The whole chip, seen flat from above.** It is 509 × 226 µm, about the width of five hairs. Each colour is a different layer of material.",
+              "**1b. The same chip in 3D.** All the layers together are under 5 µm tall, so even tilted it looks almost flat.",
+              "**2. Pins.** Tiny Tapeout gives every design the same 24 pins, along the top edge. Mine carry the address and data bytes between the GPU and the host.",
+              "**3. Power.** 26 thick pink metal-4 stripes run top to bottom, and thin metal-1 rails run along every row of cells. Every transistor gets its power from these.",
+              "**4. What every part is.** The chip has 17,519 placed parts:\n• 10,298 spacers: filler and decoupling cells that fill the gaps and steady the power supply\n• 4,361 logic gates\n• 1,378 delay cells, which slow down paths that are too fast\n• 1,027 flip-flops, each storing one bit\n• 282 clock buffers, which carry the clock tick to every flip-flop at the same moment",
+              "**6. Rows.** Every cell is 2.72 µm tall and sits in rows like books on shelves. Neighbouring rows are flipped so that they share a power rail.",
+              "**7. One flip-flop, flat.** The camera zooms in on one flip-flop, cell _9677_, with its three connections labelled:\n• D, the data in\n• CLK, the clock\n• Q, the data out",
+              "**8. The camera tilts.** The flat drawing becomes 3D. Then the neighbouring cells fade out, the way the viewer's key 3 isolates a cell.",
+              "**9. The flip-flop, all the way round.** The camera orbits the single cell. From the top down:\n• Blue: the metal-1 power rails at its top and bottom edges\n• Purple: the local interconnect, the wiring inside the cell\n• Red: polysilicon, which forms the gates\n• Green: the doped silicon underneath",
+              "**10. Peeling the layers.** Metal 4, 3, 2, 1 and the local interconnect come off in turn, leaving only the transistors. Wherever a red gate crosses a green strip, there is one transistor, a switch. This cell has 26 of them; I counted every crossing in the layout file. The strip along the power rail holds PMOS transistors, which pull the output up to 1.8 V; the strip along the ground rail holds NMOS transistors, which pull it down to 0 V. Then the layers come back: the wiring is what turns 26 separate switches into one memory bit.",
+              "**11. Back out.** The camera returns to the whole GPU: about 94,500 working transistors and 249 mm of wire. Free tools drew all of it from my SystemVerilog, in about 25 minutes.",
+              "**Still to come: shot 5.** It colours the chip by module (scheduler, ALU, registers and so on). It needs the netlist, which the next build publishes.",
+            ].join("\n\n") },
         ],
         subtitle: "scaling your gpu: warp, pipelining, cache, divergence, tapeout",
         // The chip: the 3x2-tile Tiny Tapeout build of the one-core GPU (metrics.csv, run 47815630201)

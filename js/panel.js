@@ -785,6 +785,11 @@ slideRow.className = "slide-row";
 slideRow.append(slidePrev, slideCaption, slideNext);
 slideBar.append(slideRow, slideDots);
 popupFrame.insertAdjacentElement("afterend", slideBar);   // under the picture or a video slide
+// A slide's own text (`text` in content.js, written like a note) goes under the bar
+const slideText = document.createElement("div");
+slideText.className = "slide-text";
+slideText.hidden = true;
+slideBar.insertAdjacentElement("afterend", slideText);
 
 let slides = null, slideAt = 0, sliding = false;
 
@@ -793,7 +798,11 @@ function showSlides(item) {
   slideAt = 0;
   slideBar.hidden = !slides;
   popup.querySelector(".detail").classList.toggle("has-slides", Boolean(slides));
-  if (!slides) return;
+  if (!slides) {
+    slideText.hidden = true;
+    popup.querySelector(".detail").classList.remove("has-slide-text");
+    return;
+  }
   slideDots.replaceChildren(...slides.map((slide, k) => {
     const dot = document.createElement("button");
     dot.type = "button";
@@ -806,6 +815,10 @@ function showSlides(item) {
 
 function markSlide() {
   slideCaption.textContent = slides[slideAt].caption;
+  const text = slides[slideAt].text;
+  slideText.hidden = !text;
+  slideText.replaceChildren(...noteBlocks(text));
+  popup.querySelector(".detail").classList.toggle("has-slide-text", Boolean(text));
   [...slideDots.children].forEach((dot, k) => dot.setAttribute("aria-current", String(k === slideAt)));
   popupImg.alt = `${popupTitle.textContent}: ${slides[slideAt].caption}`;
 }

@@ -1109,6 +1109,13 @@ main h2 {
 .slide-dots { display: flex; gap: 8px; }
 .slide-dots button { width: 7px; height: 7px; padding: 0; border: none; border-radius: 50%; background: var(--muted); opacity: 0.4; cursor: pointer; }
 .slide-dots button[aria-current="true"] { opacity: 1; background: var(--text); }
+/* A slide with `text`: it sits under the bar, and the column scrolls when it is long */
+.detail.has-slide-text .detail-poster { align-self: stretch; justify-content: flex-start; max-height: 100%; overflow-y: auto; padding: 4px 4px 24px; }
+.slide-text { max-width: 620px; color: var(--soft); font-family: var(--font-prose); font-size: 16px; line-height: 1.55; white-space: pre-line; }
+.slide-text[hidden] { display: none; }
+.slide-text p { margin: 0 0 1.1em; }
+.slide-text p:last-child { margin-bottom: 0; }
+.slide-text strong { color: var(--text); font-weight: 600; }
 
 video.detail-media {
   background: #000;
@@ -1717,7 +1724,8 @@ video.detail-media {
     padding: 0 14px 12px;
   }
 
-  .detail.has-diagram .detail-poster {
+  .detail.has-diagram .detail-poster,
+  .detail.has-slide-text .detail-poster {
     max-height: none;
     overflow: visible;
   }
