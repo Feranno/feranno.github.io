@@ -39,7 +39,7 @@
 <main>
   <a class="home" href="../?open=projects">home</a>
   <h1>llm inference performance</h1>
-  <p class="sub">One technique per module, each measured against the module before it.</p>
+  <p class="sub">ML systems, LLM inference serving. Starts from the bandwidth-bound roofline of batch-1 autoregressive decode, then adds one optimization per module: batching, KV-cache management, weight quantization, kernel fusion, continuous batching with paged attention, speculative decoding. Each is benchmarked on tokens/s, latency and memory against the previous module's baseline.</p>
 
   <section>
     <div class="n">0</div>

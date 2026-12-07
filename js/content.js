@@ -186,7 +186,7 @@ export const SECTIONS = [
       {
         title: "llm inference performance",
         tab: "2D",
-        image: "projects/inference/cover.jpg",     // a staircase (projects/inference/cover.svg)
+        image: "projects/inference/cover.jpg",     // Nvidia GP100 GPU die, up close. Photo by Fritzchens Fritz, CC0, Wikimedia Commons
         note: "links",
         noteHref: "inference/",     // the page: inference/index.html
       },
