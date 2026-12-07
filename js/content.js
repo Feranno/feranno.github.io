@@ -205,9 +205,9 @@ export const SECTIONS = [
             note: "Guide to designing a GPU, starting from an 8-bit breadboard computer. An in-browser simulator reports clock cycles and ALU utilization for each design change." },
           { text: "One step playground", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
             note: "Build the GPU yourself in SystemVerilog, written for someone who has never touched a GPU or a hardware language. A local web page with the lesson on the left and an editor on the right. Each module comes in small parts, one new idea per part: answer a short question first, then write the circuit, then press ⌘↵ to run real tests (Icarus Verilog and cocotb) that are written to catch the usual mistakes. A part unlocks only when the one before it passes. 16 steps: the ALU up to the full GPU, then warps, pipelining, a cache and divergence, each measured in clock cycles. The ALU and registers are written; each later step is written when you reach it. Worked solutions for every written part, plus the complete working GPU. Run: make playground" },
-          { text: "Explore the chip in 3D",   // the Tiny Tapeout viewer, loading the GDS the live site hosts (added on main in 6b771c2)
-            href: "https://gds-viewer.tinytapeout.com/?model=https://feranno.github.io/projects/beyond-tinygpu/tt_um_beyond_tinygpu.gds",
-            note: "The real layout in Tiny Tapeout's viewer. Drag to orbit, scroll to zoom. Click a cell, then: 3 isolates it (3 again goes back), 4 zooms to it, Esc clears. 1 hides the filler cells; 2 hides the top-level wiring." },
+          { text: "Explore the chip in 3D",   // projects/beyond-tinygpu/chip-3d/: a guided tour drawn from the GDS (chip.json is extracted from it); links on to Tiny Tapeout's viewer
+            href: "projects/beyond-tinygpu/chip-3d/",
+            note: "A guided tour of the real layout in eight checkpoints, from the whole chip down to one flip-flop's 26 transistors. The camera does the moving: press Next. On any step, \"Go deeper\" gives the real names and how that part works." },
           { text: "The chip", href: "https://github.com/Feranno/beyond-tinygpu/tree/tinytapeout",    // the Tiny Tapeout project; GitHub Actions builds the layout
             note: "Step 17 wraps the GPU in Tiny Tapeout's 24 pins; free tools turn it into this layout." },
         ],

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore the chip in 3D · beyond-tinygpu</title>
+<meta name="description" content="A guided tour of my GPU's real layout, in eight checkpoints, from the whole chip down to one flip-flop's 26 transistors.">
+<link rel="stylesheet" href="page.css">
+<style>
+  body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 80px; background: linear-gradient(#0b0d17, transparent); z-index: 0; pointer-events: none; }
+  .rail { z-index: 1; position: fixed; top: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 0; }
+  .rail .cp { display: flex; flex-direction: column; align-items: center; width: 92px; background: none; border: 0; padding: 0; color: var(--muted); font-size: 11px; }
+  .rail .dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); margin-bottom: 6px; position: relative; z-index: 1; }
+  .rail .cp.done .dot { background: var(--soft); border-color: var(--soft); }
+  .rail .cp.here .dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px rgba(242,177,52,.18); }
+  .rail .cp.here { color: #fff; }
+  .rail .cp.locked { opacity: .4; cursor: default; }
+  .rail .bar { position: absolute; top: 5px; left: 46px; right: 46px; height: 1.5px; background: var(--line); }
+  .rail .fillbar { position: absolute; top: 5px; left: 46px; height: 1.5px; background: var(--soft); transition: width .6s; }
+  .card { position: fixed; left: 28px; bottom: 28px; width: min(400px, calc(100vw - 56px)); background: rgba(20,24,41,.92); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px 18px; backdrop-filter: blur(6px); }
+  .beats { display: flex; gap: 5px; margin: 14px 0 14px; }
+  .beats i { width: 18px; height: 3px; border-radius: 2px; background: var(--line); }
+  .beats i.on { background: var(--soft); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row .grow { flex: 1; }
+  .new { margin-top: 12px; font-size: 12.5px; color: var(--accent); border-top: 1px solid var(--line); padding-top: 10px; }
+  .keys { font-size: 11px; color: var(--muted); margin-top: 10px; }
+  kbd { font-family: inherit; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+  .prose { min-height: 82px; transition: opacity .3s; }
+  .draftnote { top: auto; bottom: 12px; right: 16px; }
+  .card { max-height: calc(100vh - 90px); overflow-y: auto; transition: width .3s; }
+  .card.open { width: min(470px, calc(100vw - 56px)); }
+  .card.open #text { display: none; }
+  @media (max-width: 1000px) { .card.open { max-height: 58vh; } .deep p { font-size: 14.5px; } }
+  .more { margin-top: 12px; background: none; border: 0; padding: 0; font-size: 13.5px; color: var(--accent); }
+  .more:hover { text-decoration: underline; }
+  .more::before { content: "+ "; }
+  .card.open .more::before { content: "− "; }
+  .deep { margin-top: 10px; border-left: 2px solid var(--accent); padding-left: 14px; }
+  .deep p { margin: 0 0 10px; font-size: 15.5px; line-height: 1.55; }
+  .deep b { font-weight: 500; color: #fff; }
+  @media (max-width: 1000px) { .rail .cp { width: 34px; font-size: 0; } .rail .cp.here { font-size: 11px; width: 120px; } .rail .bar, .rail .fillbar { display: none; } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="loading" id="loading">Loading the layout…</div>
+<div class="draftnote"><a href="../../../">← feranno</a> · <a href="https://gds-viewer.tinytapeout.com/?model=https://feranno.github.io/projects/beyond-tinygpu/tt_um_beyond_tinygpu.gds">the full layout in Tiny Tapeout's viewer</a></div>
+
+<nav class="rail" id="rail"><div class="bar"></div><div class="fillbar" id="fillbar"></div></nav>
+
+<section class="card" id="card" hidden>
+  <div class="eyebrow" id="eyebrow"></div>
+  <h2 class="title" id="title"></h2>
+  <div class="prose" id="text"></div>
+  <div id="legend"></div>
+  <button class="more" id="more" hidden>Go deeper</button>
+  <div class="deep prose" id="deep" hidden></div>
+  <div class="beats" id="beats"></div>
+  <div class="row">
+    <button class="btn" id="back">Back</button>
+    <button class="btn" id="where">Where is this on the chip?</button>
+    <span class="grow"></span>
+    <button class="btn primary" id="next">Next</button>
+  </div>
+  <div class="new" id="new" hidden></div>
+  <div class="keys"><kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>W</kbd> where is this<span id="dkey" hidden> · <kbd>D</kbd> go deeper</span></div>
+</section>
+<div class="tip" id="tip"></div>
+
+<script type="module">
+import { createChip, tourStops, KIND_COLOURS } from "./engine.js";
+const chip = await createChip(document.getElementById("stage"));
+document.getElementById("stage").addEventListener("chip-drawn", () => document.getElementById("loading").remove(), { once: true });
+const stops = tourStops(chip);
+
+// The ramp: some checkpoints add one new thing you can do. Checkpoint 1 asks nothing of you.
+const UNLOCKS = {
+  1: { text: "New: \"Go deeper\" opens more detail and a closer look. It's there on every checkpoint from here on, whenever you're curious.", deeper: true },
+  3: { text: "New: point at a part to see what it is.", hover: true },
+  5: { text: "New: drag on the chip to look around. It springs back when you press Next.", look: true },
+};
+const NAMES = { fill: "Spacer: fills the gap", logic: "Logic gate: calculates", ff: "Flip-flop: remembers one bit", delay: "Delay cell: holds back an early signal", clock: "Clock buffer: passes the tick on" };
+
+const saved = JSON.parse(localStorage.getItem("chip3d") || "{}");
+let reached = saved.reached ?? 0, s = 0, b = 0;
+let view = "beat"; // "beat", "where" (zoomed out to the whole chip) or "deep" (the Go deeper fold)
+const $ = (id) => document.getElementById(id);
+const can = (k) => Object.entries(UNLOCKS).some(([i, v]) => +i <= reached && v[k]);
+const bold = (t) => t.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const hex = (c) => "#" + c.toString(16).padStart(6, "0");
+
+const rail = $("rail");
+stops.forEach((st, i) => {
+  const el = document.createElement("button"); el.className = "cp"; el.innerHTML = `<span class="dot"></span>${i + 1}. ${st.title}`;
+  el.onclick = () => { if (i <= reached) go(i, 0); }; rail.appendChild(el);
+});
+
+function legend(state) {
+  const items = state.legendItems || (state.legend ? [["logic gates", KIND_COLOURS.logic], ["flip-flops", KIND_COLOURS.ff], ["delay cells", KIND_COLOURS.delay], ["clock buffers", KIND_COLOURS.clock]] : null);
+  $("legend").innerHTML = items ? `<div class="legend">${items.map(([n, c]) => `<span style="--c:${hex(c)}">${n}</span>`).join("")}</div>` : "";
+}
+function render() {
+  const st = stops[s], beat = st.beats[b];
+  [...rail.querySelectorAll(".cp")].forEach((el, i) => { el.className = "cp" + (i < s ? " done" : "") + (i === s ? " here" : "") + (i > reached ? " locked" : ""); });
+  $("fillbar").style.width = `${(s / 7) * (92 * 7)}px`;
+  $("eyebrow").textContent = `Checkpoint ${s + 1} of ${stops.length}`;
+  $("title").textContent = st.title;
+  $("text").textContent = view === "where" ? "Zoomed out to the whole chip. The bright column marks where this checkpoint is." : beat.text;
+  legend(view === "beat" ? beat.state : view === "deep" ? st.deeper.state : {});
+  // the fold
+  const deepOk = can("deeper") && st.deeper;
+  $("more").hidden = !deepOk || view === "where"; $("dkey").hidden = !deepOk;
+  $("more").textContent = view === "deep" ? "Back to the tour" : "Go deeper";
+  $("deep").hidden = view !== "deep";
+  $("deep").innerHTML = view === "deep" ? st.deeper.paras.map((t) => `<p>${bold(t)}</p>`).join("") : "";
+  $("card").classList.toggle("open", view === "deep");
+  $("beats").innerHTML = st.beats.map((_, i) => `<i class="${i <= b ? "on" : ""}"></i>`).join("");
+  $("back").disabled = s === 0 && b === 0 && view === "beat";
+  $("where").textContent = view === "where" ? "Back to the close-up" : "Where is this on the chip?";
+  const last = s === stops.length - 1 && b === st.beats.length - 1;
+  $("next").textContent = last ? "Start again" : b === st.beats.length - 1 ? `On to ${s + 2}: ${stops[s + 1].title}` : "Next";
+  const u = UNLOCKS[s];
+  $("new").hidden = !(u && b === 0 && view === "beat"); if (u) $("new").textContent = u.text;
+  chip.setLook(can("look")); chip.onHover(can("hover") ? hover : null);
+  $("card").hidden = false;
+  const dur = first ? 0 : undefined;
+  requestAnimationFrame(() => fitSafe(dur)); // after the card has its new size
+}
+function fitSafe(dur) {
+  const wide = innerWidth > 1000, card = $("card").getBoundingClientRect();
+  chip.setSafe(wide ? { left: card.right + 10, bottom: 0, top: 70 } : { left: 0, bottom: innerHeight - card.top + 10, top: 70 }, dur);
+}
+addEventListener("resize", () => fitSafe());
+let first = true; // the first shot appears at once, no fly-in
+function go(ns, nb) {
+  s = ns; b = nb; view = "beat"; reached = Math.max(reached, s);
+  localStorage.setItem("chip3d", JSON.stringify({ reached }));
+  chip.setLook(false); chip.apply(stops[s].beats[b].state, first ? 0 : 1.6); render(); first = false;
+}
+function next() {
+  const st = stops[s];
+  if (view !== "beat") return go(s, b);
+  if (b < st.beats.length - 1) go(s, b + 1);
+  else if (s < stops.length - 1) go(s + 1, 0);
+  else go(0, 0);
+}
+function back() {
+  if (view !== "beat") return go(s, b);
+  if (b > 0) go(s, b - 1); else if (s > 0) go(s - 1, stops[s - 1].beats.length - 1);
+}
+function where() {
+  if (view === "where") return go(s, b);
+  view = "where"; chip.apply(stops[s].where, 1.8); render();
+}
+function deeper() {
+  if (!can("deeper") || !stops[s].deeper) return;
+  if (view === "deep") return go(s, b);
+  view = "deep"; chip.apply(stops[s].deeper.state, 1.8); render();
+}
+$("next").onclick = next; $("back").onclick = back; $("where").onclick = where; $("more").onclick = deeper;
+addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
+  if (e.key === "ArrowLeft") back();
+  if (e.key.toLowerCase() === "w") where();
+  if (e.key.toLowerCase() === "d") deeper();
+});
+
+const tip = $("tip"); let mx = 0, my = 0;
+addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; });
+function hover(kind) { tip.style.opacity = kind ? 1 : 0; if (kind) { tip.textContent = NAMES[kind]; tip.style.transform = `translate(${mx + 14}px, ${my + 14}px)`; tip.style.left = 0; tip.style.top = 0; } }
+
+go(Math.min(saved.at ?? 0, reached), 0);
+</script>
+</body>
+</html>

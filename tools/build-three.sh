@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds js/vendor/three.js: only the parts of three.js that js/scene.js
-# uses, minified, served from this site instead of the full library from a CDN.
+# Builds js/vendor/three.js: only the parts of three.js that js/scene.js and
+# projects/beyond-tinygpu/chip-3d/engine.js use, minified, served from this site instead of the full library from a CDN.
 #
 # Run it after js/scene.js starts using a new THREE.something:
 #   sh tools/build-three.sh
@@ -10,7 +10,7 @@ set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-NAMES="$(grep -o 'THREE\.[A-Za-z0-9_]*' "$ROOT/js/scene.js" | sort -u | sed 's/THREE\.//' | paste -sd, -)"
+NAMES="$(grep -ho 'THREE\.[A-Za-z0-9_]*' "$ROOT/js/scene.js" "$ROOT/projects/beyond-tinygpu/chip-3d/engine.js" | sort -u | sed 's/THREE\.//' | paste -sd, -)"
 
 cd "$TMP"
 npm init -y >/dev/null
