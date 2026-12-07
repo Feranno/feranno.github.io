@@ -784,7 +784,7 @@ const slideRow = document.createElement("div");
 slideRow.className = "slide-row";
 slideRow.append(slidePrev, slideCaption, slideNext);
 slideBar.append(slideRow, slideDots);
-popupImg.insertAdjacentElement("afterend", slideBar);
+popupFrame.insertAdjacentElement("afterend", slideBar);   // under the picture or a video slide
 
 let slides = null, slideAt = 0, sliding = false;
 
@@ -810,32 +810,77 @@ function markSlide() {
   popupImg.alt = `${popupTitle.textContent}: ${slides[slideAt].caption}`;
 }
 
-// Slide to picture k: the old one slides out to one side, the new one in from the other
+// Slide to picture k: the old one slides out to one side, the new one in from the other.
+// A slide can also be a video ({ video, poster, caption }): it plays in the
+// video frame, at the same height as the pictures, and stops when you slide on.
 async function goSlide(k, dir) {
   if (!slides || sliding) return;
   k = (k + slides.length) % slides.length;
   if (k === slideAt) return;
   dir = dir ?? (k > slideAt ? 1 : -1);
   sliding = true;
-  const next = new Image();
-  next.src = slides[k].src;
-  await next.decode().catch(() => {});
+  const slide = slides[k];
+  const leaving = popupFrame.hidden ? popupImg : popupFrame;
+  let next = null;
+  if (!slide.video) {
+    next = new Image();
+    next.src = slide.src;
+    await next.decode().catch(() => {});
+  }
   if (!REDUCED_MOTION) {
-    await popupImg.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-40 * dir}px)`, opacity: 0 }],
+    await leaving.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-40 * dir}px)`, opacity: 0 }],
       { duration: 180, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
   }
+  for (const run of leaving.getAnimations()) run.cancel();
   slideAt = k;
-  popupImg.src = next.src;
-  await popupImg.decode().catch(() => {});
-  fitPoster();
+  let entering;
+  if (slide.video) {
+    popupImg.hidden = true;
+    popupFrame.hidden = popupVideo.hidden = false;
+    popupVideo.poster = slide.poster ?? "";
+    popupVideo.src = slide.video;
+    popupVideo.setAttribute("aria-label", slide.caption);
+    fitSlideVideo();
+    if (!REDUCED_MOTION) popupVideo.play().catch(() => {});
+    entering = popupFrame;
+  } else {
+    stopSlideVideo();
+    popupImg.hidden = false;
+    popupImg.src = next.src;
+    await popupImg.decode().catch(() => {});
+    fitPoster();
+    entering = popupImg;
+  }
   markSlide();
   if (!REDUCED_MOTION) {
-    await popupImg.animate([{ transform: `translateX(${40 * dir}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+    await entering.animate([{ transform: `translateX(${40 * dir}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
       { duration: 260, easing: EASE_OUT }).finished.catch(() => {});
   }
-  for (const run of popupImg.getAnimations()) run.cancel();   // drop the held slide-out
+  for (const run of entering.getAnimations()) run.cancel();
   sliding = false;
 }
+
+function stopSlideVideo() {
+  if (popupFrame.hidden) return;
+  popupVideo.pause();
+  popupVideo.removeAttribute("src");
+  popupVideo.load();
+  popupFrame.hidden = popupVideo.hidden = true;
+}
+
+// A video slide gets the posters' height (fitPoster), at its own shape (16:9 unless it says)
+function fitSlideVideo() {
+  if (!slides || popupFrame.hidden) return;
+  const phone = matchMedia("(max-width: 800px)").matches;
+  const maxHeight = phone
+    ? Math.min(innerHeight * 0.5, PHONE_POSTER_HEIGHT)
+    : Math.min(innerHeight * 0.68, POSTER_HEIGHT);
+  const ratio = slides[slideAt].ratio ?? 16 / 9;
+  const width = Math.min(popupFrame.parentElement.clientWidth, maxHeight * ratio);
+  popupVideo.style.width = `${Math.round(width)}px`;
+  popupVideo.style.height = `${Math.round(width / ratio)}px`;
+}
+addEventListener("resize", fitSlideVideo);
 
 slidePrev.addEventListener("click", () => goSlide(slideAt - 1, -1));
 slideNext.addEventListener("click", () => goSlide(slideAt + 1, 1));
@@ -952,6 +997,7 @@ async function openPopup(item, card) {
     });
   }
   popupImg.hidden = hasVideo || !item.image;
+  popupVideo.style.width = popupVideo.style.height = "";   // a video slide's size (fitSlideVideo)
   if (hasVideo) {
     popupVideo.poster = item.poster ?? "";
     popupVideo.src = item.video;

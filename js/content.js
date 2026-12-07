@@ -20,7 +20,8 @@
 //             facts            [label, value] pairs
 //             gallery          [{ src, caption }], click to enlarge
 //             slides           [{ src, caption }]: the detail view slides
-//                              through them in the poster's place
+//                              through them in the poster's place; a slide can be
+//                              { video, poster, caption } instead
 //             diagram: "sap1"  boxes over the video and the clock stepper
 //                              under it (js/sap1.js)
 //             scroll           2 scrolls the detail view twice as fast
@@ -178,10 +179,26 @@ export const SECTIONS = [
         slides: [
           { src: "projects/beyond-tinygpu/architecture.jpg", caption: "The GPU: two cores, and inside one core" },
           { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "One step: build each part in the playground" },  // registers, part 2 of 3
+          { src: "projects/beyond-tinygpu/chip.jpg",         caption: "The finished chip: 0.51 × 0.23 mm of sky130" },  // the GDS from branch tinytapeout-layout
+          { video: "projects/beyond-tinygpu/chip-tour.mp4", poster: "projects/beyond-tinygpu/chip-tour-poster.jpg",
+            caption: "A tour of the chip, down to one flip-flop" },   // 109 s, rendered from the same GDS
         ],
-        subtitle: "scaling your gpu: warp, pipelining, cache, divergence",
-        link: { text: "One step", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
-                note: "Clone the repo and run make playground; it opens in your browser." },
+        subtitle: "scaling your gpu: warp, pipelining, cache, divergence, tapeout",
+        // The chip: the 3x2-tile Tiny Tapeout build of the one-core GPU (metrics.csv, run 47815630201)
+        facts: [
+          ["Process",     "SkyWater sky130, 130 nm"],
+          ["Size",        "509 × 226 µm (3 × 2 Tiny Tapeout tiles)"],
+          ["Cells",       "8,798, of them 1,027 flip-flops"],
+          ["Transistors", "about 94,500"],
+          ["Wire",        "249 mm on metal 1 to 4"],
+          ["Checks",      "DRC 0 errors · LVS clean · gate-level test passes"],
+        ],
+        link: [
+          { text: "One step", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
+            note: "Clone the repo and run make playground; it opens in your browser." },
+          { text: "The chip", href: "https://github.com/Feranno/beyond-tinygpu/tree/tinytapeout",    // the Tiny Tapeout project; GitHub Actions builds the layout
+            note: "Step 17 wraps the GPU in Tiny Tapeout's 24 pins; free tools turn it into this layout." },
+        ],
       },
       {
         title: "llm inference performance",
