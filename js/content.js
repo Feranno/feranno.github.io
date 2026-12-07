@@ -176,6 +176,16 @@ export const SECTIONS = [
         scroll: 2,
         image: "projects/beyond-tinygpu/architecture.jpg",  // the whole GPU and one core, rendered from cover.svg
         subtitle: "Extends tiny-gpu with divergence handling, an instruction cache, pipelining and warp scheduling. In simulation, renders a 16 × 16 image in 92% fewer clock cycles with the same 8 ALUs.",
+        // the card's own text, two questions; numbers from build-a-gpu/sim.js (same as facts)
+        note: [
+          "The chip in my GPU card looks cool and all, but what can it do? A **GPU** runs one short program, called a **kernel**, on thousands of numbers at once. Each number gets its own **thread**. The arithmetic is the easy part. The hard part is keeping the arithmetic units, the **ALUs**, busy.",
+          "## Why do eight ALUs sit idle 98% of the time?",
+          "My breadboard computer has one ALU and can only count to 255 and back. tiny-gpu has eight ALUs and draws a 16 × 16 image correctly. It takes 20,258 **clock cycles** (ticks of the chip's clock), and its ALUs do useful work in only 2% of them. I want to work on inference, so I need to understand this from the inside: when a model runs slowly on a GPU, what is it waiting on? Each fix below answers that for one kind of wait:",
+          "• **Waiting on a wrong answer.** Threads that took different branches of an if couldn't both be followed by one **program counter**, the pointer to the next instruction. That was **divergence**, and it made 46 of 256 pixels wrong. Giving each thread its own program counter fixes it.\n• **Waiting on memory.** Fetching instructions stalled the cores for 78% of cycles. A small, fast **cache** beside each core brought the run down to 6,372 cycles.\n• **Waiting on the previous instruction.** **Pipelining** fetches the next instruction while the current one runs, like an assembly line. The run drops to 4,960 cycles.\n• **Waiting on one group of threads.** Threads move in groups called **warps**. When one warp stalls, the core switches to another. The run drops to 1,753 cycles.",
+          "The final count is 1,579 cycles, 92% fewer than at the start, with the same eight ALUs.",
+          "## How do you know a chip works before you can touch it?",
+          "A clock glitch on my breadboard took ages to find. Every time I had to re-check the whole stack, because I had no record of which layers I had already proven. At least I could put a probe on any wire. A real GPU has billions of transistors, nothing to probe, and no way to patch it once it's made. **Verification** is how chip teams keep that record. Each part of my GPU is written in **SystemVerilog**, a language that describes circuits, and gets a **testbench**: code that feeds the part inputs and fails on the usual mistakes. A part counts as done only when its tests pass. After that come the **EDA flow** (the tools that turn the description into the chip's physical **layout**), the **design rule checks** that every layout must pass, and a **tapeout**, which means sending the layout to be manufactured.",
+        ].join("\n\n"),
         link: [
           { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html
             note: "Guide to designing a GPU, starting from an 8-bit breadboard computer. An in-browser simulator reports clock cycles and ALU utilization for each design change." },
@@ -184,6 +194,7 @@ export const SECTIONS = [
           { text: "Nine programs, live", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/programs",  // beyond-tinygpu: programs/show.py
             note: "Nine real programs running on the finished GPU in simulation: tumour classification, spike detection for brain implants, handwritten digits, CRISPR off-target search, option pricing, edge detection, heat flow, the Mandelbrot set and XTEA encryption. A local page runs each one clock by clock, checks every output word and the clock count against a saved run, and lets you step through the instructions with four threads side by side. Each program comes with its algorithm in Python, the result pictures and foundational sources. Run: python3 programs/show.py" },
           { text: "Three programs on a CPU and a GPU", href: "cpu-vs-gpu/" }, // the step-through: cpu-vs-gpu/index.html
+          { text: "The GPU from the top down", href: "gpu-top-down/" },     // the explainer: gpu-top-down/index.html
         ],
         facts: [
           // measured in build-a-gpu/sim.js on the ball, adding one change at a time
@@ -204,6 +215,13 @@ export const SECTIONS = [
           { src: "projects/beyond-tinygpu/cores.png",      caption: "Cache" },
           { src: "projects/beyond-tinygpu/warps.png",      caption: "Warps" },
         ],
+      },
+      {
+        title: "llm inference performance",
+        tab: "2D",
+        image: "projects/inference/cover.jpg",     // Nvidia GP100 GPU die, up close. Photo by Fritzchens Fritz, CC0, Wikimedia Commons
+        note: "links",
+        noteHref: "inference/",     // the page: inference/index.html
       },
       {
         title: "classes",
