@@ -180,8 +180,13 @@ export const SECTIONS = [
           { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "One step: build each part in the playground" },  // registers, part 2 of 3
         ],
         subtitle: "scaling your gpu: warp, pipelining, cache, divergence",
-        link: { text: "One step", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
-                note: "Clone the repo and run make playground; it opens in your browser." },
+        link: [
+          { text: "One step", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
+            note: "Clone the repo and run make playground; it opens in your browser." },
+          // end results: index.html is reviewer mode, learn.html teaching mode
+          { text: "End result: a language model on the GPU", href: "projects/beyond-tinygpu/lm/" },
+          { text: "End result: a brain-computer interface decoder on the GPU", href: "projects/beyond-tinygpu/bci/" },
+        ],
       },
       {
         title: "classes",
