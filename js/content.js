@@ -196,6 +196,7 @@ export const SECTIONS = [
               "**9. The flip-flop, all the way round.** The camera orbits the single cell. From the top down:\n• Blue: the metal-1 power rails at its top and bottom edges\n• Purple: the local interconnect, the wiring inside the cell\n• Red: polysilicon, which forms the gates\n• Green: the doped silicon underneath",
               "**10. Peeling the layers.** Metal 4, 3, 2, 1 and the local interconnect come off in turn, leaving only the transistors. Wherever a red gate crosses a green strip, there is one transistor, a switch. This cell has 26 of them; I counted every crossing in the layout file. The strip along the power rail holds PMOS transistors, which pull the output up to 1.8 V; the strip along the ground rail holds NMOS transistors, which pull it down to 0 V. Then the layers come back: the wiring is what turns 26 separate switches into one memory bit.",
               "**11. Back out.** The camera returns to the whole GPU: about 94,500 working transistors and 249 mm of wire. Free tools drew all of it from my SystemVerilog, in about 25 minutes.",
+              "**Fly around it yourself.** \"Explore the chip in 3D\" opens the same layout file in the Tiny Tapeout viewer, the one this video imitates.",
               "**Still to come: shot 5.** It colours the chip by module (scheduler, ALU, registers and so on). It needs the netlist, which the next build publishes.",
             ].join("\n\n") },
         ],
@@ -212,6 +213,9 @@ export const SECTIONS = [
         link: [
           { text: "One step", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
             note: "Clone the repo and run make playground; it opens in your browser." },
+          { text: "Explore the chip in 3D",   // the Tiny Tapeout viewer, loading the GDS this site hosts
+            href: "https://gds-viewer.tinytapeout.com/?model=https://feranno.github.io/projects/beyond-tinygpu/tt_um_beyond_tinygpu.gds",
+            note: "The real layout in Tiny Tapeout's viewer. Drag to orbit, scroll to zoom. Click a cell, then: 3 isolates it (3 again goes back), 4 zooms to it, Esc clears. 1 hides the filler cells; 2 hides the top-level wiring." },
           { text: "The chip", href: "https://github.com/Feranno/beyond-tinygpu/tree/tinytapeout",    // the Tiny Tapeout project; GitHub Actions builds the layout
             note: "Step 17 wraps the GPU in Tiny Tapeout's 24 pins; free tools turn it into this layout." },
         ],
