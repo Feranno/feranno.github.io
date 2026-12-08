@@ -224,6 +224,7 @@ export const SECTIONS = [
         ],
         gallery: [
           // drawn by ~/beyond-tinygpu/sandbox/guide/end/gen.py from RTL traces (trace_rtl.py)
+          { src: "projects/beyond-tinygpu/rtl/overview.svg",   caption: "What changed" },   // tools/gpu-overview.py: tiny-gpu vs beyond-tinygpu, cycles and hardware
           { src: "projects/beyond-tinygpu/rtl/divergence.svg", caption: "Divergence" },
           { src: "projects/beyond-tinygpu/rtl/cache.svg",      caption: "Cache" },
           { src: "projects/beyond-tinygpu/rtl/pipeline.svg",   caption: "Pipelining" },
