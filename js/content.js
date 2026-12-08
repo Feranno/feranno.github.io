@@ -188,6 +188,8 @@ export const SECTIONS = [
               "**One flip-flop** (shots 7–10). On every tick of the clock, it copies the bit coming in and holds it until the next tick. Strip away its wiring and you see 26 **transistors**, tiny on-off switches, wherever a red strip crosses a green one. The wiring is what turns those switches into memory.",
               "**Back out** (shot 11). About 94,500 switches and 249 mm of wire, drawn by free software from my code in 25 minutes.",
             ].join("\n\n") },
+          { floorplan: "projects/beyond-tinygpu/floorplan.json",   // js/floorplan.js; data from tools/floorplan/ (the GDS, the netlist and the matadd test)
+            caption: "The layout from slide 3, by module. It was built with tiny-gpu's settings: one program counter, no cache, one warp. A vector add runs on it, one clock cycle at a time." },
         ],
         subtitle: "Extends tiny-gpu with divergence handling, an instruction cache, pipelining and warp scheduling. In simulation, it draws the same 16 × 16 image in 92% fewer clock cycles with the same eight ALUs.",
         // the card's own text: the problem, each stall taken apart, how it becomes a circuit. Numbers from build-a-gpu/sim.js (same as facts)

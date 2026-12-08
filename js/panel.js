@@ -805,12 +805,20 @@ const slideText = document.createElement("div");
 slideText.className = "slide-text";
 slideText.hidden = true;
 slideBar.insertAdjacentElement("afterend", slideText);
+// A floorplan slide (`floorplan` in content.js) puts its clock stepper here (js/floorplan.js)
+const slideStepper = document.createElement("div");
+slideStepper.className = "fp";
+slideStepper.hidden = true;
+slideText.insertAdjacentElement("afterend", slideStepper);
+let closeFloorplan = null;
+function dropFloorplan() { closeFloorplan?.(); closeFloorplan = null; }
 
 let slides = null, slideAt = 0, sliding = false;
 
 function showSlides(item) {
   slides = item.slides?.length ? item.slides : null;
   slideAt = 0;
+  dropFloorplan();
   slideBar.hidden = !slides;
   popup.querySelector(".detail").classList.toggle("has-slides", Boolean(slides));
   if (!slides) {
@@ -833,7 +841,7 @@ function markSlide() {
   const text = slides[slideAt].text;
   slideText.hidden = !text;
   slideText.replaceChildren(...noteBlocks(text));
-  popup.querySelector(".detail").classList.toggle("has-slide-text", Boolean(text));
+  popup.querySelector(".detail").classList.toggle("has-slide-text", Boolean(text || slides[slideAt].floorplan));
   [...slideDots.children].forEach((dot, k) => dot.setAttribute("aria-current", String(k === slideAt)));
   popupImg.alt = `${popupTitle.textContent}: ${slides[slideAt].caption}`;
 }
@@ -847,9 +855,14 @@ async function goSlide(k, dir) {
   if (k === slideAt) return;
   dir = dir ?? (k > slideAt ? 1 : -1);
   sliding = true;
+  dropFloorplan();
   const slide = slides[k];
   const leaving = popupFrame.hidden ? popupImg : popupFrame;
   let next = null;
+  // A floorplan slide draws its own picture (js/floorplan.js, loaded on first use)
+  if (slide.floorplan && !slide.src) {
+    slide.src = await import("./floorplan.js").then((fp) => fp.render(slide.floorplan)).catch(() => slide.still);
+  }
   if (!slide.video) {
     next = await loadMedium(slide.src);
   }
@@ -884,6 +897,13 @@ async function goSlide(k, dir) {
   }
   for (const run of entering.getAnimations()) run.cancel();
   sliding = false;
+  if (slide.floorplan && slides?.[slideAt] === slide && popup.open) {
+    const run = posterRun;
+    import("./floorplan.js").then(async (fp) => {
+      const close = await fp.attach(popupImg, slideStepper, slide.floorplan);
+      if (run === posterRun && slides?.[slideAt] === slide && !sliding) closeFloorplan = close; else close();
+    });
+  }
 }
 
 function stopSlideVideo() {
@@ -1283,6 +1303,7 @@ function resetPopup() {
   posterRun++;                                     // a late original stays out
   closeDiagram?.();
   closeDiagram = null;
+  dropFloorplan();
 }
 
 // One gallery thumbnail

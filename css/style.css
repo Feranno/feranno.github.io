@@ -1116,6 +1116,27 @@ main h2 {
 .detail.has-slide-text .detail-poster { align-self: stretch; justify-content: flex-start; max-height: 100%; overflow-y: auto; padding: 4px 4px 24px; }
 .slide-text { max-width: 620px; color: var(--soft); font-family: var(--font-prose); font-size: 16px; line-height: 1.55; white-space: pre-line; }
 .slide-text[hidden] { display: none; }
+
+/* Floorplan stepper (js/floorplan.js): the lit-up parts over the slide's
+   picture, and the clock stepper under the slide bar */
+.detail-poster .fp-overlay { position: absolute; inset: auto; z-index: auto; border-radius: 18px; pointer-events: none; }
+.fp { width: 100%; max-width: 620px; color: var(--soft); font-family: var(--font-prose); font-size: 15px; line-height: 1.5; }
+.fp[hidden] { display: none; }
+.fp p { margin: 0 0 0.6em; }
+.fp-controls { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
+.fp-controls button { width: 34px; height: 34px; flex: none; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--text); font-size: 12px; cursor: pointer; }
+.fp-controls button:hover, .fp-controls button:focus-visible { border-color: var(--text); }
+.fp-cycle { margin-left: auto; min-width: 9.5em; text-align: right; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.fp-now { color: var(--text); }
+.fp-ins { font-size: 14px; }
+.fp-block { color: var(--muted); font-size: 13px; }
+.fp-tally { margin: 0 0 2px !important; color: var(--text); font-family: var(--font-body); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fp-split { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.fp .fp-strip { position: static; display: block; width: 100%; height: 30px; margin: 10px 0 6px; cursor: pointer; touch-action: none; }
+.fp-strip:focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
+.fp-key { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 13px; }
+.fp-key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
+.fp-stage { color: var(--text); font-size: 16px; min-height: 3em; }
 .slide-text p { margin: 0 0 1.1em; }
 .slide-text p:last-child { margin-bottom: 0; }
 .slide-text strong { color: var(--text); font-weight: 600; }
