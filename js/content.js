@@ -197,6 +197,8 @@ export const SECTIONS = [
           "Those numbers come from a cycle-level simulator. The SystemVerilog version is built one module at a time, and each module must pass its own testbench before the next starts. On my breadboard, one clock glitch took ages to find because I had no record of what I had already proven. The open-source flow turns the design into a sky130 layout: 509 × 226 µm, about 94,500 transistors.",
         ].join("\n\n"),
         link: [
+          { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html; first, as the motivation
+            note: "Guide to designing a GPU, starting from an 8-bit breadboard computer. An in-browser simulator reports clock cycles and ALU utilization for each design change." },
           { text: "One step playground", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
             note: "Build this GPU yourself in SystemVerilog, one small tested part at a time, starting from no hardware experience. Run: make playground" },
           { text: "Explore the chip in 3D",   // projects/beyond-tinygpu/chip-3d/: a guided tour drawn from the GDS (chip.json is extracted from it); links on to Tiny Tapeout's viewer
