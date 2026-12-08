@@ -42,7 +42,8 @@ if echo "$CHANGED" | grep -qE '^(js|css)/'; then
   else
     NEW="${TODAY}a"
   fi
-  FILES=$(grep -rl --include='*.html' "?v=$OLD" . || true)
+  # Tracked pages only: an untracked draft that copies index.html's tags must not be bumped and added
+  FILES=$(git ls-files -z -- '*.html' | xargs -0 grep -l "?v=$OLD" || true)
   if [ "$DRY" = 1 ]; then
     say "Would bump ?v=$OLD -> ?v=$NEW in:"; echo "$FILES"
   else
