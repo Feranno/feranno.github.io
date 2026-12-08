@@ -85,7 +85,7 @@ p{margin:0}
     matchMedia("(prefers-reduced-motion: reduce)").matches ||
     (navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 4;
   if (weak) return;
-  const v = "?v=2026-12-08a";   // must equal index.html's tag, or the prefetch misses the cache (tools/ship.sh would bump it here too)
+  const v = "?v=2026-12-08b";   // must equal index.html's tag, or the prefetch misses the cache (tools/ship.sh would bump it here too)
   const go = () => ["js/vendor/three.js", "js/scene.js", "js/main.js", "js/panel.js", "js/content.js", "css/style.css"]
     .forEach((f) => { const l = document.createElement("link"); l.rel = "prefetch"; l.href = "../" + f + v; document.head.append(l); });
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(go);

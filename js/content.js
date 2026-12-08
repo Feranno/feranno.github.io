@@ -177,54 +177,58 @@ export const SECTIONS = [
         scroll: 2,
         image: "projects/beyond-tinygpu/architecture.jpg",  // the whole GPU and one core, rendered from cover.svg
         slides: [
-          { src: "projects/beyond-tinygpu/architecture.jpg", caption: "Two cores, and one opened up. Black outlines mark what's new: four warps, a prefetching fetcher, an instruction cache and a program counter per thread." },
-          { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "The playground, step 2 of 16: a 16-entry register file with two read ports. The lesson is on the left; ⌘↵ runs the tests on your SystemVerilog." },  // registers, part 2 of 3
-          { src: "projects/beyond-tinygpu/chip.jpg",         caption: "The sky130 layout from above: 509 × 226 µm, 17,519 cells, about 94,500 transistors. The pink stripes carry power." },  // the GDS from branch tinytapeout-layout
+          { src: "projects/beyond-tinygpu/architecture.jpg", caption: "The design in the guide's simulator: two cores, one opened up, four warps each. The SystemVerilog version described here has one core and two warps." },
+          { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "The playground, step 2 of 17: a 16-entry register file with two read ports. The lesson is on the left; ⌘↵ runs the tests on your SystemVerilog." },  // registers, part 2 of 3
+          { src: "projects/beyond-tinygpu/chip.jpg",         caption: "The first sky130 layout, built with tiny-gpu's settings (one program counter, no cache, one warp): 509 × 226 µm, 17,519 cells, about 94,500 transistors. The pink stripes carry power." },  // the GDS from branch tinytapeout-layout
           { video: "projects/beyond-tinygpu/chip-tour.mp4", poster: "projects/beyond-tinygpu/chip-tour-poster.jpg",
-            caption: "From the whole layout down to one flip-flop: 26 transistors in 7.82 × 2.72 µm.",   // 109 s, rendered from the same GDS
+            caption: "The tiny-gpu-settings layout, from the whole chip down to one flip-flop: 26 transistors in 7.82 × 2.72 µm.",   // 109 s, rendered from the same GDS
             text: [
               "**The whole chip** (shots 1–3). 509 × 226 µm, about five hairs wide. The pins along the top edge carry 24 signal lines in and out, plus the clock and reset. The stripes carry power to every part.",
               "**What's inside it** (shots 4, 6). 17,519 parts in tidy rows. Most are spacers. The rest are 4,361 **logic gates** that calculate, 1,027 **flip-flops** that remember one bit each, and helpers that keep everything in time with the **clock**.",
               "**One flip-flop** (shots 7–10). On every tick of the clock, it copies the bit coming in and holds it until the next tick. Strip away its wiring and you see 26 **transistors**, tiny on-off switches, wherever a red strip crosses a green one. The wiring is what turns those switches into memory.",
-              "**Back out** (shot 11). About 94,500 switches and 249 mm of wire, drawn by free software from my code in 25 minutes.",
+              "**Back out** (shot 11). About 94,500 switches and 249 mm of wire, laid out from the SystemVerilog by the open-source LibreLane flow in 25 minutes.",
             ].join("\n\n") },
           { floorplan: "projects/beyond-tinygpu/floorplan.json",   // js/floorplan.js; data from tools/floorplan/ (the GDS, the netlist and the matadd test)
             caption: "The layout from slide 3, by module. It was built with tiny-gpu's settings: one program counter, no cache, one warp. A vector add runs on it, one clock cycle at a time." },
         ],
-        subtitle: "Extends tiny-gpu with divergence handling, an instruction cache, pipelining and warp scheduling. In simulation, it draws the same 16 × 16 image in 92% fewer clock cycles with the same eight ALUs.",
-        // the card's own text: the problem, each stall taken apart, how it becomes a circuit. Numbers from build-a-gpu/sim.js (same as facts)
+        subtitle: "Adds divergence handling, an instruction cache, pipelining and two warps to tiny-gpu in SystemVerilog, and lays it out in sky130. The same 255-thread kernel takes 4,907 clock cycles instead of 30,849 on one core's four ALUs.",
+        // the card's own text. Numbers: ~/beyond-tinygpu sandbox/solutions on tests/bench (guide/end/traces.json),
+        // cell counts from yosys synth -flatten (generic gates), the chip from tt-beyond-tinygpu branch two-warps, build 33430ef
         note: [
-          "tiny-gpu has eight ALUs. On a 16 × 16 shading kernel it takes 20,258 cycles, gets 46 of 256 pixels wrong, and keeps its ALUs busy 2% of the time. LLM decoding has the same shape of problem: the arithmetic is cheap, and the units sit idle waiting on memory. I wanted to take each kind of wait apart on hardware small enough to see all of it.",
-          "Correctness came first: a program counter per thread handles divergence and fixes all 46 pixels, for 2% more cycles. Then the stalls, one at a time. Instruction fetch stalled the cores for 78% of cycles, and a 32-line instruction cache per core cuts the run to 6,372. Fetching the next instruction during the current one brings it to 4,960. Four warps per core, issuing from whichever is ready, bring it to 1,753. Skipping stages an instruction doesn't need brings it to 1,579. That's 92% fewer cycles on the same eight ALUs, with utilization up from 2% to 29%.",
-          "Those numbers come from a cycle-level simulator. The SystemVerilog version is built one module at a time, and each module must pass its own testbench before the next starts. On my breadboard, one clock glitch took ages to find because I had no record of what I had already proven. The open-source flow turns the design into a sky130 layout: 509 × 226 µm, about 94,500 transistors.",
+          "tiny-gpu's design, on one core with four ALUs, takes 30,849 clock cycles on a 255-thread shading kernel, gets 46 pixels wrong, and keeps its ALUs busy 2.9% of the time. LLM decoding has the same shape. At batch size 1, each token reads every weight once and does about two operations per weight. A 7B-parameter model in 16-bit is 14 GB a token: about 4 ms at an H100's 3.35 TB/s, against about 0.014 ms for the arithmetic at its ~990 dense FP16 TFLOPS. The fix is the one warps use here: give the units other work while memory answers, which for serving means batching requests.",
+          "Correctness came first: a program counter per thread fixes all 46 pixels for 3% more cycles (31,809). Then the stalls, one at a time. Fetching an instruction took 15 cycles; a 32-line instruction cache cuts that to 4 and the run to 15,238. Fetching the next instruction while the current one executes brings it to 9,416. Two warps sharing the ALUs, so one computes while the other waits on memory, bring it to 4,907: 84% fewer cycles on the same four ALUs, busy 18.3% of the time.",
+          "Each step costs hardware. In yosys's generic gates, divergence adds 493 cells and 69 flip-flops, the cache 2,451 cells and 834 flip-flops, fetching ahead only 24 flip-flops (its cell count fell by 88), and the second warp 5,270 cells and 1,009 flip-flops, half of them a second set of registers. Each module passed its own testbench before the next began: 115 tests over 17 steps, which catch 23 of 26 deliberately broken versions (the other 3 behave identically). The open-source LibreLane flow lays it out on 8 × 2 Tiny Tapeout tiles, 1378 × 226 µm with 2,873 flip-flops. It meets timing at 10 MHz and passes its gate-level test. It has not been fabricated.",
         ].join("\n\n"),
         link: [
           { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html; first, as the motivation
-            note: "Guide to designing a GPU, starting from an 8-bit breadboard computer. An in-browser simulator reports clock cycles and ALU utilization for each design change." },
+            note: "Guide to designing a GPU, starting from an 8-bit breadboard computer. Its in-browser simulator models a two-core design, so its cycle counts differ from the SystemVerilog ones here." },
           { text: "One step playground", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
             note: "Build this GPU yourself in SystemVerilog, one small tested part at a time, starting from no hardware experience. Run: make playground" },
           { text: "Explore the chip in 3D",   // projects/beyond-tinygpu/chip-3d/: a guided tour drawn from the GDS (chip.json is extracted from it); links on to Tiny Tapeout's viewer
             href: "projects/beyond-tinygpu/chip-3d/",
-            note: "A guided tour of the finished layout, from the whole chip down to one flip-flop's 26 transistors." },
+            note: "A guided tour of the tiny-gpu-settings layout, from the whole chip down to one flip-flop's 26 transistors." },
         ],
         facts: [
-          // measured in build-a-gpu/sim.js on the ball, adding one change at a time
-          ["Workload", "256 threads, one per pixel; 25-instruction kernel"],
-          ["Design", "2 cores, 4 lanes per core, 4 warps per core, 8-bit ALUs, merged memory requests"],
-          ["Memory", "256 bytes of data, 10-cycle latency, 1 instruction channel, 4 data channels"],
-          ["Divergence", "With one program counter per core, 46 of 256 pixels were wrong. With one per thread, none are."],
-          ["Cache", "Instruction fetch stalled the cores for 78% of cycles. A 32-line cache per core: 20,258 → 6,372 cycles."],
-          ["Pipelining", "Each fetch now overlaps the previous instruction: 6,372 → 4,960 cycles."],
-          ["Warps", "When one warp stalls, the core issues from another: 4,960 → 1,753 cycles."],
-          ["Result", "1,579 cycles after skipping unneeded stages; ALU utilization 2% → 29%"],
-          ["Status", "simulated; SystemVerilog in progress"],
+          // RTL: one change at a time, the ball, memory that answers in 10 clocks
+          ["Workload", "255 threads, one per pixel; 25-instruction kernel"],
+          ["Design", "1 core, 4 lanes, 2 warps, 8-bit ALUs, 32-line instruction cache"],
+          ["Memory", "10-cycle latency; 1 instruction channel, 4 data channels (1 on the chip)"],
+          ["Divergence", "One program counter per core: 46 wrong pixels. One per thread: none. 30,849 → 31,809 cycles."],
+          ["Cache", "Fetch took 15 cycles an instruction; with the cache, 4. 31,809 → 15,238 cycles."],
+          ["Pipelining", "The next fetch overlaps the current instruction: 15,238 → 9,416 cycles."],
+          ["Warps", "When one warp waits on memory, the other issues: 9,416 → 4,907 cycles."],
+          ["Result", "84% fewer cycles; ALUs busy 2.9% → 18.3%"],
+          ["Cost", "7,442 → 15,568 cells, 999 → 2,935 flip-flops (yosys, generic gates)"],
+          ["Chip", "8 × 2 Tiny Tapeout tiles, 1378 × 226 µm, 2,873 flip-flops, 10 MHz"],
+          ["Status", "SystemVerilog passes 115 tests; layout passes precheck and gate-level test; not fabricated"],
         ],
         gallery: [
-          // the differences from tiny-gpu, then one per problem; numbers from build-a-gpu/sim.js
-          { src: "projects/beyond-tinygpu/overview.png",   caption: "What changed" },
-          { src: "projects/beyond-tinygpu/divergence.png", caption: "Divergence" },
-          { src: "projects/beyond-tinygpu/cores.png",      caption: "Cache" },
-          { src: "projects/beyond-tinygpu/warps.png",      caption: "Warps" },
+          // drawn by ~/beyond-tinygpu/sandbox/guide/end/gen.py from RTL traces (trace_rtl.py)
+          { src: "projects/beyond-tinygpu/rtl/divergence.svg", caption: "Divergence" },
+          { src: "projects/beyond-tinygpu/rtl/cache.svg",      caption: "Cache" },
+          { src: "projects/beyond-tinygpu/rtl/pipeline.svg",   caption: "Pipelining" },
+          { src: "projects/beyond-tinygpu/rtl/warps.svg",      caption: "Warps" },
+          { src: "projects/beyond-tinygpu/rtl/tapeout.svg",    caption: "The chip" },
         ],
       },
       {
