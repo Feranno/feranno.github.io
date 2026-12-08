@@ -1847,3 +1847,17 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
   #boring { margin-top: 130px; padding: 0 16px 80px; }
   .b-meta { max-width: 40%; }
 }
+
+/* Floorplan comparison (js/fpcompare.js): one strip per chip on a shared clock axis */
+.fpc-row { display: flex; align-items: baseline; gap: 12px; margin: 10px 0 0 !important; }
+.fpc-name { color: var(--text); font-weight: 600; }
+.fpc-tally { margin-left: auto; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.fp .fpc-strip { height: 24px; margin: 2px 0 4px; }
+.fpc-run { color: var(--muted); font-size: 14px; }
+.fpc-chip { margin: 6px 0 10px; }
+.fpc-prog { display: flex; gap: 2px; margin: 4px 0 2px; }
+.fpc-prog i { flex: 1; height: 6px; border-radius: 1px; background: var(--line); }
+.fpc-prog i.done { background: var(--muted); }
+.fpc-prog i.now { background: var(--text); }
+.fpc-say { color: var(--text); font-size: 15px; min-height: 4.6em; }
+.fpc-say code { font-size: 13px; }

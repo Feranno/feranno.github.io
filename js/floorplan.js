@@ -9,6 +9,7 @@
 // placed by hand: a cell is coloured by the module the netlist says it
 // came from, and a module lights up on the cycles the waveform says it works.
 //
+// A slide whose `floorplan` is a list of two files compares two chips (js/fpcompare.js).
 // render(url) draws the still picture (the slide's image).
 // attach(img, host, url) lays the lit-up parts over that picture and puts
 // the clock stepper in host; it returns a function that takes both away.
@@ -16,15 +17,15 @@
 // ================================================================
 
 // Slide 1's colours: fill for the legend swatch, stroke for the cells
-const CATS = {
+export const CATS = {
   control: { name: "Control", fill: "#ffe6cc", cell: "#d79b00" },
   compute: { name: "Compute", fill: "#fff2cc", cell: "#d6b656" },
   storage: { name: "On-chip memory", fill: "#d5e8d4", cell: "#82b366" },
   access:  { name: "Memory access", fill: "#dae8fc", cell: "#6c8ebf" },
   other:   { name: "Other", fill: "#eeeeee", cell: "#b3b3b3" },
 };
-const INK = "#1a1a1a", GREY = "#666", SPACER = "#f1f1f1";
-const FONT = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
+export const INK = "#1a1a1a", GREY = "#666", SPACER = "#f1f1f1";
+export const FONT = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
 
 // The picture, in slide 1's units: 900 wide, drawn at twice that
 const W = 900, SCALE = 2;
@@ -82,7 +83,7 @@ function toPx(map, x, y) {                          // layout units → picture 
   return [map.x + x * map.k, map.y + (map.dh - y) * map.k];
 }
 
-function fillRects(ctx, map, r, colour) {
+export function fillRects(ctx, map, r, colour) {
   ctx.fillStyle = colour;
   for (let i = 0; i < r.length; i += 4) {
     const [x, y] = toPx(map, r[i], r[i + 1] + r[i + 3]);
@@ -90,7 +91,7 @@ function fillRects(ctx, map, r, colour) {
   }
 }
 
-function drawTag(ctx, text, [x, y], lit) {
+export function drawTag(ctx, text, [x, y], lit) {
   ctx.font = `600 13px ${FONT}`;
   const w = ctx.measureText(text).width + 12;
   ctx.fillStyle = lit ? INK : "rgba(255,255,255,0.92)";
@@ -103,6 +104,7 @@ function drawTag(ctx, text, [x, y], lit) {
 
 // ---------- the still picture ----------
 export async function render(url) {
+  if (Array.isArray(url)) return import("./fpcompare.js").then((m) => m.render(url));   // two chips, one clock
   const { data, map, height, tags } = await load(url);
   const canvas = document.createElement("canvas");
   canvas.width = W * SCALE; canvas.height = height * SCALE;
@@ -143,6 +145,7 @@ export async function render(url) {
 
 // ---------- the stepper ----------
 export async function attach(img, host, url) {
+  if (Array.isArray(url)) return import("./fpcompare.js").then((m) => m.attach(img, host, url));
   const { data, map, height, tags } = await load(url);
   const cycles = data.cycles;
   const groupIndex = Object.fromEntries(data.groups.map((g, k) => [g.id, k]));

@@ -15,3 +15,11 @@ Builds `projects/beyond-tinygpu/floorplan.json` for the GPU card's fifth slide (
 
 The layout was built with `WARPS=1, ICACHE_LINES=0, DIVERGE=0, PIPELINE=0`: tiny-gpu's configuration.
 When a `two-warps` layout fits, rerun these steps on its artifact.
+
+## The two-warp chip (the comparison slide, js/fpcompare.js)
+
+Same steps on the 8x2 build (branch `two-warps`, run 48023766626), with the scripts for its names:
+`gds_cells.py` on its GDS, `label_warps.py netlist.v cells.json labels.json` (its ALUs are unnamed after
+synthesis, so a cell that first reaches a thread's `result` or `flags_in` register counts as that lane's ALU),
+`trace_warps.py tb.fst rows.json` on its `test_matadd` waveform, then
+`build_warps.py cells.json labels.json rows.json test/support/matadd.asm ../../projects/beyond-tinygpu/floorplan-warps.json`.
