@@ -177,19 +177,19 @@ export const SECTIONS = [
         scroll: 2,
         image: "projects/beyond-tinygpu/architecture-chip.jpg",  // the GPU on the chip and its core, rendered from cover.svg (the two-core drawing is cover-two-cores.svg)
         slides: [
-          { src: "projects/beyond-tinygpu/architecture-chip.jpg", caption: "The GPU on the chip and the inside of its core. Black outlines mark what's new: two warps sharing four ALUs, a fetcher that fetches ahead, a 32-line instruction cache, and a program counter per thread." },
-          { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "The playground, step 2 of 17: a 16-entry register file with two read ports. The lesson is on the left; ⌘↵ runs the tests on your SystemVerilog." },  // registers, part 2 of 3
+          { src: "projects/beyond-tinygpu/architecture-chip.jpg", caption: "The GPU and its core; black outlines are new." },
+          { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "The playground, step 2 of 17: the register file." },  // registers, part 2 of 3
           { video: "projects/beyond-tinygpu/chip-tour.mp4", poster: "projects/beyond-tinygpu/chip-tour-poster.jpg",
-            caption: "The tiny-gpu-settings layout, from the whole chip down to one flip-flop: 26 transistors in 7.82 × 2.72 µm.",   // 109 s, rendered from the same GDS
+            caption: "The first layout, down to one flip-flop.",   // 109 s, rendered from the same GDS
             text: [
               "**The whole chip** (shots 1–3). 509 × 226 µm, about five hairs wide. The pins along the top edge carry 24 signal lines in and out, plus the clock and reset. The stripes carry power to every part.",
               "**What's inside it** (shots 4, 6). 17,519 parts in tidy rows. Most are spacers. The rest are 4,361 **logic gates** that calculate, 1,027 **flip-flops** that remember one bit each, and helpers that keep everything in time with the **clock**.",
               "**One flip-flop** (shots 7–10). On every tick of the clock, it copies the bit coming in and holds it until the next tick. Strip away its wiring and you see 26 **transistors**, tiny on-off switches, wherever a red strip crosses a green one. The wiring is what turns those switches into memory.",
               "**Back out** (shot 11). About 94,500 switches and 249 mm of wire, laid out from the SystemVerilog by the open-source LibreLane flow in 25 minutes.",
             ].join("\n\n") },
-          { src: "projects/beyond-tinygpu/chip-8x2.jpg",         caption: "The 8 × 2 layout from above: 1378 × 226 µm, 51,173 placed cells, 21,706 of them standard cells by LibreLane's count; the rest fill the gaps. The pink stripes carry power." },  // tt-beyond-tinygpu two-warps, run 48023766626; drawn by tools/floorplan/render_gds.py
+          { src: "projects/beyond-tinygpu/chip-8x2.jpg",         caption: "The 8 × 2 layout: 1378 × 226 µm, 51,173 cells." },  // tt-beyond-tinygpu two-warps, run 48023766626; drawn by tools/floorplan/render_gds.py
           { floorplan: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"],   // js/fpcompare.js; tools/floorplan/ (trace_bench.py, rebench.py ... 10)
-            caption: "One block of the shading kernel on both chips, cycle by cycle, recorded from each design's SystemVerilog on the test bench. Block 10 takes 516 cycles on tiny-gpu's design and 146 on beyond-tinygpu, while its second warp runs the blocks either side." },
+            caption: "The ball on both chips, then one block." },
         ],
         subtitle: "Adds divergence handling, an instruction cache, pipelining and two warps to tiny-gpu in SystemVerilog, and lays it out in sky130. The same 255-thread kernel takes 4,907 clock cycles instead of 30,849 on one core's four ALUs.",
         // the card's own text. Numbers: ~/beyond-tinygpu sandbox/solutions on tests/bench (guide/end/traces.json),

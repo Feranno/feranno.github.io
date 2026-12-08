@@ -1,5 +1,6 @@
 // ================================================================
-// The GPU card's comparison slide: one block of the shading kernel (the
+// The GPU card's comparison slide, two tabs. First the whole run: the 16 x 16
+// ball filling in on both chips on one shared clock. Then one block of the shading kernel (the
 // ball) on the first chip (tiny-gpu's settings) and on the two-warp chip,
 // drawn at the same scale, one clock cycle at a time, with a sentence for
 // what each chip is doing. Same work, not the same clock: each side starts
@@ -133,6 +134,61 @@ function warpLine(data, st, pc, fs, pf) {
   }
 }
 
+// ---------- the whole run: the 16 x 16 ball filling in on both chips ----------
+// Thread i shades pixel i (tests/kernels/ball.asm); a block's four pixels appear on the cycle its
+// STR reaches data memory (run_totals.stored, from rebench.py). Both chips run on one clock.
+const RATE = 1500;                                          // cycles a second, the same for both
+const CELL = 8;
+const shade = (i) => {
+  const c = i % 16, r = i >> 4, d = (c - 7) * (c - 8) + (r - 7) * (r - 8);
+  return d >= 43 ? 0 : 250 - 5 * d;
+};
+function makeRace(chips, block) {
+  const el = document.createElement("div");
+  el.className = "fpc-race";
+  el.innerHTML = chips.map((c) => `
+    <figure><canvas width="${16 * CELL}" height="${16 * CELL}" role="img"
+      aria-label="The ball as ${c.name} shades it"></canvas>
+      <figcaption><b>${c.name}</b><span></span></figcaption></figure>`).join("");
+  const balls = chips.map((c, i) => {
+    const fig = el.querySelectorAll("figure")[i];
+    return { ctx: fig.querySelector("canvas").getContext("2d"), say: fig.querySelector("span"),
+             stored: c.data.run_totals.stored, total: c.data.run_totals.cycles };
+  });
+  const end = Math.max(...balls.map((b) => b.total));
+  let t = 0, raf = 0, last = 0;
+  function draw() {
+    for (const b of balls) {
+      const { ctx } = b;
+      ctx.clearRect(0, 0, 16 * CELL, 16 * CELL);
+      for (let i = 0; i < 256; i++) {
+        const k = i >> 2, on = k < b.stored.length && b.stored[k] <= t, v = shade(i);
+        ctx.fillStyle = on ? `rgb(${v},${v},${v})` : "rgba(128,128,128,0.18)";
+        ctx.fillRect((i % 16) * CELL, (i >> 4) * CELL, CELL - (on ? 0 : 1), CELL - (on ? 0 : 1));
+      }
+      ctx.strokeStyle = "#d6b656"; ctx.lineWidth = 2;                 // block 10's four pixels
+      const i0 = block * 4;
+      ctx.strokeRect((i0 % 16) * CELL + 1, (i0 >> 4) * CELL + 1, 4 * CELL - 2, CELL - 2);
+      b.say.textContent = t >= b.total ? `done, ${fmt(b.total)} cycles` : `cycle ${fmt(Math.floor(t))}`;
+    }
+  }
+  function tick(now) {
+    t = Math.min(end, t + (now - last) / 1000 * RATE); last = now;
+    draw();
+    raf = t < end ? requestAnimationFrame(tick) : 0;
+  }
+  const api = {
+    el,
+    start() { cancelAnimationFrame(raf); if (t >= end) t = 0; last = performance.now(); raf = requestAnimationFrame(tick); },
+    stop() { cancelAnimationFrame(raf); raf = 0; },
+    finish() { api.stop(); t = end; draw(); },
+  };
+  el.addEventListener("click", () => (raf ? api.stop() : api.start()));
+  el.title = "Click to pause or replay";
+  draw();
+  return api;
+}
+
 export async function attach(img, host, urls) {
   const { chips, n, block } = await load(urls);
   const [tiny, two] = chips;
@@ -153,8 +209,10 @@ export async function attach(img, host, urls) {
 
   host.hidden = false;
   host.innerHTML = `
-    <p class="fpc-run">The whole run: ${fmt(rt(tiny).cycles)} cycles with the ALUs busy ${rt(tiny).busy}% of the time,
-      against ${fmt(rt(two).cycles)} at ${rt(two).busy}%. Here is one block of it, cycle by cycle.</p>
+    <p class="fpc-tabs" role="tablist">
+      <button type="button" role="tab" data-v="run" aria-selected="true">The whole picture</button>
+      <button type="button" role="tab" data-v="block" aria-selected="false">Block ${block}, cycle by cycle</button></p>
+    <div class="fpc-block">
     ${chips.map((c, i) => `
       <div class="fpc-chip" data-i="${i}">
         <p class="fpc-row"><span class="fpc-name">${c.name}</span><span class="fpc-tally"></span></p>
@@ -169,8 +227,13 @@ export async function attach(img, host, urls) {
       <button type="button" class="fp-play" aria-label="Play">▶</button>
       <button type="button" class="fp-next" aria-label="One cycle on">▶|</button>
       <span class="fp-cycle"></span>
-    </div>`;
+    </div></div>`;
   const $ = (s) => host.querySelector(s);
+  const race = makeRace(chips, block);
+  const note = document.createElement("p");
+  note.className = "fpc-run";
+  note.textContent = `The whole run on one clock: ${rt(tiny).busy}% against ${rt(two).busy}% ALUs busy. Outlined: block ${block}, in the next tab.`;
+  host.querySelector(".fpc-block").before(race.el, note);
   const parts = chips.map((c, i) => {
     const el = host.querySelector(`.fpc-chip[data-i="${i}"]`);
     return { tally: el.querySelector(".fpc-tally"), ticks: [...el.querySelectorAll(".fpc-prog i")],
@@ -280,6 +343,15 @@ export async function attach(img, host, urls) {
   watch.observe(img);
   parts.forEach((p) => watch.observe(p.strip));
   place(); drawStrips();
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) start();
-  return () => { stop(); watch.disconnect(); overlay.remove(); host.replaceChildren(); host.hidden = true; };
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const view = (v) => {
+    host.querySelectorAll(".fpc-tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.v === v));
+    race.el.hidden = note.hidden = v !== "run";
+    $(".fpc-block").hidden = v !== "block";
+    if (v === "run") { stop(); still ? race.finish() : race.start(); }
+    else { race.stop(); drawStrips(); if (!still) start(); }
+  };
+  host.querySelectorAll(".fpc-tabs button").forEach((b) => b.addEventListener("click", () => view(b.dataset.v)));
+  view("run");
+  return () => { stop(); race.stop(); watch.disconnect(); overlay.remove(); host.replaceChildren(); host.hidden = true; };
 }

@@ -65,6 +65,14 @@ for r in rows:
 alu = [INDEX[f"alu.t{t}"] for t in range(4)]
 lane_bits = lambda c: bin(c[4] & sum(1 << a for a in alu)).count("1")
 run = {"cycles": len(cycles), "busy": round(100 * sum(map(lane_bits, cycles)) / (4 * len(cycles)), 1)}
+# The cycle each block's STR reaches data memory: its four pixels of the 16 x 16 ball appear then
+STR = program.index(next(p for p in program if p.startswith("STR")))
+def stored(k):
+    if kind == "one":
+        return next(i for i, r in enumerate(rows) if r["dw"] and r["bid"] == k and r["pc"] == STR)
+    return next(i for i, r in enumerate(rows) if r["dw"] and any(
+        r[f"bid{w}"] == k and r[f"pc{w}"] == STR and r[f"cs{w}"] in (3, 4) for w in (0, 1)))
+run["stored"] = [stored(k) for k in range(max(r["bid"] if kind == "one" else max(r["bid0"], r["bid1"]) for r in rows) + 1)]
 if len(sys.argv) > 6:
     k = int(sys.argv[6])
     if kind == "one":

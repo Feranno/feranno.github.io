@@ -1861,3 +1861,14 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 .fpc-prog i.now { background: var(--text); }
 .fpc-say { color: var(--text); font-size: 15px; min-height: 4.6em; }
 .fpc-say code { font-size: 13px; }
+
+/* Floorplan comparison: the whole run, the ball filling in on both chips (js/fpcompare.js) */
+.fpc-race { display: flex; gap: 24px; margin: 4px 0 6px; cursor: pointer; }
+.fpc-race[hidden] { display: none; }
+.fpc-race figure { margin: 0; }
+.fp .fpc-race canvas { position: static; inset: auto; z-index: auto; pointer-events: auto; display: block; width: 128px; height: 128px; image-rendering: pixelated; border: 1px solid var(--line); }
+.fpc-race figcaption { display: flex; flex-direction: column; margin-top: 4px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fpc-race figcaption b { color: var(--text); font-weight: 600; }
+.fp .fpc-tabs { display: flex; gap: 6px; }
+.fpc-tabs button { padding: 4px 12px; border: 1px solid var(--line); border-radius: 14px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.fpc-tabs button[aria-selected="true"] { border-color: var(--text); color: var(--text); }
