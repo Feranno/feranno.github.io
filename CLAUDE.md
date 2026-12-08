@@ -1,0 +1,20 @@
+# feranno.github.io
+
+Static site on GitHub Pages; no build step. The general rules are in ../CLAUDE.md.
+
+## Shipping
+- Ship with `/ship-site` (it runs `tools/ship.sh`). It bumps the cache tags, commits with the no-reply email, pushes, waits for Pages and checks that the live files match.
+- Untracked files (drafts, `*-drafts.md`, `poster-originals/`, `practice/`) are never added unless named.
+
+## Cache tags
+- `index.html` loads every script through an import map with one shared `?v=YYYY-MM-DD<letter>` tag. Any change under `js/` or `css/` needs a new tag on every occurrence, or visitors keep the old copy. `tools/ship.sh` handles this.
+
+## Previewing
+- Use the `site` server from `.claude/launch.json` (port 8787) to try things out, especially defaults like palette, grid or open section. Use URL params (`?open=…&palette=…&grid=…`) to compare options without pushing.
+- Push once Feranno has picked one, not after each experiment.
+
+## Structure
+- `index.html` + `js/`: the 3D sphere home (palettes, Thauma, grid modes, the h easter egg).
+- `js/logo.js`: clicking the logo switches between Crossing, Trace and Hairline.
+- Project pages: `build-a-gpu/` (Keep the ALUs Busy), `cpu-vs-gpu/`, `gpu-top-down/`, `inference/`, `projects/`.
+- Lists, imagination, classes, thoughts, 2026: content sections.
