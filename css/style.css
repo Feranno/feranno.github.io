@@ -1872,3 +1872,17 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 .fp .fpc-tabs { display: flex; gap: 6px; }
 .fpc-tabs button { padding: 4px 12px; border: 1px solid var(--line); border-radius: 14px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
 .fpc-tabs button[aria-selected="true"] { border-color: var(--text); color: var(--text); }
+/* Floorplan comparison: the guided walkthrough (js/fpcompare.js, ?walk=a|b|c) */
+.fpc-walk { margin: 4px 0 8px; font-size: 15px; min-height: 7.5em; }
+.fpc-walk h4 { margin: 0 0 6px; font-size: 16px; color: var(--text); }
+.fpc-walk p { margin: 0 0 8px; }
+.fpc-walk code { font-size: 13px; }
+.fpc-walk-nav, .fpc-walk-guess { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fpc-walk-nav span { margin-left: auto; color: var(--muted); font-size: 13px; }
+.fpc-walk button, .fp-key button { padding: 4px 12px; border: 1px solid var(--line); border-radius: 14px; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.fpc-walk button:hover, .fpc-walk button:focus-visible, .fp-key button:hover, .fp-key button:focus-visible { border-color: var(--text); }
+.fpc-walk button:disabled { opacity: 0.4; cursor: default; border-color: var(--line); }
+.fpc-walk-said { color: var(--muted); }
+.fp-key button { color: var(--muted); }
+.fp-key .on { color: var(--text); border-color: var(--text); }
+.fp-key span.on { font-weight: 600; }

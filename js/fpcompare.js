@@ -134,6 +134,84 @@ function warpLine(data, st, pc, fs, pf) {
   }
 }
 
+// ---------- the guided walkthrough: one stop per colour on the strip ----------
+// A (stops in order) is the default; ?walk=b and ?walk=c keep the other drafts (gpu-card-drafts.md, "Walkthrough").
+// ?walk=off brings back the old autoplay, block 10 at 20 cycles/s.
+// at: the cycle each chip's cursor jumps to (tiny-gpu, beyond-tinygpu), picked from the traces:
+// tiny 5 = mid-fetch of instruction 0; 477-491 = STR's wait; 35 = decode of instruction 1; 78 = DIV executes.
+// beyond 1 = instruction 0 from the cache; 125 = mid STR wait, warp 1 on block 11; 9 = decode, fetched ahead; 11 = warp 1 has the ALUs.
+// Counts: tools/floorplan traces, recounted 2026-12-08 (tiny 375/39/87/15 of 516; beyond 9/54/53/30 of 146).
+const WALK = ((w) => w === "off" ? null : w === "b" || w === "c" ? w : "a")(new URLSearchParams(location.search).get("walk"));
+const STOPS = [
+  { kind: 1, at: [5, 1], title: "Fetching: 375 of 516 cycles on tiny-gpu, 9 on beyond-tinygpu",
+    ask: "Of the 516 cycles tiny-gpu spends on this block, how many go to fetching instructions?", options: ["About 50", "About 150", "About 375"], answer: 2,
+    body: "tiny-gpu asks program memory for every instruction and waits 15 cycles for it, with nothing else moving: 25 × 15 = 375 cycles, 73% of the block. " +
+      "beyond-tinygpu keeps recent instructions in an <b>instruction cache</b> (4 cycles), and fetches the next one while the current one runs (<b>fetch ahead</b>), so 23 of 25 instructions skip the fetch." },
+  { kind: 2, at: [480, 125], title: "Waiting on data memory: 15 cycles on both chips",
+    ask: "The store at the end waits for data memory. How much shorter is that wait on beyond-tinygpu?", options: ["Not at all", "About half", "Almost gone"], answer: 0,
+    body: "<code>STR</code> writes the four pixels and holds its threads for 15 cycles on both chips; none of the changes shortens it. " +
+      "On tiny-gpu the whole core waits. On beyond-tinygpu the second <b>warp</b> moves block 11 three instructions on meanwhile, but uses the ALUs on only 1 of those 15 cycles: each instruction still spends most of its time in the fixed steps, the next stop." },
+  { kind: 3, at: [35, 9], title: "The fixed steps: 5 cycles an instruction on both chips",
+    ask: "Which of the four changes shortens decode, register read and write-back?", options: ["The cache", "The second warp", "None of them"], answer: 2,
+    body: "Every instruction goes decode → read registers → wait → execute → write back, a cycle each, and no change made here shortens that: block 10 still spends 125 of its 146 cycles in these steps. " +
+      "Over the whole run they take 26.3% of ALU cycles, after 31.5% waiting on memory. Overlapping them across instructions is the next change; it isn't built." },
+  { kind: 0, at: [78, 11], title: "ALUs working: 15 of 516 cycles, then 30 of 146",
+    ask: "What share of tiny-gpu's cycles on this block have the ALUs doing arithmetic?", options: ["About 3%", "About 15%", "About 40%"], answer: 0,
+    body: "15 of the 25 instructions are arithmetic, one ALU cycle each: 15 of 516 cycles on tiny-gpu, 2.9%. beyond-tinygpu fits warp 1's 15 into the gaps: 30 of 146, 20.5%. " +
+      "Over the whole run: 30,849 → 4,907 cycles, ALUs busy 2.9% → 18.3%, for 7,442 → 15,568 cells. The second warp bought the most and cost the most: +5,270 cells." },
+];
+
+// A: stops in order, Back and Next. B: the colour key is the menu, any order. C: A, with a guess before each answer.
+function makeWalk(host, setFocus, jump) {
+  const box = host.querySelector(".fpc-walk");
+  if (!box) return { open() {} };
+  let i = 0, guessed = -1;
+  const nav = (last) => `<p class="fpc-walk-nav">
+      <button type="button" data-go="-1"${i === 0 ? " disabled" : ""}>Back</button>
+      <button type="button" data-go="1">${last ? "Show all colours" : "Next"}</button>
+      <span>Stop ${i + 1} of ${STOPS.length}</span></p>`;
+  function paint() {
+    if (i >= STOPS.length) {                                // the end: every colour back on
+      setFocus(-1);
+      box.innerHTML = `<p>All four colours together: ${fmt(516)} cycles against 146 for the same block.
+        Drag along either strip to look at any cycle.</p><p class="fpc-walk-nav"><button type="button" data-go="restart">Start again</button></p>`;
+      return;
+    }
+    const s = STOPS[i];
+    setFocus(s.kind); jump(s.at[0], s.at[1]);
+    if (WALK === "c" && guessed < 0) {
+      box.innerHTML = `<h4>${i + 1}. ${KINDS[s.kind][1]}</h4><p>${s.ask}</p>
+        <p class="fpc-walk-guess">${s.options.map((o, k) => `<button type="button" data-guess="${k}">${o}</button>`).join("")}</p>`;
+      return;
+    }
+    const said = WALK === "c" ? `<p class="fpc-walk-said">You said ${s.options[guessed].toLowerCase()}. ${guessed === s.answer ? "Right." : `It's ${s.options[s.answer].toLowerCase()}.`}</p>` : "";
+    box.innerHTML = `${said}<h4>${WALK === "b" ? "" : `${i + 1}. `}${s.title}</h4><p>${s.body}</p>${WALK === "b" ? "" : nav(i === STOPS.length - 1)}`;
+  }
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.guess) { guessed = +b.dataset.guess; return paint(); }
+    if (b.dataset.go === "restart") i = 0; else i = Math.max(0, i + +b.dataset.go);
+    guessed = -1; paint();
+  });
+  if (WALK === "b") {
+    host.querySelectorAll(".fp-key button").forEach((b) => b.addEventListener("click", () => {
+      const k = +b.dataset.k;
+      i = STOPS.findIndex((s) => s.kind === k);
+      host.querySelectorAll(".fp-key button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      paint();
+    }));
+  }
+  return {
+    open() {
+      if (WALK === "b") {
+        setFocus(-1); jump(0, 0);
+        box.innerHTML = `<p>Each colour on the strips is one place the cycles go. Pick one in the key below the strips to see why it's that long on tiny-gpu, and what changed on beyond-tinygpu.</p>`;
+      } else paint();
+    },
+  };
+}
+
 // ---------- the whole run: the 16 x 16 ball filling in on both chips ----------
 // Thread i shades pixel i (tests/kernels/ball.asm); a block's four pixels appear on the cycle its
 // STR reaches data memory (run_totals.stored, from rebench.py). Both chips run on one clock.
@@ -211,7 +289,7 @@ export async function attach(img, host, urls) {
   host.innerHTML = `
     <p class="fpc-tabs" role="tablist">
       <button type="button" role="tab" data-v="run" aria-selected="true">The whole picture</button>
-      <button type="button" role="tab" data-v="block" aria-selected="false">Block ${block}, cycle by cycle</button></p>
+      <button type="button" role="tab" data-v="block" aria-selected="false">Block ${block}, ${WALK ? "where the cycles go" : "cycle by cycle"}</button></p>
     <div class="fpc-block">
     ${chips.map((c, i) => `
       <div class="fpc-chip" data-i="${i}">
@@ -221,7 +299,10 @@ export async function attach(img, host, urls) {
           aria-valuemin="1" aria-valuemax="${n}"></canvas>
         <p class="fpc-say"></p>
       </div>`).join("")}
-    <p class="fp-key">${KINDS.map(([c, name]) => `<span><i style="background:${c}"></i>${name}</span>`).join("")}</p>
+    ${WALK ? `<div class="fpc-walk fpc-walk-${WALK}" aria-live="polite"></div>` : ""}
+    <p class="fp-key">${KINDS.map(([c, name], k) => WALK === "b"
+      ? `<button type="button" data-k="${k}" aria-pressed="false"><i style="background:${c}"></i>${name}</button>`
+      : `<span data-k="${k}"><i style="background:${c}"></i>${name}</span>`).join("")}</p>
     <div class="fp-controls">
       <button type="button" class="fp-back" aria-label="One cycle back">◀</button>
       <button type="button" class="fp-play" aria-label="Play">▶</button>
@@ -240,7 +321,8 @@ export async function attach(img, host, urls) {
              strip: el.querySelector(".fpc-strip"), say: el.querySelector(".fpc-say") };
   });
   const play = $(".fp-play");
-  let at = -1, timer = null;
+  let at = -1, timer = null, focus = -1;
+  const pos = [-1, -1];                                    // each chip's cursor; scrubbing moves both together
 
   // The strip: one sliver per cycle, both on the longer block's axis
   function drawStrips() {
@@ -251,17 +333,24 @@ export async function attach(img, host, urls) {
       const ctx = strip.getContext("2d");
       ctx.scale(dpr, dpr);
       const step = w / n;
-      c.kinds.forEach((k, j) => { ctx.fillStyle = KINDS[k][0]; ctx.fillRect(j * step, 3, Math.max(step, 1), h - 6); });
-      if (at >= 0) {
-        ctx.fillStyle = "rgba(255,255,255,0.55)";
-        ctx.fillRect((at + 1) * step, 3, Math.max(0, c.kinds.length - at - 1) * step, h - 6);
+      const p = pos[i];
+      c.kinds.forEach((k, j) => {
+        ctx.globalAlpha = focus < 0 || k === focus ? 1 : 0.15;
+        ctx.fillStyle = KINDS[k][0]; ctx.fillRect(j * step, 3, Math.max(step, 1), h - 6);
+      });
+      ctx.globalAlpha = 1;
+      if (p >= 0) {
+        if (focus < 0) {
+          ctx.fillStyle = "rgba(255,255,255,0.55)";
+          ctx.fillRect((p + 1) * step, 3, Math.max(0, c.kinds.length - p - 1) * step, h - 6);
+        }
         ctx.fillStyle = getComputedStyle(host).color;
-        ctx.fillRect(Math.min(w - 2, (at + 0.5) * step - 1), 0, 2, h);
+        ctx.fillRect(Math.min(w - 2, (p + 0.5) * step - 1), 0, 2, h);
       }
     });
   }
   for (const { strip } of parts) {
-    const seek = (e) => { const r = strip.getBoundingClientRect(); stop(); show(Math.floor((e.clientX - r.left) / r.width * n)); };
+    const seek = (e) => { const r = strip.getBoundingClientRect(); stop(); show(Math.floor((e.clientX - r.left) / r.width * n)); };   // both cursors to one cycle
     strip.addEventListener("pointerdown", (e) => {
       strip.setPointerCapture(e.pointerId); seek(e);
       strip.addEventListener("pointermove", seek);
@@ -278,11 +367,11 @@ export async function attach(img, host, urls) {
     const ctx = overlay.getContext("2d");
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, overlay.width, overlay.height);
-    if (at < 0) return;
+    if (pos[0] < 0) return;
     const s = overlay.width / W;
     ctx.setTransform(s, 0, 0, s, 0, 0);
-    for (const c of chips) {
-      const { map } = c, cyc = c.data.cycles[at];
+    for (const [i, c] of chips.entries()) {
+      const { map } = c, cyc = c.data.cycles[pos[i]];
       ctx.fillStyle = "rgba(255,255,255,0.8)";
       ctx.fillRect(map.x - 1, map.y - 1, map.w + 2, map.h + 2);
       if (!cyc) {
@@ -295,7 +384,7 @@ export async function attach(img, host, urls) {
     }
   }
 
-  function words(c) {
+  function words(c, at) {
     const cyc = c.data.cycles[at];
     if (!cyc) return `Block ${block} is done.${c.two ? " The two warps go on with other blocks." : ""}`;
     if (!c.two) return tinyLine(c.data, cyc);
@@ -308,16 +397,17 @@ export async function attach(img, host, urls) {
     return `${mine}<br>${theirs}`;
   }
 
-  function show(k) {
+  function show(k, k2 = k) {
     at = Math.max(0, Math.min(n - 1, k));
-    $(".fp-cycle").textContent = `cycle ${at + 1} of ${n}`;
+    pos[0] = at; pos[1] = Math.max(0, Math.min(n - 1, k2));
+    $(".fp-cycle").textContent = pos[0] === pos[1] ? `cycle ${at + 1} of ${n}` : `cycles ${pos[0] + 1} and ${pos[1] + 1}`;
     chips.forEach((c, i) => {
-      const p = parts[i], m = Math.min(at + 1, c.data.cycles.length), cyc = c.data.cycles[at];
+      const at = pos[i], p = parts[i], m = Math.min(at + 1, c.data.cycles.length), cyc = c.data.cycles[at];
       p.strip.setAttribute("aria-valuenow", at + 1);
       p.tally.textContent = `${m} of ${c.data.cycles.length} cycles · ALUs used on ${c.aluCycles[m]}`;
       const pc = cyc ? c.pc(cyc) : L;
       p.ticks.forEach((t, j) => { t.className = j < pc ? "done" : j === pc ? "now" : ""; });
-      p.say.innerHTML = words(c);
+      p.say.innerHTML = words(c, at);
     });
     draw(); drawStrips();
   }
@@ -343,13 +433,15 @@ export async function attach(img, host, urls) {
   watch.observe(img);
   parts.forEach((p) => watch.observe(p.strip));
   place(); drawStrips();
+  const walk = makeWalk(host, (k) => { focus = k; host.querySelectorAll(".fp-key [data-k]").forEach((e) =>
+      e.classList.toggle("on", +e.dataset.k === k)); drawStrips(); }, (a, b) => { stop(); show(a, b); });
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const view = (v) => {
     host.querySelectorAll(".fpc-tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.v === v));
     race.el.hidden = note.hidden = v !== "run";
     $(".fpc-block").hidden = v !== "block";
     if (v === "run") { stop(); still ? race.finish() : race.start(); }
-    else { race.stop(); drawStrips(); if (!still) start(); }
+    else { race.stop(); drawStrips(); if (WALK) walk.open(); else if (!still) start(); }
   };
   host.querySelectorAll(".fpc-tabs button").forEach((b) => b.addEventListener("click", () => view(b.dataset.v)));
   view("run");
