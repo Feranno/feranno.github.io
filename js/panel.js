@@ -846,6 +846,10 @@ function markSlide() {
   popupImg.alt = `${popupTitle.textContent}: ${slides[slideAt].caption}`;
 }
 
+// Waits for a slide animation, but never longer than its own duration and a little more:
+// where the browser holds back frames, .finished can stay pending and the slide would never change.
+const settled = (finished, ms) => Promise.race([finished, new Promise((done) => setTimeout(done, ms + 120))]);
+
 // Slide to picture k: the old one slides out to one side, the new one in from the other.
 // A slide can also be a video ({ video, poster, caption }): it plays in the
 // video frame, at the same height as the pictures, and stops when you slide on.
@@ -867,8 +871,8 @@ async function goSlide(k, dir) {
     next = await loadMedium(slide.src);
   }
   if (!REDUCED_MOTION) {
-    await leaving.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-40 * dir}px)`, opacity: 0 }],
-      { duration: 180, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
+    await settled(leaving.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-40 * dir}px)`, opacity: 0 }],
+      { duration: 180, easing: "ease-in", fill: "forwards" }).finished.catch(() => {}), 180);
   }
   for (const run of leaving.getAnimations()) run.cancel();
   slideAt = k;
@@ -892,8 +896,8 @@ async function goSlide(k, dir) {
   }
   markSlide();
   if (!REDUCED_MOTION) {
-    await entering.animate([{ transform: `translateX(${40 * dir}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
-      { duration: 260, easing: EASE_OUT }).finished.catch(() => {});
+    await settled(entering.animate([{ transform: `translateX(${40 * dir}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 260, easing: EASE_OUT }).finished.catch(() => {}), 260);
   }
   for (const run of entering.getAnimations()) run.cancel();
   sliding = false;

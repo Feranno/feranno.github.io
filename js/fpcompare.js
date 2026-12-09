@@ -104,7 +104,11 @@ function makeRace(chips, block) {
              stored: c.data.run_totals.stored, total: c.data.run_totals.cycles };
   });
   const end = Math.max(...balls.map((b) => b.total));
-  let t = 0, raf = 0, last = 0;
+  let t = 0, raf = 0, timer = 0, last = 0;
+  // The next frame, or a timer if the browser holds frames back (a busy 3D scene, a throttled
+  // view): whichever comes first draws, so the ball never sits blank.
+  const halt = () => { cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; };
+  const next = () => { halt(); raf = requestAnimationFrame(tick); timer = setTimeout(tick, 50); };
   function draw() {
     for (const b of balls) {
       const { ctx } = b;
@@ -120,15 +124,18 @@ function makeRace(chips, block) {
       b.say.textContent = t >= b.total ? `done, ${fmt(b.total)} cycles` : `cycle ${fmt(Math.floor(t))}`;
     }
   }
-  function tick(now) {
-    t = Math.min(end, t + (now - last) / 1000 * RATE); last = now;
+  function tick() {
+    // Real time, not the frame's timestamp: that one can stall or sit before start()'s reading,
+    // and the ball would stop partway. Capped at a quarter second a frame, so a hidden tab picks up where it left off.
+    const now = performance.now();
+    t = Math.min(end, t + Math.min(250, Math.max(0, now - last)) / 1000 * RATE); last = now;
     draw();
-    raf = t < end ? requestAnimationFrame(tick) : 0;
+    if (t < end) next(); else halt();
   }
   const api = {
     el,
-    start() { cancelAnimationFrame(raf); if (t >= end) t = 0; last = performance.now(); raf = requestAnimationFrame(tick); },
-    stop() { cancelAnimationFrame(raf); raf = 0; },
+    start() { if (t >= end) t = 0; last = performance.now(); next(); },
+    stop: halt,
     finish() { api.stop(); t = end; draw(); },
   };
   el.addEventListener("click", () => (raf ? api.stop() : api.start()));

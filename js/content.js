@@ -172,16 +172,14 @@ export const SECTIONS = [
         ],
       },
       {
-        title: "why gpus wait on memory",   // Dec 8: "building a gpu, part by part" merged back in (gpu-card-drafts.md, M-A plain)
+        title: "on the tradeoffs of hardware and kernel efficiency",   // Dec 9: rewritten with /product-manager (gpu-card-drafts.md, "Tradeoffs card"); was "why gpus wait on memory"
         tab: "2D",
         scroll: 2,
         image: "projects/beyond-tinygpu/architecture-chip.jpg",  // the GPU on the chip and its core, rendered from cover.svg (the two-core drawing is cover-two-cores.svg)
         slides: [
           { src: "projects/beyond-tinygpu/architecture-chip.jpg", caption: "The GPU's core; new parts outlined." },
-          { src: "projects/beyond-tinygpu/one-step.jpg",          caption: "The playground: step 2 of 17, registers." },  // registers, part 2 of 3
           { floorplan: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"],   // js/fpcompare.js; tools/floorplan/ (trace_bench.py, rebench.py ... 10)
             caption: "The ball, and where its cycles go." },
-          { src: "projects/beyond-tinygpu/batching.jpg",          caption: "8 users, one at a time and together." },  // tools/batching-chart.py -> rtl/batching.svg, rendered with headless Chrome
           { video: "projects/beyond-tinygpu/chip-tour.mp4", poster: "projects/beyond-tinygpu/chip-tour-poster.jpg",
             caption: "The first layout, down to one flip-flop.",   // 109 s, rendered from the same GDS
             text: [
@@ -190,17 +188,22 @@ export const SECTIONS = [
               "**One flip-flop** (shots 7–10). On every tick of the clock, it copies the bit coming in and holds it until the next tick. Strip away its wiring and you see 26 **transistors**, tiny on-off switches, wherever a red strip crosses a green one. The wiring is what turns those switches into memory.",
               "**Back out** (shot 11). About 94,500 switches and 249 mm of wire, laid out from the SystemVerilog by the open-source LibreLane flow in 25 minutes.",
             ].join("\n\n") },
-          { src: "projects/beyond-tinygpu/chip-8x2.jpg",         caption: "The 8 × 2 layout: 1378 × 226 µm." },  // tt-beyond-tinygpu two-warps, run 48023766626; drawn by tools/floorplan/render_gds.py
         ],
-        subtitle: "I built a small GPU, one tested part at a time, to see why its arithmetic units sit idle, what each fix costs, and when serving several users at once pays off.",
+        subtitle: "Goal: shade a 255-pixel ball faster on a GPU I built. Each piece of hardware had to earn its place in cycles saved.",
         // Numbers: ~/beyond-tinygpu sandbox/solutions on tests/bench (guide/end/traces.json), memory that answers in 10 clocks.
         // Cells: yosys synth -flatten (generic gates). Chip: tt-beyond-tinygpu branch two-warps, build 33430ef (LibreLane's counts).
         // Batching: ~/beyond-tinygpu/tools/gemv (README.md, results.json); the 200-clock rows are its simulation-only model (make_model.py).
         // H100: nvidia.com/en-us/data-center/h100 (H100 SXM: 3.35 TB/s; BF16 989 teraFLOPS dense). 87% = 12,864 / 14,738.
-        note: [
-          "**The problem.** To write one token (about one word), a language model has to read its whole set of weights from memory: 14 GB for a 7-billion-parameter model. An [H100](https://www.nvidia.com/en-us/data-center/h100/) takes about 4.2 ms to read them and only about 0.014 ms to do the math. So its arithmetic units (ALUs) sit idle about 99.7% of the time, waiting on memory. To watch this happen one clock cycle at a time, I built a GPU small enough to follow: one core with four 8-bit ALUs, written in SystemVerilog in 17 steps, each one part with its own test.",
-          "**First, it waited on its own instructions.** I started from tiny-gpu. Drawing a 255-pixel ball, it keeps its ALUs busy only 2.9% of the time; mostly it is fetching the next instruction. Four changes cut the run from 30,849 clock cycles to 4,907. The two that mattered most were an instruction cache, which keeps recent instructions close by, and a second warp: a second group of threads that runs while the first one waits. Speed costs chip area. Together the changes doubled the logic, from 7,442 cells to 15,568, and the second warp alone added about two-thirds of the new cells.",
-          "**Then, it waited on data.** Next I gave it a language model's core job, scaled down: multiply a table of weights by one user's input. In a simulated copy whose memory takes 200 clock cycles to answer, one user costs 14,738 cycles, and 87% of that is reading weights. Serving 8 users at once (batching) means each weight, read once, is used 8 times, which cuts the cost per user to 3,500 cycles, 4.2× less. The design is laid out as a real chip on 8 × 2 Tiny Tapeout tiles and passes the pre-fabrication checks, and 115 tests pass. It has not been fabricated, and the slow-memory copy runs only in simulation.",
+        note: [   // Draft A, goal-first (gpu-card-drafts.md, Dec 9). Percentages: projects/beyond-tinygpu/rtl/breakdown.json
+          "## What a GPU is",
+          "A GPU runs one short program, a kernel, on many pixels at once, one thread per pixel. Four threads share each instruction, so one fetch drives four ALUs, the units that do the arithmetic.",
+          "## Rendering the ball faster",
+          "On tiny-gpu the ball takes 30,849 cycles, and the ALUs do arithmetic in only 3% of them. The arithmetic never changes, about 900 cycles in every version below. So the job is to remove everything else, biggest cost first:",
+          "• 72% of cycles are fetching instructions. An instruction cache cuts the run to 15,238 cycles, for 2,451 logic cells.\n• Fetching is still 42%: every instruction waits for its own fetch. Fetching the next one while this one runs cuts it to 9,416, for no extra logic.\n• Now 73% is fixed steps: decoding, reading registers and writing back, with the ALUs idle. A second group of threads (a warp) uses the ALUs meanwhile: 4,907 cycles, for 5,270 cells.",
+          "First, a correctness fix: threads that branch differently got the wrong pixel (46 of 256). A program counter per thread fixes it for 3% more cycles.",
+          "Result: 6.3× faster on twice the logic. Fixed steps are still 51%, the next target. Not fabricated.",
+          "## Why it matters beyond the ball",
+          "The same loop applies to an AI model writing a token. There the biggest cost is reading weights from memory, and the fix is in the kernel: serve 8 users at once so each weight is read once and used 8 times. In simulation, 4.2× cheaper per user, each answer 1.9× later.",
         ].join("\n\n"),
         link: [
           { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html
@@ -213,9 +216,9 @@ export const SECTIONS = [
         ],
         facts: [
           ["Design", "1 core, 4 lanes, 2 warps, 8-bit ALUs, 32-line instruction cache"],
-          ["Instructions", "30,849 → 4,907 cycles; ALUs busy 2.9% → 18.3%"],
-          ["Cost", "7,442 → 15,568 logic cells (yosys, generic gates)"],
-          ["Batching", "200-clock memory: 14,738 → 3,500 cycles per user, 1 → 8 users"],
+          ["Cycles", "the ball: 30,849 → 4,907; ALUs busy 2.9% → 18.3%"],
+          ["Area", "7,442 → 15,568 logic cells (yosys, generic gates)"],
+          ["Batching", "1 → 8 users: 4.2× cheaper per user with 200-clock memory (simulation); 1.5× on the chip as built"],
           ["Chip", "8 × 2 Tiny Tapeout tiles, 1378 × 226 µm, 10 MHz; passes precheck; not fabricated"],
           ["Tests", "115 pass; 23 of 26 planted bugs caught"],
         ],
