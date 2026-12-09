@@ -108,53 +108,13 @@ body::before {
 :root                     { --grid-line: rgba(255, 255, 255, 0.045); }
 :root[data-theme="light"] { --grid-line: rgba(0, 0, 0, 0.045); }
 
-/* The grid (js/grid.js, the dial under the palette): grid (the default, above),
-     floor   the same grid tipped back into a floor starting 40% down the
-             page, fading into the horizon and gliding toward you; mycelium
-             grows on it (js/environment.js, floorSpace: keep it in step with this)
-     dotted  a floor of dotted lines inside the 3D scene (js/scene.js, "Floor"),
-             under the spheres and turning with them; the flat grid goes away */
-html[data-grid="floor"] body::before {
-  inset: auto;
-  left: -100vw;
-  width: 300vw;
-  top: 40vh;
-  height: 160vh;
-  transform-origin: 50% 0;
-  transform: perspective(380px) rotateX(64deg);
-  background-size: 48px 48px;
-  background-position: 50% 0;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
-          mask-image: linear-gradient(to bottom, transparent, #000 22%);
-  --grid-line: color-mix(in srgb, var(--text) 13%, transparent);
-  animation: grid-drift 2.4s linear infinite;
-}
-@keyframes grid-drift { to { background-position: 50% 48px; } }
+/* dotted: a floor of dotted lines inside the 3D scene (js/scene.js, "Floor"), not on the
+   page's background now; when it shows, the flat grid goes away */
 html[data-grid="dotted"] body::before { display: none; }
 
-/* Environments (js/environment.js, the dial under the palette): 2D canvases
-   that never take the pointer. World lines replace the grid; mycelium lives on it. */
+/* Mycelium (js/environment.js): a 2D canvas on the grid that never takes the pointer */
 canvas.environment { pointer-events: none; }
-html[data-grid="worldlines"] body::before { display: none; }
-html.over-island, html.over-island body { cursor: pointer; }
-.env-readout {
-  position: fixed;
-  right: 24px;
-  bottom: 20px;
-  z-index: 1;
-  margin: 0;
-  font: 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  pointer-events: none;
-}
-@media (max-width: 640px) { .env-readout { right: 16px; bottom: 16px; } }
-body.boring .env-readout,
-body.boring canvas.environment,
-body.boring #grid-current { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  html[data-grid] body::before { animation: none !important; }
-}
+body.boring canvas.environment { display: none; }
 
 
 /* ---------- 4. Header & menu: pinned to the corners ---------- */
@@ -311,81 +271,6 @@ nav button.active::before {         /* colored dot before the open section */
   content: "● ";
   color: var(--accent);
 }
-
-/* Theme switch, top-right */
-/* Palette (js/theme.js): the current palette's name as plain text; each
-   press rolls it to the next palette */
-.palette-menu {
-  position: fixed;
-  top: 24px;
-  right: 24px;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-#palette-current {
-  background: none;
-  border: none;
-  padding: 4px 12px;
-  color: var(--muted);
-  font-size: 13px;
-  cursor: pointer;
-  text-shadow: 0 0 8px var(--bg);
-  transform-origin: 50% 50% -0.6em;  /* rolls like a drum, not a flat card */
-}
-
-#grid-current {
-  background: none;
-  border: none;
-  padding: 0 12px 4px;
-  color: var(--muted);
-  font-size: 12px;
-  opacity: 0.75;
-  cursor: pointer;
-  text-shadow: 0 0 8px var(--bg);
-  transform-origin: 50% 50% -0.6em;
-}
-
-#palette-current:hover,
-#palette-current:focus-visible,
-#grid-current:hover,
-#grid-current:focus-visible { color: var(--text); opacity: 1; }
-
-#palette-list {
-  list-style: none;
-  margin: 0;
-  padding: 8px 0 0;                  /* the gap is inside the list, so the pointer can cross it */
-  display: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-}
-
-.palette-menu:hover #palette-list,
-.palette-menu:focus-within #palette-list,
-.palette-menu.is-open #palette-list { display: flex; }
-
-#palette-list button {
-  background: none;
-  border: none;
-  padding: 3px 12px;
-  color: var(--muted);
-  font-size: 13px;
-  cursor: pointer;
-  text-shadow: 0 0 8px var(--bg);
-}
-
-#palette-list button:hover,
-#palette-list button:focus-visible { color: var(--text); }
-/* the palette in use is crossed out: it's the one you can't switch to */
-#palette-list button[aria-checked="true"] { text-decoration: line-through; text-decoration-thickness: 1px; }
-
-@media (max-width: 640px) {
-  .palette-menu { top: 16px; right: 16px; }
-}
-
 
 /* Layers (js/layers.js): what each peeled shell is, bottom-center */
 .layer-note {

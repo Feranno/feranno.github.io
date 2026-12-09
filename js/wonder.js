@@ -78,7 +78,7 @@ export function initWonder(scene) {
       go({ cloud: "dust", dust: "wire", wire: "cloud" }[look()]);
       scramble(WORDS.rest);              // the word churns and settles back, marking the change
     });
-    // Thauma and world lines ask for a look by name (js/everything.js, js/environment.js)
+    // Thauma asks for a look by name (js/everything.js)
     addEventListener("set-look", (e) => { if (scene) go(e.detail); });
     // The spheres page opens in wonder: the particles are the default.
     // ?wonder=0 opens on the plain spheres instead.

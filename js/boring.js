@@ -1,5 +1,5 @@
 // ================================================================
-// BORING MODE: the fifth shape in Thauma's orrery (js/everything.js).
+// BORING MODE: Thauma in the motto switches to it (js/everything.js).
 //
 // Choosing it takes the spheres away entirely. The canvas stops drawing and
 // the homepage becomes a plain index: every section one after another as

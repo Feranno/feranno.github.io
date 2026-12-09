@@ -73,9 +73,15 @@ if (opening) openSection(opening);
 // opens every section.
 // ----------------------------------------------------------------
 function lazyScene() {
-  const SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];      // as in js/scene.js
+  const SHAPES = ["wire", "dust", "boring"];      // as in js/scene.js
   const asked = ASKED.get("shape");
-  const told = { shape: SHAPES.includes(asked) ? asked : "wire", wonder: false, everything: false, paused: false };
+  const told = { shape: SHAPES.includes(asked) ? asked : "wire", wonder: false, paused: false,
+    // Cleared: the page opens as if H had peeled every one of wonder's clouds, so there is
+    // nothing to draw and three.js isn't loaded. The first press of H, "wonder" or Thauma
+    // clears it and loads the scene. An address that asks for a shape or wonder opens as asked.
+    cleared: !ASKED.has("shape") && !ASKED.has("wonder") };
+  let starting = true;              // main.js's own startup calls don't count as a visitor asking
+  queueMicrotask(() => { starting = false; });
   const later = new Map();          // setter name → its last arguments, in the order last set
   let real = null, loading = null;
 
@@ -102,12 +108,14 @@ function lazyScene() {
       document.body.classList.add("no-webgl");
     });
   }
-  const maybeLoad = () => { if (told.shape !== "boring" && !told.paused) load(); };
+  const maybeLoad = () => { if (told.shape !== "boring" && !told.paused && !told.cleared) load(); };
+  const unclear = () => { if (!starting) told.cleared = false; };
 
   // A setter: passed through once the scene exists; until then remembered
   // (only its latest call: these all set a state, so earlier ones don't matter)
-  const setter = (name, note) => (...args) => {
+  const setter = (name, note, asks = false) => (...args) => {
     if (real) return real[name](...args);
+    if (asks) unclear();
     note?.(...args);
     later.delete(name);
     later.set(name, args);
@@ -118,13 +126,11 @@ function lazyScene() {
     get canvas() { return real?.canvas ?? null; },
     shape: () => real ? real.shape() : told.shape,
     wonder: () => real ? real.wonder() : told.wonder,
-    everything: () => real ? real.everything() : told.everything,
     layers: () => real ? real.layers() : SECTIONS,         // one sphere per section, outermost first
     sectionAt: (...a) => real?.sectionAt(...a) ?? null,
-    worldAt: (...a) => real?.worldAt(...a) ?? null,
-    setShape: setter("setShape", (s) => { if (SHAPES.includes(s)) told.shape = s; }),
-    setWonder: setter("setWonder", (on) => { told.wonder = on; if (on) told.everything = false; }),
-    setEverything: setter("setEverything", (on) => { told.everything = on; if (on) told.wonder = false; }),
+    cleared: () => !real && told.cleared,
+    setShape: setter("setShape", (s) => { if (SHAPES.includes(s)) told.shape = s; }, true),
+    setWonder: setter("setWonder", (on) => { told.wonder = on; }, true),
     setPaused(on) {
       told.paused = on;                 // kept current: load() reads it after warming up
       if (real) return real.setPaused(on);
@@ -134,11 +140,10 @@ function lazyScene() {
     setCalm: setter("setCalm"),
     setGrid: setter("setGrid"),
     holdDust: setter("holdDust"),
-    chooseShape: setter("chooseShape"),
-    hoverWorld: setter("hoverWorld"),
     // Peeling only happens with the spheres on screen, so before then there is nothing to do
     peel: (...a) => real?.peel(...a),
-    peelWonder: (...a) => real?.peelWonder(...a),
+    // ...except H bringing wonder's clouds back from cleared: that loads the scene
+    peelWonder: (...a) => real ? real.peelWonder(...a) : a[0] === 0 && setter("peelWonder", null, true)(...a),
     restore: (...a) => real?.restore(...a),
   };
 

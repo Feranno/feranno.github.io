@@ -34,7 +34,8 @@ export function initLayers(scene) {
   if (!scene) return;
   const layers = scene.layers();
   const main = document.querySelector("main");
-  let peeled = 0;
+  // Cleared (js/main.js): every cloud already peeled, so the first H brings them back
+  let peeled = scene.cleared?.() ? layers.length : 0;
 
   const note = document.createElement("aside");
   note.className = "layer-note";
@@ -54,7 +55,7 @@ export function initLayers(scene) {
   }
   let ringsOff = false;
   function reset() {
-    peeled = 0;
+    peeled = scene.cleared?.() ? layers.length : 0;
     ringsOff = false;
     scene.setRings(true);
     note.hidden = true;
@@ -62,7 +63,6 @@ export function initLayers(scene) {
 
   addEventListener("wonder-closed", reset);       // wonder brought everything back
   addEventListener("wonder-opened", reset);       // wonder starts its own count
-  addEventListener("everything-closed", reset);
 
   // Opening a section restores the shells (scene.js) and starts over here
   new MutationObserver(() => { if (!main.hidden) reset(); }).observe(main, { attributes: true, attributeFilter: ["hidden"] });
@@ -73,7 +73,6 @@ export function initLayers(scene) {
     if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
     if (document.querySelector("#popup")?.open) return;   // reading a card: leave it be
     if (!main.hidden) goHome();                   // a section is open: back out to the whole sphere first
-    if (scene.everything?.()) return;            // Everything (EXPERIMENT) is on
     if (document.body.classList.contains("boring")) return;   // boring mode: no spheres
 
     // The note always names the shell that's on the outside now, the one the

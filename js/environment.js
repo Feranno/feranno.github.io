@@ -1,31 +1,12 @@
 // ================================================================
-// ENVIRONMENTS: living backgrounds in place of the grid, chosen with the
-// dial in the top-right (js/grid.js) or ?grid=…
-//
-//   worldlines  field lines between two slowly drifting poles, one per
-//               section in its color, with a stem and a light for every
-//               thing in it (dim until opened, then full, kept between
-//               visits). Point at a line for its name and how much of it
-//               you've opened (bottom-right); press it to open the section,
-//               press a tip to open that thing. Opens in wonder, without dust.
-//   mycelium    rest the pointer and threads grow along the grid lines from
-//               there, branching toward the spheres and flowering on them;
-//               old threads die back.
-//   floor       the same mycelium, grown on the tipped-back grid of the
-//               floor (css/style.css) in its perspective, gliding with it.
-// One 2D canvas behind the spheres and one in front (for world lines' lights),
-// neither taking the pointer; input.js asks islandAt() whether a press landed
-// on something here (a line or a tip). Styles: css/style.css, "Environments".
+// MYCELIUM: the living background (js/grid.js turns it on).
+// Rest the pointer and threads grow along the grid lines from there,
+// branching toward the spheres and flowering on them; old threads die back.
+// One 2D canvas behind the spheres, not taking the pointer.
+// Styles: css/style.css, "Environments".
 // ================================================================
 
-import { palette, onThemeChange, sectionColor } from "./theme.js";
-import { SECTIONS } from "./content.js";
-import { openSection, openItem } from "./panel.js";
-import { state } from "./state.js";
-
-// what pressing this point does (a world line or a tip), for js/input.js; null if nothing
-let islandHit = null;
-export const islandAt = (x, y) => islandHit?.(x, y) ?? null;
+import { palette, onThemeChange } from "./theme.js";
 
 const G = 40;                                     // the CSS grid's tile (css/style.css)
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -42,21 +23,13 @@ export function initEnvironment(scene) {
   canvas.setAttribute("aria-hidden", "true");
   canvas.hidden = true;
   const ctx = canvas.getContext("2d");
-  // a second layer in front of the spheres, for what shows over them (the world lines' lights)
-  const over = document.createElement("canvas");
-  over.className = "environment";
-  over.setAttribute("aria-hidden", "true");
-  over.hidden = true;
-  const top = over.getContext("2d");
   let W = 0, H = 0;
   function resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
-    for (const [c, g] of [[canvas, ctx], [over, top]]) {
-      c.width = W * dpr; c.height = H * dpr;
-      c.style.width = W + "px"; c.style.height = H + "px";
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     draft?.resize?.();
   }
   addEventListener("resize", resize);
@@ -72,7 +45,7 @@ export function initEnvironment(scene) {
   onThemeChange(() => { ink = palette().dots.color; bg = palette().pageBackground; });
 
   const env = {
-    ctx, top, pointer, scene,
+    ctx, pointer, scene,
     get W() { return W; }, get H() { return H; },
     ink: (a) => rgba(ink, a),
     rgba,
@@ -88,7 +61,6 @@ export function initEnvironment(scene) {
     last = now; t += dt;
     pointer.rest += dt;
     ctx.clearRect(0, 0, W, H);
-    if (!over.hidden) top.clearRect(0, 0, W, H);
     if (!document.body.classList.contains("boring")) { draft.step(dt, t); draft.draw(t); }
     raf = requestAnimationFrame(loop);
   }
@@ -96,290 +68,29 @@ export function initEnvironment(scene) {
   function set(kind) {
     draft?.end?.();
     draft = null;
-    islandHit = null;
     const make = DRAFTS[kind];
     canvas.hidden = !make;
-    over.hidden = true;
-    top.clearRect(0, 0, W, H);
     if (!make) { ctx.clearRect(0, 0, W, H); return; }
     // behind the spheres
     const sphereCanvas = scene?.canvas?.isConnected ? scene.canvas : null;
     if (sphereCanvas) sphereCanvas.before(canvas);
     else if (!canvas.isConnected) document.body.prepend(canvas);
-    if (sphereCanvas) sphereCanvas.after(over); else if (!over.isConnected) canvas.after(over);
     resize();
     draft = make(env);
-    over.hidden = !draft.usesTop;
-    islandHit = draft.hit ?? null;
     canvas.draft = draft;                         // for poking at from the console
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
   }
   return { set };
 }
 
-const DRAFTS = { worldlines, mycelium: (env) => mycelium(env, flatSpace(env)), floor: (env) => mycelium(env, floorSpace(env)) };
-
-
-// ---------------------------------------------------------------- world lines
-function worldlines(env) {
-  // One line per section, in its color. Each line puts out a stem for every
-  // thing in its section, with a small ball of light at its tip: dim until
-  // you've opened that thing, then full, and it stays lit on later visits
-  // (kept in this browser), so the lines light up as you explore. Point at a
-  // line and the bottom-right names it and counts what you've opened of it;
-  // press it to open the section. Point at a tip to see what it is; press it
-  // to open that thing. An open section's line comes forward.
-  //
-  //
-  // The lines are field lines between two poles, lower left and upper right,
-  // each slowly circling its own spot: every line leaves one pole, bows out by
-  // its own amount (three one way, three the other), and comes home to the
-  // other, curling a little past each. The bulges lean toward one pole and
-  // then the other.
-  const { ctx } = env;
-  const N = 140;                                           // points along each line
-  const lines = SECTIONS.map((section, i) => ({
-    section, k: i,
-    phase: (i / SECTIONS.length) * Math.PI * 2,
-    pts: new Float32Array(N * 2),
-    lit: 0,
-  }));
-  const L = lines.length;
-
-  // what you've opened, on any visit
-  const SEEN_KEY = "worldlines-seen";
-  const opened = new Set((() => { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) ?? []; } catch { return []; } })());
-  const onThing = (e) => {
-    if (!state.current) return;
-    opened.add(state.current.name + "/" + (e.detail?.title ?? e.detail?.caption ?? ""));
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify([...opened])); } catch {}
-  };
-  addEventListener("thing-opened", onThing);
-
-  // the readout, bottom-right: the line you're pointing at (or the open one)
-  const readout = document.createElement("p");
-  readout.className = "env-readout";
-  document.body.append(readout);
-  let shown = "", rolling = 0;
-
-  // ---- shapes. Each fills l.pts with N points, start to end.
-  // a smooth curve through control points (Catmull-Rom), sampled N times
-  function through(l, ctrl) {
-    const m = ctrl.length - 1;
-    for (let s = 0; s < N; s++) {
-      const u = (s / (N - 1)) * m, i = Math.min(m - 1, Math.floor(u)), f = u - i;
-      const p0 = ctrl[Math.max(0, i - 1)], p1 = ctrl[i], p2 = ctrl[i + 1], p3 = ctrl[Math.min(m, i + 2)];
-      for (let c = 0; c < 2; c++) {
-        const a = p0[c], b = p1[c], d = p2[c], e = p3[c];
-        l.pts[s * 2 + c] = 0.5 * (2 * b + (-a + d) * f + (2 * a - 5 * b + 4 * d - e) * f * f + (-a + 3 * b - 3 * d + e) * f * f * f);
-      }
-    }
-  }
-  function field(l, t, W, H) {
-      // two poles, slowly circling their own spots; each line bows out by
-      // its own amount (some one way, some the other) and curls past the poles
-      const a = [W * (0.2 + 0.03 * Math.sin(t * 0.11)), H * (0.66 + 0.05 * Math.cos(t * 0.09))];
-      const b = [W * (0.8 + 0.03 * Math.cos(t * 0.1)), H * (0.36 + 0.05 * Math.sin(t * 0.12))];
-      const dx = b[0] - a[0], dy = b[1] - a[1], D = Math.hypot(dx, dy), nx = -dy / D, ny = dx / D;
-      // (scaled to the page's height so the widest stays on the page)
-      const bows = [-0.45, -0.27, -0.1, 0.1, 0.27, 0.45];
-      const bow = Math.min(D, H * 0.85) * (bows[l.k % 6] ?? 0) * (1 + 0.08 * Math.sin(t * 0.3 + l.k));
-      const lean = 0.15 * Math.sin(t * 0.17 + l.k * 1.3);            // each bulge leans toward one pole or the other
-      const tail = 70 + 18 * l.k;
-      through(l, [
-        [a[0] - nx * bow * 0.25 - dx / D * tail, a[1] - ny * bow * 0.25 - dy / D * tail],
-        a,
-        [a[0] + dx * (0.25 + lean) + nx * bow * 0.85, a[1] + dy * (0.25 + lean) + ny * bow * 0.85],
-        [a[0] + dx * (0.5 + lean) + nx * bow, a[1] + dy * (0.5 + lean) + ny * bow],
-        [a[0] + dx * (0.75 + lean) + nx * bow * 0.85, a[1] + dy * (0.75 + lean) + ny * bow * 0.85],
-        b,
-        [b[0] - nx * bow * 0.25 + dx / D * tail, b[1] - ny * bow * 0.25 + dy / D * tail],
-      ]);
-  }
-
-  const reshape = (t) => { for (const l of lines) field(l, t, env.W, env.H); };
-  reshape(0);
-
-  // a point along a line (s from 0 to 1), and the way the line runs there
-  const pointAt = (l, s) => {
-    const u = Math.max(0, Math.min(1, s)) * (N - 1), i = Math.min(N - 2, Math.floor(u)), f = u - i, p = l.pts;
-    const x = p[i * 2] + (p[i * 2 + 2] - p[i * 2]) * f, y = p[i * 2 + 1] + (p[i * 2 + 3] - p[i * 2 + 1]) * f;
-    const tx = p[i * 2 + 2] - p[i * 2], ty = p[i * 2 + 3] - p[i * 2 + 1], tl = Math.hypot(tx, ty) || 1;
-    return [x, y, tx / tl, ty / tl];
-  };
-
-  // stems: one per thing, spread along the line, shorter where a line has many
-  const branches = lines.flatMap((l) => {
-    const items = l.section.items, i = l.k;
-    return items.map((item, k) => ({
-      line: l, item,
-      s: 0.1 + 0.85 * ((k + 0.5 + i * 0.37) % items.length) / items.length,
-      dir: k % 2 ? 1 : -1,
-      len: (items.length > 20 ? 16 : 24) + ((k * 13 + i * 7) % 14),
-    }));
-  });
-  // a stem leaves its line going forward and curls off to one side
-  const stemOf = (b) => {
-    const [x, y, tx, ty] = pointAt(b.line, b.s), nx = -ty * b.dir, ny = tx * b.dir;
-    return { x, y, cx: x + tx * b.len * 0.5, cy: y + ty * b.len * 0.5, ex: x + tx * b.len * 0.55 + nx * b.len * 0.75, ey: y + ty * b.len * 0.55 + ny * b.len * 0.75 };
-  };
-  const idOf = (b) => b.line.section.name + "/" + (b.item.title ?? b.item.caption ?? "");
-
-  // ---- lights: one for every thing on the site. They come out of the
-  // middle, each flies to the tip of its own stem and stays there, steady.
-  // World lines opens in wonder, without its dust: the spheres fold away and
-  // the lines have the page (pressing "wonder" brings the spheres back).
-  const { top, scene } = env;
-  const before = scene?.wonder?.() ? "cloud" : scene?.shape?.() === "dust" ? "dust" : "wire";
-  const setLook = (look) => dispatchEvent(new CustomEvent("set-look", { detail: look }));   // js/wonder.js
-  scene?.holdDust?.(true);                                 // js/scene.js
-  setLook("cloud");
-  const lights = branches.map((b) => {
-    const a = Math.random() * Math.PI * 2, r = Math.random() * Math.min(env.W, env.H) * 0.2;
-    return { branch: b, id: idOf(b), x: env.W / 2 + Math.cos(a) * r, y: env.H / 2 + Math.sin(a) * r, vx: 0, vy: 0, wait: Math.random() * 1.2, glow: 0 };
-  });
-  // a soft glow, drawn once per color
-  const sprites = new Map();
-  const sprite = (hex) => {
-    if (sprites.has(hex)) return sprites.get(hex);
-    const c = document.createElement("canvas"), R = 32;
-    c.width = c.height = R * 2;
-    const g = c.getContext("2d"), grad = g.createRadialGradient(R, R, 0, R, R, R);
-    grad.addColorStop(0, env.rgba(hex, 1)); grad.addColorStop(0.2, env.rgba(hex, 0.5)); grad.addColorStop(1, env.rgba(hex, 0));
-    g.fillStyle = grad; g.fillRect(0, 0, R * 2, R * 2);
-    sprites.set(hex, c);
-    return c;
-  };
-
-  // what the pointer is on
-  let overLine = null, overBranch = null;
-  const near = (x, y) => {
-    // where a sphere is under the pointer, it answers (a press opens it)
-    if (env.scene?.sectionAt?.(x, y)) return [null, null];
-    let bb = null, bd = 12;
-    for (const b of branches) {
-      const st = stemOf(b), d = Math.hypot(st.ex - x, st.ey - y);
-      if (d < bd) { bd = d; bb = b; }
-    }
-    let bl = null, ld = 12;
-    for (const l of lines) {
-      const p = l.pts;
-      for (let s = 0; s < N - 1; s++) {
-        // distance to the segment from point s to s+1
-        const ax = p[s * 2], ay = p[s * 2 + 1], vx = p[s * 2 + 2] - ax, vy = p[s * 2 + 3] - ay;
-        const q = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy || 1)));
-        const d = Math.hypot(ax + vx * q - x, ay + vy * q - y);
-        if (d < ld) { ld = d; bl = l; }
-      }
-    }
-    return [bb, bb ? bb.line : bl];
-  };
-  const onMove = (e) => {
-    const onUI = e.target.closest?.("header, nav, main, dialog, button, a, .palette-menu");
-    [overBranch, overLine] = onUI ? [null, null] : near(e.clientX, e.clientY);
-    document.documentElement.classList.toggle("over-island", !!overLine && !state.hovered);
-  };
-  addEventListener("pointermove", onMove);
-  const hit = (x, y) => {
-    const [b, l] = near(x, y);
-    if (b) return () => { openSection(b.line.section); openItem(b.item); };
-    if (l) return () => openSection(l.section);
-    return null;
-  };
-
-  return {
-    hit,
-    lineAt: (x, y) => near(x, y)[1]?.section.name ?? null,   // for checking from the console
-    usesTop: true,
-    resize() {},
-    end() {
-      scene?.holdDust?.(false);
-      if (scene?.wonder?.()) setLook(before);              // the spheres back as they were
-      readout.remove();
-      removeEventListener("thing-opened", onThing);
-      removeEventListener("pointermove", onMove);
-      document.documentElement.classList.remove("over-island");
-    },
-    step(dt, t) {
-      reshape(t);
-      // each light settles on its tip (a spring with no bounce)
-      for (const f of lights) {
-        if (f.wait > 0) { f.wait -= dt; continue; }
-        const st = stemOf(f.branch);
-        f.vx += ((st.ex - f.x) * 9 - f.vx * 6) * dt;
-        f.vy += ((st.ey - f.y) * 9 - f.vy * 6) * dt;
-        f.x += f.vx * dt; f.y += f.vy * dt;
-        f.glow += ((f.branch.line.lit > 0.5 || f.branch === overBranch ? 1 : 0) - f.glow) * (1 - Math.exp(-6 * dt));
-      }
-      const focus = overLine ?? lines.find((l) => l.section === state.current) ?? null;
-      for (const l of lines) l.lit += ((l === focus ? 1 : 0) - l.lit) * (1 - Math.exp(-6 * dt));
-      // the readout: that line's name, and how much of it you've opened
-      const pad = (n) => String(n).padStart(2, "0");
-      const got = focus ? branches.filter((b) => b.line === focus && opened.has(idOf(b))).length : 0;
-      // nothing opened yet reads "_", not "00"
-      const text = focus ? `${(focus.section.label ?? focus.section.name).toLowerCase()}  ${got ? pad(got) : "_"} / ${pad(focus.section.items.length)}` : "";
-      if (text !== shown) { shown = text; rolling = 0.4; }
-      if (rolling > 0) {
-        rolling -= dt;
-        readout.textContent = rolling > 0 ? shown.replace(/\d/g, () => Math.floor(Math.random() * 10)) : shown;
-      }
-    },
-    draw() {
-      const open = state.current;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      for (const l of lines) {
-        const quiet = open && open !== l.section ? 0.35 : 1;
-        ctx.strokeStyle = env.rgba(sectionColor(l.section, SECTIONS), Math.min(1, 0.6 + 0.4 * l.lit) * quiet);
-        ctx.lineWidth = 1.4 + 0.8 * l.lit;
-        ctx.beginPath();
-        for (let s = 0; s < N; s++) s ? ctx.lineTo(l.pts[s * 2], l.pts[s * 2 + 1]) : ctx.moveTo(l.pts[0], l.pts[1]);
-        ctx.stroke();
-      }
-      // stems: a short curve off the line; opened ones brighter
-      for (const b of branches) {
-        const quiet = open && open !== b.line.section ? 0.35 : 1;
-        const seen = opened.has(idOf(b)), on = b === overBranch, st = stemOf(b);
-        ctx.strokeStyle = env.rgba(sectionColor(b.line.section, SECTIONS), Math.min(1, 0.45 + 0.3 * b.line.lit + (seen ? 0.2 : 0) + (on ? 0.4 : 0)) * quiet);
-        ctx.lineWidth = on ? 1.6 : 1.2;
-        ctx.beginPath(); ctx.moveTo(st.x, st.y); ctx.quadraticCurveTo(st.cx, st.cy, st.ex, st.ey); ctx.stroke();
-      }
-      // the lights, in front of the spheres: dim until opened, then full
-      top.globalCompositeOperation = "lighter";
-      for (const f of lights) {
-        if (f.wait > 0) continue;
-        const l = f.branch.line, seen = opened.has(f.id);
-        const quiet = open && open !== l.section ? 0.3 : 1;
-        const a = Math.min(1, (seen ? 1 : 0.6) + 0.3 * f.glow) * quiet;
-        const r = (seen ? 10 : 7) + 2.5 * f.glow;
-        top.globalAlpha = a;
-        top.drawImage(sprite(sectionColor(l.section, SECTIONS)), f.x - r, f.y - r, r * 2, r * 2);
-        top.globalAlpha = Math.min(1, a * 1.3);
-        top.fillStyle = env.ink(1);
-        top.beginPath(); top.arc(f.x, f.y, seen ? 1.8 : 1.1, 0, Math.PI * 2); top.fill();
-      }
-      top.globalAlpha = 1;
-      top.globalCompositeOperation = "source-over";
-
-      // what a pointed-at tip is
-      if (overBranch) {
-        const st = stemOf(overBranch);
-        ctx.font = "italic 13px Spectral, Times, serif";
-        ctx.textAlign = st.ex > env.W - 180 ? "right" : "left";
-        ctx.fillStyle = env.ink(0.85);
-        ctx.fillText((overBranch.item.title ?? overBranch.item.caption ?? "").toLowerCase(), st.ex + (ctx.textAlign === "left" ? 8 : -8), st.ey + 4);
-        ctx.textAlign = "center";
-      }
-    },
-  };
-}
+const DRAFTS = { mycelium: (env) => mycelium(env, flatSpace(env)) };
 
 
 // ---------------------------------------------------------------- mycelium
-// Where mycelium grows: crossings (i, j) of a grid, and where each one is on
-// the screen. flatSpace is the page's grid; floorSpace the floor's.
+// Where mycelium grows: crossings (i, j) of the page's grid, and where each one is on
+// the screen.
 //   pos(i, j)    → [x, y] on the screen
-//   fade(i, j)   → 0…1, how much of a thread there shows (the floor's horizon fades)
+//   fade(i, j)   → 0…1, how much of a thread there shows
 //   inside(i, j) → whether it can grow there
 //   node(x, y)   → the crossing nearest a point on the screen, or null
 //   step()       → once a frame, before the rest
@@ -393,44 +104,6 @@ function flatSpace(env) {
     start: () => [Math.round(env.W / G * 0.18), Math.round(env.H / G * 0.78)],
     random: () => [Math.round(Math.random() * env.W / G), Math.random() < 0.5 ? 1 : Math.floor(env.H / G) - 1],
     step() {},
-  };
-}
-
-// The floor in css/style.css: a plane 160vh deep whose top edge is at 40vh,
-// tipped back 64° about that edge with perspective(380px), its 48px squares
-// centered and gliding toward you (the grid-drift animation, read here so the
-// threads glide with the squares). Keep these in step with the CSS.
-function floorSpace(env) {
-  const TOP = 0.40, DEEP = 1.6, P = 380, TILT = 64 * Math.PI / 180, C = 48, FADE = 0.22;
-  const cos = Math.cos(TILT), sin = Math.sin(TILT);
-  let drift = 0, glide = null;
-  const v = (j) => j * C + drift;                          // how far down the plane, in px
-  const pos = (i, j) => {
-    const k = P / Math.max(1, P - v(j) * sin);
-    return [env.W / 2 + (i * C - C / 2) * k, env.H * TOP + v(j) * cos * k];
-  };
-  const node = (x, y) => {
-    const Y = y - env.H * TOP;
-    if (Y <= 0) return null;
-    const d = Y * P / (cos * P + Y * sin), k = P / (P - d * sin);
-    return [Math.round(((x - env.W / 2) / k + C / 2) / C), Math.round((d - drift) / C)];
-  };
-  return {
-    cell: C,
-    pos,
-    fade: (i, j) => Math.max(0, Math.min(1, v(j) / (FADE * DEEP * env.H))),
-    inside(i, j) {
-      if (v(j) < 0 || P - v(j) * sin < 40) return false;
-      const [x, y] = pos(i, j);
-      return x > -60 && x < env.W + 60 && y < env.H + 60;
-    },
-    node,
-    start: () => node(env.W * 0.18, env.H * 0.9),
-    random: () => node(Math.random() * env.W, env.H * (0.7 + 0.3 * Math.random())),
-    step() {
-      if (!glide || glide.playState === "idle") glide = document.getAnimations?.().find((a) => a.animationName === "grid-drift") ?? null;
-      drift = glide ? (glide.currentTime / 2400) * C : 0;     // 2.4s a square, as the CSS
-    },
   };
 }
 

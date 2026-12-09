@@ -7,9 +7,6 @@
 // Press it again (or Esc) and the wire spheres come back.
 // Colors stay with the palette menu in the top-right (js/theme.js).
 // Styles: css/style.css, ".motto-word".
-//
-// (The orrery of five shapes it used to open is still in js/scene.js,
-// "Thauma", with setEverything; nothing opens it now.)
 // ================================================================
 
 import { scrambler } from "./wonder.js";

@@ -19,17 +19,15 @@
   Run locally (images and modules need a server, not file://):
     python3 -m http.server 8765      then open http://localhost:8765
 -->
-<html lang="en" style="--bg: #071a24; background: #071a24">  <!-- sea glass, the default palette (js/theme.js): its background inline so it doesn't flash -->
+<html lang="en" style="--bg: #121a14; background: #121a14">  <!-- forest, the default palette (js/theme.js): its background inline so it doesn't flash -->
 
 <head>
   <meta charset="utf-8">
-  <!-- Background: mycelium unless the address says ?grid=flat|floor|worldlines (js/grid.js, js/environment.js), set before the first paint.
-       The bare address (no ?… or #…) opens boring mode, which has none. It
-       stays bare instead of reloading with the defaults spelled out: js/config.js, ASKED. -->
-  <script>{ const q = new URLSearchParams(location.search || location.hash ? location.search : "shape=boring"), g = q.get("grid"); if (g !== "flat" && q.get("shape") !== "boring") document.documentElement.dataset.grid = ["floor", "worldlines", "mycelium"].includes(g) ? g : "mycelium"; }</script>
+  <!-- Background: mycelium (js/grid.js, js/environment.js), set before the first paint. ?shape=boring has none. -->
+  <script>if (new URLSearchParams(location.search).get("shape") !== "boring") document.documentElement.dataset.grid = "mycelium";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
-  <meta name="theme-color" content="#071a24">
+  <meta name="theme-color" content="#121a14">
   <title>feranno liu</title>
   <!-- Tab icon: the Crossing FL mark on a transparent square, so it sits on
        the browser's own tab color. The SVG switches between near-black and
@@ -46,7 +44,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-09d">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-09g">
 
   <!-- The site always opens in midnight (dark); the light switch lasts for
        the visit only. js/theme.js. -->
@@ -58,35 +56,35 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-09d",
-      "./js/main.js": "./js/main.js?v=2026-12-09d",
-      "./js/panel.js": "./js/panel.js?v=2026-12-09d",
-      "./js/scene.js": "./js/scene.js?v=2026-12-09d",
-      "./js/input.js": "./js/input.js?v=2026-12-09d",
-      "./js/config.js": "./js/config.js?v=2026-12-09d",
-      "./js/content.js": "./js/content.js?v=2026-12-09d",
-      "./js/state.js": "./js/state.js?v=2026-12-09d",
-      "./js/theme.js": "./js/theme.js?v=2026-12-09d",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-09d",
-      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-09d",
-      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-09d",
-      "./js/logo.js": "./js/logo.js?v=2026-12-09d",
-      "./js/wonder.js": "./js/wonder.js?v=2026-12-09d",
-      "./js/everything.js": "./js/everything.js?v=2026-12-09d",
-      "./js/boring.js": "./js/boring.js?v=2026-12-09d",
-      "./js/grid.js": "./js/grid.js?v=2026-12-09d",
-      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-09d",
-      "./js/environment.js": "./js/environment.js?v=2026-12-09d",
-      "./js/layers.js": "./js/layers.js?v=2026-12-09d",
-      "./js/stillness.js": "./js/stillness.js?v=2026-12-09d",
-      "./js/lists.js": "./js/lists.js?v=2026-12-09d",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-09d",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-09d",
-      "./js/riddle.js": "./js/riddle.js?v=2026-12-09d"
+      "three": "./js/vendor/three.js?v=2026-12-09g",
+      "./js/main.js": "./js/main.js?v=2026-12-09g",
+      "./js/panel.js": "./js/panel.js?v=2026-12-09g",
+      "./js/scene.js": "./js/scene.js?v=2026-12-09g",
+      "./js/input.js": "./js/input.js?v=2026-12-09g",
+      "./js/config.js": "./js/config.js?v=2026-12-09g",
+      "./js/content.js": "./js/content.js?v=2026-12-09g",
+      "./js/state.js": "./js/state.js?v=2026-12-09g",
+      "./js/theme.js": "./js/theme.js?v=2026-12-09g",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-09g",
+      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-09g",
+      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-09g",
+      "./js/logo.js": "./js/logo.js?v=2026-12-09g",
+      "./js/wonder.js": "./js/wonder.js?v=2026-12-09g",
+      "./js/everything.js": "./js/everything.js?v=2026-12-09g",
+      "./js/boring.js": "./js/boring.js?v=2026-12-09g",
+      "./js/grid.js": "./js/grid.js?v=2026-12-09g",
+      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-09g",
+      "./js/environment.js": "./js/environment.js?v=2026-12-09g",
+      "./js/layers.js": "./js/layers.js?v=2026-12-09g",
+      "./js/stillness.js": "./js/stillness.js?v=2026-12-09g",
+      "./js/lists.js": "./js/lists.js?v=2026-12-09g",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-09g",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-09g",
+      "./js/riddle.js": "./js/riddle.js?v=2026-12-09g"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-09d"></script>
+  <script type="module" src="js/main.js?v=2026-12-09g"></script>
 </head>
 
 <body>
@@ -113,13 +111,6 @@
     <!-- Set like a dictionary entry: headword, pronunciation, part of speech, sense -->
     <p class="motto"><button type="button" class="motto-word" aria-pressed="false" aria-label="Thauma: choose the spheres' shape">Thauma</button> <span class="motto-quiet">(θαῦμα)</span> <i class="motto-quiet">n.</i> <button type="button" class="motto-hint" aria-pressed="false" aria-label="wonder">wonder</button></p>
   </header>
-
-  <!-- Palette, top-right: press the name to roll to the next one (js/theme.js);
-       under it the grid, which rolls the same way (js/grid.js) -->
-  <div class="palette-menu" id="palette-menu">
-    <button type="button" id="palette-current" aria-label="Palette: sea glass. Press for the next one.">sea glass</button>
-    <button type="button" id="grid-current" aria-label="Background: grid. Press for the next one.">grid</button>
-  </div>
 
   <!-- Menu, bottom-left. Buttons are generated from js/content.js -->
   <nav aria-label="Sections"></nav>

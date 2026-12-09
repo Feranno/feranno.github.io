@@ -9,12 +9,10 @@
 import { DRAG_SPEED, CLICK_TOLERANCE, UI_ELEMENTS } from "./config.js";
 import { state } from "./state.js";
 import { openSection, goHome, sectionFromMenu } from "./panel.js";
-import { islandAt } from "./environment.js";
 
 // `scene` is what createScene() returned. We need its sectionAt() and canvas.
 export function initInput(scene) {
   let press = null;                      // the current press: { id, lastX, lastY, moved }
-  let hoveredWorld = null;               // Thauma: the palette id of the world under the pointer
 
   // Is this event on a page element (menu, cards, popup) rather than the 3D scene?
   const onUI = (e) => e.target.closest(UI_ELEMENTS) !== null;
@@ -25,19 +23,6 @@ export function initInput(scene) {
     state.pointerSeen = true;
     state.mouse.x = (e.clientX / innerWidth) * 2 - 1;
     state.mouse.y = -(e.clientY / innerHeight) * 2 + 1;
-
-    // Thauma (EXPERIMENT): the five worlds are out; point at one to preview it
-    if (scene.everything?.()) {
-      const world = onUI(e) ? null : scene.worldAt(e.clientX, e.clientY);
-      state.hovered = null;
-      if (world !== hoveredWorld) {
-        hoveredWorld = world;
-        scene.hoverWorld(world);
-        dispatchEvent(new CustomEvent("world-hover", { detail: world }));   // js/everything.js previews it
-      }
-      document.body.style.cursor = world ? "pointer" : "";
-      return;
-    }
 
     // Hovering a menu item lights up its sphere; other UI lights nothing
     const menuSection = sectionFromMenu(e.target);
@@ -76,15 +61,7 @@ export function initInput(scene) {
 
     if (!wasTap || onUI(e)) return;                    // a drag, or released over the menu/panel
     if (document.body.classList.contains("boring")) return;   // boring mode: the index handles its own clicks
-    if (scene.everything?.()) {                        // Thauma: a tapped world becomes the base
-      const world = scene.worldAt(e.clientX, e.clientY);
-      if (world) dispatchEvent(new CustomEvent("world-chosen", { detail: world }));
-      return;
-    }
     const tapped = scene.sectionAt(e.clientX, e.clientY);
-    // not a sphere: maybe a world line or its tip (js/environment.js), which knows where it leads
-    const island = tapped ? null : islandAt(e.clientX, e.clientY);
-    if (island) { island(); return; }
     if (!tapped || tapped === state.current) goHome();   // empty space or the open sphere → home
     else openSection(tapped);
   });
