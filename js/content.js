@@ -181,7 +181,7 @@ export const SECTIONS = [
           { src: "projects/beyond-tinygpu/one-step.jpg",          caption: "The playground: step 2 of 17, registers." },  // registers, part 2 of 3
           { floorplan: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"],   // js/fpcompare.js; tools/floorplan/ (trace_bench.py, rebench.py ... 10)
             caption: "The ball, and where its cycles go." },
-          { src: "projects/beyond-tinygpu/batching.jpg",          caption: "One user's cost, alone and batched." },  // tools/batching-chart.py -> rtl/batching.svg, rendered with headless Chrome
+          { src: "projects/beyond-tinygpu/batching.jpg",          caption: "8 users, one at a time and together." },  // tools/batching-chart.py -> rtl/batching.svg, rendered with headless Chrome
           { video: "projects/beyond-tinygpu/chip-tour.mp4", poster: "projects/beyond-tinygpu/chip-tour-poster.jpg",
             caption: "The first layout, down to one flip-flop.",   // 109 s, rendered from the same GDS
             text: [
