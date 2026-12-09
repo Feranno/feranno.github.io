@@ -172,57 +172,16 @@ export const SECTIONS = [
         ],
       },
       {
-        title: "why gpus wait on memory",   // was "scaling your gpu"; the build, its costs and the chip moved to "building a gpu, part by part"
+        title: "why gpus wait on memory",   // Dec 8: "building a gpu, part by part" merged back in (gpu-card-drafts.md, M-A plain)
         tab: "2D",
         scroll: 2,
         image: "projects/beyond-tinygpu/architecture-chip.jpg",  // the GPU on the chip and its core, rendered from cover.svg (the two-core drawing is cover-two-cores.svg)
         slides: [
           { src: "projects/beyond-tinygpu/architecture-chip.jpg", caption: "The GPU's core; new parts outlined." },
-          { src: "projects/beyond-tinygpu/batching.jpg",          caption: "One user's cost, alone and batched." },  // tools/batching-chart.py -> rtl/batching.svg, rendered with headless Chrome
+          { src: "projects/beyond-tinygpu/one-step.jpg",          caption: "The playground: step 2 of 17, registers." },  // registers, part 2 of 3
           { floorplan: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"],   // js/fpcompare.js; tools/floorplan/ (trace_bench.py, rebench.py ... 10)
             caption: "The ball, and where its cycles go." },
-        ],
-        subtitle: "A GPU written in SystemVerilog to measure why its arithmetic units sit idle. Four changes cut one kernel from 30,849 clock cycles to 4,907; a matrix-vector product, the core of generating an LLM token, shows when batching users pays.",
-        // Numbers: ~/beyond-tinygpu sandbox/solutions on tests/bench (guide/end/traces.json), memory that answers in 10 clocks;
-        // program memory busy from the bench rows (tools/floorplan/trace_bench.py). Batching: ~/beyond-tinygpu/tools/gemv
-        // (README.md, results.json); the 200-clock rows are its simulation-only model (make_model.py). H100: nvidia.com/en-us/data-center/h100
-        // (H100 SXM: 3.35 TB/s; BF16 1,979 teraFLOPS with sparsity, 989 dense).
-        note: [
-          "**The problem.** Generating one token from a 7-billion-parameter model reads all 14 GB of its weights. An [H100](https://www.nvidia.com/en-us/data-center/h100/) reads them in about 4.2 ms (3.35 TB/s) and does the 14 billion operations in about 0.014 ms (989 TFLOPS, dense BF16). Its arithmetic units are idle about 99.7% of that time.",
-          "**Why.** Each weight byte that arrives is used for about one operation, and an H100 can do about 295 operations in the time one byte arrives. A kernel that uses each loaded byte fewer times than that waits on memory: it is memory-bound. Serving systems batch users so that each weight, loaded once, is used once per user.",
-          "**What I built.** A GPU small enough to follow cycle by cycle: one core with four 8-bit arithmetic units (ALUs), written in SystemVerilog. How it was built, what each part costs and the chip it became are in “building a gpu, part by part”.",
-          "**First, it waited on its own instructions.** tiny-gpu, the starting point, keeps its ALUs busy 2.9% of a 255-pixel shading kernel, and program memory is busy 53% of the run. Four changes, mainly an instruction cache, fetching the next instruction early and a second warp (a second group of four threads that runs while the first waits), cut the run to 4,907 cycles. The ALUs go from 2.9% to 18.3% busy, and program memory from 53% to 6%.",
-          "**The job: one LLM layer, small.** To generate a word, a model multiplies a table of weights by a list of numbers that stands for the text so far. Each output is one row of weights times that list, item by item, added up. Here the table is 32 rows × 8 weights, the GPU's whole 256-byte data memory, and each thread computes one row, as each thread shaded one pixel of the ball. One user is one input list: one pass over the table, 32 results.",
-          "**One user waits on the weights.** In a simulated copy of the core whose data memory answers 200 clocks after each read, one user takes 14,738 cycles: 12,864 reading weights (8 blocks × 8 loads × 201 clocks), 1,608 writing the 32 results and 266 for everything else. The ALUs are busy 1.4% of the time.",
-          "**Batching shares the reads.** With 8 users, each thread loads a weight once and multiplies it by all 8 users' inputs before loading the next. The reads still take 12,864 cycles, now split among the batch; each user's writes don't shrink. Cycles per user (reads + writes + other):\n• 1 user: 12,864 + 1,608 + 266 = 14,738\n• 2 users: 6,432 + 1,608 + 141 = 8,181\n• 4 users: 3,216 + 1,608 + 148 = 4,972\n• 8 users: 1,608 + 1,608 + 284 = 3,500, 4.2× less than alone\nWith data memory 100 or 50 clocks away the reads are a smaller share, and 8 users save 3.6× or 2.8×.",
-          "**Why a simulated copy.** The chip as built caches 32 instructions and the batched program is longer, so it spends its time fetching instructions and batching gains only 1.5×. The copy has a 256-line instruction cache and slower data memory. It runs on the same simulator as the tests but was never laid out.",
-          "**What's left.** At 8 users the ALUs are still only 3.9% busy. Most of each extra user's cost is writing its results to slow memory, which is large here because the 256-byte memory limits a row to 8 weights; an LLM row has thousands.",
-          "**Status.** 115 tests pass. Not fabricated. The slow-memory version is simulation only.",
-        ].join("\n\n"),
-        link: [
-          { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html
-            note: "Guide to designing a GPU, starting from an 8-bit breadboard computer." },
-        ],
-        facts: [
-          ["Workload", "Shading: 255 threads, 25 instructions. Matrix-vector: 32 × 8 weights, 1–8 users"],
-          ["Design", "1 core, 4 lanes, 2 warps, 8-bit ALUs, 32-line instruction cache"],
-          ["Memory", "10 clocks on the bench, 4 data channels (1 on the chip); 50–200 clocks for data in the model"],
-          ["Instructions", "30,849 → 4,907 cycles; ALUs busy 2.9% → 18.3%"],
-          ["Batching", "200-clock memory: 14,738 → 3,500 cycles per user, 1 → 8 users"],
-        ],
-        gallery: [
-          // drawn by ~/beyond-tinygpu/sandbox/guide/end/gen.py from RTL traces (trace_rtl.py)
-          { src: "projects/beyond-tinygpu/rtl/overview.svg",   caption: "What changed" },   // tools/gpu-overview.py: tiny-gpu vs beyond-tinygpu, cycles and hardware
-          { src: "projects/beyond-tinygpu/rtl/warps.svg",      caption: "Warps" },
-        ],
-      },
-      {
-        title: "building a gpu, part by part",   // the build, the trade-offs and the tape-out, moved out of "why gpus wait on memory" (Dec 8)
-        tab: "2D",
-        scroll: 2,
-        image: "projects/beyond-tinygpu/one-step.jpg",   // the cover is also the first slide
-        slides: [
-          { src: "projects/beyond-tinygpu/one-step.jpg",     caption: "The playground: step 2 of 17, registers." },  // registers, part 2 of 3
+          { src: "projects/beyond-tinygpu/batching.jpg",          caption: "One user's cost, alone and batched." },  // tools/batching-chart.py -> rtl/batching.svg, rendered with headless Chrome
           { video: "projects/beyond-tinygpu/chip-tour.mp4", poster: "projects/beyond-tinygpu/chip-tour-poster.jpg",
             caption: "The first layout, down to one flip-flop.",   // 109 s, rendered from the same GDS
             text: [
@@ -233,17 +192,19 @@ export const SECTIONS = [
             ].join("\n\n") },
           { src: "projects/beyond-tinygpu/chip-8x2.jpg",         caption: "The 8 × 2 layout: 1378 × 226 µm." },  // tt-beyond-tinygpu two-warps, run 48023766626; drawn by tools/floorplan/render_gds.py
         ],
-        subtitle: "The GPU from “why gpus wait on memory”, built in 17 small tested steps, with each change priced in logic cells and flip-flops, then laid out as a sky130 chip on 8 × 2 Tiny Tapeout tiles.",
-        // Cycles: ~/beyond-tinygpu sandbox/solutions on tests/bench, the ball, memory that answers in 10 clocks. Cells and flip-flops:
-        // yosys synth -flatten (generic gates). The chip: tt-beyond-tinygpu branch two-warps, build 33430ef (LibreLane's counts).
+        subtitle: "I built a small GPU, one tested part at a time, to see why its arithmetic units sit idle, what each fix costs, and when serving several users at once pays off.",
+        // Numbers: ~/beyond-tinygpu sandbox/solutions on tests/bench (guide/end/traces.json), memory that answers in 10 clocks.
+        // Cells: yosys synth -flatten (generic gates). Chip: tt-beyond-tinygpu branch two-warps, build 33430ef (LibreLane's counts).
+        // Batching: ~/beyond-tinygpu/tools/gemv (README.md, results.json); the 200-clock rows are its simulation-only model (make_model.py).
+        // H100: nvidia.com/en-us/data-center/h100 (H100 SXM: 3.35 TB/s; BF16 989 teraFLOPS dense). 87% = 12,864 / 14,738.
         note: [
-          "**How it was built.** In 17 steps, one module each, from the ALU to the two-warp core. Each step has a short lesson and a test that runs in seconds on your SystemVerilog, starting from no hardware experience.",
-          "**What each change cost** (cycles on the 255-pixel shading kernel; logic cells / flip-flops):\n• A program counter per thread: 46 wrong pixels → 0, 30,849 → 31,809 cycles. +493 / +69.\n• An instruction cache: → 15,238 cycles. +2,451 / +834.\n• Fetching the next instruction early: → 9,416. −88 / +24.\n• A second warp, a second group of four threads that runs while the first waits: → 4,907. +5,270 / +1,009.\n• In all: 84% fewer cycles. 7,442 → 15,568 cells, 999 → 2,935 flip-flops.",
-          "The second warp buys the most speed (48% fewer cycles) and costs the most hardware.",
-          "**Laying it out.** The first layout, with tiny-gpu's settings, is 509 × 226 µm: 4,361 logic gates and 1,027 flip-flops (slide 2). The two-warp design needs 8 × 2 Tiny Tapeout tiles: 1378 × 226 µm and 51,173 placed cells, 21,706 of them standard cells; the rest fill the gaps. LibreLane lays it out from the SystemVerilog. It runs at 10 MHz and passes precheck and its gate-level test.",
-          "**Status.** 115 tests pass. Of 26 deliberately planted bugs, the tests catch 23; the other 3 don't change behaviour. Not fabricated.",
+          "**The problem.** To write one token (about one word), a language model has to read its whole set of weights from memory: 14 GB for a 7-billion-parameter model. An [H100](https://www.nvidia.com/en-us/data-center/h100/) takes about 4.2 ms to read them and only about 0.014 ms to do the math. So its arithmetic units (ALUs) sit idle about 99.7% of the time, waiting on memory. To watch this happen one clock cycle at a time, I built a GPU small enough to follow: one core with four 8-bit ALUs, written in SystemVerilog in 17 steps, each one part with its own test.",
+          "**First, it waited on its own instructions.** I started from tiny-gpu. Drawing a 255-pixel ball, it keeps its ALUs busy only 2.9% of the time; mostly it is fetching the next instruction. Four changes cut the run from 30,849 clock cycles to 4,907. The two that mattered most were an instruction cache, which keeps recent instructions close by, and a second warp: a second group of threads that runs while the first one waits. Speed costs chip area. Together the changes doubled the logic, from 7,442 cells to 15,568, and the second warp alone added about two-thirds of the new cells.",
+          "**Then, it waited on data.** Next I gave it a language model's core job, scaled down: multiply a table of weights by one user's input. In a simulated copy whose memory takes 200 clock cycles to answer, one user costs 14,738 cycles, and 87% of that is reading weights. Serving 8 users at once (batching) means each weight, read once, is used 8 times, which cuts the cost per user to 3,500 cycles, 4.2× less. The design is laid out as a real chip on 8 × 2 Tiny Tapeout tiles and passes the pre-fabrication checks, and 115 tests pass. It has not been fabricated, and the slow-memory copy runs only in simulation.",
         ].join("\n\n"),
         link: [
+          { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html
+            note: "Guide to designing a GPU, starting from an 8-bit breadboard computer." },
           { text: "One step playground", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
             note: "Build this GPU yourself in SystemVerilog, one small tested part at a time. Run: make playground" },
           { text: "Explore the chip in 3D",   // projects/beyond-tinygpu/chip-3d/: a guided tour drawn from the GDS (chip.json is extracted from it); links on to Tiny Tapeout's viewer
@@ -251,16 +212,20 @@ export const SECTIONS = [
             note: "A guided tour of the first layout, from the whole chip down to one flip-flop's 26 transistors." },
         ],
         facts: [
-          ["Steps", "17, each one module with a lesson and a test"],
-          ["Cost", "7,442 → 15,568 cells, 999 → 2,935 flip-flops (yosys, generic gates)"],
-          ["Chip", "8 × 2 Tiny Tapeout tiles, 1378 × 226 µm, 2,873 flip-flops after layout, 10 MHz"],
-          ["Status", "115 tests; 23 of 26 planted bugs caught; layout passes precheck and gate-level test; not fabricated"],
+          ["Design", "1 core, 4 lanes, 2 warps, 8-bit ALUs, 32-line instruction cache"],
+          ["Instructions", "30,849 → 4,907 cycles; ALUs busy 2.9% → 18.3%"],
+          ["Cost", "7,442 → 15,568 logic cells (yosys, generic gates)"],
+          ["Batching", "200-clock memory: 14,738 → 3,500 cycles per user, 1 → 8 users"],
+          ["Chip", "8 × 2 Tiny Tapeout tiles, 1378 × 226 µm, 10 MHz; passes precheck; not fabricated"],
+          ["Tests", "115 pass; 23 of 26 planted bugs caught"],
         ],
         gallery: [
           // drawn by ~/beyond-tinygpu/sandbox/guide/end/gen.py from RTL traces (trace_rtl.py)
-          { src: "projects/beyond-tinygpu/rtl/divergence.svg", caption: "Divergence" },
+          { src: "projects/beyond-tinygpu/rtl/overview.svg",   caption: "What changed" },   // tools/gpu-overview.py: tiny-gpu vs beyond-tinygpu, cycles and hardware
           { src: "projects/beyond-tinygpu/rtl/cache.svg",      caption: "Cache" },
           { src: "projects/beyond-tinygpu/rtl/pipeline.svg",   caption: "Pipelining" },
+          { src: "projects/beyond-tinygpu/rtl/warps.svg",      caption: "Warps" },
+          { src: "projects/beyond-tinygpu/rtl/divergence.svg", caption: "Divergence" },
           { src: "projects/beyond-tinygpu/rtl/tapeout.svg",    caption: "The chip" },
         ],
       },
