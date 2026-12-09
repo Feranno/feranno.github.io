@@ -834,6 +834,7 @@ function showSlides(item) {
     return dot;
   }));
   markSlide();
+  drawFirstSlide();
 }
 
 function markSlide() {
@@ -901,13 +902,34 @@ async function goSlide(k, dir) {
   }
   for (const run of entering.getAnimations()) run.cancel();
   sliding = false;
-  if (slide.floorplan && slides?.[slideAt] === slide && popup.open) {
-    const run = posterRun;
-    import("./floorplan.js").then(async (fp) => {
-      const close = await fp.attach(popupImg, slideStepper, slide.floorplan);
-      if (run === posterRun && slides?.[slideAt] === slide && !sliding) closeFloorplan = close; else close();
-    });
-  }
+  attachFloorplan(slide);
+}
+
+// A floorplan slide's stepper or animation, over the picture once it's on screen
+function attachFloorplan(slide) {
+  if (!slide.floorplan || slides?.[slideAt] !== slide || !popup.open) return;
+  const run = posterRun;
+  import("./floorplan.js").then(async (fp) => {
+    const close = await fp.attach(popupImg, slideStepper, slide.floorplan);
+    if (run === posterRun && slides?.[slideAt] === slide && !sliding) closeFloorplan = close; else close();
+  });
+}
+
+// When the first slide is drawn (a floorplan), the card's picture opens the popup and the
+// drawing takes its place once it's ready and the popup has settled.
+let shown = 0;                                     // counts openings, so a late drawing stays out of the next one
+async function drawFirstSlide() {
+  const first = slides?.[0], run = ++shown;
+  if (!first?.floorplan) return;
+  first.src ??= await import("./floorplan.js").then((fp) => fp.render(first.floorplan)).catch(() => null);
+  if (!first.src) return;
+  await new Promise((done) => setTimeout(done, 650));
+  if (run !== shown || slides?.[0] !== first || slideAt !== 0 || sliding || !popup.open) return;
+  posterRun++;                                     // the card picture's late original stays out
+  popupImg.src = first.src;
+  await popupImg.decode().catch(() => {});
+  fitPoster();
+  attachFloorplan(first);
 }
 
 function stopSlideVideo() {

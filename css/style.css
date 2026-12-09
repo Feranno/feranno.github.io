@@ -1733,28 +1733,27 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
   .b-meta { max-width: 40%; }
 }
 
-/* Floorplan comparison (js/fpcompare.js): where the cycles go, one bar per design */
-.fpc-bars[hidden] { display: none; }
-.fpc-key { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 4px !important; font-size: 13px; color: var(--muted); }
+/* Floorplan comparison (js/fpcompare.js): under the block picture, where the cycles go, one bar per design */
+.fpc-intro { margin: 0 0 6px !important; font-size: 14px; color: var(--muted); }
+.fpc-key { list-style: none; margin: 0 0 6px; padding: 0; font-size: 13px; color: var(--muted); }
+.fpc-key li { margin: 2px 0; }
+.fpc-key b { color: var(--text); font-weight: 600; }
 .fpc-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
-.fpc-row { display: flex; align-items: baseline; gap: 12px; margin: 10px 0 0 !important; }
+.fpc-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 14px 0 0 !important; }
 .fpc-name { color: var(--text); font-weight: 600; }
-.fpc-tally { margin-left: auto; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-.fpc-bar { display: flex; gap: 2px; height: 14px; margin: 3px 0 2px; }
-.fpc-bar span { display: block; height: 100%; }
+.fpc-tally { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.fpc-bar { display: flex; gap: 2px; height: 18px; margin: 4px 0 2px; }
+.fpc-bar span { display: flex; align-items: center; justify-content: center; overflow: hidden; height: 100%;
+  color: #111; font: 600 11px/1 ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
 .fpc-bar span:first-child { border-radius: 4px 0 0 4px; }
 .fpc-bar span:last-child { border-radius: 0 4px 4px 0; }
-.fpc-cut { margin: 0 !important; font-size: 14px; color: var(--muted); }
+.fpc-split { margin: 0 !important; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fpc-cut { margin: 2px 0 0 !important; font-size: 14px; color: var(--soft); }
+.fpc-axis { position: relative; height: 22px; margin: 10px 0 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fpc-axis span { position: absolute; top: 4px; transform: translateX(-50%); }
+.fpc-axis span:first-child { transform: none; }
+.fpc-axis em { position: absolute; right: 0; top: 4px; font-style: normal; }
 .fpc-end { margin-top: 12px !important; font-size: 15px; color: var(--text); }
 .fpc-run { color: var(--muted); font-size: 14px; }
-
-/* Floorplan comparison: the whole run, the ball filling in on both chips (js/fpcompare.js) */
-.fpc-race { display: flex; gap: 24px; margin: 4px 0 6px; cursor: pointer; }
-.fpc-race[hidden] { display: none; }
-.fpc-race figure { margin: 0; }
-.fp .fpc-race canvas { position: static; inset: auto; z-index: auto; pointer-events: auto; display: block; width: 128px; height: 128px; image-rendering: pixelated; border: 1px solid var(--line); }
-.fpc-race figcaption { display: flex; flex-direction: column; margin-top: 4px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.fpc-race figcaption b { color: var(--text); font-weight: 600; }
-.fp .fpc-tabs { display: flex; gap: 6px; }
-.fpc-tabs button { padding: 4px 12px; border: 1px solid var(--line); border-radius: 14px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
-.fpc-tabs button[aria-selected="true"] { border-color: var(--text); color: var(--text); }
+.fpc-replay { padding: 4px 14px; border: 1px solid var(--line); border-radius: 14px; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.fpc-replay:hover, .fpc-replay:focus-visible { border-color: var(--text); }

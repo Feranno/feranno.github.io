@@ -105,6 +105,7 @@ export function drawTag(ctx, text, [x, y], lit) {
 // ---------- the still picture ----------
 export async function render(url) {
   if (Array.isArray(url)) return import("./fpcompare.js").then((m) => m.render(url));   // two chips, one clock
+  if (url?.race) return import("./fpcompare.js").then((m) => m.renderRace(url.race));   // the whole run, both chips
   const { data, map, height, tags } = await load(url);
   const canvas = document.createElement("canvas");
   canvas.width = W * SCALE; canvas.height = height * SCALE;
@@ -146,6 +147,7 @@ export async function render(url) {
 // ---------- the stepper ----------
 export async function attach(img, host, url) {
   if (Array.isArray(url)) return import("./fpcompare.js").then((m) => m.attach(img, host, url));
+  if (url?.race) return import("./fpcompare.js").then((m) => m.attachRace(img, host, url.race));
   const { data, map, height, tags } = await load(url);
   const cycles = data.cycles;
   const groupIndex = Object.fromEntries(data.groups.map((g, k) => [g.id, k]));

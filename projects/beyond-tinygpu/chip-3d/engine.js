@@ -50,14 +50,18 @@ function boxes(rects, z0, z1, { sides = true, W, H }) {
 }
 const microns = (a) => Float32Array.from(a, (v) => v / 100); // the JSON stores hundredths of a µm
 
-export async function createChip(container, dataUrl = "chip.json") {
+// opts (all optional, for the recorded tour in tools/chip-tour/):
+//   ffAt     [x, y] in chip µm: show the flip-flop close-up at another dfxtp_2 than the one in chip.json
+//   manual   true: no animation loop; call api.tick(dt) to draw each frame (fixed steps for recording)
+//   pixelRatio  the renderer's pixel ratio (default: the screen's, at most 2)
+export async function createChip(container, dataUrl = "chip.json", opts = {}) {
   const data = await (await fetch(dataUrl)).json();
   const [W, H] = data.die;
   const toScene = (x, y) => [x - W / 2, -(y - H / 2)];
   const B = (rects, z, opts = {}) => boxes(rects, z[0], z[1], { ...opts, W, H });
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(opts.pixelRatio ?? Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x0b0d17);
   container.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
@@ -100,7 +104,7 @@ export async function createChip(container, dataUrl = "chip.json") {
   addGroup("pins", B(microns(data.pins), Z.pin), 0xffd24a);
 
   // the one flip-flop the tour visits
-  const [fx, fy, fw, fh] = data.ff.at;
+  const [fx, fy] = opts.ffAt ?? data.ff.at, [, , fw, fh] = data.ff.at;
   addGroup("ffbox", B([fx - 0.05, fy - 0.05, fw + 0.1, fh + 0.1], [Z.cell[0], Z.cell[1] + 0.02]), KIND_COLOURS.ff, { opacity: 0 });
   const detail = new THREE.Group(); world.add(detail);
   const detailMeshes = DETAIL.map((L) => {
@@ -140,7 +144,7 @@ export async function createChip(container, dataUrl = "chip.json") {
   }
 
   // ---------- states ----------
-  const ALL = ["die", ...KIND_NAMES, "x:fill", "x:decap", "x:tap", "rails", "m2", "m3", "m4", "power", "pins", "ffbox", ...DETAIL.map((d) => "d:" + d.key), "transistors"];
+  let ALL = ["die", ...KIND_NAMES, "x:fill", "x:decap", "x:tap", "rails", "m2", "m3", "m4", "power", "pins", "ffbox", ...DETAIL.map((d) => "d:" + d.key), "transistors"];
   const BASE = { die: 1, fill: 1, logic: 1, ff: 1, delay: 1, clock: 1, rails: 0.9, m2: 0.75, m3: 0.8, m4: 0.9, power: 0.9, pins: 0.9, ffbox: 0 };
   // a focus is a box in chip µm [x, y, w, h]; the camera frames it
   const F = { chip: [0, 0, W, H], ff: [fx, fy, fw, fh], top: [0, H - 30, W, 30] };
@@ -196,10 +200,11 @@ export async function createChip(container, dataUrl = "chip.json") {
   }
   new ResizeObserver(resize).observe(container); resize();
 
-  let drawn = false;
+  let drawn = false, elapsed = 0;
   const clock = new THREE.Clock(); const tmp = new THREE.Vector3();
-  function frame() {
-    const dt = Math.min(clock.getDelta(), 0.25);
+  function frame() { step(Math.min(clock.getDelta(), 0.25)); requestAnimationFrame(frame); }
+  function step(dt) {
+    elapsed += dt;
     if (camT < 1) {
       camT = Math.min(1, camT + dt / camDur); const e = ease(camT);
       // fly out and back in for long moves, like a camera crane
@@ -213,7 +218,7 @@ export async function createChip(container, dataUrl = "chip.json") {
       fadeT = Math.min(1, fadeT + dt / fadeDur); const e = ease(fadeT);
       for (const k of ALL) { const g = groups[k]; if (!g || g.to == null) continue; g.mat.opacity = lerp(g.from, g.to, e); g.mesh.visible = g.mat.opacity > 0.01; g.mat.depthWrite = g.mat.opacity > 0.6; g.mat.color.copy(g.cFrom).lerp(g.cTo, e); }
     }
-    beaconO += (beaconT * (0.25 + 0.15 * Math.sin(clock.elapsedTime * 3)) - beaconO) * 0.1; bmat.opacity = beaconO; bcol.visible = beaconO > 0.01;
+    beaconO += (beaconT * (0.25 + 0.15 * Math.sin(elapsed * 3)) - beaconO) * 0.1; bmat.opacity = beaconO; bcol.visible = beaconO > 0.01;
     world.scale.y = lift;
     detailMeshes.forEach(({ m }, i) => (m.position.y = explode * i * EXPLODE));
     groups.transistors.mesh.position.y = explode * EXPLODE;
@@ -243,9 +248,8 @@ export async function createChip(container, dataUrl = "chip.json") {
       const hit = ray.intersectObjects(targets, false)[0];
       hoverCb(hit ? KIND_NAMES[KIND_NAMES.findIndex((k) => groups[k].mesh === hit.object)] : null, mouse);
     }
-    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  if (!opts.manual) requestAnimationFrame(frame);
 
   const api = {
     debug: () => ({ cam, camTo, safe, near: camera.near, far: camera.far, op: Object.fromEntries(Object.entries(groups).map(([k, g]) => [k, +g.mat.opacity.toFixed(2)])), fadeT, camT }),
@@ -256,6 +260,20 @@ export async function createChip(container, dataUrl = "chip.json") {
     // px the panels cover on each side; shots are framed in what is left
     setSafe(next, dur = 0.8) { safe = { ...safe, ...next }; const keep = current; resize(); if (keep) apply(keep, dur); },
     detailNames: DETAIL.map((d) => d.name),
+    tick: (dt) => step(dt),
+    // An extra group of cells (rects: x, y, w, h… in chip µm), drawn just above the cells.
+    // Hidden until a state's `show` names it, like every other group.
+    overlay(name, rects, colour, z = [0, 0.56]) {
+      addGroup(name, B(rects, z), colour, { opacity: 0 });
+      ALL = [...ALL, name];
+    },
+    // Set a group's opacity (and colour) now, for things that change every frame
+    set(name, opacity, colour) {
+      const g = groups[name]; if (!g) return;
+      g.to = opacity; g.mat.opacity = opacity; g.mesh.visible = opacity > 0.01; g.mat.depthWrite = opacity > 0.6;
+      if (colour != null) { g.mat.color.set(colour); g.cTo = g.mat.color.clone(); }
+    },
+    canvas: renderer.domElement,
   };
 
   return api;

@@ -1,13 +1,16 @@
 // ================================================================
-// The GPU card's comparison slide, two tabs. First the whole run: the 16 x 16
-// ball filling in on both chips on one shared clock. Then where the run's cycles go on each
-// of the five designs, one bar each, and what each change cut. The picture: block 10's
-// layouts on both chips, drawn at the same scale.
+// Two of the GPU card's slides.
+//   The whole picture (slide 1, `floorplan: { race: [...] }`): the 16 x 16 ball filling in
+//     on both chips on one shared clock, drawn over the slide's own picture.
+//   One block on both chips (slide 3, `floorplan: [...]`): block 10's layouts on both chips
+//     at the same scale, and under it where every cycle of the run goes on each of the five
+//     designs, with what each change cut and what it cost in logic cells.
 // Cycles: each design's SystemVerilog on the sandbox bench, memory that answers
 // in 10 clocks (tools/floorplan/trace_bench.py, rebench.py ... BLOCK, breakdown.py). The
 // layouts are the chips' own (floorplan.json, floorplan-warps.json).
-// Used by js/floorplan.js when a slide's `floorplan` is a list of two files:
-// [first chip, two-warp chip]. Same interface: render(urls), attach(img, host, urls).
+// Used by js/floorplan.js when a slide's `floorplan` is a list of two files
+// [first chip, two-warp chip], or { race: that list }. Same interface as floorplan.js:
+// render(urls) and attach(img, host, urls), and renderRace / attachRace.
 // Styles: css/style.css, "Floorplan stepper" and "Floorplan comparison".
 // ================================================================
 import { CATS, INK, GREY, SPACER, FONT, fillRects, drawTag } from "./floorplan.js";
@@ -82,126 +85,156 @@ export async function render(urls) {
   return URL.createObjectURL(blob);
 }
 
-// ---------- the whole run: the 16 x 16 ball filling in on both chips ----------
+// ---------- slide 1, the whole picture: the 16 x 16 ball filling in on both chips ----------
 // Thread i shades pixel i (tests/kernels/ball.asm); a block's four pixels appear on the cycle its
-// STR reaches data memory (run_totals.stored, from rebench.py). Both chips run on one clock.
+// STR reaches data memory (run_totals.stored, from rebench.py). Both chips run on one clock,
+// drawn over the slide's picture (which is the finished frame, so the slide has its size).
 const RATE = 1500;                                          // cycles a second, the same for both
-const CELL = 8;
+const RH = 560, CELL = 22, BALL = 16 * CELL;
 const shade = (i) => {
   const c = i % 16, r = i >> 4, d = (c - 7) * (c - 8) + (r - 7) * (r - 8);
   return d >= 43 ? 0 : 250 - 5 * d;
 };
-function makeRace(chips, block) {
-  const el = document.createElement("div");
-  el.className = "fpc-race";
-  el.innerHTML = chips.map((c) => `
-    <figure><canvas width="${16 * CELL}" height="${16 * CELL}" role="img"
-      aria-label="The ball as ${c.name} shades it"></canvas>
-      <figcaption><b>${c.name}</b><span></span></figcaption></figure>`).join("");
-  const balls = chips.map((c, i) => {
-    const fig = el.querySelectorAll("figure")[i];
-    return { ctx: fig.querySelector("canvas").getContext("2d"), say: fig.querySelector("span"),
-             stored: c.data.run_totals.stored, total: c.data.run_totals.cycles };
+function raceFrame(ctx, chips, t) {
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, RH);
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = INK; ctx.font = `700 24px ${FONT}`;
+  ctx.fillText("One kernel, two chips, one clock", X, 46);
+  ctx.fillStyle = GREY; ctx.font = `15px ${FONT}`;
+  ctx.fillText("255 threads, one per pixel. Memory answers in 10 clocks.", X, 72);
+  ctx.fillText("A block of four pixels appears on the cycle it is stored.", X, 92);
+  ctx.textAlign = "right"; ctx.fillStyle = INK; ctx.font = `600 16px ${FONT}`;
+  ctx.fillText(`cycle ${fmt(Math.floor(t))}`, W - X, 46);
+  const gap = (W - 2 * X - 2 * BALL) / 1;
+  chips.forEach((c, n) => {
+    const x0 = X + n * (BALL + gap), y0 = 122, rt = c.data.run_totals, done = t >= rt.cycles;
+    for (let i = 0; i < 256; i++) {
+      const k = i >> 2, on = k < rt.stored.length && rt.stored[k] <= t, v = shade(i);
+      ctx.fillStyle = on ? `rgb(${v},${v},${v})` : "#ececec";
+      ctx.fillRect(x0 + (i % 16) * CELL, y0 + (i >> 4) * CELL, CELL - (on ? 0 : 2), CELL - (on ? 0 : 2));
+    }
+    ctx.textAlign = "left"; ctx.fillStyle = INK; ctx.font = `600 16px ${FONT}`;
+    ctx.fillText(c.name, x0, y0 + BALL + 28);
+    ctx.fillStyle = GREY; ctx.font = `14px ${FONT}`;
+    ctx.fillText(done ? `done in ${fmt(rt.cycles)} cycles, ALUs busy ${rt.busy}%` : `${fmt(Math.floor(t))} of ${fmt(rt.cycles)} cycles`, x0, y0 + BALL + 50);
   });
-  const end = Math.max(...balls.map((b) => b.total));
+}
+async function finishedFrame(chips, t) {
+  const canvas = document.createElement("canvas");
+  canvas.width = W * SCALE; canvas.height = RH * SCALE;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(SCALE, SCALE);
+  raceFrame(ctx, chips, t);
+  const blob = await new Promise((done) => canvas.toBlob(done, "image/png"));
+  return URL.createObjectURL(blob);
+}
+export async function renderRace(urls) {
+  const { chips } = await load(urls);
+  return finishedFrame(chips, Math.max(...chips.map((c) => c.data.run_totals.cycles)));
+}
+
+export async function attachRace(img, host, urls) {
+  const { chips } = await load(urls);
+  const [tiny, two] = chips;
+  const end = Math.max(...chips.map((c) => c.data.run_totals.cycles));
+  const overlay = document.createElement("canvas");
+  overlay.className = "fp-overlay";
+  overlay.setAttribute("aria-hidden", "true");
+  img.insertAdjacentElement("afterend", overlay);
+  const ctx = overlay.getContext("2d");
   let t = 0, raf = 0, timer = 0, last = 0;
-  // The next frame, or a timer if the browser holds frames back (a busy 3D scene, a throttled
-  // view): whichever comes first draws, so the ball never sits blank.
+  const draw = () => {
+    ctx.setTransform(overlay.width / W, 0, 0, overlay.height / RH, 0, 0);
+    raceFrame(ctx, chips, t);
+  };
+  const place = () => {
+    overlay.style.left = `${img.offsetLeft}px`;
+    overlay.style.top = `${img.offsetTop}px`;
+    overlay.style.width = `${img.offsetWidth}px`;
+    overlay.style.height = `${img.offsetHeight}px`;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    overlay.width = Math.round(img.offsetWidth * dpr);
+    overlay.height = Math.round(img.offsetHeight * dpr);
+    draw();
+  };
+  const sized = new ResizeObserver(place);
+  sized.observe(img);
+  // The next frame, or a timer if the browser holds frames back: whichever comes first draws
   const halt = () => { cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; };
   const next = () => { halt(); raf = requestAnimationFrame(tick); timer = setTimeout(tick, 50); };
-  function draw() {
-    for (const b of balls) {
-      const { ctx } = b;
-      ctx.clearRect(0, 0, 16 * CELL, 16 * CELL);
-      for (let i = 0; i < 256; i++) {
-        const k = i >> 2, on = k < b.stored.length && b.stored[k] <= t, v = shade(i);
-        ctx.fillStyle = on ? `rgb(${v},${v},${v})` : "rgba(128,128,128,0.18)";
-        ctx.fillRect((i % 16) * CELL, (i >> 4) * CELL, CELL - (on ? 0 : 1), CELL - (on ? 0 : 1));
-      }
-      ctx.strokeStyle = "#d6b656"; ctx.lineWidth = 2;                 // block 10's four pixels
-      const i0 = block * 4;
-      ctx.strokeRect((i0 % 16) * CELL + 1, (i0 >> 4) * CELL + 1, 4 * CELL - 2, CELL - 2);
-      b.say.textContent = t >= b.total ? `done, ${fmt(b.total)} cycles` : `cycle ${fmt(Math.floor(t))}`;
-    }
-  }
   function tick() {
-    // Real time, not the frame's timestamp: that one can stall or sit before start()'s reading,
-    // and the ball would stop partway. Capped at a quarter second a frame, so a hidden tab picks up where it left off.
+    // real time, at most a quarter second a step, so a hidden tab picks up where it left off
     const now = performance.now();
     t = Math.min(end, t + Math.min(250, Math.max(0, now - last)) / 1000 * RATE); last = now;
     draw();
-    if (t < end) next(); else halt();
+    if (t < end) next(); else { halt(); replay.textContent = "Replay"; }
   }
-  const api = {
-    el,
-    start() { if (t >= end) t = 0; last = performance.now(); next(); },
-    stop: halt,
-    finish() { api.stop(); t = end; draw(); },
-  };
-  el.addEventListener("click", () => (raf ? api.stop() : api.start()));
-  el.title = "Click to pause or replay";
-  draw();
-  return api;
+  const start = () => { if (t >= end) t = 0; last = performance.now(); replay.textContent = "Pause"; next(); };
+  host.hidden = false;
+  host.innerHTML = `
+    <p class="fpc-run">tiny-gpu's design keeps its ALUs busy ${tiny.data.run_totals.busy}% of the run, beyond-tinygpu ${two.data.run_totals.busy}%: the same arithmetic in ${(tiny.data.run_totals.cycles / two.data.run_totals.cycles).toFixed(1)}× fewer cycles.</p>
+    <p class="fp-controls"><button type="button" class="fpc-replay">Pause</button></p>`;
+  const replay = host.querySelector(".fpc-replay");
+  replay.addEventListener("click", () => { if (raf || timer) { halt(); replay.textContent = "Play"; } else start(); });
+  place();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { t = end; draw(); replay.textContent = "Replay"; }
+  else start();
+  return () => { halt(); sized.disconnect(); overlay.remove(); host.replaceChildren(); host.hidden = true; };
 }
 
-// ---------- the second tab: where the cycles go on each design ----------
+// ---------- slide 3, under the block picture: where the cycles go on each design ----------
 // One bar per design, the whole run of the ball, each cycle in one bucket (tools/floorplan/breakdown.py).
 // Colours: the dataviz reference palette, ALUs / fetching / waiting / fixed steps; validate_palette.js
 // passes in this order on both themes' surfaces (light: under 3:1, relieved by the key, the numbers
 // in each bar's label and the sentence under it). Drafts B and C: gpu-drafts/block-tab.html.
-const KINDS = [["ALUs working", "#f2a600", "#d28e05"], ["Fetching instructions", "#257de0", "#338ced"],
-               ["Waiting on data memory", "#f47230", "#e76624"], ["Fixed steps", "#00b894", "#00a888"]];
-const DESIGNS = [
-  ["gpu_one_core", "tiny-gpu", "The starting point: one instruction at a time, each fetched from program memory."],
-  ["gpu_one_divergence", "+ a program counter per thread", "+960 cycles: threads that branch differently now both run, so 46 wrong pixels become 0."],
-  ["gpu_one_cache", "+ an instruction cache", "−16,571 cycles of fetching: the 25 instructions are fetched once, then answered in 4 cycles instead of 15."],
-  ["gpu_one_pipeline", "+ fetching ahead", "−5,822 cycles of fetching: the next instruction arrives while this one runs."],
-  ["gpu_one_warps", "+ a second warp", "−4,372 cycles of fixed steps: while one group of four threads decodes, reads and writes back, the other uses the ALUs."],
+// Cells: yosys synth -flatten, generic gates (tools/gpu-overview.py): 7,442 +493 +2,451 −88 +5,270.
+const KINDS = [
+  ["ALUs working", "#f2a600", "#d28e05", "ADD, SUB, MUL, DIV or CMP executing"],
+  ["Fetching instructions", "#257de0", "#338ced", "waiting for the next instruction from program memory"],
+  ["Waiting on data memory", "#f47230", "#e76624", "a load or store in flight"],
+  ["Fixed steps", "#00b894", "#00a888", "decode, register reads, write-back, dispatch between blocks"],
 ];
+const DESIGNS = [
+  ["gpu_one_core", "tiny-gpu", 7442, "The starting point: one instruction at a time, each fetched from program memory."],
+  ["gpu_one_divergence", "+ a program counter per thread", 7935, "+960 cycles: threads that branch differently now both run, so 46 wrong pixels become 0."],
+  ["gpu_one_cache", "+ an instruction cache", 10386, "−16,571 cycles of fetching: the 25 instructions are fetched once, then answered in about 4 cycles instead of about 15."],
+  ["gpu_one_pipeline", "+ fetching ahead", 10298, "−5,822 cycles of fetching: the next instruction arrives while this one runs."],
+  ["gpu_one_warps", "+ a second warp", 15568, "−4,372 cycles of fixed steps: while one group of four threads decodes, reads and writes back, the other uses the ALUs."],
+];
+const pct = (x, total) => `${(100 * x / total).toFixed(x / total < 0.1 ? 1 : 0)}%`;
 function makeBars(counts) {
   const el = document.createElement("div");
   el.className = "fpc-bars";
   const dark = document.documentElement.dataset.theme !== "light";
-  const max = Math.max(...DESIGNS.map(([id]) => counts[id].reduce((a, b) => a + b)));
-  el.innerHTML = `<p class="fpc-key">${KINDS.map(([n, l, d]) => `<span><i style="background:${dark ? d : l}"></i>${n}</span>`).join("")}</p>` +
-    DESIGNS.map(([id, name, cut]) => {
-      const v = counts[id], total = v.reduce((a, b) => a + b);
-      const label = `${name}: ${fmt(total)} cycles. ` + v.map((x, k) => `${KINDS[k][0]} ${fmt(x)}`).join(", ");
-      return `<p class="fpc-row"><span class="fpc-name">${name}</span><span class="fpc-tally">${fmt(total)}</span></p>
+  const colour = (k) => (dark ? KINDS[k][2] : KINDS[k][1]);
+  const totals = DESIGNS.map(([id]) => counts[id].reduce((a, b) => a + b));
+  const base = totals[0], max = Math.max(...totals);
+  const ticks = [0, 10000, 20000, 30000].filter((v) => v <= max * 0.92);   // leave room for the unit at the end
+  el.innerHTML =
+    `<p class="fpc-intro">Where every cycle goes: the same run of the ball on each of the five designs, memory answering in 10 clocks. Each cycle is counted once, in the first of these that applies:</p>
+     <ul class="fpc-key">${KINDS.map(([n, , , what], k) => `<li><i style="background:${colour(k)}"></i><b>${n}</b>: ${what}</li>`).join("")}</ul>` +
+    DESIGNS.map(([id, name, cells, cut], d) => {
+      const v = counts[id], total = totals[d];
+      const label = `${name}: ${fmt(total)} cycles, ${fmt(cells)} logic cells. ` + v.map((x, k) => `${KINDS[k][0]} ${fmt(x)} (${pct(x, total)})`).join(", ");
+      return `<p class="fpc-row"><span class="fpc-name">${name}</span>
+          <span class="fpc-tally">${fmt(total)} cycles${d ? ` · ${(base / total).toFixed(2)}× tiny-gpu` : ""} · ${fmt(cells)} cells</span></p>
         <div class="fpc-bar" role="img" aria-label="${label}" style="width:${100 * total / max}%">${v.map((x, k) =>
-          `<span title="${KINDS[k][0]}: ${fmt(x)}" style="flex:${x};background:${dark ? KINDS[k][2] : KINDS[k][1]}"></span>`).join("")}</div>
+          `<span title="${KINDS[k][0]}: ${fmt(x)} cycles, ${pct(x, total)}" style="flex:${x};background:${colour(k)}">${x / max > 0.06 ? pct(x, total) : ""}</span>`).join("")}</div>
+        <p class="fpc-split">${v.map((x, k) => `${KINDS[k][0].split(" ")[0].toLowerCase()} ${fmt(x)}`).join(" · ")}</p>
         <p class="fpc-cut">${cut}</p>`;
     }).join("") +
-    `<p class="fpc-end">Left at 4,907 cycles: fixed steps 51%, ALUs 19%, waiting on memory 18%, fetching 12%. The fixed steps are the next thing to cut.</p>`;
+    `<div class="fpc-axis">${ticks.map((v) => `<span style="left:${100 * v / max}%">${v ? `${v / 1000}k` : "0"}</span>`).join("")}<em>cycles</em></div>
+     <p class="fpc-end">Left at 4,907 cycles, 6.29× fewer than tiny-gpu, on 2.09× the logic: fixed steps 51%, ALUs 19%, waiting on memory 18%, fetching 12%. The ALU work, 904 to 928 cycles, is about the same in every design; the fixed steps are the next thing to cut.</p>`;
   return el;
 }
 
 export async function attach(img, host, urls) {
-  const { chips, block } = await load(urls);
-  const [tiny, two] = chips;
   const counts = await (await fetch(new URL("rtl/breakdown.json", new URL(urls[0], location.href)))).json();
-  const rt = (c) => c.data.run_totals;
   host.hidden = false;
-  host.innerHTML = `
-    <p class="fpc-tabs" role="tablist">
-      <button type="button" role="tab" data-v="run" aria-selected="true">The whole picture</button>
-      <button type="button" role="tab" data-v="bars" aria-selected="false">Where the cycles go</button></p>`;
-  const race = makeRace(chips, block);
-  const note = document.createElement("p");
-  note.className = "fpc-run";
-  note.textContent = `The whole run on one clock: ${rt(tiny).busy}% against ${rt(two).busy}% ALUs busy. Outlined: block ${block}, the block in the picture.`;
+  host.replaceChildren();
   let bars = makeBars(counts);
-  host.append(race.el, note, bars);
-  const theme = new MutationObserver(() => { const b = makeBars(counts); b.hidden = bars.hidden; bars.replaceWith(b); bars = b; });
+  host.append(bars);
+  const theme = new MutationObserver(() => { const b = makeBars(counts); bars.replaceWith(b); bars = b; });
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const view = (v) => {
-    host.querySelectorAll(".fpc-tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.v === v));
-    race.el.hidden = note.hidden = v !== "run";
-    bars.hidden = v !== "bars";
-    if (v === "run") still ? race.finish() : race.start(); else race.stop();
-  };
-  host.querySelectorAll(".fpc-tabs button").forEach((b) => b.addEventListener("click", () => view(b.dataset.v)));
-  view("run");
-  return () => { race.stop(); theme.disconnect(); host.replaceChildren(); host.hidden = true; };
+  return () => { theme.disconnect(); host.replaceChildren(); host.hidden = true; };
 }

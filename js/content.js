@@ -172,14 +172,20 @@ export const SECTIONS = [
         ],
       },
       {
-        title: "on the tradeoffs of hardware and kernel efficiency",   // Dec 9: rewritten with /product-manager (gpu-card-drafts.md, "Tradeoffs card"); was "why gpus wait on memory"
+        title: "making shader kernels go brrr",   // Dec 9: contents cleared for a rewrite; the last full card is in git (5838aae) and gpu-card-drafts.md
         tab: "2D",
         scroll: 2,
-        image: "projects/beyond-tinygpu/architecture-chip.jpg",  // the GPU on the chip and its core, rendered from cover.svg (the two-core drawing is cover-two-cores.svg)
+        image: "projects/beyond-tinygpu/architecture-chip.jpg",  // the GPU on the chip and its core, rendered from cover.svg
         slides: [
-          { src: "projects/beyond-tinygpu/architecture-chip.jpg", caption: "The GPU's core; new parts outlined." },
-          { floorplan: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"],   // js/fpcompare.js; tools/floorplan/ (trace_bench.py, rebench.py ... 10)
-            caption: "The ball, and where its cycles go." },
+          // 1. the whole picture: the ball filling in on both chips on one clock (js/fpcompare.js, renderRace / attachRace)
+          { floorplan: { race: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"] },
+            caption: "The whole picture: the same ball, 6.3× fewer cycles." },
+          // 2. the layout
+          { src: "projects/beyond-tinygpu/architecture-chip.jpg", caption: "The GPU's core; the parts added to tiny-gpu are outlined." },
+          // 3. one block on both chips, and where every cycle goes on each design (js/fpcompare.js, render / attach)
+          { floorplan: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"],
+            caption: "Where the cycles go, design by design." },
+          // 4. the camera zooming in on the chip (a rework is in progress: gpu-card-drafts.md, "Slide 4")
           { video: "projects/beyond-tinygpu/chip-tour.mp4", poster: "projects/beyond-tinygpu/chip-tour-poster.jpg",
             caption: "The first layout, down to one flip-flop.",   // 109 s, rendered from the same GDS
             text: [
@@ -189,47 +195,9 @@ export const SECTIONS = [
               "**Back out** (shot 11). About 94,500 switches and 249 mm of wire, laid out from the SystemVerilog by the open-source LibreLane flow in 25 minutes.",
             ].join("\n\n") },
         ],
-        subtitle: "Goal: shade a 255-pixel ball faster on a GPU I built. Each piece of hardware had to earn its place in cycles saved.",
-        // Numbers: ~/beyond-tinygpu sandbox/solutions on tests/bench (guide/end/traces.json), memory that answers in 10 clocks.
-        // Cells: yosys synth -flatten (generic gates). Chip: tt-beyond-tinygpu branch two-warps, build 33430ef (LibreLane's counts).
-        // Batching: ~/beyond-tinygpu/tools/gemv (README.md, results.json); the 200-clock rows are its simulation-only model (make_model.py).
-        // H100: nvidia.com/en-us/data-center/h100 (H100 SXM: 3.35 TB/s; BF16 989 teraFLOPS dense). 87% = 12,864 / 14,738.
-        note: [   // Draft A, goal-first (gpu-card-drafts.md, Dec 9). Percentages: projects/beyond-tinygpu/rtl/breakdown.json
-          "## What a GPU is",
-          "A GPU runs one short program, a kernel, on many pixels at once, one thread per pixel. Four threads share each instruction, so one fetch drives four ALUs, the units that do the arithmetic.",
-          "## Rendering the ball faster",
-          "On tiny-gpu the ball takes 30,849 cycles, and the ALUs do arithmetic in only 3% of them. The arithmetic never changes, about 900 cycles in every version below. So the job is to remove everything else, biggest cost first:",
-          "• 72% of cycles are fetching instructions. An instruction cache cuts the run to 15,238 cycles, for 2,451 logic cells.\n• Fetching is still 42%: every instruction waits for its own fetch. Fetching the next one while this one runs cuts it to 9,416, for no extra logic.\n• Now 73% is fixed steps: decoding, reading registers and writing back, with the ALUs idle. A second group of threads (a warp) uses the ALUs meanwhile: 4,907 cycles, for 5,270 cells.",
-          "First, a correctness fix: threads that branch differently got the wrong pixel (46 of 256). A program counter per thread fixes it for 3% more cycles.",
-          "Result: 6.3× faster on twice the logic. Fixed steps are still 51%, the next target. Not fabricated.",
-          "## Why it matters beyond the ball",
-          "The same loop applies to an AI model writing a token. There the biggest cost is reading weights from memory, and the fix is in the kernel: serve 8 users at once so each weight is read once and used 8 times. In simulation, 4.2× cheaper per user, each answer 1.9× later.",
-        ].join("\n\n"),
         link: [
-          { text: "Keep the ALUs Busy", href: "build-a-gpu/",                 // the guide: build-a-gpu/index.html
-            note: "Guide to designing a GPU, starting from an 8-bit breadboard computer." },
-          { text: "One step playground", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
-            note: "Build this GPU yourself in SystemVerilog, one small tested part at a time. Run: make playground" },
-          { text: "Explore the chip in 3D",   // projects/beyond-tinygpu/chip-3d/: a guided tour drawn from the GDS (chip.json is extracted from it); links on to Tiny Tapeout's viewer
-            href: "projects/beyond-tinygpu/chip-3d/",
-            note: "A guided tour of the first layout, from the whole chip down to one flip-flop's 26 transistors." },
-        ],
-        facts: [
-          ["Design", "1 core, 4 lanes, 2 warps, 8-bit ALUs, 32-line instruction cache"],
-          ["Cycles", "the ball: 30,849 → 4,907; ALUs busy 2.9% → 18.3%"],
-          ["Area", "7,442 → 15,568 logic cells (yosys, generic gates)"],
-          ["Batching", "1 → 8 users: 4.2× cheaper per user with 200-clock memory (simulation); 1.5× on the chip as built"],
-          ["Chip", "8 × 2 Tiny Tapeout tiles, 1378 × 226 µm, 10 MHz; passes precheck; not fabricated"],
-          ["Tests", "115 pass; 23 of 26 planted bugs caught"],
-        ],
-        gallery: [
-          // drawn by ~/beyond-tinygpu/sandbox/guide/end/gen.py from RTL traces (trace_rtl.py)
-          { src: "projects/beyond-tinygpu/rtl/overview.svg",   caption: "What changed" },   // tools/gpu-overview.py: tiny-gpu vs beyond-tinygpu, cycles and hardware
-          { src: "projects/beyond-tinygpu/rtl/cache.svg",      caption: "Cache" },
-          { src: "projects/beyond-tinygpu/rtl/pipeline.svg",   caption: "Pipelining" },
-          { src: "projects/beyond-tinygpu/rtl/warps.svg",      caption: "Warps" },
-          { src: "projects/beyond-tinygpu/rtl/divergence.svg", caption: "Divergence" },
-          { src: "projects/beyond-tinygpu/rtl/tapeout.svg",    caption: "The chip" },
+          { text: "removing the von neumann bottleneck", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
+            note: "because processors can compute faster than memory can supply information, the processor often sits idle waiting for instructions to arrive" },
         ],
       },
       {
