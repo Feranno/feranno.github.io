@@ -1755,5 +1755,3 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 .fpc-axis em { position: absolute; right: 0; top: 4px; font-style: normal; }
 .fpc-end { margin-top: 12px !important; font-size: 15px; color: var(--text); }
 .fpc-run { color: var(--muted); font-size: 14px; }
-.fpc-replay { padding: 4px 14px; border: 1px solid var(--line); border-radius: 14px; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
-.fpc-replay:hover, .fpc-replay:focus-visible { border-color: var(--text); }

@@ -171,48 +171,7 @@ export const SECTIONS = [
           { src: "projects/computer/control-signals.jpg",      caption: "Control signals" },
         ],
       },
-      {
-        title: "making shader kernels go brrr",   // Dec 9: contents cleared for a rewrite; the last full card is in git (5838aae) and gpu-card-drafts.md
-        subtitle: "on the tradeoffs of hardware and alu utilization",
-        tab: "2D",
-        scroll: 2,
-        image: "projects/beyond-tinygpu/ball-race.png",  // slide 1 as a still (tools/chip-tour/race-still.mjs)
-        // guide-*.jpg: ~/beyond-tinygpu/course/guide/end/{cache,pipeline,warps}.svg, traced from the RTL
-        gallery: [
-          { src: "projects/beyond-tinygpu/architecture.jpg", caption: "Architecture: what changed from tiny-gpu, outlined" },
-          { src: "projects/beyond-tinygpu/guide-cache.jpg", caption: "Instruction cache: 2.1× fewer cycles" },
-          { src: "projects/beyond-tinygpu/guide-pipeline.jpg", caption: "Pipelining: 1.6× fewer cycles" },
-          { src: "projects/beyond-tinygpu/guide-warps.jpg", caption: "Two warps: 1.9× fewer cycles" },
-          { src: "projects/beyond-tinygpu/batching.jpg", caption: "Serving 8 users with one read of the weights" },
-        ],
-        slides: [
-          // 1. the whole picture: the ball filling in on both chips on one clock (js/fpcompare.js, renderRace / attachRace)
-          { floorplan: { race: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"] },
-            caption: "beyond-tinygpu renders the ball correctly in 6.3× fewer cycles, on 2.09× the logic; its ALUs are busy 18.3% of the run against 2.9%" },
-          // 2. the layout
-          { src: "projects/beyond-tinygpu/architecture-chip.jpg", caption: "The GPU's core; the parts added to tiny-gpu are outlined." },
-          // 3. one block on both chips, and where every cycle goes on each design (js/fpcompare.js, render / attach)
-          { floorplan: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"],
-            caption: "comparing tiny-gpu to beyond-tinygpu" },
-          // 4. the chip tour: the parts, four pixels at once, one block cycle by cycle, one flip-flop, the limits.
-          //    Recorded by tools/chip-tour/ (tour.js holds the shots and where every number comes from)
-          { video: "projects/beyond-tinygpu/chip-tour-ball.mp4", poster: "projects/beyond-tinygpu/chip-tour-ball-poster.jpg",
-            caption: "Four bottlenecks, and what each fix costs in hardware.",
-            text: [
-              "**Wrong pixels.** The four threads of a block share one program counter, so 46 pixels come out wrong. A program counter per thread fixes them: +493 cells, 3% more cycles.",
-              "**Waiting for instructions.** In one block, the GPU is fetching for 375 of 516 cycles and the ALUs work in 15. An instruction cache: 2.1× faster, +2,451 cells.",
-              "**One fetch at a time.** Fetching the next instruction early: 1.6× faster, and 88 cells smaller.",
-              "**Fixed steps.** Decode, register reads and write-back take 73% of the cycles. A second warp: 1.9× faster, +5,270 cells, the largest cost.",
-              "**What's left.** Fixed steps are still 51% of the cycles; hiding more of them would cost more area again.",
-            ].join("\n\n") },
-        ],
-        link: [
-          { text: "predict, then check", href: "projects/beyond-tinygpu/steps.html",   // the step-through with back-of-envelope questions (drafted in gpu-drafts/steps.html)
-            note: "count the cycles of the ball kernel by hand, predict what each fix buys, then step through the RTL trace to check" },
-          { text: "removing the von neumann bottleneck", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/course",   // beyond-tinygpu: course/ + playground/
-            note: "because processors can compute faster than memory can supply information, the processor often sits idle waiting for instructions to arrive" },
-        ],
-      },
+      // Dec 9: "making shader kernels go brrr" card removed at Feranno's ask; full card in git history and gpu-card-drafts.md
       {
         title: "llm inference performance",
         tab: "2D",

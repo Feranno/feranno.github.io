@@ -1,8 +1,8 @@
 // ================================================================
 // Two of the GPU card's slides.
-//   The whole picture (slide 1, `floorplan: { race: [...] }`): the 16 x 16 ball filling in
+//   The whole picture (slide 3, `floorplan: { race: [...] }`): the 16 x 16 ball filling in
 //     on both chips on one shared clock, drawn over the slide's own picture.
-//   One block on both chips (slide 3, `floorplan: [...]`): block 10's layouts on both chips
+//   One block on both chips (slide 2, `floorplan: [...]`): block 10's layouts on both chips
 //     at the same scale, and under it where every cycle of the run goes on each of the five
 //     designs, with what each change cut and what it cost in logic cells.
 // Cycles: each design's SystemVerilog on the course bench, memory that answers
@@ -174,17 +174,14 @@ export async function attachRace(img, host, urls) {
     const now = performance.now();
     t = Math.min(end, t + Math.min(250, Math.max(0, now - last)) / 1000 * RATE); last = now;
     draw();
-    if (t < end) next(); else { halt(); replay.textContent = "Replay"; }
+    if (t < end) next(); else halt();
   }
-  const start = () => { if (t >= end) t = 0; last = performance.now(); replay.textContent = "Pause"; next(); };
+  const start = () => { last = performance.now(); next(); };
   host.hidden = false;
   host.innerHTML = `
-    <p class="fpc-run">tiny-gpu's design gets 46 pixels wrong: it keeps one program counter for all four threads of a block, so when they branch differently, some follow the wrong path.</p>
-    <p class="fp-controls"><button type="button" class="fpc-replay">Pause</button></p>`;
-  const replay = host.querySelector(".fpc-replay");
-  replay.addEventListener("click", () => { if (raf || timer) { halt(); replay.textContent = "Play"; } else start(); });
+    <p class="fpc-run">tiny-gpu's design gets 46 pixels wrong: it keeps one program counter for all four threads of a block, so when they branch differently, some follow the wrong path.</p>`;   // Dec 9: Pause/Play/Replay button removed; the race plays once each time the slide opens
   place();
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { t = end; draw(); replay.textContent = "Replay"; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { t = end; draw(); }
   else start();
   return () => { halt(); sized.disconnect(); overlay.remove(); host.replaceChildren(); host.hidden = true; };
 }

@@ -7,6 +7,7 @@ A cocotb test. From ~/beyond-tinygpu/course:
   PYTHONPATH=<this folder> FLOORPLAN_OUT=<dir> make sim SRC=solutions TASK=warps TESTS=trace_bench
       -> <dir>/gpu_one_warps.json  (two warps: 4,907 cycles)
 Each bench runs a GPU from the step before next to one from the step itself; both sides are written.
+TB_KERNEL=<name> runs another kernel from course/tests/kernels on the ball's image (e.g. threshold).
 """
 import json
 import os
@@ -67,7 +68,15 @@ async def trace_bench(dut):
                     if not rows[s] or rows[s][-1][0] != c:
                         rows[s].append((c, sample_warps(gpu) if hasattr(gpu.core_inst, "warp") else sample_one(gpu)))
     cocotb.start_soon(recorder())
-    r = await measure(dut, "ball")
+    # TB_KERNEL=threshold runs another kernel, on the ball's image as data (the steps page's final test)
+    name = os.environ.get("TB_KERNEL", "ball")
+    if name == "ball":
+        r = await measure(dut, "ball")
+    else:
+        import isa
+        from gpu_common import kernel
+        img = [x & 255 for x in isa.run(kernel("ball"), (), 255)]
+        r = await measure(dut, name, data=img)
     for s, gpu in sides.items():
         name = gpu._def_name if hasattr(gpu, "_def_name") else f"{dut._name}_{s}"
         (out / f"{name}.json").write_text(json.dumps([row for _, row in rows[s]]))
