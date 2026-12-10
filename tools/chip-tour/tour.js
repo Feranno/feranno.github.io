@@ -49,7 +49,7 @@ const ffAt = cand.sort((a, b) => Math.hypot(a[0] - mid[0], a[1] - mid[1]) - Math
 const stage = document.querySelector("#stage");
 const chip = await createChip(stage, ROOT + "chip-3d/chip.json", { manual: true, ffAt, pixelRatio: Number(new URLSearchParams(location.search).get("dpr") ?? devicePixelRatio) });
 const { W, H } = chip;
-chip.setSafe({ bottom: 250, top: 40 }, 0);         // frame shots above the caption and the terms box
+chip.setSafe({ bottom: 250, top: 40, right: 460, left: 60 }, 0);        // frame shots above the caption and the terms box
 const SHADES = ["#f2a600", "#c98a12", "#a2711b", "#7d5a20"];
 ALUS.forEach((id, k) => chip.overlay(id, G[id].um, SHADES[k]));
 for (const id of Object.keys(G)) if (!ALUS.includes(id) && id !== "glue") chip.overlay(id, G[id].um, KINDS[ROLE(id)][1]);
@@ -78,66 +78,99 @@ const PARTS = labelSet([
 ]);
 const ALU_LABELS = labelSet(ALUS.map((id, k) => [`ALU ${k}: pixel ${40 + k}`, [id], SHADES[k]]));
 
+// ---------- the trade-off: cycles to render the ball against logic cells, one point per design ----------
+// Cycles: projects/beyond-tinygpu/rtl/breakdown.json (the whole ball, memory answering in 10 clocks).
+// Cells: yosys synth -flatten, generic gates (tools/gpu-overview.py).
+const DESIGNS = [
+  ["tiny-gpu", 30849, 7442],
+  ["+ program counter per thread", 31809, 7935],
+  ["+ instruction cache", 15238, 10386],
+  ["+ fetching ahead", 9416, 10298],
+  ["+ second warp", 4907, 15568],
+];
+const chart = document.querySelector("#chart"), cx = chart.getContext("2d");
+let chartStep = -1;
+function drawChart() {
+  const w = chart.width, h = chart.height, L = 92, R = 30, T = 46, B = 64;
+  cx.clearRect(0, 0, w, h);
+  if (chartStep < 0) return;
+  cx.fillStyle = "rgba(11,13,23,.86)"; cx.fillRect(0, 0, w, h);
+  cx.strokeStyle = "#3a3f5c"; cx.lineWidth = 2; cx.strokeRect(1, 1, w - 2, h - 2);
+  const X = (c) => L + (c - 6000) / (16000 - 6000) * (w - L - R), Y = (y) => T + (1 - y / 36000) * (h - T - B);
+  cx.font = "500 22px Inter, sans-serif"; cx.fillStyle = "#fff"; cx.textAlign = "left";
+  cx.fillText("Speed against hardware", 24, 32);
+  cx.font = "18px Inter, sans-serif"; cx.fillStyle = "#8a8fa8";
+  cx.strokeStyle = "#262a40"; cx.lineWidth = 1.5;
+  for (const v of [0, 10000, 20000, 30000]) { cx.beginPath(); cx.moveTo(L, Y(v)); cx.lineTo(w - R, Y(v)); cx.stroke(); cx.textAlign = "right"; cx.fillText(v ? `${v / 1000}k` : "0", L - 10, Y(v) + 6); }
+  for (const v of [8000, 12000, 16000]) { cx.textAlign = "center"; cx.fillText(`${v / 1000}k`, X(v), h - B + 26); }
+  cx.textAlign = "center"; cx.fillText("logic cells (hardware) →", (L + w - R) / 2, h - 12);
+  cx.save(); cx.translate(22, (T + h - B) / 2 + 10); cx.rotate(-Math.PI / 2); cx.fillText("← cycles (lower is faster)", 0, 0); cx.restore();
+  cx.strokeStyle = "#8a8fa8"; cx.lineWidth = 2; cx.beginPath();
+  DESIGNS.slice(0, chartStep + 1).forEach(([, y, c], k) => (k ? cx.lineTo(X(c), Y(y)) : cx.moveTo(X(c), Y(y)))); cx.stroke();
+  DESIGNS.slice(0, chartStep + 1).forEach(([name, y, c], k) => {
+    const now = k === chartStep;
+    cx.fillStyle = now ? "#f2b134" : "#b8bccf"; cx.beginPath(); cx.arc(X(c), Y(y), now ? 10 : 6, 0, 7); cx.fill();
+    if (now) {
+      cx.font = "600 19px Inter, sans-serif"; cx.fillStyle = "#fff"; cx.textAlign = c > 12000 ? "right" : "left";
+      const tx = X(c) + (c > 12000 ? -18 : 18);
+      cx.fillText(name, tx, Y(y) - 6);
+      cx.font = "18px Inter, sans-serif"; cx.fillStyle = "#b8bccf";
+      cx.fillText(`${fmt(y)} cycles · ${fmt(c)} cells`, tx, Y(y) + 18);
+    }
+  });
+}
+const fmt = (v) => v.toLocaleString("en-US");
+
 // ---------- shots ----------
 const ghost = { fill: 0.06, logic: 0.1, ff: 0.1, delay: 0.1, clock: 0.1, rails: 0, m2: 0, m3: 0, m4: 0, power: 0, pins: 0 };
 const cellsOnly = { rails: 0, m2: 0, m3: 0, m4: 0, power: 0, pins: 0 };
-const [fx, fy] = ffAt, fw = 7.82, fh = 3.2;
-const inside = { ...ghost, fill: 0.03, logic: 0.03, ff: 0.03, delay: 0.03, clock: 0.03, "d:diffusion": 1, "d:polysilicon": 1, "d:local interconnect": 0.9, "d:metal 1": 0.85 };
 const allAlus = (o) => Object.fromEntries(ALUS.map((id) => [id, o]));
 const allParts = (o) => ({ ...allAlus(o), ...Object.fromEntries(OTHERS.map((id) => [id, o])) });
-const fetchParts = { fetcher: 1, program_mem_controller: 1 };
+const only = (ids, o = 1) => ({ ...ghost, ...allParts(0.1), ...Object.fromEntries(ids.map((id) => [id, o])) });
+const REGS = ["registers.t0", "registers.t1", "registers.t2", "registers.t3"];
 const tilted = { focus: "chip", tilt: 0.55, turn: 0.15, lift: 3 };
-const PLAY = { from: 41, rate: 30 };                 // block 10 plays from 41 s at 30 cycles a second
+const pick = (...texts) => PARTS.filter((l) => texts.some((t) => l.text.startsWith(t)));
+const PC_LABEL = labelSet([["Program counter: one for all four threads", ["pc"], KINDS[3][1]]]);
+const PLAY = { from: 24, rate: 34 };                 // block 10 plays from 24 s at 34 cycles a second
 const playEnd = PLAY.from + cycles.length / PLAY.rate;
-const T = playEnd + 1;                               // the shots after it
+const T = playEnd + 0.5;
 
-// terms: [word, plain definition], shown in the box at the right as each shot introduces them
 const shots = [
-  { t: 0, dur: 0, step: "1 / 8", title: "A GPU, as a factory would print it",
-    text: "This is a small GPU, a processor built to run the same program on many pieces of data at once, laid out as a real chip. It is about half a millimetre wide.",
-    terms: [["Chip layout", "the exact shapes a factory prints, layer by layer, to make the chip"], ["GPU", "graphics processing unit: many simple processors working side by side"]],
+  { t: 0, dur: 0, chart: -1, step: "The chip", title: "tiny-gpu's design, as a real chip",
+    text: "It renders the 255-pixel ball in 30,849 cycles. Each step below finds what holds it back, fixes it, and counts what the fix costs in hardware.",
+    terms: [["Cycle", "one tick of the chip's clock; fewer cycles means faster"], ["Logic cell", "one small prebuilt circuit; more cells means a bigger chip"]],
     state: { focus: "chip", tilt: 0.01 } },
-  { t: 4, dur: 3, text: "Every small box is a cell, a ready-made circuit. Blue cells calculate, yellow cells remember, and grey cells are spacers that only fill gaps.",
-    terms: [["Cell", "a prebuilt circuit, such as a logic gate or a memory bit, placed by software"], ["Logic gate", "a circuit that combines bits, such as AND or OR"]],
-    state: { ...tilted, show: cellsOnly, colour: "kinds" } },
-  { t: 12, dur: 2.5, step: "2 / 8", title: "The parts of the GPU",
-    text: "Each part has one job. An instruction is fetched from memory, decoded, and carried out by the ALUs, using numbers kept in the registers. Results go back to memory through the memory units.",
-    terms: [["Instruction", "one step of a program, such as \"multiply these two numbers\""], ["ALU", "arithmetic logic unit: the circuit that adds, subtracts, multiplies and compares"], ["Register", "a tiny, fast storage slot inside the processor"]],
-    state: { ...tilted, show: { ...ghost, ...allParts(0.9) }, labels: PARTS } },
-  { t: 23, dur: 2.5, step: "3 / 8", title: "Four pixels at once",
-    text: "The ball is 255 pixels, and every pixel runs the same short program. The GPU gives four threads one pixel and one ALU each, then runs every instruction on all four at the same time. That is parallel processing: four results for the cost of one instruction.",
-    terms: [["Thread", "one copy of the program, working on one pixel"], ["Block", "four threads that run together; block 10 shades pixels 40 to 43"], ["Parallel processing", "doing many calculations at the same moment instead of one after another"]],
-    state: { ...tilted, show: { ...ghost, ...allAlus(1) }, labels: ALU_LABELS } },
-  { t: 37, dur: 2.5, step: "4 / 8", title: "One block, cycle by cycle",
-    text: `Every part lights up on the cycles it is working. The four ALUs always light together, because they share each instruction, but they work in only ${aluBusy} of the block's ${cycles.length} cycles. For ${fetching} cycles the GPU is waiting for its next instruction to arrive from memory.`,
-    terms: [["Cycle", "one tick of the chip's clock; every part takes one step per tick"], ["Fetching", "reading the next instruction from program memory, outside the chip"]],
+  { t: 3, dur: 3, chart: 0, state: { ...tilted, show: { ...ghost, ...allParts(0.9) }, labels: PARTS } },
+  { t: 11, dur: 2.5, chart: 1, step: "Step 1 of 4", title: "Bottleneck: wrong pixels",
+    text: "The four threads of a block share one program counter, so when they branch differently, some follow the wrong path and 46 pixels come out wrong. A program counter per thread fixes every pixel, for 493 more cells and 3% more cycles.",
+    terms: [["Program counter", "keeps track of which instruction a thread runs next"], ["Branch", "an instruction that jumps, so threads can take different paths"]],
+    state: { ...tilted, show: only(["pc", ...ALUS], 1), labels: [...PC_LABEL, ...pick("ALUs")] } },
+  { t: 21, dur: 2.5, step: "Step 2 of 4", title: "Bottleneck: waiting for instructions",
+    text: `Watch one block run. For ${fetching} of its ${cycles.length} cycles the GPU is fetching its next instruction from memory outside the chip. The ALUs work in only ${aluBusy}.`,
+    terms: [["Fetching", "reading the next instruction from program memory, outside the chip"], ["ALU", "the circuit that does the arithmetic"]],
     state: { ...tilted, focus: [0, 0, W, H + 70], pad: 1.2, show: { ...ghost, fill: 0.03, ...allParts(0.12) }, labels: PARTS } },
-  { t: T, dur: 3, step: "5 / 8", title: "Where a pixel's numbers wait",
-    text: "Between instructions, each thread keeps its numbers in its registers. Every bit of every register is stored in a flip-flop like the bright one here.",
-    terms: [["Bit", "a single 0 or 1; a number is stored as 8 bits on this GPU"], ["Flip-flop", "a circuit that remembers one bit until the next tick of the clock"]],
-    state: { focus: [fx - 26, fy - 12, fw + 52, fh + 24], tilt: 0.8, turn: 0.4, lift: 3, show: { ...cellsOnly, fill: 0.12, logic: 0.2, ff: 0.3, delay: 0.2, clock: 0.2, ffbox: 1 }, colour: "kinds", beacon: "ff",
-      labels: [{ text: "one register bit", at: [fx + fw / 2, fy + fh], z: 0.7 }] } },
-  { t: T + 8, dur: 2.5, text: "A flip-flop is built in layers: silicon at the bottom, gates that switch it on and off, and two layers of wiring that connect everything.",
-    terms: [["Silicon", "the material the chip is made of; current flows through it"], ["Gate", "a strip that turns the silicon under it on or off"]],
-    state: { focus: [fx, fy + 0.6, fw, fh], show: inside, tilt: 0.95, turn: 0.75, lift: 4, explode: 1, pad: 2.3,
-      labels: [{ text: "silicon", at: [fx + fw + 0.2, fy + 0.5], z: 0.06 }, { text: "gates", at: [fx + fw + 0.2, fy + 1.2], z: 0.49 }, { text: "local wiring", at: [fx + fw + 0.2, fy + 2], z: 0.98 }, { text: "metal wiring", at: [fx + fw + 0.2, fy + 2.9], z: 1.47 }] } },
-  { t: T + 16, dur: 2.5, text: `Wherever a red gate crosses green silicon there is a transistor, an electrically controlled switch. This flip-flop uses ${chip.transistors} of them to remember a single bit.`,
-    terms: [["Transistor", "a switch with no moving parts; the whole GPU has about 94,500"]],
-    state: { focus: "ff", show: { ...inside, "d:local interconnect": 0, "d:metal 1": 0, transistors: 1 }, tilt: 0.01, lift: 4, explode: 0, pad: 1.3 } },
-  { t: T + 24, dur: 3.5, step: "6 / 8", title: "What limits this chip",
-    text: "The ALUs are busy only 2.9% of the time. The program is just 25 instructions long, yet every instruction is fetched from memory again, and the next fetch cannot start until the current instruction is finished. The chip spends its time waiting, not computing.",
-    terms: [["Bottleneck", "the slowest step, which holds everything else back"], ["Memory-bound", "limited by how fast data arrives, not by how fast it is processed"]],
-    state: { ...tilted, show: { ...ghost, ...allAlus(0.35), ...fetchParts }, labels: [PARTS[2], PARTS[0]] } },
-  { t: T + 36, dur: 2.5, step: "7 / 8", title: "How beyond-tinygpu does better",
-    text: "beyond-tinygpu keeps the program in a small memory on the chip, fetches each next instruction early, and switches between two groups of threads so the ALUs have work while one group waits. The ALUs are then busy 18.3% of the time, and the ball renders 6.3 times faster, on about twice the logic.",
-    terms: [["Instruction cache", "a small on-chip copy of the program, so instructions don't travel from memory each time"], ["Warp", "a group of threads that share instructions; a second warp fills the gaps"]],
-    state: { ...tilted, turn: -0.2, show: { ...ghost, ...allAlus(1) }, labels: ALU_LABELS } },
-  { t: T + 48, dur: 2.5, step: "8 / 8", title: "Room for improvement",
-    text: "About half of beyond-tinygpu's cycles still go to fixed bookkeeping around each instruction, such as decoding it and reading and writing registers. More groups of threads, or overlapping those steps, could hide more of it, at the cost of more area. Neither chip has been manufactured: these results come from simulating the design.",
-    terms: [["Simulation", "running the design in software, cycle by cycle, before it is built"]],
-    state: { focus: "chip", tilt: 0.01, show: { ...ghost, ...allParts(0.5) }, labels: PARTS } },
+  { t: T, dur: 2.5, chart: 2,
+    text: "The fix: an instruction cache, a small memory on the chip that keeps the program's 25 instructions after the first fetch. The ball now takes 15,238 cycles, 2.1 times faster, for 2,451 more cells.",
+    terms: [["Instruction cache", "a small on-chip copy of the program, so instructions stop coming from memory"]],
+    state: { ...tilted, show: only(["fetcher", "program_mem_controller"]), labels: pick("Fetcher") } },
+  { t: T + 11, dur: 2.5, chart: 3, step: "Step 3 of 4", title: "Bottleneck: one fetch at a time",
+    text: "Fetching is still 42% of the cycles, because each instruction waits until the one before it has finished. Fetching the next instruction early cuts the ball to 9,416 cycles, 1.6 times faster, and the design gets 88 cells smaller.",
+    terms: [["Fetching ahead", "asking for the next instruction while the current one is still running"]],
+    state: { ...tilted, turn: -0.15, show: only(["fetcher", "program_mem_controller"]), labels: pick("Fetcher") } },
+  { t: T + 22, dur: 2.5, chart: 4, step: "Step 4 of 4", title: "Bottleneck: fixed steps",
+    text: "Now 73% of the cycles go to the fixed steps around each instruction: decoding it, reading registers and writing results back, while the ALUs sit idle. A second warp uses the ALUs during those steps: 4,907 cycles, 1.9 times faster, but the largest cost, 5,270 more cells.",
+    terms: [["Warp", "a group of four threads; with two, one computes while the other does its fixed steps"], ["Register", "a tiny, fast storage slot that holds a thread's numbers"]],
+    state: { ...tilted, show: only(["decoder", ...REGS, ...ALUS]), labels: pick("ALUs", "Registers", "Decoder") } },
+  { t: T + 34, dur: 3, chart: 4, step: "The trade-off", title: "6.3 times faster, on 2.09 times the hardware",
+    text: "Each fix bought speed with hardware, except one: fetching ahead saved cycles and cells at once. The instruction cache bought the most speed per cell; the second warp cost the most.",
+    terms: [["Trade-off", "giving up one thing, here chip area, to gain another, here speed"]],
+    state: { focus: "chip", tilt: 0.01, show: { ...ghost, ...allParts(0.6) }, labels: PARTS } },
+  { t: T + 45, dur: 3, chart: 4, step: "What's left", title: "The next bottleneck",
+    text: "Fixed steps are still 51% of beyond-tinygpu's cycles. More warps, or overlapping those steps with the ALUs' work, could hide more of them, and each would again cost area. Waiting on data memory is 18% of the cycles, so faster data memory alone could save at most that.",
+    terms: [["Area", "how much chip a design takes; more area costs more to make"]],
+    state: { ...tilted, turn: 0.35, show: only(["decoder", ...REGS]), labels: pick("Registers", "Decoder") } },
 ];
-export const DURATION = T + 60;
+export const DURATION = T + 58;
 
 // ---------- the HUD while block 10 plays ----------
 const hud = document.querySelector("#hud"), now = document.querySelector("#now"), strip = document.querySelector("#strip");
@@ -148,7 +181,7 @@ function drawHud(n) {
   const w = strip.width / cycles.length;
   for (let i = 0; i < n; i++) { sx.fillStyle = KINDS[kindOf(cycles[i])][1]; sx.fillRect(i * w, 0, Math.ceil(w), strip.height); }
   const busy = cycles.slice(0, n).filter((c) => c[4] & G["alu.t0"].bit).length;
-  now.textContent = `cycle ${n} of ${cycles.length} · the four ALUs have worked in ${busy}`;
+  now.textContent = `block 10 · cycle ${n} of ${cycles.length} · the ALUs have worked in ${busy}`;
 }
 
 // ---------- the clock ----------
@@ -162,6 +195,7 @@ function at(time) {
     if (s.step) $("#step").textContent = s.step;
     if (s.title) $("#title").textContent = s.title;
     if (s.text) $("#text").textContent = s.text;
+    if (s.chart != null) { chartStep = s.chart; drawChart(); }
     if (s.terms) $("#terms").replaceChildren();
     labelColours = Object.fromEntries((s.state.labels ?? []).filter((l) => l.colour).map((l) => [l.text, l.colour]));
     for (const [w, d] of s.terms ?? []) { const li = document.createElement("li"); li.innerHTML = `<b>${w}</b> ${d}`; $("#terms").append(li); }

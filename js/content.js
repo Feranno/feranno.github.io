@@ -188,13 +188,13 @@ export const SECTIONS = [
           // 4. the chip tour: the parts, four pixels at once, one block cycle by cycle, one flip-flop, the limits.
           //    Recorded by tools/chip-tour/ (tour.js holds the shots and where every number comes from)
           { video: "projects/beyond-tinygpu/chip-tour-ball.mp4", poster: "projects/beyond-tinygpu/chip-tour-ball-poster.jpg",
-            caption: "Inside the chip: four pixels at once, and what holds them back.",
+            caption: "Four bottlenecks, and what each fix costs in hardware.",
             text: [
-              "**The parts** (shots 1–2). This is tiny-gpu's design laid out as a real chip, about half a millimetre wide. Each instruction is fetched from memory, decoded, and carried out by the ALUs, using numbers kept in the registers.",
-              "**Parallel processing** (shot 3). Every pixel of the ball runs the same program. Four threads each take one pixel and one ALU, and every instruction runs on all four at once.",
-              "**One block, cycle by cycle** (shot 4). The four ALUs work together in only 15 of the block's 516 cycles. For 375, the GPU is waiting for its next instruction to arrive from memory.",
-              "**One register bit** (shot 5). Each bit a thread keeps between instructions is stored in a flip-flop, built from 26 transistors.",
-              "**Limits and room for improvement** (shots 6–8). The ALUs are busy 2.9% of the time because every instruction is fetched again from memory. beyond-tinygpu's instruction cache, early fetching and second warp raise that to 18.3%, 6.3 times faster on about twice the logic. About half its cycles still go to fixed bookkeeping per instruction. Neither chip has been manufactured; the results come from simulation.",
+              "**Wrong pixels.** The four threads of a block share one program counter, so 46 pixels come out wrong. A program counter per thread fixes them: +493 cells, 3% more cycles.",
+              "**Waiting for instructions.** In one block, the GPU is fetching for 375 of 516 cycles and the ALUs work in 15. An instruction cache: 2.1× faster, +2,451 cells.",
+              "**One fetch at a time.** Fetching the next instruction early: 1.6× faster, and 88 cells smaller.",
+              "**Fixed steps.** Decode, register reads and write-back take 73% of the cycles. A second warp: 1.9× faster, +5,270 cells, the largest cost.",
+              "**What's left.** Fixed steps are still 51% of the cycles; hiding more of them would cost more area again.",
             ].join("\n\n") },
         ],
         link: [
