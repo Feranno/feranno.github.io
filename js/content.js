@@ -177,6 +177,14 @@ export const SECTIONS = [
         tab: "2D",
         scroll: 2,
         image: "projects/beyond-tinygpu/ball-race.png",  // slide 1 as a still (tools/chip-tour/race-still.mjs)
+        // guide-*.jpg: ~/beyond-tinygpu/sandbox/guide/end/{cache,pipeline,warps}.svg, traced from the RTL
+        gallery: [
+          { src: "projects/beyond-tinygpu/architecture.jpg", caption: "Architecture: what changed from tiny-gpu, outlined" },
+          { src: "projects/beyond-tinygpu/guide-cache.jpg", caption: "Instruction cache: 2.1× fewer cycles" },
+          { src: "projects/beyond-tinygpu/guide-pipeline.jpg", caption: "Pipelining: 1.6× fewer cycles" },
+          { src: "projects/beyond-tinygpu/guide-warps.jpg", caption: "Two warps: 1.9× fewer cycles" },
+          { src: "projects/beyond-tinygpu/batching.jpg", caption: "Serving 8 users with one read of the weights" },
+        ],
         slides: [
           // 1. the whole picture: the ball filling in on both chips on one clock (js/fpcompare.js, renderRace / attachRace)
           { floorplan: { race: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"] },
