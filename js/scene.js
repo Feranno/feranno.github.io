@@ -301,7 +301,7 @@ export function createScene() {
   const dustCount = (r) => Math.round(90 + 300 * r * r);
   const dustSpeed = (r, i) => (0.04 + 0.12 / r) * (i % 2 ? 1 : -1);
   const askedShape = ASKED.get("shape");
-  let shape = SHAPES.includes(askedShape) ? askedShape : "wire";
+  let shape = SHAPES.includes(askedShape) ? askedShape : "dust";   // the dust orb with its rings opens the page (Dec 10)
   const shapeWeight = Object.fromEntries(SHAPES.map((s) => [s, s === shape ? 1 : 0]));
 
   // Every sphere gets the extra pieces now, hung on its wireframe so they

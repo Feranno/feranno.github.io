@@ -19,7 +19,7 @@
   Run locally (images and modules need a server, not file://):
     python3 -m http.server 8765      then open http://localhost:8765
 -->
-<html lang="en" data-theme="light" style="--bg: #ffffff; background: #ffffff">  <!-- light, the one palette (js/theme.js): set inline so it doesn't flash -->
+<html lang="en" style="--bg: #071a24; background: #071a24">  <!-- sea glass, the one palette (js/theme.js): set inline so it doesn't flash -->
 
 <head>
   <meta charset="utf-8">
@@ -27,7 +27,7 @@
   <script>if (new URLSearchParams(location.search).get("shape") !== "boring") document.documentElement.dataset.grid = "mycelium";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#071a24">
   <title>feranno liu</title>
   <!-- Tab icon: the Crossing FL mark on a transparent square, so it sits on
        the browser's own tab color. The SVG switches between near-black and
@@ -44,9 +44,9 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-10e">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-10f">
 
-  <!-- The site is light (white) only, since Dec 10; there is no switch. js/theme.js. -->
+  <!-- The site wears sea glass only, since Dec 10; there is no switch. js/theme.js. -->
 
   <!-- Where imports download from.
        "three" is a trimmed copy served from this site (tools/build-three.sh).
@@ -55,34 +55,34 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-10e",
-      "./js/main.js": "./js/main.js?v=2026-12-10e",
-      "./js/panel.js": "./js/panel.js?v=2026-12-10e",
-      "./js/scene.js": "./js/scene.js?v=2026-12-10e",
-      "./js/input.js": "./js/input.js?v=2026-12-10e",
-      "./js/config.js": "./js/config.js?v=2026-12-10e",
-      "./js/content.js": "./js/content.js?v=2026-12-10e",
-      "./js/state.js": "./js/state.js?v=2026-12-10e",
-      "./js/theme.js": "./js/theme.js?v=2026-12-10e",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-10e",
-      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-10e",
-      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-10e",
-      "./js/logo.js": "./js/logo.js?v=2026-12-10e",
-      "./js/wonder.js": "./js/wonder.js?v=2026-12-10e",
-      "./js/boring.js": "./js/boring.js?v=2026-12-10e",
-      "./js/grid.js": "./js/grid.js?v=2026-12-10e",
-      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-10e",
-      "./js/environment.js": "./js/environment.js?v=2026-12-10e",
-      "./js/layers.js": "./js/layers.js?v=2026-12-10e",
-      "./js/stillness.js": "./js/stillness.js?v=2026-12-10e",
-      "./js/lists.js": "./js/lists.js?v=2026-12-10e",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-10e",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-10e",
-      "./js/riddle.js": "./js/riddle.js?v=2026-12-10e"
+      "three": "./js/vendor/three.js?v=2026-12-10f",
+      "./js/main.js": "./js/main.js?v=2026-12-10f",
+      "./js/panel.js": "./js/panel.js?v=2026-12-10f",
+      "./js/scene.js": "./js/scene.js?v=2026-12-10f",
+      "./js/input.js": "./js/input.js?v=2026-12-10f",
+      "./js/config.js": "./js/config.js?v=2026-12-10f",
+      "./js/content.js": "./js/content.js?v=2026-12-10f",
+      "./js/state.js": "./js/state.js?v=2026-12-10f",
+      "./js/theme.js": "./js/theme.js?v=2026-12-10f",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-10f",
+      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-10f",
+      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-10f",
+      "./js/logo.js": "./js/logo.js?v=2026-12-10f",
+      "./js/wonder.js": "./js/wonder.js?v=2026-12-10f",
+      "./js/boring.js": "./js/boring.js?v=2026-12-10f",
+      "./js/grid.js": "./js/grid.js?v=2026-12-10f",
+      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-10f",
+      "./js/environment.js": "./js/environment.js?v=2026-12-10f",
+      "./js/layers.js": "./js/layers.js?v=2026-12-10f",
+      "./js/stillness.js": "./js/stillness.js?v=2026-12-10f",
+      "./js/lists.js": "./js/lists.js?v=2026-12-10f",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-10f",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-10f",
+      "./js/riddle.js": "./js/riddle.js?v=2026-12-10f"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-10e"></script>
+  <script type="module" src="js/main.js?v=2026-12-10f"></script>
 </head>
 
 <body>

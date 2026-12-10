@@ -37,7 +37,7 @@ const scene = lazyScene();
 //    lazyScene's load(), once the real scene exists.)
 // The logo: press it for the next of the three marks (js/logo.js)
 initLogo();
-// The spheres open in wonder's cloud look (js/wonder.js)
+// Wonder's cloud look only when asked: ?wonder=1 (js/wonder.js)
 initWonder(scene);
 
 // 4b. H peels the spheres a layer at a time (js/layers.js); holding still
@@ -72,11 +72,11 @@ if (opening) openSection(opening);
 function lazyScene() {
   const SHAPES = ["wire", "dust", "boring"];      // as in js/scene.js
   const asked = ASKED.get("shape");
-  const told = { shape: SHAPES.includes(asked) ? asked : "wire", wonder: false, paused: false,
+  const told = { shape: SHAPES.includes(asked) ? asked : "dust", wonder: false, paused: false,   // dust: the orb of points with its rings (Dec 10)
     // Cleared: the page opens as if H had peeled every one of wonder's clouds, so there is
-    // nothing to draw and three.js isn't loaded. The first press of H
-    // clears it and loads the scene. An address that asks for a shape or wonder opens as asked.
-    cleared: !ASKED.has("shape") && !ASKED.has("wonder") };
+    // nothing to draw and three.js isn't loaded; the first press of H loads the scene.
+    // Since Dec 10 the page opens on the dust orb and its rings; ?clear=1 still opens cleared.
+    cleared: ASKED.get("clear") === "1" };
   let starting = true;              // main.js's own startup calls don't count as a visitor asking
   queueMicrotask(() => { starting = false; });
   const later = new Map();          // setter name → its last arguments, in the order last set

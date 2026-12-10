@@ -1,10 +1,10 @@
 // ================================================================
-// THEME: the site wears one palette, light (white page, gray spheres), since
-// Dec 10. (index.html's theme-color and <html>'s inline background match it,
-// so the first frame doesn't flash.) Forest, the Dec 9 default, is kept below
-// unused: set `current` to "forest" to bring it back. The other experiments
-// (cell, titanium, sea glass) and the dial that switched between them are in
-// git history before Dec 9.
+// THEME: the site wears one palette, sea glass (pale glass to deep water on
+// a dark sea), since Dec 10. (index.html's theme-color and <html>'s inline
+// background match it, so the first frame doesn't flash.) Light (white page,
+// gray spheres) and forest are kept below unused: set `current` to bring one
+// back. The other experiments (cell, titanium) and the dial that switched
+// between them are in git history before Dec 9.
 //
 //   Page colors   css/style.css (:root for midnight, [data-theme="light"])
 //   3D colors     PALETTES below, read by scene.js
@@ -58,16 +58,30 @@ export const EXPERIMENTS = {
     glow: [0.08, 0.2],
     dots: { color: "#f6e7a0", halo: 0.18, core: 0.9 },
   },
+  // C · Sea glass (both). One hue in steps, from pale sea glass to deep water,
+  // built on Bondi Blue (the iMac G3 color, inspired by beach glass) and
+  // Yasuda's soft sea and sky; a stronger glow for the iMac's translucency.
+  // Back from git history (before 5838aae) as the site's palette on Dec 10.
+  seaglass: {
+    colors: ["#d6efec", "#a8dcd8", "#5fc0c8", "#0095b6", "#00718c", "#0e4a66"],
+    bg: "#071a24",
+    hot: "#ffffff",
+    link: "#5fc0c8",                   // the aqua step, between pale glass and Bondi Blue
+    wire: [0.2, 0.85],
+    glow: [0.12, 0.26],
+    dots: { color: "#d6efec", halo: 0.16, core: 0.85 },
+  },
 };
 export const CHOICES = [
   { id: "light",  label: "light",  base: "light" },
   { id: "forest", label: "forest", base: "midnight" },   // kept, unused since Dec 10
+  { id: "seaglass", label: "sea glass", base: "midnight" },
 ];
 const paletteOf = (id) => EXPERIMENTS[id]
   ? { ...PALETTES.midnight, ...EXPERIMENTS[id], shades: EXPERIMENTS[id].colors, pageBackground: EXPERIMENTS[id].bg }
   : PALETTES[id] ?? PALETTES.midnight;
 
-let current = "light";
+let current = "seaglass";
 const listeners = new Set();
 
 export function getTheme() {
