@@ -179,7 +179,7 @@ export const SECTIONS = [
         slides: [
           // 1. the whole picture: the ball filling in on both chips on one clock (js/fpcompare.js, renderRace / attachRace)
           { floorplan: { race: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"] },
-            caption: "The whole picture: the same ball, 6.3× fewer cycles." },
+            caption: "The whole picture: every pixel right, in 6.3× fewer cycles." },
           // 2. the layout
           { src: "projects/beyond-tinygpu/architecture-chip.jpg", caption: "The GPU's core; the parts added to tiny-gpu are outlined." },
           // 3. one block on both chips, and where every cycle goes on each design (js/fpcompare.js, render / attach)

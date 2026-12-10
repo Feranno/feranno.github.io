@@ -87,54 +87,64 @@ export async function render(urls) {
 
 // ---------- slide 1, the whole picture: the 16 x 16 ball filling in on both chips ----------
 // Thread i shades pixel i (tests/kernels/ball.asm); a block's four pixels appear on the cycle its
-// STR reaches data memory (run_totals.stored, from rebench.py). Both chips run on one clock,
-// drawn over the slide's picture (which is the finished frame, so the slide has its size).
+// STR reaches data memory (run_totals.stored, from rebench.py). Both designs are counted in the same
+// clock cycles, from RTL simulation. The pixels are what each design wrote (ball-output.json):
+// tiny-gpu's design writes 46 wrong (one program counter per block, so threads that branch differently
+// follow the wrong path); beyond-tinygpu's equals the kernel's expected output (tests/warps_3.py).
 const RATE = 1500;                                          // cycles a second, the same for both
-const RH = 560, CELL = 22, BALL = 16 * CELL;
-const shade = (i) => {
-  const c = i % 16, r = i >> 4, d = (c - 7) * (c - 8) + (r - 7) * (r - 8);
-  return d >= 43 ? 0 : 250 - 5 * d;
-};
-function raceFrame(ctx, chips, t) {
+const RH = 600, CELL = 22, BALL = 16 * CELL, WRONG = "#e5484d";
+const grey = (v) => `rgb(${v},${v},${v})`;
+let outputs = null;
+const loadOutputs = (urls) => outputs ??= fetch(new URL("ball-output.json", new URL(urls[0], location.href))).then((r) => r.json());
+function raceFrame(ctx, chips, t, out) {
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, RH);
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   ctx.fillStyle = INK; ctx.font = `700 24px ${FONT}`;
-  ctx.fillText("One kernel, two chips, one clock", X, 46);
+  ctx.fillText("One kernel, two designs, counted in cycles", X, 46);
   ctx.fillStyle = GREY; ctx.font = `15px ${FONT}`;
-  ctx.fillText("255 threads, one per pixel. Memory answers in 10 clocks.", X, 72);
-  ctx.fillText("A block of four pixels appears on the cycle it is stored.", X, 92);
+  ctx.fillText("255 threads, one per pixel. Memory answers in 10 clocks. RTL simulation; neither chip is made.", X, 72);
+  ctx.fillText("A block of four pixels appears on the cycle it is stored. Outlined in red: a wrong pixel.", X, 92);
   ctx.textAlign = "right"; ctx.fillStyle = INK; ctx.font = `600 16px ${FONT}`;
   ctx.fillText(`cycle ${fmt(Math.floor(t))}`, W - X, 46);
-  const gap = (W - 2 * X - 2 * BALL) / 1;
+  const gap = W - 2 * X - 2 * BALL;
+  const pixels = [out.tiny, out.ref];
+  const cells = ["7,442", "15,568"];
   chips.forEach((c, n) => {
     const x0 = X + n * (BALL + gap), y0 = 122, rt = c.data.run_totals, done = t >= rt.cycles;
+    let wrong = 0;
     for (let i = 0; i < 256; i++) {
-      const k = i >> 2, on = k < rt.stored.length && rt.stored[k] <= t, v = shade(i);
-      ctx.fillStyle = on ? `rgb(${v},${v},${v})` : "#ececec";
-      ctx.fillRect(x0 + (i % 16) * CELL, y0 + (i >> 4) * CELL, CELL - (on ? 0 : 2), CELL - (on ? 0 : 2));
+      const px = x0 + (i % 16) * CELL, py = y0 + (i >> 4) * CELL;
+      const on = i < 255 && (i >> 2) < rt.stored.length && rt.stored[i >> 2] <= t;
+      if (!on) { ctx.fillStyle = "#ececec"; ctx.fillRect(px, py, CELL - 2, CELL - 2); continue; }
+      ctx.fillStyle = grey(pixels[n][i]); ctx.fillRect(px, py, CELL, CELL);
+      if (pixels[n][i] !== out.ref[i]) { wrong++; ctx.strokeStyle = WRONG; ctx.lineWidth = 2.5; ctx.strokeRect(px + 1.5, py + 1.5, CELL - 3, CELL - 3); }
     }
     ctx.textAlign = "left"; ctx.fillStyle = INK; ctx.font = `600 16px ${FONT}`;
     ctx.fillText(c.name, x0, y0 + BALL + 28);
     ctx.fillStyle = GREY; ctx.font = `14px ${FONT}`;
     ctx.fillText(done ? `done in ${fmt(rt.cycles)} cycles, ALUs busy ${rt.busy}%` : `${fmt(Math.floor(t))} of ${fmt(rt.cycles)} cycles`, x0, y0 + BALL + 50);
+    ctx.fillStyle = wrong ? WRONG : GREY;
+    ctx.fillText((wrong ? `${wrong} pixels wrong` : "every pixel right") + (done ? "" : " so far"), x0, y0 + BALL + 70);
+    ctx.fillStyle = GREY;
+    ctx.fillText(`${cells[n]} logic cells`, x0, y0 + BALL + 90);
   });
 }
-async function finishedFrame(chips, t) {
+async function finishedFrame(chips, t, out) {
   const canvas = document.createElement("canvas");
   canvas.width = W * SCALE; canvas.height = RH * SCALE;
   const ctx = canvas.getContext("2d");
   ctx.scale(SCALE, SCALE);
-  raceFrame(ctx, chips, t);
+  raceFrame(ctx, chips, t, out);
   const blob = await new Promise((done) => canvas.toBlob(done, "image/png"));
   return URL.createObjectURL(blob);
 }
 export async function renderRace(urls) {
-  const { chips } = await load(urls);
-  return finishedFrame(chips, Math.max(...chips.map((c) => c.data.run_totals.cycles)));
+  const [{ chips }, out] = await Promise.all([load(urls), loadOutputs(urls)]);
+  return finishedFrame(chips, Math.max(...chips.map((c) => c.data.run_totals.cycles)), out);
 }
 
 export async function attachRace(img, host, urls) {
-  const { chips } = await load(urls);
+  const [{ chips }, out] = await Promise.all([load(urls), loadOutputs(urls)]);
   const [tiny, two] = chips;
   const end = Math.max(...chips.map((c) => c.data.run_totals.cycles));
   const overlay = document.createElement("canvas");
@@ -145,7 +155,7 @@ export async function attachRace(img, host, urls) {
   let t = 0, raf = 0, timer = 0, last = 0;
   const draw = () => {
     ctx.setTransform(overlay.width / W, 0, 0, overlay.height / RH, 0, 0);
-    raceFrame(ctx, chips, t);
+    raceFrame(ctx, chips, t, out);
   };
   const place = () => {
     overlay.style.left = `${img.offsetLeft}px`;
@@ -172,7 +182,7 @@ export async function attachRace(img, host, urls) {
   const start = () => { if (t >= end) t = 0; last = performance.now(); replay.textContent = "Pause"; next(); };
   host.hidden = false;
   host.innerHTML = `
-    <p class="fpc-run">tiny-gpu's design keeps its ALUs busy ${tiny.data.run_totals.busy}% of the run, beyond-tinygpu ${two.data.run_totals.busy}%: the same arithmetic in ${(tiny.data.run_totals.cycles / two.data.run_totals.cycles).toFixed(1)}× fewer cycles.</p>
+    <p class="fpc-run">beyond-tinygpu renders the ball correctly in ${(tiny.data.run_totals.cycles / two.data.run_totals.cycles).toFixed(1)}× fewer cycles, on 2.09× the logic; its ALUs are busy ${two.data.run_totals.busy}% of the run against ${tiny.data.run_totals.busy}%. tiny-gpu's design gets 46 pixels wrong: it keeps one program counter for all four threads of a block, so when they branch differently, some follow the wrong path. Both are RTL simulations; neither chip has been manufactured.</p>
     <p class="fp-controls"><button type="button" class="fpc-replay">Pause</button></p>`;
   const replay = host.querySelector(".fpc-replay");
   replay.addEventListener("click", () => { if (raf || timer) { halt(); replay.textContent = "Play"; } else start(); });
