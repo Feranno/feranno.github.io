@@ -185,14 +185,16 @@ export const SECTIONS = [
           // 3. one block on both chips, and where every cycle goes on each design (js/fpcompare.js, render / attach)
           { floorplan: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"],
             caption: "Where the cycles go, design by design." },
-          // 4. the camera zooming in on the chip (a rework is in progress: gpu-card-drafts.md, "Slide 4")
-          { video: "projects/beyond-tinygpu/chip-tour.mp4", poster: "projects/beyond-tinygpu/chip-tour-poster.jpg",
-            caption: "The first layout, down to one flip-flop.",   // 109 s, rendered from the same GDS
+          // 4. the chip tour: the parts, four pixels at once, one block cycle by cycle, one flip-flop, the limits.
+          //    Recorded by tools/chip-tour/ (tour.js holds the shots and where every number comes from)
+          { video: "projects/beyond-tinygpu/chip-tour-ball.mp4", poster: "projects/beyond-tinygpu/chip-tour-ball-poster.jpg",
+            caption: "Inside the chip: four pixels at once, and what holds them back.",
             text: [
-              "**The whole chip** (shots 1–3). 509 × 226 µm, about five hairs wide. The pins along the top edge carry 24 signal lines in and out, plus the clock and reset. The stripes carry power to every part.",
-              "**What's inside it** (shots 4, 6). 17,519 parts in tidy rows. Most are spacers. The rest are 4,361 **logic gates** that calculate, 1,027 **flip-flops** that remember one bit each, and helpers that keep everything in time with the **clock**.",
-              "**One flip-flop** (shots 7–10). On every tick of the clock, it copies the bit coming in and holds it until the next tick. Strip away its wiring and you see 26 **transistors**, tiny on-off switches, wherever a red strip crosses a green one. The wiring is what turns those switches into memory.",
-              "**Back out** (shot 11). About 94,500 switches and 249 mm of wire, laid out from the SystemVerilog by the open-source LibreLane flow in 25 minutes.",
+              "**The parts** (shots 1–2). This is tiny-gpu's design laid out as a real chip, about half a millimetre wide. Each instruction is fetched from memory, decoded, and carried out by the ALUs, using numbers kept in the registers.",
+              "**Parallel processing** (shot 3). Every pixel of the ball runs the same program. Four threads each take one pixel and one ALU, and every instruction runs on all four at once.",
+              "**One block, cycle by cycle** (shot 4). The four ALUs work together in only 15 of the block's 516 cycles. For 375, the GPU is waiting for its next instruction to arrive from memory.",
+              "**One register bit** (shot 5). Each bit a thread keeps between instructions is stored in a flip-flop, built from 26 transistors.",
+              "**Limits and room for improvement** (shots 6–8). The ALUs are busy 2.9% of the time because every instruction is fetched again from memory. beyond-tinygpu's instruction cache, early fetching and second warp raise that to 18.3%, 6.3 times faster on about twice the logic. About half its cycles still go to fixed bookkeeping per instruction. Neither chip has been manufactured; the results come from simulation.",
             ].join("\n\n") },
         ],
         link: [
