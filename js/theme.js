@@ -1,7 +1,8 @@
 // ================================================================
-// THEME: the site wears one palette, forest, on the midnight page.
-// (index.html's theme-color and <html>'s inline background match it, so the
-// first frame doesn't flash.) The light palette, the other experiments
+// THEME: the site wears one palette, light (white page, gray spheres), since
+// Dec 10. (index.html's theme-color and <html>'s inline background match it,
+// so the first frame doesn't flash.) Forest, the Dec 9 default, is kept below
+// unused: set `current` to "forest" to bring it back. The other experiments
 // (cell, titanium, sea glass) and the dial that switched between them are in
 // git history before Dec 9.
 //
@@ -27,6 +28,15 @@ export const PALETTES = {
     additiveSparks: true,
     pageBackground: "#0b0d17",
   },
+  light: {
+    shades: ["#b4b4b4", "#9a9a9a", "#7c7c7c", "#5c5c5c", "#3a3a3a", "#171717"],
+    hot: "#000000",
+    wire: [0.4, 0.95],
+    glow: [0.05, 0.12],
+    dots: { color: "#6b6b6b", halo: 0.12, core: 0.75 },
+    additiveSparks: false,
+    pageBackground: "#ffffff",
+  },
 };
 
 // ---------- The palette (midnight only) ----------
@@ -49,12 +59,15 @@ export const EXPERIMENTS = {
     dots: { color: "#f6e7a0", halo: 0.18, core: 0.9 },
   },
 };
-export const CHOICES = [{ id: "forest", label: "forest", base: "midnight" }];
+export const CHOICES = [
+  { id: "light",  label: "light",  base: "light" },
+  { id: "forest", label: "forest", base: "midnight" },   // kept, unused since Dec 10
+];
 const paletteOf = (id) => EXPERIMENTS[id]
   ? { ...PALETTES.midnight, ...EXPERIMENTS[id], shades: EXPERIMENTS[id].colors, pageBackground: EXPERIMENTS[id].bg }
-  : PALETTES.midnight;
+  : PALETTES[id] ?? PALETTES.midnight;
 
-let current = "forest";
+let current = "light";
 const listeners = new Set();
 
 export function getTheme() {

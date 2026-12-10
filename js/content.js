@@ -172,13 +172,7 @@ export const SECTIONS = [
         ],
       },
       // Dec 9: "making shader kernels go brrr" card removed at Feranno's ask; full card in git history and gpu-card-drafts.md
-      {
-        title: "llm inference performance",
-        tab: "2D",
-        image: "projects/inference/cover.jpg",     // Nvidia GP100 GPU die, up close. Photo by Fritzchens Fritz, CC0, Wikimedia Commons
-        note: "links",
-        noteHref: "inference/",     // the page: inference/index.html
-      },
+      // Dec 10: "llm inference performance" card removed at Feranno's ask; the page inference/ is kept, full card in git history
       {
         title: "classes",
         tab: "1D",
