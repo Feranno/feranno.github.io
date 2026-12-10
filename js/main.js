@@ -11,7 +11,6 @@ import { placeLists } from "./lists.js";
 placeLists(SECTIONS);
 import { initLogo } from "./logo.js";
 import { initWonder } from "./wonder.js";
-import { initEverything } from "./everything.js";
 import { initBoring } from "./boring.js";
 import { initGrid } from "./grid.js";
 import { initScrollSections } from "./scroll-sections.js";
@@ -38,10 +37,8 @@ const scene = lazyScene();
 //    lazyScene's load(), once the real scene exists.)
 // The logo: press it for the next of the three marks (js/logo.js)
 initLogo();
-// "wonder" in the motto churns into "press h"
+// The spheres open in wonder's cloud look (js/wonder.js)
 initWonder(scene);
-// "Thauma" shows every palette at once (EXPERIMENT)
-initEverything(scene);
 
 // 4b. H peels the spheres a layer at a time (js/layers.js); holding still
 //     quiets everything and shows a line of writing (js/stillness.js)
@@ -77,7 +74,7 @@ function lazyScene() {
   const asked = ASKED.get("shape");
   const told = { shape: SHAPES.includes(asked) ? asked : "wire", wonder: false, paused: false,
     // Cleared: the page opens as if H had peeled every one of wonder's clouds, so there is
-    // nothing to draw and three.js isn't loaded. The first press of H, "wonder" or Thauma
+    // nothing to draw and three.js isn't loaded. The first press of H
     // clears it and loads the scene. An address that asks for a shape or wonder opens as asked.
     cleared: !ASKED.has("shape") && !ASKED.has("wonder") };
   let starting = true;              // main.js's own startup calls don't count as a visitor asking
@@ -146,10 +143,6 @@ function lazyScene() {
     peelWonder: (...a) => real ? real.peelWonder(...a) : a[0] === 0 && setter("peelWonder", null, true)(...a),
     restore: (...a) => real?.restore(...a),
   };
-
-  // Warm the download when a visitor heads for the way out of boring mode
-  const thauma = document.querySelector(".motto-word");
-  for (const type of ["pointerenter", "focus", "touchstart"]) thauma?.addEventListener(type, fetchScene, { once: true, passive: true });
 
   maybeLoad();                      // any address that opens on spheres loads at once
   return stand;

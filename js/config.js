@@ -29,6 +29,6 @@ export const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").mat
 
 // What the address asks for. With nothing asked, the page opens on forest
 // and mycelium, with wonder's clouds already peeled away and the 3D scene not
-// loaded (js/main.js, lazyScene: "cleared"). H, "wonder" or Thauma bring it in.
+// loaded (js/main.js, lazyScene: "cleared"). H brings it in.
 // ?palette=, ?grid=, ?shape= and ?wonder= open exactly as asked.
 export const ASKED = new URLSearchParams(location.search);

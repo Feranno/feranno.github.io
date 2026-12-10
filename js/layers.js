@@ -11,7 +11,6 @@
 // the camera pulls back to the outermost shell, and the press counts as usual
 // (the first one draws the rings away). It waits while a card is open
 // (the popup), so reading isn't interrupted. Opening a section restores the shells.
-// "wonder" in the motto hints at it ("press h").
 // Styles: css/style.css, ".layer-note".
 // ================================================================
 

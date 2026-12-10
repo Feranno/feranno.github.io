@@ -118,7 +118,7 @@ body.boring canvas.environment { display: none; }
 
 
 /* ---------- 4. Header & menu: pinned to the corners ---------- */
-/* The header is one left-aligned column: the signature mark, then the motto.
+/* The header is one left-aligned column: the signature mark.
    Everything starts on the same 24px edge as the menu at the bottom-left,
    so the page has one left axis from top to bottom. */
 header {
@@ -188,59 +188,6 @@ header {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-/* Motto, set like a dictionary entry: the headword and its sense at full
-   strength, the Greek and the part of speech quieter. */
-.motto {
-  margin: 0;
-  font-family: "Times New Roman", Times, serif;
-  font-size: 16px;
-  letter-spacing: 0.01em;
-  text-shadow: 0 0 8px var(--bg);           /* readable over the spheres */
-}
-/* "Thauma" (js/everything.js): plain italic text that churns when pointed
-   at; pressing it shows all five palettes at once. */
-.motto-word {
-  display: inline-block;
-  min-width: 3.1em;                  /* the churning glyphs don't push the line around */
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-style: italic;
-  letter-spacing: inherit;
-  text-align: left;
-  text-shadow: inherit;
-  cursor: pointer;
-}
-.motto-word:focus-visible {
-  outline: 1px dotted var(--muted);
-  outline-offset: 3px;
-}
-.motto-quiet {
-  color: var(--muted);
-  transition: color 0.4s;
-}
-/* "wonder" (js/wonder.js): looks like plain text. Point at it and it
-   churns into "press h". H peels the spheres (js/layers.js). */
-.motto-hint {
-  display: inline-block;
-  min-width: 4.2em;                  /* "wonder" and "press h" swap without the line jumping */
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: left;
-  text-shadow: inherit;
-  cursor: pointer;
-}
-.motto-hint:focus-visible {
-  outline: 1px dotted var(--muted);
-  outline-offset: 3px;
 }
 
 nav {
@@ -1532,10 +1479,6 @@ video.detail-media {
     height: 40px;
     stroke-width: 1.9;                      /* same on-screen weight at the smaller size */
   }
-  .motto {
-    font-size: 15px;
-  }
-
   main {
     margin-left: 0;
     padding: 140px 16px 110px;       /* bottom: room to scroll clear of the fixed menu */
@@ -1670,7 +1613,7 @@ body.boring .still-line { display: none !important; }
   position: relative;
   z-index: 1;
   max-width: 680px;
-  margin: 150px auto 0;                /* below the mark and motto, which stay */
+  margin: 150px auto 0;                /* below the mark, which stays */
   padding: 0 24px 96px;
   font: 15px/1.6 var(--font-body);
   color: var(--text);

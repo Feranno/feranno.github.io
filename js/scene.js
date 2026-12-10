@@ -183,14 +183,14 @@ export function createScene() {
 
 
   // ---------- Wonder (EXPERIMENT): every shell becomes a cloud of sparks ----------
-  // Clicking "wonder" in the motto (js/wonder.js) calls setWonder(true): the spheres and
+  // The page opens with setWonder(true) (js/wonder.js; ?wonder=0 skips it): the spheres and
   // orbit rings fade, and every shell at once throws off the same sparks a hovered sphere
   // does (see "Sparks"): particles flying out from its surface in every direction, in its
   // colour, so each shell stays a 3D sphere of particles. The cursor peels them: every
   // shell wider than the cursor's distance from the center swells and fades, and comes
   // back when the cursor moves out again. H lifts them too, one per press,
-  // outermost first (js/layers.js, peelWonder). Only another click on "wonder"
-  // (setWonder(false)) folds the sparks back and brings the spheres and rings back.
+  // outermost first (js/layers.js, peelWonder). setWonder(false) folds the sparks back
+  // and brings the spheres and rings back.
 
   const wonderGroup = new THREE.Group();          // in `world`, so the clouds turn with everything else
   world.add(wonderGroup);
@@ -269,7 +269,7 @@ export function createScene() {
 
 
   // ---------- Shapes: what the spheres are made of ----------
-  // Three shapes, picked with "wonder" and Thauma in the motto or ?shape=… in the
+  // Three shapes, picked with ?shape=… in the
   // address; the choice lasts for the visit, like the palette.
   //   wire     lines of latitude and longitude, the original
   //   dust     a soft cloud of points on each shell, each shell turning its own way
