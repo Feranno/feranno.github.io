@@ -173,13 +173,14 @@ export const SECTIONS = [
       },
       {
         title: "making shader kernels go brrr",   // Dec 9: contents cleared for a rewrite; the last full card is in git (5838aae) and gpu-card-drafts.md
+        subtitle: "on the tradeoffs of hardware and alu utilization",
         tab: "2D",
         scroll: 2,
-        image: "projects/beyond-tinygpu/architecture-chip.jpg",  // the GPU on the chip and its core, rendered from cover.svg
+        image: "projects/beyond-tinygpu/ball-race.png",  // slide 1 as a still (tools/chip-tour/race-still.mjs)
         slides: [
           // 1. the whole picture: the ball filling in on both chips on one clock (js/fpcompare.js, renderRace / attachRace)
           { floorplan: { race: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"] },
-            caption: "The whole picture: every pixel right, in 6.3× fewer cycles." },
+            caption: "beyond-tinygpu renders the ball correctly in 6.3× fewer cycles, on 2.09× the logic; its ALUs are busy 18.3% of the run against 2.9%" },
           // 2. the layout
           { src: "projects/beyond-tinygpu/architecture-chip.jpg", caption: "The GPU's core; the parts added to tiny-gpu are outlined." },
           // 3. one block on both chips, and where every cycle goes on each design (js/fpcompare.js, render / attach)

@@ -103,8 +103,6 @@ function raceFrame(ctx, chips, t, out) {
   ctx.fillText("One kernel, two designs, counted in cycles", X, 46);
   ctx.fillStyle = GREY; ctx.font = `15px ${FONT}`;
   ctx.fillText("A block of four pixels appears on the cycle it is stored. Outlined in red: a wrong pixel.", X, 76);
-  ctx.textAlign = "right"; ctx.fillStyle = INK; ctx.font = `600 16px ${FONT}`;
-  ctx.fillText(`cycle ${fmt(Math.floor(t))}`, W - X, 46);
   const gap = W - 2 * X - 2 * BALL;
   const pixels = [out.tiny, out.ref];
   const cells = ["7,442", "15,568"];
@@ -181,7 +179,7 @@ export async function attachRace(img, host, urls) {
   const start = () => { if (t >= end) t = 0; last = performance.now(); replay.textContent = "Pause"; next(); };
   host.hidden = false;
   host.innerHTML = `
-    <p class="fpc-run">beyond-tinygpu renders the ball correctly in ${(tiny.data.run_totals.cycles / two.data.run_totals.cycles).toFixed(1)}× fewer cycles, on 2.09× the logic; its ALUs are busy ${two.data.run_totals.busy}% of the run against ${tiny.data.run_totals.busy}%. tiny-gpu's design gets 46 pixels wrong: it keeps one program counter for all four threads of a block, so when they branch differently, some follow the wrong path.</p>
+    <p class="fpc-run">tiny-gpu's design gets 46 pixels wrong: it keeps one program counter for all four threads of a block, so when they branch differently, some follow the wrong path.</p>
     <p class="fp-controls"><button type="button" class="fpc-replay">Pause</button></p>`;
   const replay = host.querySelector(".fpc-replay");
   replay.addEventListener("click", () => { if (raf || timer) { halt(); replay.textContent = "Play"; } else start(); });
