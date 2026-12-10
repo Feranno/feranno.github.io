@@ -184,7 +184,7 @@ export const SECTIONS = [
           { src: "projects/beyond-tinygpu/architecture-chip.jpg", caption: "The GPU's core; the parts added to tiny-gpu are outlined." },
           // 3. one block on both chips, and where every cycle goes on each design (js/fpcompare.js, render / attach)
           { floorplan: ["projects/beyond-tinygpu/floorplan-block-tiny.json", "projects/beyond-tinygpu/floorplan-block-warps.json"],
-            caption: "Where the cycles go, design by design." },
+            caption: "comparing tiny-gpu to beyond-tinygpu" },
           // 4. the chip tour: the parts, four pixels at once, one block cycle by cycle, one flip-flop, the limits.
           //    Recorded by tools/chip-tour/ (tour.js holds the shots and where every number comes from)
           { video: "projects/beyond-tinygpu/chip-tour-ball.mp4", poster: "projects/beyond-tinygpu/chip-tour-ball-poster.jpg",

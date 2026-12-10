@@ -1734,7 +1734,7 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 }
 
 /* Floorplan comparison (js/fpcompare.js): under the block picture, where the cycles go, one bar per design */
-.fpc-intro { margin: 0 0 6px !important; font-size: 14px; color: var(--muted); }
+.fpc-intro { margin: 0 0 8px !important; font-size: 16px; font-weight: 600; color: var(--text); }
 .fpc-key { list-style: none; margin: 0 0 6px; padding: 0; font-size: 13px; color: var(--muted); }
 .fpc-key li { margin: 2px 0; }
 .fpc-key b { color: var(--text); font-weight: 600; }

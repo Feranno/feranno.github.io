@@ -92,7 +92,7 @@ export async function render(urls) {
 // tiny-gpu's design writes 46 wrong (one program counter per block, so threads that branch differently
 // follow the wrong path); beyond-tinygpu's equals the kernel's expected output (tests/warps_3.py).
 const RATE = 1500;                                          // cycles a second, the same for both
-const RH = 600, CELL = 22, BALL = 16 * CELL, WRONG = "#e5484d";
+const RH = 584, CELL = 22, BALL = 16 * CELL, WRONG = "#e5484d";
 const grey = (v) => `rgb(${v},${v},${v})`;
 let outputs = null;
 const loadOutputs = (urls) => outputs ??= fetch(new URL("ball-output.json", new URL(urls[0], location.href))).then((r) => r.json());
@@ -102,15 +102,14 @@ function raceFrame(ctx, chips, t, out) {
   ctx.fillStyle = INK; ctx.font = `700 24px ${FONT}`;
   ctx.fillText("One kernel, two designs, counted in cycles", X, 46);
   ctx.fillStyle = GREY; ctx.font = `15px ${FONT}`;
-  ctx.fillText("255 threads, one per pixel. Memory answers in 10 clocks. RTL simulation; neither chip is made.", X, 72);
-  ctx.fillText("A block of four pixels appears on the cycle it is stored. Outlined in red: a wrong pixel.", X, 92);
+  ctx.fillText("A block of four pixels appears on the cycle it is stored. Outlined in red: a wrong pixel.", X, 76);
   ctx.textAlign = "right"; ctx.fillStyle = INK; ctx.font = `600 16px ${FONT}`;
   ctx.fillText(`cycle ${fmt(Math.floor(t))}`, W - X, 46);
   const gap = W - 2 * X - 2 * BALL;
   const pixels = [out.tiny, out.ref];
   const cells = ["7,442", "15,568"];
   chips.forEach((c, n) => {
-    const x0 = X + n * (BALL + gap), y0 = 122, rt = c.data.run_totals, done = t >= rt.cycles;
+    const x0 = X + n * (BALL + gap), y0 = 106, rt = c.data.run_totals, done = t >= rt.cycles;
     let wrong = 0;
     for (let i = 0; i < 256; i++) {
       const px = x0 + (i % 16) * CELL, py = y0 + (i >> 4) * CELL;
@@ -182,7 +181,7 @@ export async function attachRace(img, host, urls) {
   const start = () => { if (t >= end) t = 0; last = performance.now(); replay.textContent = "Pause"; next(); };
   host.hidden = false;
   host.innerHTML = `
-    <p class="fpc-run">beyond-tinygpu renders the ball correctly in ${(tiny.data.run_totals.cycles / two.data.run_totals.cycles).toFixed(1)}× fewer cycles, on 2.09× the logic; its ALUs are busy ${two.data.run_totals.busy}% of the run against ${tiny.data.run_totals.busy}%. tiny-gpu's design gets 46 pixels wrong: it keeps one program counter for all four threads of a block, so when they branch differently, some follow the wrong path. Both are RTL simulations; neither chip has been manufactured.</p>
+    <p class="fpc-run">beyond-tinygpu renders the ball correctly in ${(tiny.data.run_totals.cycles / two.data.run_totals.cycles).toFixed(1)}× fewer cycles, on 2.09× the logic; its ALUs are busy ${two.data.run_totals.busy}% of the run against ${tiny.data.run_totals.busy}%. tiny-gpu's design gets 46 pixels wrong: it keeps one program counter for all four threads of a block, so when they branch differently, some follow the wrong path.</p>
     <p class="fp-controls"><button type="button" class="fpc-replay">Pause</button></p>`;
   const replay = host.querySelector(".fpc-replay");
   replay.addEventListener("click", () => { if (raf || timer) { halt(); replay.textContent = "Play"; } else start(); });
@@ -205,11 +204,11 @@ const KINDS = [
   ["Fixed steps", "#00b894", "#00a888", "decode, register reads, write-back, dispatch between blocks"],
 ];
 const DESIGNS = [
-  ["gpu_one_core", "tiny-gpu", 7442, "The starting point: one instruction at a time, each fetched from program memory."],
-  ["gpu_one_divergence", "+ a program counter per thread", 7935, "+960 cycles: threads that branch differently now both run, so 46 wrong pixels become 0."],
-  ["gpu_one_cache", "+ an instruction cache", 10386, "−16,571 cycles of fetching: the 25 instructions are fetched once, then answered in about 4 cycles instead of about 15."],
-  ["gpu_one_pipeline", "+ fetching ahead", 10298, "−5,822 cycles of fetching: the next instruction arrives while this one runs."],
-  ["gpu_one_warps", "+ a second warp", 15568, "−4,372 cycles of fixed steps: while one group of four threads decodes, reads and writes back, the other uses the ALUs."],
+  ["gpu_one_core", "tiny-gpu", 7442, "The starting point: every instruction is fetched from memory, one at a time."],
+  ["gpu_one_divergence", "+ a program counter per thread", 7935, "Lets threads that branch differently each follow their own path."],
+  ["gpu_one_cache", "+ an instruction cache", 10386, "Keeps the program on the chip, so instructions stop coming from memory."],
+  ["gpu_one_pipeline", "+ fetching ahead", 10298, "Fetches the next instruction while the current one runs."],
+  ["gpu_one_warps", "+ a second warp", 15568, "Gives the ALUs a second group of threads to run while the first is busy elsewhere."],
 ];
 const pct = (x, total) => `${(100 * x / total).toFixed(x / total < 0.1 ? 1 : 0)}%`;
 function makeBars(counts) {
@@ -221,7 +220,7 @@ function makeBars(counts) {
   const base = totals[0], max = Math.max(...totals);
   const ticks = [0, 10000, 20000, 30000].filter((v) => v <= max * 0.92);   // leave room for the unit at the end
   el.innerHTML =
-    `<p class="fpc-intro">Where every cycle goes: the same run of the ball on each of the five designs, memory answering in 10 clocks. Each cycle is counted once, in the first of these that applies:</p>
+    `<p class="fpc-intro">Distribution of clock cycles</p>
      <ul class="fpc-key">${KINDS.map(([n, , , what], k) => `<li><i style="background:${colour(k)}"></i><b>${n}</b>: ${what}</li>`).join("")}</ul>` +
     DESIGNS.map(([id, name, cells, cut], d) => {
       const v = counts[id], total = totals[d];
@@ -229,8 +228,7 @@ function makeBars(counts) {
       return `<p class="fpc-row"><span class="fpc-name">${name}</span>
           <span class="fpc-tally">${fmt(total)} cycles${d ? ` · ${(base / total).toFixed(2)}× tiny-gpu` : ""} · ${fmt(cells)} cells</span></p>
         <div class="fpc-bar" role="img" aria-label="${label}" style="width:${100 * total / max}%">${v.map((x, k) =>
-          `<span title="${KINDS[k][0]}: ${fmt(x)} cycles, ${pct(x, total)}" style="flex:${x};background:${colour(k)}">${x / max > 0.06 ? pct(x, total) : ""}</span>`).join("")}</div>
-        <p class="fpc-split">${v.map((x, k) => `${KINDS[k][0].split(" ")[0].toLowerCase()} ${fmt(x)}`).join(" · ")}</p>
+          `<span title="${KINDS[k][0]}: ${fmt(x)} cycles, ${pct(x, total)}" style="flex:${x};background:${colour(k)}"></span>`).join("")}</div>
         <p class="fpc-cut">${cut}</p>`;
     }).join("") +
     `<div class="fpc-axis">${ticks.map((v) => `<span style="left:${100 * v / max}%">${v ? `${v / 1000}k` : "0"}</span>`).join("")}<em>cycles</em></div>
