@@ -87,24 +87,12 @@
 
 <body>
 
-  <!-- Site title, top-left -->
+  <!-- Site title: hidden, for screen readers and search engines -->
   <header>
-    <!-- Signature mark, "Crossing": an upright F and L. The F's middle arm
-         crosses the L's stem and forms a small Latin cross (12 either side,
-         12 above, 22 below); the arm is drawn last, so the cross appears at
-         the end. It draws itself on load and takes the text color, so it
-         follows the midnight/light switch. Press it for the other two marks,
-         Trace and Hairline (js/logo.js). Styles: css/style.css,
-         "Signature mark". -->
-    <button type="button" class="mark-button" aria-label="Logo. Press for the next one.">
-      <svg class="mark" viewBox="0 0 96 48" aria-hidden="true">
-        <path pathLength="1" style="--i:0" d="M6 42V8H13"/>
-        <path pathLength="1" style="--i:1" d="M18 8V42H90"/>
-        <path pathLength="1" style="--i:2.2" d="M6 20H30"/>
-      </svg>
-    </button>
-    <!-- The mark spells F and L, so the name is not shown again. It stays in
-         the page as the main heading for screen readers and search engines. -->
+    <!-- The signature mark ("Crossing", with Trace and Hairline on press, js/logo.js)
+         was taken off the page on Dec 10; it is in git history before then and
+         still the tab icon. The name stays as the main heading for screen
+         readers and search engines. -->
     <h1 class="visually-hidden">Feranno Liu</h1>
   </header>
 
