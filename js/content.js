@@ -199,6 +199,8 @@ export const SECTIONS = [
             ].join("\n\n") },
         ],
         link: [
+          { text: "predict, then check", href: "projects/beyond-tinygpu/steps.html",   // the step-through with back-of-envelope questions (drafted in gpu-drafts/steps.html)
+            note: "count the cycles of the ball kernel by hand, predict what each fix buys, then step through the RTL trace to check" },
           { text: "removing the von neumann bottleneck", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
             note: "because processors can compute faster than memory can supply information, the processor often sits idle waiting for instructions to arrive" },
         ],
