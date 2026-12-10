@@ -1,7 +1,7 @@
 """Where the ball's cycles go on each of the five designs: the data for the bars in the
 second tab of the comparison slide (js/fpcompare.js).
 
-Input: the per-cycle rows trace_bench.py writes for each design, e.g. from ~/beyond-tinygpu/sandbox
+Input: the per-cycle rows trace_bench.py writes for each design, e.g. from ~/beyond-tinygpu/course
   PYTHONPATH=<this folder> FLOORPLAN_OUT=<dir> make sim SRC=solutions TASK=cache TESTS=trace_bench
   (TASK=warps for the pipeline and two-warp designs).
 Each cycle goes in the first bucket that applies to any warp:
@@ -35,7 +35,7 @@ def bucket(ops, cs, pc):
 
 def main():
     src = Path(sys.argv[1])
-    asm = sys.argv[2] if len(sys.argv) > 2 else Path.home() / "beyond-tinygpu/sandbox/tests/kernels/ball.asm"
+    asm = sys.argv[2] if len(sys.argv) > 2 else Path.home() / "beyond-tinygpu/course/tests/kernels/ball.asm"
     ops = program(asm)
     out = {}
     for name in DESIGNS:

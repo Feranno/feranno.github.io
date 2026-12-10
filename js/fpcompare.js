@@ -5,7 +5,7 @@
 //   One block on both chips (slide 3, `floorplan: [...]`): block 10's layouts on both chips
 //     at the same scale, and under it where every cycle of the run goes on each of the five
 //     designs, with what each change cut and what it cost in logic cells.
-// Cycles: each design's SystemVerilog on the sandbox bench, memory that answers
+// Cycles: each design's SystemVerilog on the course bench, memory that answers
 // in 10 clocks (tools/floorplan/trace_bench.py, rebench.py ... BLOCK, breakdown.py). The
 // layouts are the chips' own (floorplan.json, floorplan-warps.json).
 // Used by js/floorplan.js when a slide's `floorplan` is a list of two files

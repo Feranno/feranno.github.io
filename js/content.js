@@ -177,7 +177,7 @@ export const SECTIONS = [
         tab: "2D",
         scroll: 2,
         image: "projects/beyond-tinygpu/ball-race.png",  // slide 1 as a still (tools/chip-tour/race-still.mjs)
-        // guide-*.jpg: ~/beyond-tinygpu/sandbox/guide/end/{cache,pipeline,warps}.svg, traced from the RTL
+        // guide-*.jpg: ~/beyond-tinygpu/course/guide/end/{cache,pipeline,warps}.svg, traced from the RTL
         gallery: [
           { src: "projects/beyond-tinygpu/architecture.jpg", caption: "Architecture: what changed from tiny-gpu, outlined" },
           { src: "projects/beyond-tinygpu/guide-cache.jpg", caption: "Instruction cache: 2.1× fewer cycles" },
@@ -209,7 +209,7 @@ export const SECTIONS = [
         link: [
           { text: "predict, then check", href: "projects/beyond-tinygpu/steps.html",   // the step-through with back-of-envelope questions (drafted in gpu-drafts/steps.html)
             note: "count the cycles of the ball kernel by hand, predict what each fix buys, then step through the RTL trace to check" },
-          { text: "removing the von neumann bottleneck", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/sandbox",   // beyond-tinygpu: sandbox/ + playground/
+          { text: "removing the von neumann bottleneck", href: "https://github.com/Feranno/beyond-tinygpu/tree/main/course",   // beyond-tinygpu: course/ + playground/
             note: "because processors can compute faster than memory can supply information, the processor often sits idle waiting for instructions to arrive" },
         ],
       },

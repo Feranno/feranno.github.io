@@ -1,7 +1,7 @@
 """Per-cycle states of the card's run (the ball, 255 threads, memory that answers in 10 clocks) on the
-sandbox's bench GPUs, for the comparison slide (build.py and build_warps.py read the rows it writes).
+course's bench GPUs, for the comparison slide (build.py and build_warps.py read the rows it writes).
 
-A cocotb test. From ~/beyond-tinygpu/sandbox:
+A cocotb test. From ~/beyond-tinygpu/course:
   PYTHONPATH=<this folder> FLOORPLAN_OUT=<dir> make sim SRC=solutions TASK=divergence TESTS=trace_bench
       -> <dir>/gpu_one_core.json   (tiny-gpu's design: 30,849 cycles)
   PYTHONPATH=<this folder> FLOORPLAN_OUT=<dir> make sim SRC=solutions TASK=warps TESTS=trace_bench

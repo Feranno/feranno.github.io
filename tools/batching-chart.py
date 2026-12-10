@@ -3,7 +3,7 @@ for the 32 x 8 matrix-vector product on the simulated two-warp core with data me
 One at a time, the weights are read 8 times; together, once. Each block is split into reading the
 weights, writing results and everything else, so the reader sees which part batching shares.
 
-Data: ~/beyond-tinygpu/tools/gemv/results.json (gemv_sweep.py on the sandbox bench; make_model.py's
+Data: ~/beyond-tinygpu/tools/gemv/results.json (gemv_sweep.py on the course bench; make_model.py's
 simulation-only model: 256-line instruction cache, slow data memory). "One at a time" is 8 x the 1-user run;
 "together" is the 8-user run.
 Picked Dec 8 from gpu-drafts/batching/ (draft E of drafts2.py; D and F, and the earlier A-C, are kept there).

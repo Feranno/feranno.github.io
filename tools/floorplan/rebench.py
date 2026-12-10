@@ -1,5 +1,5 @@
 """The comparison slide's data: each chip's layout groups (from floorplan.json / floorplan-warps.json, built
-from the chips' own GDS and netlists) with the card's run on the sandbox bench (trace_bench.py's rows).
+from the chips' own GDS and netlists) with the card's run on the course bench (trace_bench.py's rows).
 
 Usage: python3 rebench.py LAYOUT.json ROWS.json ball.asm OUT.json one|warps [BLOCK]
   one:   tiny-gpu's design (rows of gpu_one_core); groups as build.py names them
@@ -89,7 +89,7 @@ data["run_totals"] = run
 data["cycle_fields"] = (["state", "pc", "fetcher_state", "-", "groups_on"] if kind == "one" else
     ["warp0_state", "warp0_pc", "warp1_state", "warp1_pc", "groups_on", "warp0_block", "warp1_block",
      "warp0_prefetch", "warp1_prefetch", "warp0_fetcher", "warp1_fetcher"])
-data["run"] = ("the ball (255 threads) on the sandbox bench, memory that answers in 10 clocks, "
+data["run"] = ("the ball (255 threads) on the course bench, memory that answers in 10 clocks, "
                + ("gpu_one_core: tiny-gpu's design" if kind == "one" else "gpu_one_warps: step 16"))
 json.dump(data, open(out, "w"), separators=(",", ":"))
 print(f"run {run}; kept {len(cycles)} cycles, ALUs busy {100 * sum(map(lane_bits, cycles)) / (4 * len(cycles)):.1f}%")

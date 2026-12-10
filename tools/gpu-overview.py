@@ -2,9 +2,9 @@
 with what each change gains in clock cycles and costs in hardware.
 
 Redraws overview.png (Dec 4, the cycle-level simulator's two-core design) with the SystemVerilog numbers
-the card now uses. Cycles and ALU busy: ~/beyond-tinygpu/sandbox/guide/end/traces.json (one core, the
+the card now uses. Cycles and ALU busy: ~/beyond-tinygpu/course/guide/end/traces.json (one core, the
 ball, 255 threads, memory that answers in 10 clocks). Cells and flip-flops: yosys synth -flatten, generic
-gates, as quoted in the card's note (js/content.js). Hardware: ~/beyond-tinygpu/sandbox/solutions/warps.sv
+gates, as quoted in the card's note (js/content.js). Hardware: ~/beyond-tinygpu/course/solutions/warps.sv
 (each warp has its own fetcher, decoder, PCs, registers and LSUs; the ALUs and the cache are shared).
 Run: python3 tools/gpu-overview.py
 """
