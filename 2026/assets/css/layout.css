@@ -23,6 +23,14 @@
   letter-spacing: 1px;
 }
 
+.site-nav a.site-nav__title,
+.site-nav a.site-nav__title:hover {   /* the title is the way back to spheres.html: looks like plain text */
+  display: block;
+  font-size: inherit;
+  color: var(--color-accent-dark);
+  border-bottom: none;
+}
+
 .site-nav ul {
   margin: 0;
   padding: 0;
@@ -123,7 +131,8 @@
     text-align: center;
   }
 
-  .site-nav__title {
+  .site-nav__title,
+  .site-nav a.site-nav__title {
     margin-bottom: 15px;
     font-size: 1.3em;
   }
