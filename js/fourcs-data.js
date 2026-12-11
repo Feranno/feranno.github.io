@@ -15,7 +15,6 @@ export const FOURCS = [
   {
     id: "correctness",
     name: "Correctness",
-    why: "Grammatically and logically sound sentences. Keep each claim as narrow as your evidence.",
     rows: [
       { group: "Grammar" },
       { find: "A “sentence” that starts <code>Because</code> <code>Since</code> <code>Although</code> <code>Which</code>, or has no main verb",
@@ -103,7 +102,6 @@ export const FOURCS = [
   {
     id: "concision",
     name: "Concision",
-    why: "Interrogate each word. Cut what adds nothing, but don’t go terse: revise only where it makes the point clearer.",
     rows: [
       { find: "<code>actually</code> <code>really</code> <code>basically</code> <code>kind of</code> <code>given</code> <code>certain</code>",
         rule: "Filler", fix: "Delete it if the sentence means the same without it.",
@@ -157,7 +155,6 @@ export const FOURCS = [
   {
     id: "cohesion",
     name: "Cohesion",
-    why: "A clear takeaway, delivered through a clear shape: overall, paragraph and sentence.",
     rows: [
       { group: "Sentences" },
       { find: "The sentence’s point arriving only at the end", rule: "Point first",
@@ -215,7 +212,6 @@ export const FOURCS = [
   {
     id: "clarity",
     name: "Clarity",
-    why: "Words your reader knows, characters as subjects, actions as verbs. Clear is not the same as simple-minded.",
     rows: [
       { find: "An abstract subject (<code>hopes</code> <code>plan</code> <code>concern</code> <code>reliance</code>) while the people acting come later or not at all",
         rule: "Characters as subjects", fix: "Make the people doing the action the subject.",
@@ -269,7 +265,6 @@ export function buildSheet(doc, page) {
     return e;
   };
   const wrap = el("div", "fourcs-sheet");
-  wrap.append(el("p", "fourcs-why", page.why));
 
   wrap.append(el("h3", "fourcs-part", "Find &amp; fix"));
   const list = el("dl", "fourcs-rows");
