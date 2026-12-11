@@ -33,7 +33,7 @@ CHANGED=$(git diff --cached --name-only)
 if [ -z "$CHANGED" ]; then echo "Nothing to ship."; git reset -q; exit 0; fi
 
 # 3. Bump the shared ?v= tag if any script or style changed
-OLD=$(grep -o '?v=20[0-9][0-9]-[0-9][0-9]-[0-9][0-9][a-z]' index.html | head -1 | cut -c4-)
+OLD=$(grep -o '?v=20[0-9][0-9]-[0-9][0-9]-[0-9][0-9][a-z]' spheres.html | head -1 | cut -c4-)
 NEW=""
 if echo "$CHANGED" | grep -qE '^(js|css)/'; then
   TODAY=$(date +%F)

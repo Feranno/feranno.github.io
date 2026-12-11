@@ -53,7 +53,7 @@ initGrid(scene);
 // A deliberate scroll moves to the next section (js/scroll-sections.js)
 initScrollSections(boring);
 
-// 5. A link can open a section directly: feranno.github.io/?open=anime
+// 5. A link can open a section directly: feranno.github.io/spheres.html?open=anime
 const asked = new URLSearchParams(location.search).get("open");
 const opening = SECTIONS.find((section) => section.name === asked);
 if (opening) openSection(opening);
