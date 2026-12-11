@@ -340,11 +340,13 @@ export const SECTIONS = [
     body: [
       // "character analysis" opens the riddle right under it (js/riddle.js), which leads on to 2026/index.html
       { text: ["feranno is obsessed with ", { text: "character analysis", href: "riddle/", riddle: true }] },
-      { heading: "Collections" },
-      { collections: [
-        { text: "Lists", href: "lists/", sub: "things I like" },
-        { text: "Imagination", href: "imagination/", sub: "pictures that stay with me" },
-      ] },
+      // Hidden 2026-12-10 ("remove for now"). The pages still exist at lists/ and
+      // imagination/; to bring them back, restore this block and placeLists in main.js.
+      // { heading: "Collections" },
+      // { collections: [
+      //   { text: "Lists", href: "lists/", sub: "things I like" },
+      //   { text: "Imagination", href: "imagination/", sub: "pictures that stay with me" },
+      // ] },
     ],
   },
 ];

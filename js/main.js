@@ -8,7 +8,8 @@ import { placeLists } from "./lists.js";
 
 // 0. Put the links list where js/lists.js says (a page, inside thoughts, or
 //    its own sphere), before the menu and spheres are built from SECTIONS.
-placeLists(SECTIONS);
+// Hidden 2026-12-10 with Collections in content.js: no lists in thoughts for now.
+// placeLists(SECTIONS);
 import { initLogo } from "./logo.js";
 import { initWonder } from "./wonder.js";
 import { initBoring } from "./boring.js";
