@@ -16,6 +16,8 @@
 //           image paths are relative to index.html, e.g. "images/x.jpg"
 //           Optional extras for projects (see "computer" below):
 //             video + poster   shown instead of the image in the detail view
+//             embed            a page (e.g. "projects/x/step/") that plays in the detail
+//                              view at the card's full width, 16:9, the text under it
 //             subtitle         one line under the title
 //             facts            [label, value] pairs
 //             gallery          [{ src, caption }], click to enlarge
@@ -173,6 +175,24 @@ export const SECTIONS = [
       },
       // Dec 9: "making shader kernels go brrr" card removed at Feranno's ask; full card in git history and gpu-card-drafts.md
       // Dec 10: "llm inference performance" card removed at Feranno's ask; the page inference/ is kept, full card in git history
+      {
+        title: "beyond tinygpu",
+        tab: "3D",
+        // Cover: the two-warps layout rendered from its GDS (metal 2 pink, metal 3 cyan, metal 4 power straps gold),
+        // tapeout-tour/render_vivid.py. Unpicked drafts: projects/beyond-tinygpu/cover-drafts/ (b-race, c-cell).
+        image: "projects/beyond-tinygpu/cover.jpg",
+        subtitle: "experimenting with how to make gpus go brrr with claude",
+        date: "December 11, 2026",                  // shown under the subtitle as "Date: …"
+        // Plays in the card: the step-through, v2 from tapeout-tour/versions/step-v2, with the die image split in two
+        // halves (texture size limit). js/panel.js shows `embed` across the card's full width.
+        embed: "projects/beyond-tinygpu/step/",
+        note: [
+          "## References",
+          "[1] Adam Majmudar. [Deep dives](https://adammaj.com/deep-dives). adammaj.com.",
+          "[2] Chris Miller. [Chip War: The Fight for the World's Most Critical Technology](https://www.christophermiller.net/books). Scribner, 2022.",
+        ].join("\n\n"),
+        link: { text: "github.com/Feranno/beyond-tinygpu", href: "https://github.com/Feranno/beyond-tinygpu" },
+      },
       {
         title: "classes",
         tab: "1D",

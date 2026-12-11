@@ -977,6 +977,11 @@ video.detail-media {
   background: #000;
 }
 
+/* A card with `embed`: the page plays across the card's full width, the text under it */
+.detail.has-embed { grid-template-columns: 1fr; align-items: start; align-content: start; overflow-y: auto; row-gap: 28px; }
+.detail.has-embed .detail-text { max-width: 760px; }
+iframe.detail-embed { border: 0; max-height: none; background: #05090e; }
+
 /* The video's frame: the video, plus (for SAP-1) the boxes drawn over it */
 .video-frame {
   position: relative;

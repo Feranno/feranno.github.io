@@ -26,6 +26,7 @@ const popupTitle = document.querySelector("#popup-title");
 const popupNote = document.querySelector("#popup-note");
 const popupVideo = document.querySelector("#popup-video");
 const popupFrame = document.querySelector("#popup-frame");        // the video, plus boxes drawn over it
+const popupEmbed = document.querySelector("#popup-embed");        // a page of its own, for cards with `embed`
 const popupOverlay = document.querySelector("#popup-overlay");
 const popupDiagram = document.querySelector("#popup-diagram");    // the clock stepper under the video
 let closeDiagram = null;
@@ -1068,7 +1069,19 @@ async function openPopup(item, card) {
       if (run === diagramRun) closeDiagram = initSap1(popupDiagram, popupOverlay, popupVideo);
     });
   }
-  popupImg.hidden = hasVideo || !item.image;
+  // A page of its own (`embed`): it plays at the card's full width, the text underneath
+  const hasEmbed = Boolean(item.embed) && !hasVideo;
+  popup.querySelector(".detail").classList.toggle("has-embed", hasEmbed);
+  popupEmbed.hidden = !hasEmbed;
+  if (hasEmbed) {
+    popupEmbed.title = item.title;
+    popupEmbed.src = item.embed;
+    popupEmbed.onload = () => {                    // Escape inside it still closes the card
+      try { popupEmbed.contentWindow.addEventListener("keydown", (e) => { if (e.key === "Escape") closePopup(); }); } catch {}
+      popupEmbed.focus();                          // so its arrow keys work straight away
+    };
+  }
+  popupImg.hidden = hasVideo || hasEmbed || !item.image;
   popupVideo.style.width = popupVideo.style.height = "";   // a video slide's size (fitSlideVideo)
   if (hasVideo) {
     popupVideo.poster = item.poster ?? "";
@@ -1083,7 +1096,7 @@ async function openPopup(item, card) {
 
   closing = false;
   openedFrom = card ?? null;
-  const media = hasVideo ? popupFrame : (item.image ? popupImg : null);
+  const media = hasVideo ? popupFrame : hasEmbed ? popupEmbed : (item.image ? popupImg : null);
 
   // Size the poster before showing it, so it never flashes at the wrong size.
   // It starts as the card's small copy, which the card already loaded, so this
@@ -1096,6 +1109,7 @@ async function openPopup(item, card) {
 
   popup.showModal();
   fitPoster();
+  fitEmbed();
   setupHover(item);
   popupImg.style.visibility = "";
   if (openedFrom) openedFrom.style.visibility = "hidden";   // the card "lifts out" of the grid
@@ -1150,6 +1164,15 @@ function fitPoster() {
   }
   popupImg.style.width = `${Math.round(width)}px`;
   popupImg.style.height = `${Math.round(height)}px`;
+}
+
+// An embedded page: 16:9, as wide as the card allows, short enough to leave the
+// title in view below it
+function fitEmbed() {
+  if (popupEmbed.hidden) return;
+  const width = Math.min(popupEmbed.parentElement.clientWidth, (innerHeight - 200) * 16 / 9);
+  popupEmbed.style.width = `${Math.round(width)}px`;
+  popupEmbed.style.height = `${Math.round(width * 9 / 16)}px`;
 }
 
 // The transform that makes `media` sit exactly over `rect` (the card):
@@ -1293,7 +1316,7 @@ function closePopup() {
   hoverLayer.hidden = true;
   hoverCredit.hidden = true;
   if (!popup.open || closing) return;
-  const media = !popupImg.hidden ? popupImg : (!popupFrame.hidden ? popupFrame : null);
+  const media = !popupImg.hidden ? popupImg : (!popupFrame.hidden ? popupFrame : (!popupEmbed.hidden ? popupEmbed : null));
   const rect = cardRect();
   if (REDUCED_MOTION) { popup.close(); return; }
 
@@ -1325,6 +1348,9 @@ function resetPopup() {
   if (openedFrom) openedFrom.style.visibility = "";
   openedFrom = null;
   popupVideo.pause();                              // stop playing once hidden
+  popupEmbed.removeAttribute("src");               // and unload an embedded page (its WebGL stops with it)
+  popupEmbed.hidden = true;
+  for (const run of popupEmbed.getAnimations()) run.cancel();
   diagramRun++;
   posterRun++;                                     // a late original stays out
   closeDiagram?.();
@@ -1393,7 +1419,7 @@ export function initPanel() {
     closePopup();
   });
   popup.addEventListener("close", resetPopup);
-  addEventListener("resize", () => { if (popup.open && !closing) fitPoster(); });
+  addEventListener("resize", () => { if (popup.open && !closing) { fitPoster(); fitEmbed(); } });
 
   // Lightbox: back button, or click anywhere except the image
   document.querySelector("#lightbox-close").addEventListener("click", () => lightbox.close());

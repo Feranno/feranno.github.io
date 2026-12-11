@@ -48,7 +48,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-10j">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-11a">
 
   <!-- The site wears sea glass only, since Dec 10; there is no switch. js/theme.js. -->
 
@@ -59,34 +59,34 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-10j",
-      "./js/main.js": "./js/main.js?v=2026-12-10j",
-      "./js/panel.js": "./js/panel.js?v=2026-12-10j",
-      "./js/scene.js": "./js/scene.js?v=2026-12-10j",
-      "./js/input.js": "./js/input.js?v=2026-12-10j",
-      "./js/config.js": "./js/config.js?v=2026-12-10j",
-      "./js/content.js": "./js/content.js?v=2026-12-10j",
-      "./js/state.js": "./js/state.js?v=2026-12-10j",
-      "./js/theme.js": "./js/theme.js?v=2026-12-10j",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-10j",
-      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-10j",
-      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-10j",
-      "./js/logo.js": "./js/logo.js?v=2026-12-10j",
-      "./js/wonder.js": "./js/wonder.js?v=2026-12-10j",
-      "./js/boring.js": "./js/boring.js?v=2026-12-10j",
-      "./js/grid.js": "./js/grid.js?v=2026-12-10j",
-      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-10j",
-      "./js/environment.js": "./js/environment.js?v=2026-12-10j",
-      "./js/layers.js": "./js/layers.js?v=2026-12-10j",
-      "./js/stillness.js": "./js/stillness.js?v=2026-12-10j",
-      "./js/lists.js": "./js/lists.js?v=2026-12-10j",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-10j",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-10j",
-      "./js/riddle.js": "./js/riddle.js?v=2026-12-10j"
+      "three": "./js/vendor/three.js?v=2026-12-11a",
+      "./js/main.js": "./js/main.js?v=2026-12-11a",
+      "./js/panel.js": "./js/panel.js?v=2026-12-11a",
+      "./js/scene.js": "./js/scene.js?v=2026-12-11a",
+      "./js/input.js": "./js/input.js?v=2026-12-11a",
+      "./js/config.js": "./js/config.js?v=2026-12-11a",
+      "./js/content.js": "./js/content.js?v=2026-12-11a",
+      "./js/state.js": "./js/state.js?v=2026-12-11a",
+      "./js/theme.js": "./js/theme.js?v=2026-12-11a",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-11a",
+      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-11a",
+      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-11a",
+      "./js/logo.js": "./js/logo.js?v=2026-12-11a",
+      "./js/wonder.js": "./js/wonder.js?v=2026-12-11a",
+      "./js/boring.js": "./js/boring.js?v=2026-12-11a",
+      "./js/grid.js": "./js/grid.js?v=2026-12-11a",
+      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-11a",
+      "./js/environment.js": "./js/environment.js?v=2026-12-11a",
+      "./js/layers.js": "./js/layers.js?v=2026-12-11a",
+      "./js/stillness.js": "./js/stillness.js?v=2026-12-11a",
+      "./js/lists.js": "./js/lists.js?v=2026-12-11a",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-11a",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-11a",
+      "./js/riddle.js": "./js/riddle.js?v=2026-12-11a"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-10j"></script>
+  <script type="module" src="js/main.js?v=2026-12-11a"></script>
 </head>
 
 <body>
@@ -142,6 +142,9 @@
           <video id="popup-video" class="detail-media" muted loop playsinline controls preload="none" hidden></video>
           <svg id="popup-overlay" class="sap-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
         </div>
+        <!-- A card with `embed` (content.js) plays a page of its own here, at the
+             full width of the card; it loads only when opened -->
+        <iframe id="popup-embed" class="detail-media detail-embed" hidden allow="fullscreen"></iframe>
         <div id="popup-diagram" class="sap" hidden></div>
       </div>
       <div class="detail-text">
