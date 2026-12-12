@@ -29,6 +29,7 @@
   #cap { left: 96px; bottom: 132px; width: 1180px; text-shadow: 0 1px 14px rgba(0,0,0,.9); }
   #cap .h { font: 400 60px/1.1 "Instrument Serif", serif; }
   #cap .s { font: 400 28px/1.45 Inter; color: #d6e2e5; margin-top: 12px; }
+  #loading { left: 0; right: 0; top: 340px; text-align: center; font: 400 26px/1 Inter; color: var(--muted); opacity: 0; pointer-events: none; }
   #scale { right: 96px; bottom: 132px; text-align: right; font: 400 20px/1 "JetBrains Mono", monospace; color: var(--muted); }
   #scale i { display: block; height: 2px; background: var(--muted); margin: 10px 0 0 auto; }
   #legend { right: 96px; bottom: 128px; width: 520px; text-align: right; }
@@ -92,6 +93,7 @@
   #play input { flex: 1; accent-color: #00d1ff; }
   /* the opening: both designs draw the ball */
   #open { left: 96px; right: 96px; top: 190px; display: grid; grid-template-columns: 1fr 470px 470px; gap: 72px; opacity: 0; pointer-events: none; }
+  html.early #open { opacity: 1; }
   #open h1 { font: 400 84px/1.06 "Instrument Serif", serif; margin: 0 0 24px; }
   #open p { font: 400 28px/1.45 Inter; color: #d6e2e5; margin: 0; }
   #open .end { margin-top: 44px; transition: opacity .6s; }
@@ -124,15 +126,13 @@
   #cmptab td:first-child { color: var(--muted); width: 230px; }
   #cmptab td b { font-weight: 500; color: #fff; }
   #nextp { left: 96px; right: 96px; top: 160px; }
-  #nextp h2 { font: 400 56px/1.1 "Instrument Serif", serif; margin: 0 0 10px; font-weight: 400; }
-  #nextp > p { font: 400 22px/1.45 Inter; color: #c9d6da; margin: 0 0 30px; max-width: 1300px; }
-  #nextp .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  #nextp .c { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 22px 24px; }
-  #nextp .c h3 { font: 500 24px/1.25 Inter; margin: 0 0 10px; }
-  #nextp .c p { font: 400 18.5px/1.45 Inter; color: #c9d6da; margin: 0 0 12px; }
-  #nextp .c .gpu { color: #9fb3b9; }
-  #nextp .c .tag { font: 400 15px/1 "JetBrains Mono", monospace; color: #7f9299; }
-  #nextp .foot { margin-top: 24px; font: 400 19px/1.45 Inter; color: var(--muted); }
+  #nextp h2 { font: 400 56px/1.1 "Instrument Serif", serif; margin: 0 0 10px; }
+  #nextp > p { font: 400 24px/1.45 Inter; color: #c9d6da; margin: 0 0 24px; }
+  #nextp table { width: 100%; border-collapse: collapse; font: 400 23px/1.4 Inter; }
+  #nextp th { text-align: left; font: 500 22px/1.3 Inter; color: var(--muted); padding: 0 0 12px; }
+  #nextp td { padding: 17px 48px 17px 0; border-top: 1px solid rgba(255,255,255,.12); vertical-align: top; color: #dbe5e8; }
+  #nextp td:first-child { width: 340px; font-weight: 500; color: #fff; } #nextp td:nth-child(2) { width: 600px; }
+  #nextp td:last-child { padding-right: 0; }
 </style></head>
 <body>
 <div id="frame">
@@ -159,10 +159,12 @@
     <div class="stat"><b id="salu">0%</b>of ALU slots used so far</div>
   </div>
 </div>
+<script>if (!new URLSearchParams(location.search).has("step")) document.documentElement.classList.add("early");
+{ const s = Math.min(innerWidth / 1920, innerHeight / 1080); document.getElementById("frame").style.transform = `scale(${s}) translate(-50%, -50%)`; }</script>
 <div class="t" id="open">
   <div><h1>Two GPUs draw the same ball</h1>
-    <p>The same 25-instruction program, one pixel per thread: first on tiny-gpu's design, then on what I turned it into.</p>
-    <p class="end" id="oend"><b></b>The rest shows where that comes from.</p></div>
+    <p>The same 25-instruction program, one pixel per thread: first on tiny-gpu's design, then on beyond-tinygpu.</p>
+    <p class="end" id="oend"><b></b></p></div>
   <div><div class="nm">tiny-gpu's design</div><canvas id="o1" width="470" height="470"></canvas><div class="ct"><span id="oc1">0</span><small id="on1">clocks</small></div></div>
   <div><div class="nm">beyond-tinygpu</div><canvas id="o2" width="470" height="470"></canvas><div class="ct"><span id="oc2">0</span><small id="on2">clocks</small></div></div>
 </div>
@@ -191,17 +193,17 @@
 </div>
 <div class="t" id="nextp">
   <h2>What beyond-tinygpu still leaves out</h2>
-  <p>Each removes a limit that's still there with every feature on. Modern GPUs have all of them. The first four are worked out on the ball or a small variant, not built; the numbers are arithmetic on measured clocks.</p>
-  <div class="grid">
-    <div class="c"><h3>Memory coalescing</h3><p>A block's four stores go to four neighbouring bytes, so they could go as one request. The ball's 255 store requests would become 64: 704 busy clocks on one data channel instead of 2,805.</p><p class="gpu">Modern GPUs merge a warp's neighbouring addresses into one memory transaction.</p><span class="tag">worked out, not built</span></div>
-    <div class="c"><h3>Wider blocks</h3><p>One fetched instruction serves every thread in the block. At 8 threads instead of 4, block 10's fetch clocks per pixel drop from 94 to 47. The ALUs, registers and load-store units double.</p><p class="gpu">An NVIDIA warp is 32 threads, running one instruction together.</p><span class="tag">worked out, not built</span></div>
-    <div class="c"><h3>Multiply-add</h3><p>rd = rd + rs × rt in one instruction. The ball goes from 25 instructions to 23, and from 15 to 13 on the ALUs. It needs a third register read port and an adder after the multiplier.</p><p class="gpu">Shader cores are built around a fused multiply-add.</p><span class="tag">worked out, not built</span></div>
-    <div class="c"><h3>Shared memory and barriers</h3><p>Blurring the ball, each thread loads its pixel and both neighbours: 12 loads for a block of 4. With a shared tile and a barrier, the block loads 6 pixels once, then every thread reads them.</p><p class="gpu">Each block gets a small fast memory its threads share, and a barrier to wait for each other.</p><span class="tag">worked out, not built</span></div>
-    <div class="c"><h3>Data cache</h3><p>Every load still goes to data memory. The tumour classifier's 11,154 loads and stores need at least 27,885 clocks at latency 10, however many warps are waiting.</p><p class="gpu">GPUs cache data at several levels.</p><span class="tag">measured limit</span></div>
-    <div class="c"><h3>Warps inside a block</h3><p>Here a warp is a whole block, so a block that's waiting can't be hidden by its own threads.</p><p class="gpu">Real GPUs split a large block into many 32-thread warps and schedule them separately.</p><span class="tag">not built</span></div>
-  </div>
-  <div class="foot">Next on the list: measure pipelining on all nine programs, add memory coalescing, and submit the layout for manufacturing. github.com/Feranno/beyond-tinygpu</div>
+  <p>None of these is built. The first column says what each one is, the second what happens here without it.</p>
+  <table>
+    <tr><th></th><th>What it is</th><th>Without it, here</th></tr>
+    <tr><td>Data cache</td><td>On-chip memory that keeps recently used data, so a repeated load doesn't leave the chip</td><td>Every load goes out to data memory. One test program, a tumour classifier, makes 11,154 loads and stores. At 10 clocks each over 4 channels, that's at least 27,885 clocks, however many warps there are.</td></tr>
+    <tr><td>Memory coalescing</td><td>Merges one block's accesses to neighbouring addresses into a single request</td><td>A block's 4 pixels are neighbours in memory, but each is stored on its own. The ball takes 255 requests; one per block would be 64.</td></tr>
+    <tr><td>Shared memory and barriers</td><td>A small on-chip memory for the threads of one block, and an instruction that makes them wait for each other</td><td>Threads can only pass values through data memory, and nothing tells one thread that another has finished writing.</td></tr>
+    <tr><td>Multiply-add</td><td>One instruction for a × b + c</td><td>It takes a MUL, then an ADD. With it, the ball would be 23 instructions instead of 25.</td></tr>
+    <tr><td>Wider numbers and addresses</td><td>Floating point, and more than 8 bits for data and addresses</td><td>Values are whole numbers from 0 to 255, and data memory is 256 bytes. At one byte a pixel, 16 × 16 is the largest picture that fits.</td></tr>
+  </table>
 </div>
+<div class="t" id="loading">Loading the chip's images</div>
 <div class="t" id="cap"><div class="h"></div><div class="s"></div></div>
 <i class="edge" id="edgeL"></i><i class="edge" id="edgeR"></i>
 <div class="t" id="nav"><button id="prev">Back</button><button id="pause">Pause</button><div class="bar"></div><span class="num"></span><button id="next">Next</button></div>
@@ -237,7 +239,15 @@ const rim = new THREE.DirectionalLight(0x8fd8ff, 1.0); rim.position.set(0.8, 0.5
 const front = new THREE.DirectionalLight(0xeaf3ff, 1.1); front.position.set(0.15, -1, 0.12); scene.add(front);
 scene.add(new THREE.HemisphereLight(0xcfe3f0, 0x0b1218, 0.35));
 const loader = new THREE.TextureLoader();
-const tex = (src, srgb = true) => new Promise((ok) => loader.load(src, (t) => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; ok(t); }));
+// The first slide needs no images, so nothing waits for them: a plane stays hidden until its image is in,
+// and the player waits on any step whose images aren't.
+const loads = [];
+const tex = (src, srgb = true) => {
+  const t = new THREE.Texture(); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.userData.ready = false;
+  loads.push(() => loader.loadAsync(src).then(async (l) => { await l.image.decode?.(); t.image = l.image; t.needsUpdate = true; t.userData.ready = true; }));
+  return t;
+};
+const here = (o) => o.material.map?.userData.ready ?? true;
 
 // ---------- 2D ----------
 const flat = (map, x0, y0, x1, y1, z, order, opts = {}) => {
@@ -247,17 +257,17 @@ const flat = (map, x0, y0, x1, y1, z, order, opts = {}) => {
 };
 // the die in two halves, each under the 8,192 px texture limit of most GPUs
 const DM = 6891 / 10;                                        // the split, in um (13,782 px at 10 px/um)
-const dieL = flat(await tex("assets/die-0.jpg"), 0, 0, DM, H, 0, 0), dieR = flat(await tex("assets/die-1.jpg"), DM, 0, W, H, 0, 0);
-const die = { set opacity(v) { for (const p of [dieL, dieR]) { p.material.opacity = v; p.visible = v > 0.003; } } };
+const dieL = flat(tex("assets/die-0.jpg"), 0, 0, DM, H, 0, 0), dieR = flat(tex("assets/die-1.jpg"), DM, 0, W, H, 0, 0);
+const die = { set opacity(v) { for (const p of [dieL, dieR]) { p.material.opacity = v; p.visible = v > 0.003 && here(p); } } };
 const TY0 = -330, TW = 508.76;
-const dieTiny = flat(await tex("assets/die-tiny.jpg"), 0, TY0, TW, TY0 + H, 0, 0);
-const hires = flat(await tex("assets/hires.jpg"), ...HI.region, 0.002, 1);
-const hires2 = flat(await tex("assets/hires2.jpg"), ...HI2.region, 0.003, 2);
+const dieTiny = flat(tex("assets/die-tiny.jpg"), 0, TY0, TW, TY0 + H, 0, 0);
+const hires = flat(tex("assets/hires.jpg"), ...HI.region, 0.002, 1);
+const hires2 = flat(tex("assets/hires2.jpg"), ...HI2.region, 0.003, 2);
 const dim = flat(null, -2000, -2000, W + 2000, H + 2000, 0.004, 3, { color: 0x05090e });
 const PCOL = { regfile: "#00d1ff", alu: "#ffd400", icache: "#4d7dff", fetch: "#ff2e9a", thread: "#b45cff", control: "#5cff8a", mem: "#ff6a3d" };
 const PNAME = { regfile: "Register files", alu: "ALUs", icache: "Instruction cache", fetch: "Fetchers and decoders", thread: "Program counters and load-store units", control: "Scheduler and control", mem: "Memory controllers, dispatcher, pins" };
 const parts = {};
-for (const [g, c] of Object.entries(PCOL)) parts[g] = flat(await tex(`assets/part-${g}.png`, false), 0, 0, W, H, 0.006, 4, { color: c });
+for (const [g, c] of Object.entries(PCOL)) parts[g] = flat(tex(`assets/part-${g}.png`, false), 0, 0, W, H, 0.006, 4, { color: c });
 function boxes(list, color) {
   const g = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, opacity: 0 }), list.length);
   const m = new THREE.Matrix4();
@@ -584,7 +594,7 @@ function draw(s, step, k, tNow) {
   camera.position.set(c.at[0] + c.d * Math.cos(el) * Math.cos(az), c.at[1] + c.d * Math.cos(el) * Math.sin(az), c.at[2] + c.d * Math.sin(el));
   camera.lookAt(...c.at); camera.near = Math.max(0.005, c.d / 200); camera.far = c.d * 30 + 100; camera.updateProjectionMatrix();
   // 2D
-  const show = (o, v) => { o.material.opacity = v; o.visible = v > 0.003; };
+  const show = (o, v) => { o.material.opacity = v; o.visible = v > 0.003 && here(o); };
   const no3d = 1 - s.k3;
   die.opacity = s.die * (s.k3 > 0.999 ? 0 : 1); show(dieTiny, s.tiny); show(hires, s.hires * no3d); show(hires2, s.hires2 * no3d); show(dim, s.dim);
   // parts: in the run, lit by what the warps are using this clock
@@ -712,8 +722,13 @@ function togglePlayer() {
   if (s.race && auto && held === 0 && raceClock >= TINY.clocks) raceClock = 0;
   if (s.race && raceClock < TINY.clocks) { racing = auto; $("rp").textContent = racing ? "Pause" : "Play both"; }
 }
+// the images a step shows
+const needs = (s) => [...(s.die ? [dieL, dieR] : []), ...(s.tiny ? [dieTiny] : []), ...(s.hires ? [hires] : []), ...(s.hires2 ? [hires2] : []),
+  ...Object.keys(parts).filter((g) => s.run || s.parts[g]).map((g) => parts[g])];
 function tick(dt, settled) {
-  if (auto && settled) {
+  const wait = !window.ready && needs(STATES[stepIdx]).some((o) => !here(o));
+  $("loading").style.opacity = wait ? 1 : 0;
+  if (auto && settled && !wait) {
     if (last()) { if (!racing) setAuto(false); }                  // let a race on the last step finish
     else if ((held += dt) >= HOLD[stepIdx]) move(1);
   }
@@ -761,6 +776,11 @@ window.goStep = (i) => { setAuto(false); go(i, true); };
 window.player = () => ({ step: stepIdx + 1, racing, auto, held, hold: HOLD, playClock, raceClock });
 
 
-window.ready = true;
+window.ready = false; window.started = true;
+(async () => {
+  const [a, b, ...rest] = loads;                                 // the layout first: the second step shows it
+  await Promise.all([a(), b()]); await Promise.all(rest.map((f) => f()));
+  window.ready = true;
+})().catch((e) => { $("loading").textContent = "An image didn't load. Reload the page to try again."; console.error(e); });
 </script>
 </body></html>
