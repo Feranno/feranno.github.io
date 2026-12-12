@@ -27,6 +27,7 @@ const popupNote = document.querySelector("#popup-note");
 const popupVideo = document.querySelector("#popup-video");
 const popupFrame = document.querySelector("#popup-frame");        // the video, plus boxes drawn over it
 const popupEmbed = document.querySelector("#popup-embed");        // a page of its own, for cards with `embed`
+const popupEmbedOpen = document.querySelector("#popup-embed-open"); // the same page in a tab of its own
 const popupOverlay = document.querySelector("#popup-overlay");
 const popupDiagram = document.querySelector("#popup-diagram");    // the clock stepper under the video
 let closeDiagram = null;
@@ -1072,8 +1073,9 @@ async function openPopup(item, card) {
   // A page of its own (`embed`): it plays at the card's full width, the text underneath
   const hasEmbed = Boolean(item.embed) && !hasVideo;
   popup.querySelector(".detail").classList.toggle("has-embed", hasEmbed);
-  popupEmbed.hidden = !hasEmbed;
+  popupEmbed.hidden = popupEmbedOpen.hidden = !hasEmbed;
   if (hasEmbed) {
+    popupEmbedOpen.href = item.embed;
     popupEmbed.title = item.title;
     popupEmbed.src = item.embed;
     popupEmbed.onload = () => {                    // Escape inside it still closes the card
@@ -1173,6 +1175,7 @@ function fitEmbed() {
   const width = Math.min(popupEmbed.parentElement.clientWidth, (innerHeight - 200) * 16 / 9);
   popupEmbed.style.width = `${Math.round(width)}px`;
   popupEmbed.style.height = `${Math.round(width * 9 / 16)}px`;
+  popupEmbedOpen.style.width = popupEmbed.style.width;   // its right edge lines up with the page's
 }
 
 // The transform that makes `media` sit exactly over `rect` (the card):
