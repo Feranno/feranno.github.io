@@ -9,7 +9,7 @@ A plain HTML and CSS site with no build step. Served at `feranno.github.io/2026/
 ├── index.html                    Home
 ├── about.html                    About
 ├── letters.html                  Letter to Yvonne
-├── article.html                  Essays, grouped by creator
+├── article.html                  Essays, grouped by creator. Off the menu since 2026-12-12; add its <li> back to restore
 ├── rant-on-starting-anime-analysis.html   Rant, linked under Pause and Select in article.html
 ├── gings-unrivaled-genius.html            Essay on Ging, linked from the top of article.html
 ├── satoshi-kon-editing-space-and-time.html  Every Frame a Painting essay, linked from article.html
