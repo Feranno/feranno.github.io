@@ -11,6 +11,9 @@
 //               publish date isn't known (homepages, PDFs, Reddit). The page
 //               sorts by it and marks it as a shared date.
 //   seconds     a video's length (optional; shown as "12 min")
+//   words       an article's word count (optional; shown as an estimated reading
+//               time at 238 words a minute). Leave out references and comments.
+//   minutes     the reading time its own site gives, when the words can't be counted
 //   image       a preview picture (optional; YouTube links get theirs automatically)
 //   margin      true = also show it in the thoughts panel (a few picks only)
 //
@@ -30,7 +33,7 @@ export const LISTS_DRAFT = "thoughts";          // chosen 2026-11-28 (B · Margi
 
 export const LINKS = [
   { title: "Resentment is needing others to change so you can stay the same", by: "Carmen, Altered",
-    url: "https://altered.substack.com/p/resentment", published: "2026-03-14",
+    url: "https://altered.substack.com/p/resentment", words: 1360, published: "2026-03-14",
     image: "https://substackcdn.com/image/fetch/$s_!V8GP!,w_1200,h_675,c_fill,f_jpg,q_auto:good,fl_progressive:steep,g_auto/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa965ae01-31eb-4d4e-a813-be050fdfe392_622x375.jpeg" },
   { title: "The Value of a Fraud | Mob Psycho 100", by: "Kyle Robes",
     url: "https://www.youtube.com/watch?v=JkyfiQmGD2s", published: "2021-05-15", seconds: 728 },
@@ -53,16 +56,16 @@ export const LINKS = [
   { title: "Understanding Disaster, Part 4: Yokohama Kaidashi Kikou and the Harmonious Apocalypse", by: "Pause and Select",
     url: "https://www.youtube.com/watch?v=npLVlJTH_mk", published: "2016-12-18", seconds: 1192 },
   { title: "Lessons from 2025: Non-Linearity, The Games We Play, Side Questing", by: "Martin Sit",
-    url: "https://martinsit.ca/writing/lessons-from-2025", published: "2025-12-31" },
+    url: "https://martinsit.ca/writing/lessons-from-2025", words: 5136, published: "2025-12-31" },
   { title: "Gradient Descent as an Approach to Life", by: "Annie Grace Hu",
-    url: "https://anniehu.com/writing/life/gradient-descent-life", published: "2026-07" },
+    url: "https://anniehu.com/writing/life/gradient-descent-life", words: 828, published: "2026-07" },
   { title: "When does generative AI qualify for fair use?", by: "Suchir Balaji", kind: "learning",
-    url: "https://suchir.net/fair_use.html", published: "2024-10-23" },
+    url: "https://suchir.net/fair_use.html", words: 2685, published: "2024-10-23" },
   { title: "Neural Networks and Deep Learning", by: "Michael Nielsen", kind: "learning",
     url: "https://neuralnetworksanddeeplearning.com/", published: "2015" },
   // From my posts (Google Docs, removed videos and dead sites left out)
   { title: "Triton Flash Attention Kernel Walkthrough: The Forward Pass", by: "Nathan Chen",
-    url: "https://nathanchen.me/public/Triton-Flash-Attention-Kernel-Walkthrough.html", published: "2026-09-25" },
+    url: "https://nathanchen.me/public/Triton-Flash-Attention-Kernel-Walkthrough.html", words: 2698, published: "2026-09-25" },
   { title: "CS 61A: Structure and Interpretation of Computer Programs", by: "UC Berkeley",
     url: "https://cs61a.org/fa26/", published: "2026-08" },
   { title: "Nat Friedman", by: "nat.org",
@@ -72,7 +75,7 @@ export const LINKS = [
   { title: "Proofs from THE BOOK (Fourth Edition)", by: "Martin Aigner and Günter M. Ziegler",
     url: "https://dl.icdst.org/pdfs/files4/0416301a6c3d89a7e392484768bb82e7.pdf", published: "2010" },
   { title: "On the Tradeoffs of SSMs and Transformers | Goomba Lab", by: "Albert Gu, Goomba Lab",
-    url: "https://goombalab.github.io/blog/2025/tradeoffs/", published: "2025-07-08" },
+    url: "https://goombalab.github.io/blog/2025/tradeoffs/", words: 4579, published: "2025-07-08" },
   { title: "Competitive Programming Problemset", by: "Quant Memo",
     url: "https://quantmemo.com/sheets/cp-ladder", published: "2026-05-30" },
   { title: "21-295: Putnam Seminar (2026)", by: "Po-Shen Loh, Carnegie Mellon",
@@ -80,9 +83,9 @@ export const LINKS = [
   { title: "Writing", by: "Brian Hamilton",
     url: "https://bdhamilton.com/writing/", published: "2022-09-22" },
   { title: "Two new essays on ignorance and moral reasoning (Haidt)", by: "Brian Hamilton",
-    url: "https://bdhamilton.com/blog/2025/12/new-essays-on-ignorance/haidt.pdf", published: "2025-12-02" },
+    url: "https://bdhamilton.com/blog/2025/12/new-essays-on-ignorance/haidt.pdf", words: 10596, published: "2025-12-02" },
   { title: "Interview with Thomas A. Tombrello", by: "Caltech Oral Histories",
-    url: "https://digital.archives.caltech.edu/collections/OralHistories/OH_Tombrello_T/OH_Tombrello_T.pdf", published: "2010-12-26" },
+    url: "https://digital.archives.caltech.edu/collections/OralHistories/OH_Tombrello_T/OH_Tombrello_T.pdf", words: 102295, published: "2010-12-26" },
   { title: "The 92-Year-Old Mathematician and the Teenage Apprentice", by: "Gregory Barber, The New York Times",
     url: "https://www.nytimes.com/2026/09/06/science/92-year-old-mathematician-apprentice.html", published: "2026-09-06" },
   { title: "introducing an italian poet to kendrick lamar", by: "GUS",
@@ -90,13 +93,13 @@ export const LINKS = [
   { title: "Stanford CS25: Transformers United V6 I On the Tradeoffs of State Space Models and Transformers", by: "Stanford Online",
     url: "https://www.youtube.com/watch?v=OyimE74UMF8", published: "2026-04-27", seconds: 4627 },
   { title: "What is inference engineering? Deepdive", by: "Gergely Orosz",
-    url: "https://newsletter.pragmaticengineer.com/p/what-is-inference-engineering", published: "2026-03-31" },
+    url: "https://newsletter.pragmaticengineer.com/p/what-is-inference-engineering", words: 7543, published: "2026-03-31" },
   { title: "I Don’t Know How To Talk About Naruto", by: "Aleczandxr",
     url: "https://www.youtube.com/watch?v=I1coPARpOKo", published: "2026-01-30", seconds: 494 },
   { title: "Pastor Jason Min - \"A Beautiful God\" 7/18 Evening Sermon (2025 CCC Family Retreat)", by: "Christ Central Church",
     url: "https://www.youtube.com/watch?v=uRwji4TAiJk", published: "2025-07-20", seconds: 2760 },
   { title: "Dynamic Chunking for End-to-End Hierarchical Sequence Modeling", by: "Hwang, Wang and Gu",
-    url: "https://arxiv.org/pdf/2507.07955", published: "2025-07-10" },
+    url: "https://arxiv.org/pdf/2507.07955", words: 11746, published: "2025-07-10" },
   { title: "Akihabara: Death and Rebirth", by: "Pause and Select",
     url: "https://www.youtube.com/watch?v=o4y_j329Y_Y", published: "2025-06-08", seconds: 3242 },
   { title: "浮生一戏-WOLO | Animated Short Film | MV", by: "Sheya Chen",
@@ -108,7 +111,7 @@ export const LINKS = [
   { title: "利比《跳楼机》(官方歌词MV)｜LBI - Jumping Machine (Official Lyric Video)", by: "Sony Music China索尼音樂中國",
     url: "https://www.youtube.com/watch?v=HegSBovl24I", published: "2025-03-03", seconds: 202 },
   { title: "Orb: On the Movements of the Earth Episode 19 Review", by: "Anime Rants",
-    url: "https://animerants.net/2025/02/07/orb-on-the-movements-of-the-earth-episode-19-review-jolenta-is-just-too-cool/", published: "2025-02-07" },
+    url: "https://animerants.net/2025/02/07/orb-on-the-movements-of-the-earth-episode-19-review-jolenta-is-just-too-cool/", words: 1040, published: "2025-02-07" },
   { title: "\"Appearance Don't Matter At All\"-Gabimaru The Hollow  #anime  #thoughts #motivation #gabimaru", by: "isekai ",
     url: "https://www.youtube.com/watch?v=NCGGZ-2j43Q", published: "2025-01-17", seconds: 60 },
   { title: "Eenie Meenie -「AMV」- Anime MV || MEP", by: "Anime MV Sensei",
@@ -134,7 +137,7 @@ export const LINKS = [
   { title: "The Isekai That Finally Understood The Assignment", by: "karu",
     url: "https://www.youtube.com/watch?v=dksDjP4FnSk", published: "2024-02-24", seconds: 523 },
   { title: "Scaling ChatGPT: Five Real-World Engineering Challenges", by: "Gergely Orosz",
-    url: "https://newsletter.pragmaticengineer.com/p/scaling-chatgpt?ref=blog.pragmaticengineer.com", published: "2024-02-20" },
+    url: "https://newsletter.pragmaticengineer.com/p/scaling-chatgpt?ref=blog.pragmaticengineer.com", words: 4656, published: "2024-02-20" },
   { title: "Killua's Theme Plays for the First Time | Hunter X Hunter", by: "Crunchyroll",
     url: "https://www.youtube.com/watch?v=RuG4WpKUT7Q", published: "2024-02-13", seconds: 135 },
   { title: "Mahito - The Paradox of Humanity (Jujutsu Kaisen)", by: "Aleczandxr",
@@ -200,11 +203,11 @@ export const LINKS = [
   { title: "The Heart of Chainsaw Man", by: "Kyle Robes",
     url: "https://www.youtube.com/watch?v=gxMB3eS0XDs", published: "2021-09-25", seconds: 2136 },
   { title: "Growing Old with the Web (Philip Gee)", by: "Henry Zhu",
-    url: "https://hopeinsource.com/growing-old/", published: "2019-05-31" },
+    url: "https://hopeinsource.com/growing-old/", words: 12263, published: "2019-05-31" },
   { title: "Life After Digital Death (Philip Gee)", by: "Henry Zhu",
-    url: "https://hopeinsource.com/digital-death/", published: "2020-09-23" },
+    url: "https://hopeinsource.com/digital-death/", words: 7383, published: "2020-09-23" },
   { title: "Unlisting Yourself (Philip Gee)", by: "Henry Zhu",
-    url: "https://hopeinsource.com/unlisting/", published: "2020-09-16" },
+    url: "https://hopeinsource.com/unlisting/", words: 10687, published: "2020-09-16" },
   { title: "Python Tutor: Visualize Code Execution", by: "Python Tutor",
     url: "https://pythontutor.com/", published: "2026-01-10" },
   { title: "Explaining Objectivity & Subjectivity", by: "Hiding in Private",
@@ -270,7 +273,7 @@ export const LINKS = [
   { title: "Nostalgic Footage | Japan 80s HD | Part. II", by: "TRNGL",
     url: "https://www.youtube.com/watch?v=ZZXpzQNrmjA", published: "2021-02-23", seconds: 306 },
   { title: "Commenting vs. making", by: "Karl Yang",
-    url: "https://writing.karlyang.net/p/commenting-vs-making", published: "2021-02-20" },
+    url: "https://writing.karlyang.net/p/commenting-vs-making", words: 679, published: "2021-02-20" },
   { title: "【Ado】ギラギラ", by: "Ado",
     url: "https://www.youtube.com/watch?v=sOiMD45QGLs", published: "2021-02-14", seconds: 277 },
   { title: "Shawn Mendes, Justin Bieber - Monster / Yoojung Lee Choreography", by: "1MILLION Dance Studio",
@@ -486,7 +489,7 @@ export const LINKS = [
   { title: "Power and Dominance in Death Note", by: "Aleczandxr",
     url: "https://www.youtube.com/watch?v=zD3swcH0mI4", published: "2018-01-22", seconds: 628 },
   { title: "Postmortem: Every Frame a Painting", by: "Tony Zhou",
-    url: "https://medium.com/@tonyszhou/postmortem-1b338537fabc", published: "2017-12-03" },
+    url: "https://medium.com/@tonyszhou/postmortem-1b338537fabc", minutes: 16, published: "2017-12-03" },
   { title: "Walking 歩く Sakuga MAD", by: "Hobbes Sakuga",
     url: "https://www.youtube.com/watch?v=dLWy8ZgRPKE", published: "2017-11-28", seconds: 400 },
   { title: "Knight Ali - Honey Love", by: "yotsu",
@@ -628,7 +631,7 @@ export const LINKS = [
   { title: "self protection (good will hunting ) (1997)", by: "fckuen",
     url: "https://www.youtube.com/watch?v=5Boh9IOZO7E", published: "2006-07-02", seconds: 160 },
   { title: "'An Actor Prepares' by Constantin Stanislavski", by: "Phil Gyford",
-    url: "https://www.gyford.com/phil/writing/2005/05/27/an-actor-prepare/", published: "2005-05-27" },
+    url: "https://www.gyford.com/phil/writing/2005/05/27/an-actor-prepare/", words: 2571, published: "2005-05-27" },
 ];
 
 
@@ -766,6 +769,13 @@ export function formatDate(iso, { year = true } = {}) {
 export function formatMonth(iso) {
   return formatDate(iso).replace(/ \d+,/, "");
 }
+
+// How long a link takes, in seconds: a video's length, or an estimate for
+// reading. 238 words a minute is the average for adults reading English
+// nonfiction silently (Brysbaert 2019, a review of 190 studies).
+export const WORDS_PER_MINUTE = 238;
+export const isEstimate = (link) => !link.seconds && Boolean(link.words || link.minutes);
+export const lengthOf = (link) => link.seconds ?? (link.minutes ? link.minutes * 60 : link.words ? (link.words / WORDS_PER_MINUTE) * 60 : 0);
 
 // 728 → "12 min" (how long it takes to watch, rounded)
 export function formatMinutes(seconds) {

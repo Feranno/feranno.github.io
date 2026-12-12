@@ -116,7 +116,7 @@
   </main>
 
   <script type="module">
-    import { oldestFirst, dateOf, formatDate, formatMinutes, KINDS, kindOf, isVideo, dailyLink, dailyPool, DAILY } from "../js/lists.js";
+    import { oldestFirst, dateOf, formatDate, formatMinutes, lengthOf, isEstimate, KINDS, kindOf, isVideo, dailyLink, dailyPool, DAILY } from "../js/lists.js?v=2026-12-12a";
 
     // ---- Today's link ----
     // The same pick for everyone each day. This browser remembers which links
@@ -144,7 +144,7 @@
       el.querySelector("img").src = note.image;
       el.querySelector("blockquote").textContent = note.snippet;   // the creator's own words
       el.querySelector(".title").textContent = link.title;
-      el.querySelector(".meta").textContent = [link.by, kind, formatDate(dateOf(link)), formatMinutes(link.seconds)].filter(Boolean).join(" · ");
+      el.querySelector(".meta").textContent = [link.by, kind, formatDate(dateOf(link)), formatMinutes(lengthOf(link)) + (isEstimate(link) ? " read" : "")].filter(Boolean).join(" · ");
       el.querySelector(".random").onclick = () => {
         const unread = dailyPool().filter((l) => !readSet().has(l.url) && l.url !== link.url);
         const from = unread.length ? unread : dailyPool().filter((l) => l.url !== link.url);
@@ -162,7 +162,7 @@
     const COLUMNS = [
       { id: "title", label: "title", by: (a, b) => a.title.localeCompare(b.title) },
       { id: "category", label: "category", cls: "kind", by: (a, b) => labelOf(a).localeCompare(labelOf(b)) },
-      { id: "length", label: "length", cls: "len", by: (a, b) => a.seconds - b.seconds, has: (l) => Boolean(l.seconds) },
+      { id: "length", label: "length", cls: "len", by: (a, b) => lengthOf(a) - lengthOf(b), has: (l) => lengthOf(l) > 0 },
       { id: "published", label: "published", by: (a, b) => dateOf(a).localeCompare(dateOf(b)) },
     ];
     const labelOf = (link) => KINDS.find((k) => k.id === kindOf(link)).label.toLowerCase();
@@ -227,7 +227,9 @@
       tag.style.setProperty("--hue", HUE[kindOf(link)]); kind.append(tag);
       const date = make("td", link.published ? "date" : "date shared", formatDate(dateOf(link)));
       if (!link.published) date.title = "When I shared it. The publish date isn't known.";
-      row.append(title, kind, make("td", "len", short(link.seconds)), date);
+      const len = make("td", "len", (isEstimate(link) ? "~" : "") + short(lengthOf(link)));   // ~ marks a reading estimate
+      if (isEstimate(link)) len.title = "Estimated reading time";
+      row.append(title, kind, len, date);
       return row;
     }
 
