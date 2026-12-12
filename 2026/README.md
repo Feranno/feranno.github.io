@@ -16,7 +16,7 @@ A plain HTML and CSS site with no build step. Served at `feranno.github.io/2026/
 ├── leorio-is-truth.html                   Aleczandxr essay, linked from article.html
 ├── speculative_technology.html   Notes on future technologies (uses MathJax). Off the menu since 2026-12-10; add its <li> back to restore
 ├── courses.html                  Undergraduate courses
-├── 4cs.html                      The 4Cs revision sheets (words in ../js/fourcs-data.js)
+├── 4cs.html                      The 4Cs revision sheets (words in ../js/fourcs-data.js). Off courses.html since 2026-12-12; link it there to restore
 └── assets/
     ├── css/
     │   ├── base.css        colors, fonts, links (start here to restyle)
