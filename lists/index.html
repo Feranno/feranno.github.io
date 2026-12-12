@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <!--
-  Lists: links worth keeping, like anniehu.com/lists.
-  Annie's table (date on the left, the title as a link on the right), newest
-  first by when each was published, in the site's midnight colors and fonts.
+  Lists: links worth keeping, after ginojc.com/bookshelf: boxed filters,
+  a search box, and one table (title and author, category, length, published),
+  in its type (ET Book, Edward Tufte's, open source) and its colors.
+  Under the list: today's pick, and the way on to imagination/.
+  Click a column's name to sort by it. Oldest first to start with.
   Data: ../js/lists.js (add a link there; this page sorts and draws it).
   Linked from the thoughts section. Links on to imagination/ (pictures).
 -->
@@ -11,51 +13,58 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>lists</title>
-  <script src="../js/page-theme.js" data-default="light"></script>
-  <meta name="description" content="Links Feranno keeps coming back to, newest first.">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&family=Spectral:ital@0;1&display=swap">
+  <meta name="description" content="Links Feranno keeps coming back to.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <style>
+    @font-face { font-family: "et-book"; src: url("https://cdn.jsdelivr.net/gh/edwardtufte/et-book@24d3a3bbfc880095d3df2b9e9d60d05819138e89/et-book/et-book-roman-line-figures/et-book-roman-line-figures.woff") format("woff"); font-display: swap; }
+    @font-face { font-family: "et-book"; font-style: italic; src: url("https://cdn.jsdelivr.net/gh/edwardtufte/et-book@24d3a3bbfc880095d3df2b9e9d60d05819138e89/et-book/et-book-display-italic-old-style-figures/et-book-display-italic-old-style-figures.woff") format("woff"); font-display: swap; }
+    /* White paper, near-black ink, warm gray lines, one blue. Light only. */
     :root {
-      --bg: #0b0d17; --text: #e8e8ef; --muted: #8a8fa3; --faint: #5d6177; --line: rgba(255, 255, 255, 0.09);
-      --accent: #f0abfc;
-      --underline: rgba(255, 255, 255, 0.25); --row-hover: rgba(255, 255, 255, 0.025);
-      --font-body: "Inter", sans-serif; --font-display: "Instrument Serif", serif; --font-prose: "Spectral", Times, serif;
-      color-scheme: dark;
-    }
-    /* Light mode (the ☀ button, js/page-theme.js): the home page's light colors */
-    :root[data-theme="light"] {
-      --bg: #ffffff; --text: #171717; --muted: #6b6b6b; --faint: #a3a3a3; --line: rgba(0, 0, 0, 0.1);
-      --accent: #c026d3; --underline: rgba(0, 0, 0, 0.25); --row-hover: rgba(0, 0, 0, 0.025);
+      --bg: #fff; --text: #111; --muted: #6a6a62; --head: #444440; --line: #d8d8d0; --rule: #b8b8b0;
+      --accent: #2a6a8a; --row-hover: rgba(0, 0, 0, 0.02); --tint: 0.18;
+      --font-body: "et-book", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --font-display: var(--font-body); --font-prose: var(--font-body);
       color-scheme: light;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); }
-    main { max-width: 880px; margin: 0 auto; padding: 80px 24px 120px; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.5 var(--font-body); font-synthesis: none; }
+    main { max-width: 1240px; margin: 0 auto; padding: 42px 26px 100px; }
 
-    .home { display: inline-block; margin: -10px -8px 18px; padding: 10px 8px; border-radius: 6px; color: var(--muted); font: 13px var(--font-body); text-decoration: none; text-underline-offset: 4px; }   /* a plain word: the padding is the hit area */
-    .home:hover { color: var(--text); text-decoration: underline; }
-    .home:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
-    h1 { margin: 0 0 14px; font: 400 64px/1 var(--font-display); }
-    /* The way into imagination/, right under the title */
-    .elsewhere { margin: 0 0 40px; color: var(--muted); font: italic 16px/1.5 var(--font-prose); }
-    .elsewhere a { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-    .elsewhere a:hover { color: var(--accent); }
-    h2 { margin: 0 0 10px; font: 500 13px/1 var(--font-body); letter-spacing: 0.04em; }
-    h2 small { color: var(--muted); font-weight: 400; }
+    .home { color: var(--accent); font-size: 24px; line-height: 34px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    h1 { margin: 62px 0 24px; font-size: 42px; line-height: 1; font-weight: 400; }
 
-    /* Annie's table: a small header row, hairlines between rows */
+    .filters { display: flex; flex-wrap: wrap; gap: 7px 10px; margin: 0 0 17px; }
+    button, input { font: inherit; color: inherit; }
+    .filters button { padding: 4px 12px; border: 1px solid var(--line); border-radius: 2px; background: none; cursor: pointer; }
+    .filters button:hover { border-color: var(--rule); }
+    .filters button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+    .filters .gap { flex: none; width: 10px; }
+    .find { display: flex; align-items: center; gap: 17px; margin: 0 0 34px; }
+    .find input { flex: 1; min-width: 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 0; background: none; font-size: 18px; -webkit-appearance: none; appearance: none; }
+    .find input::placeholder { color: var(--muted); opacity: 1; }
+    .find output { color: var(--muted); white-space: nowrap; }
+    :is(.filters button, .find input, th button, a, .random):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
     table { width: 100%; border-collapse: collapse; }
-    th { padding: 10px 14px; text-align: left; font: 500 11px/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); border-bottom: 1px solid var(--line); }
-    td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: baseline; }
-    td.date { width: 8.5em; white-space: nowrap; color: var(--muted); font: 13px/1.5 var(--font-body); font-variant-numeric: tabular-nums; }
-    td.date.shared { font-style: italic; color: var(--faint); }
-    td.date.shared::after { content: " · shared"; }
-    td.link { font: 16px/1.45 var(--font-prose); }
-    td.link a { color: var(--text); text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 3px; }
-    td.link a:hover { text-decoration-color: var(--accent); }
-    td.link .by { color: var(--muted); font: 13px var(--font-body); white-space: nowrap; }
-    td.link .by::before { content: " — "; }
-    tr:hover td { background: var(--row-hover); }
+    th { padding: 9px 10px; text-align: left; font-weight: 400; border-bottom: 2px solid var(--rule); }
+    th button { padding: 0; border: none; background: none; color: var(--head); font-style: italic; cursor: pointer; white-space: nowrap; }
+    th button:hover { color: var(--text); }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td a { color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+    td a:hover { color: var(--accent); }
+    td .by { color: var(--muted); }
+    .len { text-align: right; } td.len, td.date { color: var(--muted); white-space: nowrap; }
+    td.date.shared { font-style: italic; }
+    .kind { white-space: nowrap; }
+    td .tag { display: inline-block; padding: 1px 8px; border: 1px solid var(--line); border-radius: 2px; background: rgb(var(--hue) / var(--tint)); font-size: 15px; }
+    tbody tr:hover td { background: var(--row-hover); }
+    .empty { color: var(--muted); font-style: italic; }
+
+    /* Under the list */
+    .after { margin-top: 72px; }
+    .elsewhere { margin: 0 0 34px; font-size: 20px; }
+    .elsewhere a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
     /* Made in Abyss stills fanned beside the imagination link: they shuffle
        slowly, and spread out when you point at them */
@@ -68,77 +77,42 @@
     @media (prefers-reduced-motion: reduce) { .abyss img { transition: none; } }
 
     /* Today's link: a picture, the creator's own words, and where it's from */
-    .today { display: grid; grid-template-columns: minmax(0, 44%) 1fr; gap: 22px; align-items: center; margin: 0 0 40px; }
-    .today .pic { display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--line); }
-    .today .pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
-    .today .pic:hover img { transform: scale(1.03); }
-    .today blockquote { margin: 0 0 12px; padding-left: 12px; border-left: 2px solid var(--accent); color: var(--text); font: italic 15px/1.55 var(--font-prose); }
-    .today .title { display: inline; color: var(--text); font: 400 19px/1.25 var(--font-display); text-decoration: none; }
+    .today { display: grid; grid-template-columns: 340px minmax(0, 560px); gap: 26px; align-items: center; margin: 0 0 40px; }
+    .today .pic { display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); background: var(--line); }
+    .today .pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .today blockquote { margin: 0 0 12px; padding: 0; font-style: italic; }
+    .today .title { color: var(--text); font-size: 22px; line-height: 1.3; text-decoration: none; }
     .today .title:hover { color: var(--accent); }
-    .today .meta { margin: 6px 0 0; color: var(--muted); font: 12px/1.5 var(--font-body); }
-    .today .random { margin-top: 12px; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font: 12px var(--font-body); cursor: pointer; }
-    .today .random:hover { color: var(--text); border-color: var(--accent); }
+    .today .meta { margin: 4px 0 0; color: var(--muted); }
+    .today .random { margin-top: 12px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 2px; background: none; cursor: pointer; }
+    .today .random:hover { border-color: var(--rule); }
     @media (max-width: 640px) { .today { grid-template-columns: 1fr; gap: 14px; } }
 
-    /* Tabs: one per kind of link, with a count */
-    .tabs { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); margin: 0 0 14px; }
-    .tabs::-webkit-scrollbar { display: none; }
-    /* more tabs off to the right: fade the edge, so the row reads as one you can swipe */
-    .tabs.more { -webkit-mask-image: linear-gradient(to right, #000 80%, transparent); mask-image: linear-gradient(to right, #000 80%, transparent); }
-    .tabs button { flex: none; padding: 9px 0 11px; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: 14px var(--font-body); white-space: nowrap; cursor: pointer; }
-    .tabs button:hover { color: var(--text); }
-    .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
-    .tabs .n, .chip .n { margin-left: 5px; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
-
-    /* Format: all, videos only, reading only */
-    .formats { display: flex; gap: 6px; margin: 0 0 18px; }
-    .chip { padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font: 13px var(--font-body); cursor: pointer; }
-    .chip:hover { color: var(--text); }
-    .chip[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
-
-    /* Pages, like anniehu.com/lists: arrows and numbers under the table */
-    .pages { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 28px 0 0; flex-wrap: wrap; }
-    .pages button { min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--muted); font: 14px var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; }
-    .pages button:hover:not(:disabled) { color: var(--text); border-color: var(--line); }
-    .pages button[aria-current="page"] { color: var(--text); border-color: var(--accent); }
-    .pages button:disabled { opacity: 0.3; cursor: default; }
-    .pages .of { margin-left: 10px; color: var(--faint); font: 12px var(--font-body); }
-    .empty { padding: 24px 14px; color: var(--muted); font: italic 15px var(--font-prose); }
-
     @media (max-width: 640px) {
-      h1 { font-size: 48px; }
-      th.date-head { display: none; }
-      td { display: block; border: none; padding: 0 4px; }
-      td.date { padding-top: 12px; width: auto; font-size: 12px; }
-      td.link { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+      h1 { margin-top: 44px; }
+      /* each row becomes the title, then category, length and date on one line */
+      tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+      td { padding: 0; border: none; } td.title { flex: 0 0 100%; }
+      thead tr { display: flex; gap: 18px; } th { padding: 0 0 9px; border: none; }
+      .filters button { padding: 8px 10px; }
     }
   </style>
 </head>
 <body>
   <main>
-    <a class="home" href="../spheres.html?open=thoughts&amp;palette=seaglass&amp;grid=flat">home</a>
+    <a class="home" href="../spheres.html?open=thoughts&amp;palette=seaglass&amp;grid=flat">← home</a>
     <h1>lists</h1>
-    <p class="elsewhere"><a href="../imagination/index.html">imagination</a>
-      <a class="abyss" id="abyss" href="../imagination/index.html?view=wall&amp;by=idea&amp;group=abyss" aria-label="Made in Abyss pictures in imagination"></a></p>
-
-    <section class="today" id="today" aria-label="Today's pick from the list"></section>
-
-    <h2>Links <small id="count"></small></h2>
-    <nav class="tabs" id="tabs" role="tablist" aria-label="Kind of link"></nav>
-    <script>
-      // the fade on the tab row shows only while there are tabs hidden to the right
-      { const row = document.getElementById("tabs");
-        const check = () => row.classList.toggle("more", row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
-        row.addEventListener("scroll", check, { passive: true });
-        new ResizeObserver(check).observe(row);
-        new MutationObserver(check).observe(row, { childList: true }); }
-    </script>
-    <div class="formats" id="formats" role="group" aria-label="Format"></div>
+    <div class="filters" id="filters" role="group" aria-label="Filter the list"></div>
+    <div class="find"><input id="q" type="search" placeholder="search by title, author…" aria-label="Search the list" autocomplete="off"><output id="count"></output></div>
     <table>
-      <thead><tr><th class="date-head">Date</th><th>Link</th></tr></thead>
+      <thead><tr id="head"></tr></thead>
       <tbody id="links"></tbody>
     </table>
-    <nav class="pages" id="pages" aria-label="Pages"></nav>
+    <div class="after">
+    <section class="today" id="today" aria-label="Today's pick from the list"></section>
+    <p class="elsewhere"><a href="../imagination/index.html">imagination</a>
+      <a class="abyss" id="abyss" href="../imagination/index.html?view=wall&amp;by=idea&amp;group=abyss" aria-label="Made in Abyss pictures in imagination"></a></p>
+    </div>
   </main>
 
   <script type="module">
@@ -181,126 +155,79 @@
       };
     }
 
-    // Tabs by kind, a Videos / Reading filter, and pages of 15 with arrows
-    // and numbers (like anniehu.com/lists) instead of one long scroll.
-    // All three are kept in the address: ?kind=music&format=videos&page=2
-    const PER_PAGE = 15;
+    // ---- The list ----
+    // One kind at a time, videos or reading, a search, and a sort. All of it
+    // is kept in the address: ?kind=music&format=videos&q=piano&sort=length&desc
+    const HUE = { essays: "168 232 192", craft: "232 192 168", scenes: "232 168 192", music: "192 168 232", voices: "168 226 226", learning: "168 204 232", life: "232 220 168" };
+    const COLUMNS = [
+      { id: "title", label: "title", by: (a, b) => a.title.localeCompare(b.title) },
+      { id: "category", label: "category", cls: "kind", by: (a, b) => labelOf(a).localeCompare(labelOf(b)) },
+      { id: "length", label: "length", cls: "len", by: (a, b) => a.seconds - b.seconds, has: (l) => Boolean(l.seconds) },
+      { id: "published", label: "published", by: (a, b) => dateOf(a).localeCompare(dateOf(b)) },
+    ];
+    const labelOf = (link) => KINDS.find((k) => k.id === kindOf(link)).label.toLowerCase();
     const all = oldestFirst();
     const params = new URLSearchParams(location.search);
     const state = {
       kind: KINDS.some((k) => k.id === params.get("kind")) ? params.get("kind") : null,
       format: ["videos", "reading"].includes(params.get("format")) ? params.get("format") : null,
-      page: Math.max(0, (parseInt(params.get("page"), 10) || 1) - 1),
+      q: params.get("q") ?? "",
+      sort: COLUMNS.some((c) => c.id === params.get("sort")) ? params.get("sort") : "published",
+      desc: params.has("desc"),
     };
-    const fits = (link, s = state) =>
-      (!s.kind || kindOf(link) === s.kind) &&
-      (!s.format || (s.format === "videos") === isVideo(link));
+    const $ = (id) => document.getElementById(id);
+    const make = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; };
+    const plain = (s) => (s ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const fits = (link) => (!state.kind || kindOf(link) === state.kind)
+      && (!state.format || (state.format === "videos") === isVideo(link))
+      && plain(state.q).split(/\s+/).every((word) => plain(`${link.title} ${link.by} ${labelOf(link)}`).includes(word));
 
-    const button = (label, n, onClick) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.innerHTML = `<span></span><span class="n"></span>`;
-      b.firstChild.textContent = label;
-      b.lastChild.textContent = n;
-      b.addEventListener("click", onClick);
+    function filter(label, on, pick) {
+      const b = make("button", "", label);
+      b.type = "button"; b.setAttribute("aria-pressed", String(on));
+      b.onclick = () => { pick(); render(); [...$("filters").children].find((x) => x.textContent === label)?.focus(); };
       return b;
-    };
-    const tabsEl = document.querySelector("#tabs");
-    const formatsEl = document.querySelector("#formats");
-
+    }
     function render() {
-      // Tabs count what's in each kind under the current format, and the
-      // format chips count what's in the current kind, so the numbers always
-      // say what you'll get.
-      tabsEl.replaceChildren(...[{ id: null, label: "All" }, ...KINDS].map((k) => {
-        const b = button(k.label, all.filter((l) => fits(l, { ...state, kind: k.id })).length, () => go({ kind: k.id, page: 0 }));
-        b.setAttribute("role", "tab");
-        b.setAttribute("aria-selected", String(state.kind === k.id));
-        return b;
-      }));
-      formatsEl.replaceChildren(...[[null, "All"], ["videos", "Videos"], ["reading", "Reading"]].map(([id, label]) => {
-        const b = button(label, all.filter((l) => fits(l, { ...state, format: id })).length, () => go({ format: id, page: 0 }));
-        b.className = "chip";
-        b.setAttribute("aria-pressed", String(state.format === id));
-        return b;
+      $("filters").replaceChildren(
+        filter("all", !state.kind && !state.format, () => { state.kind = state.format = null; }),
+        ...KINDS.map((k) => filter(k.label.toLowerCase(), state.kind === k.id, () => { state.kind = state.kind === k.id ? null : k.id; })),
+        make("span", "gap"),
+        ...["videos", "reading"].map((f) => filter(f, state.format === f, () => { state.format = state.format === f ? null : f; })));
+
+      $("head").replaceChildren(...COLUMNS.map((c) => {
+        const on = state.sort === c.id, th = make("th", c.cls), b = make("button", "", c.label + (on ? (state.desc ? " ↓" : " ↑") : ""));
+        th.scope = "col"; if (on) th.setAttribute("aria-sort", state.desc ? "descending" : "ascending");
+        b.type = "button"; b.onclick = () => { state.desc = on ? !state.desc : false; state.sort = c.id; render(); $("head").children[COLUMNS.indexOf(c)].firstChild.focus(); };
+        th.append(b); return th;
       }));
 
-      const links = all.filter((l) => fits(l));
-      const pages = Math.max(1, Math.ceil(links.length / PER_PAGE));
-      state.page = Math.min(state.page, pages - 1);
-      document.querySelector("#count").textContent = `(${links.length})`;
-      const shown = links.slice(state.page * PER_PAGE, (state.page + 1) * PER_PAGE);
-      const body = document.querySelector("#links");
-      if (!shown.length) {
-        const row = document.createElement("tr");
-        row.innerHTML = `<td class="empty" colspan="2">Nothing here yet.</td>`;
-        body.replaceChildren(row);
-      } else body.replaceChildren(...shown.map(rowFor));
-      renderPages(pages);
+      const column = COLUMNS.find((c) => c.id === state.sort), has = column.has ?? (() => true);
+      const links = all.filter(fits).sort((a, b) => (has(b) - has(a)) || (has(a) ? column.by(a, b) * (state.desc ? -1 : 1) : 0));   // no length known: last either way
+      $("count").textContent = `${links.length} ${links.length === 1 ? "entry" : "entries"}`;
+      const none = make("tr"); none.append(Object.assign(make("td", "empty", "Nothing matches."), { colSpan: COLUMNS.length }));
+      $("links").replaceChildren(...(links.length ? links.map(rowFor) : [none]));
 
       const url = new URL(location.href);
-      for (const [k, v] of [["kind", state.kind], ["format", state.format], ["page", state.page ? state.page + 1 : null]])
+      for (const [k, v] of [["kind", state.kind], ["format", state.format], ["q", state.q.trim()], ["sort", state.sort === "published" ? null : state.sort], ["desc", state.desc ? "1" : null], ["page", null]])
         v ? url.searchParams.set(k, v) : url.searchParams.delete(k);
       history.replaceState(null, "", url);
     }
+    $("q").value = state.q;
+    $("q").oninput = (e) => { state.q = e.target.value; render(); };
 
-    // « ‹ 1 2 3 4 5 › »  with at most 5 numbers, centered on the current page
-    function renderPages(pages) {
-      const el = document.querySelector("#pages");
-      el.hidden = pages < 2;
-      if (pages < 2) return el.replaceChildren();
-      const p = state.page, span = 5;
-      let start = Math.max(0, Math.min(p - 2, pages - span)), end = Math.min(pages - 1, start + span - 1);
-      const arrow = (text, label, to, off) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = text;
-        b.setAttribute("aria-label", label);
-        b.disabled = off;
-        b.addEventListener("click", () => go({ page: to }, true));
-        return b;
-      };
-      const nums = [];
-      for (let i = start; i <= end; i++) {
-        const b = arrow(String(i + 1), `Page ${i + 1}`, i, false);
-        if (i === p) b.setAttribute("aria-current", "page");
-        nums.push(b);
-      }
-      const of = document.createElement("span");
-      of.className = "of";
-      of.textContent = `of ${pages}`;
-      el.replaceChildren(arrow("«", "First page", 0, p === 0), arrow("‹", "Previous page", p - 1, p === 0), ...nums,
-        arrow("›", "Next page", p + 1, p === pages - 1), arrow("»", "Last page", pages - 1, p === pages - 1), of);
-    }
-
-    function go(change, toTop = false) {
-      Object.assign(state, change);
-      render();
-      if (toTop) document.querySelector("h2").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
+    // 728 → "12m", 7320 → "2h 2m"
+    const short = (s) => { if (!s) return "—"; const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}`; };
     function rowFor(link) {
-      const row = document.createElement("tr");
-      const date = document.createElement("td");
-      date.className = "date";
-      date.textContent = formatDate(dateOf(link));
-      if (!link.published) {                       // only the date I shared it is known
-        date.classList.add("shared");
-        date.title = "When I shared it. The publish date isn't known.";
-      }
-      const cell = document.createElement("td");
-      cell.className = "link";
-      const a = document.createElement("a");
-      a.href = link.url;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
+      const row = make("tr"), title = make("td", "title"), a = make("a", "", link.title);   // textContent, never innerHTML
+      Object.assign(a, { href: link.url, target: "_blank", rel: "noopener noreferrer" });
       a.dataset.url = link.url;                    // remembered as read when opened
-      a.textContent = link.title;                  // textContent, never innerHTML
-      const by = document.createElement("span");
-      by.className = "by";
-      by.textContent = link.by;
-      cell.append(a, by);
-      row.append(date, cell);
+      title.append(a, " ", make("span", "by", link.by));
+      const kind = make("td", "kind"), tag = make("span", "tag", labelOf(link));
+      tag.style.setProperty("--hue", HUE[kindOf(link)]); kind.append(tag);
+      const date = make("td", link.published ? "date" : "date shared", formatDate(dateOf(link)));
+      if (!link.published) date.title = "When I shared it. The publish date isn't known.";
+      row.append(title, kind, make("td", "len", short(link.seconds)), date);
       return row;
     }
 
