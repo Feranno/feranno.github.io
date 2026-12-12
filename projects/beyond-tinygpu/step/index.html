@@ -44,7 +44,15 @@
   #nav button:focus-visible { outline: 2px solid #00d1ff; outline-offset: 2px; }
   #nav .bar { flex: 1; display: flex; gap: 4px; height: 8px; }
   #nav .bar i { flex: 1; border-radius: 2px; background: rgba(255,255,255,.12); }
-  #nav .bar i.on { background: #e8f4f6; }
+  #nav .bar i { overflow: hidden; }
+  #nav .bar i b { display: block; height: 100%; width: 0; background: #e8f4f6; }
+  #nav #pause { min-width: 104px; }
+  #nav button:disabled { opacity: .4; cursor: default; }
+  /* click the left half to go back, the right half to go on; an arrow at the edge says which */
+  .edge { position: absolute; top: 50%; width: 20px; height: 20px; margin-top: -10px; border: solid #e8f4f6; border-width: 3px 0 0 3px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #edgeL { left: 40px; transform: rotate(-45deg); } #edgeR { right: 40px; transform: rotate(135deg); }
+  html.left #edgeL, html.right #edgeR { opacity: .8; }
+  html.left, html.right { cursor: pointer; }
   #nav .bar i.ch { margin-left: 10px; }
   #nav .num { font: 400 22px/1 "JetBrains Mono", monospace; color: var(--muted); min-width: 96px; text-align: right; }
   /* labels pinned to 3D points */
@@ -82,6 +90,16 @@
   #play.on { display: flex; }
   #play button { font: 500 20px/1 Inter; color: var(--text); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 10px; padding: 12px 18px; cursor: pointer; }
   #play input { flex: 1; accent-color: #00d1ff; }
+  /* the opening: both designs draw the ball */
+  #open { left: 96px; right: 96px; top: 190px; display: grid; grid-template-columns: 1fr 470px 470px; gap: 72px; opacity: 0; pointer-events: none; }
+  #open h1 { font: 400 84px/1.06 "Instrument Serif", serif; margin: 0 0 24px; }
+  #open p { font: 400 28px/1.45 Inter; color: #d6e2e5; margin: 0; }
+  #open .end { margin-top: 44px; transition: opacity .6s; }
+  #open .end b { display: block; font: 400 60px/1.1 "Instrument Serif", serif; color: var(--text); margin-bottom: 8px; }
+  #open .nm { font: 500 26px/1 Inter; margin-bottom: 20px; }
+  #open canvas { display: block; width: 470px; height: 470px; border-radius: 10px; background: #0b0f13; }
+  #open .ct { font: 500 60px/1 "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; margin-top: 26px; }
+  #open .ct small { display: block; font: 400 23px/1.4 Inter; color: var(--muted); margin-top: 10px; }
   /* side by side, and what's next */
   #cmp, #nextp { opacity: 0; pointer-events: none; }
   #cmp.on, #nextp.on { pointer-events: auto; }
@@ -141,6 +159,13 @@
     <div class="stat"><b id="salu">0%</b>of ALU slots used so far</div>
   </div>
 </div>
+<div class="t" id="open">
+  <div><h1>Two GPUs draw the same ball</h1>
+    <p>The same 25-instruction program, one pixel per thread: first on tiny-gpu's design, then on what I turned it into.</p>
+    <p class="end" id="oend"><b></b>The rest shows where that comes from.</p></div>
+  <div><div class="nm">tiny-gpu's design</div><canvas id="o1" width="470" height="470"></canvas><div class="ct"><span id="oc1">0</span><small id="on1">clocks</small></div></div>
+  <div><div class="nm">beyond-tinygpu</div><canvas id="o2" width="470" height="470"></canvas><div class="ct"><span id="oc2">0</span><small id="on2">clocks</small></div></div>
+</div>
 <div class="t" id="cmp">
   <div class="dl" id="dl2">beyond-tinygpu, two warps<small>1,378 × 226 µm · 17,063 logic cells</small></div>
   <div class="dl" id="dl1">tinygpu, tiny-gpu's design<small>509 × 226 µm · 7,174 logic cells</small></div>
@@ -178,7 +203,8 @@
   <div class="foot">Next on the list: measure pipelining on all nine programs, add memory coalescing, and submit the layout for manufacturing. github.com/Feranno/beyond-tinygpu</div>
 </div>
 <div class="t" id="cap"><div class="h"></div><div class="s"></div></div>
-<div class="t" id="nav"><button id="prev" aria-label="Back">Back</button><div class="bar"></div><span class="num"></span><button id="next" aria-label="Next">Next</button></div>
+<i class="edge" id="edgeL"></i><i class="edge" id="edgeR"></i>
+<div class="t" id="nav"><button id="prev">Back</button><button id="pause">Pause</button><div class="bar"></div><span class="num"></span><button id="next">Next</button></div>
 </div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script type="module">
@@ -339,7 +365,8 @@ const partCam = (g) => { const [a, b, c, d] = PBOX[g], w = Math.min(1500, Math.m
 const partStep = (g, s) => ({ ch: "The GPU's parts", cam: partCam(g), set: { die: 1, dim: 0.95, r5: 0, t0: 0, rest: 0, parts: { [g]: 1 } }, legend: g, dur: 0.8,
   h: PNAME[g], s });
 const STEPS = [
-  { ch: "The layout", cam: dieView, set: { die: 1 }, scale: 1, h: "beyond-tinygpu, laid out as a chip",
+  { ch: "The result", cam: dieView, set: { open: 1 }, panel: 1, race: 4000, h: "", s: "" },
+  { ch: "The layout", cam: dieView, set: { open: 0, die: 1 }, dur: 1.0, scale: 1, h: "beyond-tinygpu, laid out as a chip",
     s: "1,378 × 226 µm of SkyWater's 130 nm process, through Tiny Tapeout. Every line here is a real wire from the layout: metal 2 in pink, metal 3 in cyan, the metal 4 power straps in gold. It passes Tiny Tapeout's checks; it hasn't been manufactured." },
   { ch: "The layout", cam: top(1243.61, 98, 110), scale: 1, h: "51,173 standard cells, in rows 2.72 µm tall",
     s: `${fmt(P.logic_cells)} of them do logic. The rest are filler, decoupling-capacitor, well-tap and antenna-diode cells.` },
@@ -398,15 +425,15 @@ const STEPS = [
   { ch: "Run the ball", set: { clock: 22 }, h: "Clock 22: execute", s: "The four ALUs multiply, one thread each. Warp 1 is a clock behind, so the ALUs are free for it next clock." },
   { ch: "Run the ball", set: { clock: 23 }, h: "Clock 23: update", s: "Each thread writes its result into R0 and moves its program counter. Warp 1 now has the ALUs." },
   { ch: "Run the ball", set: { clock: 1030, strip: 1 }, h: "Two warps, taking turns", s: "Clocks 1,000 to 1,060. Each column is a clock; the bottom row marks clocks when the ALUs compute. While one warp fetches or waits, the other can execute." },
-  { ch: "Run the ball", set: { strip: 0, clock: 1, play: 1 }, h: "The whole ball", s: "Press play, or drag through the clocks. Pixels appear as each thread stores its result.", playStep: true },
+  { ch: "Run the ball", set: { strip: 0, clock: 1, play: 1 }, h: "The whole ball", s: "Play it, or drag through the clocks. Pixels appear as each thread stores its result.", playStep: true },
   { ch: "Run the ball", set: { clock: RUN.clocks, play: 0 }, h: `${fmt(RUN.clocks)} clocks, every pixel right`,
     s: "ALUs used in 18.3% of their slots. tiny-gpu's design, one block at a time and no cache, took 30,849 clocks with them busy 2.9% of the time. Simulation, with memory answering in 10 clocks; the chip's pins would be slower." },
-  { ch: "Side by side", cam: cmpView, set: { run: 0, play: 0, dim: 0, cmp: 1, tiny: 1 }, panel: 1, dur: 1.0, h: "", s: "" },
+  { ch: "Side by side", race: 3000, cam: cmpView, set: { run: 0, play: 0, dim: 0, cmp: 1, tiny: 1 }, panel: 1, dur: 1.0, h: "", s: "" },
   { ch: "What's next", cam: cmpView, set: { cmp: 0, die: 0, tiny: 0, next: 1 }, panel: 1, h: "", s: "" },
 ];
 // resolve each step's full state from the ones before it
 const ZERO = { k3: 0, front: 1, L: Object.fromEntries(NAMES.map((n) => [n, 0])), glass: 0, glassO: 0, nk: 0, beol: 1, channel: 0, flop: 0,
-  die: 0, tiny: 0, cmp: 0, next: 0, hires: 0, hires2: 0, dim: 0, parts: Object.fromEntries(Object.keys(PCOL).map((g) => [g, 0])), r5: 0, t0: 0, rest: 0, run: 0, clock: 1, strip: 0, play: 0 };
+  die: 0, tiny: 0, cmp: 0, next: 0, open: 0, hires: 0, hires2: 0, dim: 0, parts: Object.fromEntries(Object.keys(PCOL).map((g) => [g, 0])), r5: 0, t0: 0, rest: 0, run: 0, clock: 1, strip: 0, play: 0 };
 const STATES = [];
 let cur = structuredClone(ZERO), cam = STEPS[0].cam;
 for (const s of STEPS) {
@@ -514,21 +541,30 @@ drawStrip();
 let playClock = 1, playing = false, lastT = 0;
 // the race: both designs at the same clock rate
 let raceClock = 0, racing = false;
-const RSPEED = 3000;
+const RSPEED = 3000;             // clocks a second beside the table; the opening runs at its own (STEPS[0].race)
 $("rspd").textContent = `${RSPEED.toLocaleString("en-US")} clocks a second, the same for both`;
-$("rp").onclick = () => { if (raceClock >= TINY.clocks) raceClock = 0; racing = !racing; $("rp").textContent = racing ? "Pause" : "Play both"; };
+$("rp").onclick = () => { setAuto(false); if (raceClock >= TINY.clocks) raceClock = 0; racing = !racing; $("rp").textContent = racing ? "Pause" : "Play both"; };
 const WRONG = new Set(TINY.wrong);
 function drawBall(cv, run, c, wrong) {
-  const g = cv.getContext("2d"), k = 12; let n = 0;
-  g.fillStyle = "#0b0f13"; g.fillRect(0, 0, 192, 192);
+  const g = cv.getContext("2d"), k = cv.width / 16; let n = 0;
+  g.fillStyle = "#0b0f13"; g.fillRect(0, 0, cv.width, cv.width);
   for (let i = 0; i < 256; i++) {
     const on = run.done[i] !== null && run.done[i] <= c; if (!on) continue; n++;
     const v = run.pix[i], x = (i % 16) * k, y = Math.floor(i / 16) * k;
-    g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, k, k);
-    if (wrong && wrong.has(i)) { g.strokeStyle = "#ff3b30"; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, k - 2, k - 2); }
+    g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, k + 0.5, k + 0.5);
+    if (wrong && wrong.has(i)) { const w = k / 6; g.strokeStyle = "#ff3b30"; g.lineWidth = w; g.strokeRect(x + w / 2, y + w / 2, k - w, k - w); }
   }
   return n;
 }
+function drawOpening(c) {
+  const c1 = Math.min(c, TINY.clocks), c2 = Math.min(c, RUN.clocks), over = c >= TINY.clocks;
+  const n1 = drawBall($("o1"), TINY, c1, WRONG), n2 = drawBall($("o2"), RUN, c2, null);
+  $("oc1").textContent = fmt(c1); $("oc2").textContent = fmt(c2);
+  $("on1").textContent = over ? `clocks, done · ${WRONG.size} wrong pixels, in red` : `clocks · ${n1} of 255 pixels`;
+  $("on2").textContent = c2 >= RUN.clocks ? "clocks, done · every pixel right" : `clocks · ${n2} of 255 pixels`;
+  $("oend").style.opacity = over ? 1 : 0;
+}
+$("oend").querySelector("b").textContent = `${(TINY.clocks / RUN.clocks).toFixed(1)}× fewer clocks, ${WRONG.size} fewer wrong pixels`;
 function drawRace(c) {
   const c1 = Math.min(c, TINY.clocks), c2 = Math.min(c, RUN.clocks);
   const n1 = drawBall($("b1"), TINY, c1, WRONG), n2 = drawBall($("b2"), RUN, c2, null);
@@ -539,8 +575,8 @@ function drawRace(c) {
   $("n2").textContent = c2 >= RUN.clocks ? "clocks, done · every pixel right" : `clocks · ${n2} / 255 pixels`;
 }
 const SPEED = 300;       // clocks per second while playing
-$("pp").onclick = () => { playing = !playing; if (playClock >= RUN.clocks) playClock = 1; $("pp").textContent = playing ? "Pause" : "Play"; };
-$("scrub").oninput = (e) => { playClock = +e.target.value; playing = false; $("pp").textContent = "Play"; };
+$("pp").onclick = () => { setAuto(false); playing = !playing; if (playClock >= RUN.clocks) playClock = 1; $("pp").textContent = playing ? "Pause" : "Play"; };
+$("scrub").oninput = (e) => { setAuto(false); playClock = +e.target.value; playing = false; $("pp").textContent = "Play"; };
 $("spd").textContent = `${SPEED} clocks a second`;
 
 function draw(s, step, k, tNow) {
@@ -584,9 +620,9 @@ function draw(s, step, k, tNow) {
   // overlays
   $("run").style.opacity = s.run; $("run").classList.toggle("on", s.run > 0.5);
   $("strip").style.display = s.strip > 0.5 ? "block" : "none";
-  $("note").style.display = s.strip > 0.5 ? "none" : "block";
   $("play").classList.toggle("on", !!STEPS[stepIdx].playStep && k >= 1);
   if (s.run > 0.001) drawRun(STEPS[stepIdx].playStep ? playClock : s.clock, playing);
+  $("open").style.opacity = s.open; if (s.open > 0.001) drawOpening(raceClock);
   $("cmp").style.opacity = s.cmp; $("cmp").classList.toggle("on", s.cmp > 0.5);
   $("nextp").style.opacity = s.next; $("nextp").classList.toggle("on", s.next > 0.5);
   if (s.cmp > 0.001) {
@@ -610,7 +646,10 @@ function draw(s, step, k, tNow) {
 // ---------- step control ----------
 let stepIdx = 0, from = STATES[0], fromT = 0, dur = 0.01, labelEls = [];
 const bar = $("nav").querySelector(".bar");
-bar.innerHTML = STEPS.map((s, i) => `<i class="${i && s.ch !== STEPS[i - 1].ch ? "ch" : ""}"></i>`).join("");
+bar.innerHTML = STEPS.map((s, i) => `<i class="${i && s.ch !== STEPS[i - 1].ch ? "ch" : ""}"><b></b></i>`).join("");
+const fills = [...bar.querySelectorAll("b")];
+const first = () => stepIdx === 0, last = () => stepIdx === STEPS.length - 1;
+const move = (d) => { const i = stepIdx + d; if (i >= 0 && i < STEPS.length) go(i); };
 function words() {
   const s = STEPS[stepIdx];
   const CH = [...new Set(STEPS.map((x) => x.ch))];
@@ -627,8 +666,8 @@ function words() {
     $("legend").innerHTML = `<div class="n" style="color:${PCOL[g]}">${P[g].share}%</div><div class="l">of the logic area · ${fmt(P[g].cells)} cells</div>`;
     $("legend").style.opacity = 1;
   } else $("legend").style.opacity = 0;
-  bar.querySelectorAll("i").forEach((el, i) => el.classList.toggle("on", i <= stepIdx));
   $("nav").querySelector(".num").textContent = `${stepIdx + 1} / ${STEPS.length}`;
+  $("prev").disabled = first(); $("next").disabled = last();
   $("labels").innerHTML = ""; labelEls = [];
   for (const l of s.labels ?? []) {
     const el = document.createElement("div"); el.className = "lab"; el.style.opacity = 0;
@@ -644,32 +683,82 @@ function go(i, instant = false) {
   const now = performance.now() / 1000;
   from = current(now);
   stepIdx = i; fromT = now; dur = instant ? 0.001 : (STEPS[i].dur ?? 0.7) * 0.75;
-  if (STEPS[i].ch === "Side by side" && !instant) { raceClock = 0; racing = true; $("rp").textContent = "Pause"; }
-  if (STEPS[i].playStep) { playClock = 1; playing = false; $("pp").textContent = "Play"; }
+  if (STEPS[i].race && !instant) { raceClock = 0; racing = i > 0 || auto; $("rp").textContent = "Pause"; }
+  else racing = false;
+  if (STEPS[i].playStep) { playClock = 1; playing = auto; $("pp").textContent = playing ? "Pause" : "Play"; }
   else playing = false;
+  held = 0;
   words();
 }
+// ---------- the timed player ----------
+// Each step holds long enough to read its words (4 a second, plus 1.5 s to look, at least 4 s) and
+// for its animation to finish. Touching a control inside a step pauses the player.
+let auto = false, held = 0;   // held: seconds this step has been up, after its transition
+const HOLD = STEPS.map((s) => {
+  if (s.ch === "Side by side") return 24;                       // the race takes 10.3 s; the table is there to read
+  if (s.race) return TINY.clocks / s.race + 3.5;                // the opening: the race, then its result
+  const read = 1.5 + `${s.h} ${s.s}`.split(/\s+/).length / 4;
+  return s.playStep ? RUN.clocks / SPEED + 1.5 : Math.max(4, read);
+});
+function setAuto(on) { auto = on; $("pause").textContent = on ? "Pause" : "Play"; }
+function togglePlayer() {
+  if (!auto && last() && !racing && !(STEPS[stepIdx].race && raceClock < TINY.clocks)) { setAuto(true); go(0); return; }
+  setAuto(!auto);
+  const s = STEPS[stepIdx];                                      // the step's own animation stops and starts with it
+  if (s.playStep) {
+    if (auto && playClock >= RUN.clocks) { playClock = 1; held = 0; }
+    playing = auto; $("pp").textContent = playing ? "Pause" : "Play";
+  }
+  if (s.race && auto && held === 0 && raceClock >= TINY.clocks) raceClock = 0;
+  if (s.race && raceClock < TINY.clocks) { racing = auto; $("rp").textContent = racing ? "Pause" : "Play both"; }
+}
+function tick(dt, settled) {
+  if (auto && settled) {
+    if (last()) { if (!racing) setAuto(false); }                  // let a race on the last step finish
+    else if ((held += dt) >= HOLD[stepIdx]) move(1);
+  }
+  const p = stepIdx;
+  fills.forEach((el, i) => { el.style.width = i < p || last() ? "100%" : i > p ? "0" : `${Math.min(1, held / HOLD[stepIdx]) * 100}%`; });
+}
+$("pause").onclick = togglePlayer;
+const CONTROL = "button, input, a";
+const side = (e) => e.target.closest?.(CONTROL) ? "" : e.clientX < innerWidth / 2 ? "left" : "right";
+const showSide = (v) => { document.documentElement.classList.toggle("left", v === "left" && !first()); document.documentElement.classList.toggle("right", v === "right" && !last()); };
+addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") showSide(side(e)); });
+document.documentElement.addEventListener("pointerleave", () => showSide(""));
+addEventListener("click", (e) => {
+  const v = side(e);
+  if (!v || String(getSelection())) return;                      // a control, or text just selected
+  move(v === "left" ? -1 : 1);
+  if (e.pointerType === "mouse") showSide(v);
+});
 function current(now) { const k = ease((now - fromT) / dur); return mixState(from, STATES[stepIdx], k); }
-$("next").onclick = () => go(stepIdx + 1); $("prev").onclick = () => go(stepIdx - 1);
+$("next").onclick = () => move(1); $("prev").onclick = () => move(-1);
 addEventListener("keydown", (e) => {
   if (e.target.tagName === "INPUT") return;
-  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); go(stepIdx + 1); }
-  if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(stepIdx - 1); }
+  if (e.key === " ") { if (e.target.tagName !== "BUTTON") { e.preventDefault(); togglePlayer(); } return; }
+  if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); move(1); }
+  if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); move(-1); }
   if (e.key === "Home") go(0);
 });
 const Q = new URLSearchParams(location.search);
 go(+(Q.get("step") ?? 1) - 1, true);
+// Plays on its own, except from a link to one step or for someone who asked for less motion
+setAuto(!Q.has("step") && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+if (auto) racing = true; else raceClock = TINY.clocks;           // opened paused: show how the race ended
 function frame() {
-  const now = performance.now() / 1000;
-  if (racing) { raceClock = Math.min(TINY.clocks, raceClock + (now - lastT) * RSPEED); if (raceClock >= TINY.clocks) { racing = false; $("rp").textContent = "Play again"; } }
-  if (playing) { playClock = Math.min(RUN.clocks, playClock + (now - lastT) * SPEED); if (playClock >= RUN.clocks) { playing = false; $("pp").textContent = "Play"; } }
+  const now = performance.now() / 1000, dt = Math.min(0.1, now - lastT);   // a hidden tab doesn't skip ahead
+  if (racing) { raceClock = Math.min(TINY.clocks, raceClock + dt * (STEPS[stepIdx].race ?? RSPEED)); if (raceClock >= TINY.clocks) { racing = false; $("rp").textContent = "Play again"; } }
+  if (playing) { playClock = Math.min(RUN.clocks, playClock + dt * SPEED); if (playClock >= RUN.clocks) { playing = false; $("pp").textContent = "Play"; } }
   lastT = now;
+  tick(dt, now - fromT >= dur);
   const k = Math.min(1, (now - fromT) / dur);
   draw(current(now), STEPS[stepIdx], k, now);
   requestAnimationFrame(frame);
 }
 frame();
-window.goStep = (i) => go(i, true);
+window.goStep = (i) => { setAuto(false); go(i, true); };
+window.player = () => ({ step: stepIdx + 1, racing, auto, held, hold: HOLD, playClock, raceClock });
 
 
 window.ready = true;
