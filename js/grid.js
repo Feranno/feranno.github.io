@@ -8,6 +8,10 @@
 
 import { initEnvironment } from "./environment.js";
 
+// Mycelium is off for now (Dec 15, 2026): the page shows only the still grid.
+// To bring it back, set this to "mycelium" and restore the line in spheres.html's <head>.
+const BACKGROUND = "flat";
+
 export function initGrid(scene) {
   const environment = initEnvironment(scene);
   function apply(kind) {
@@ -17,6 +21,6 @@ export function initGrid(scene) {
     environment.set(kind);
   }
   addEventListener("boring-on", () => apply("flat"));
-  addEventListener("boring-off", () => apply("mycelium"));
-  apply(scene?.shape?.() === "boring" ? "flat" : "mycelium");
+  addEventListener("boring-off", () => apply(BACKGROUND));
+  apply(scene?.shape?.() === "boring" ? "flat" : BACKGROUND);
 }
