@@ -1,6 +1,5 @@
 // ================================================================
-// BORING MODE: opens with ?shape=boring (the Thauma button that switched to it
-// was removed on Dec 10).
+// BORING MODE: Thauma in the motto switches to it (js/everything.js).
 //
 // Choosing it takes the spheres away entirely. The canvas stops drawing and
 // the homepage becomes a plain index: every section one after another as
@@ -9,7 +8,7 @@
 // Nothing animates.
 //   1–6        jump to a section
 //   ← →        the section before / after (stopping at the ends)
-//   Esc        back to the spheres
+//   Esc        back to the spheres (or Thauma, in the motto)
 // A row with a picture or a note opens the same detail view the cards do;
 // a row that links somewhere goes there. Lasts for the visit, like the
 // palette; ?shape=boring opens straight into it.

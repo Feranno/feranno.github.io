@@ -12,6 +12,7 @@ import { placeLists } from "./lists.js";
 // placeLists(SECTIONS);
 import { initLogo } from "./logo.js";
 import { initWonder } from "./wonder.js";
+import { initEverything } from "./everything.js";
 import { initBoring } from "./boring.js";
 import { initGrid } from "./grid.js";
 import { initScrollSections } from "./scroll-sections.js";
@@ -25,7 +26,7 @@ import { ASKED } from "./config.js";
 // 1. The menu, panel and popup. Plain HTML, works on every browser.
 initPanel();
 
-// 2. The midnight/light switch.
+// 2. The palette dial in the top-right (js/theme.js).
 initTheme();
 
 // 3. The 3D scene, loaded only when the spheres are about to be seen. The
@@ -38,14 +39,16 @@ const scene = lazyScene();
 //    lazyScene's load(), once the real scene exists.)
 // The logo: press it for the next of the three marks (js/logo.js)
 initLogo();
-// Wonder's cloud look only when asked: ?wonder=1 (js/wonder.js)
+// "wonder" in the motto rolls the spheres through dust, wire and its cloud (js/wonder.js)
 initWonder(scene);
+// "Thauma" in the motto switches to boring mode and back (js/everything.js)
+initEverything(scene);
 
 // 4b. H peels the spheres a layer at a time (js/layers.js); holding still
 //     quiets everything and shows a line of writing (js/stillness.js)
 initLayers(scene);
 initStillness(scene);
-// Boring mode: the fifth shape, a plain index instead of spheres (js/boring.js)
+// Boring mode: a plain index instead of spheres (js/boring.js)
 const boring = initBoring(scene);
 // The background: grid, world lines or mycelium, under the palette name (js/grid.js)
 initGrid(scene);
@@ -71,7 +74,7 @@ if (opening) openSection(opening);
 // opens every section.
 // ----------------------------------------------------------------
 function lazyScene() {
-  const SHAPES = ["wire", "dust", "boring"];      // as in js/scene.js
+  const SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];      // as in js/scene.js
   const asked = ASKED.get("shape");
   const told = { shape: SHAPES.includes(asked) ? asked : "dust", wonder: false, paused: false,   // dust: the orb of points with its rings (Dec 10)
     // Cleared: the page opens as if H had peeled every one of wonder's clouds, so there is
@@ -144,6 +147,10 @@ function lazyScene() {
     peelWonder: (...a) => real ? real.peelWonder(...a) : a[0] === 0 && setter("peelWonder", null, true)(...a),
     restore: (...a) => real?.restore(...a),
   };
+
+  // Warm the download when a visitor heads for the way out of boring mode
+  const thauma = document.querySelector(".motto-word");
+  for (const type of ["pointerenter", "focus", "touchstart"]) thauma?.addEventListener(type, fetchScene, { once: true, passive: true });
 
   maybeLoad();                      // any address that opens on spheres loads at once
   return stand;

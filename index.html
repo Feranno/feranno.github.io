@@ -2,9 +2,8 @@
 <!--
   MY UNIVERSE: a personal site where each section is a glowing 3D sphere.
 
-  The site's home page. (From Dec 10 to Dec 17, 2026 the root was the
-  "Letter to Yvonne" home and this page lived at spheres.html; that address
-  now forwards here. The letter's home is 2026/index.html.)
+  The site's home page. Old links to spheres.html land here: that page
+  forwards to this one. The "Letter to Yvonne" home is 2026/index.html.
 
   Project layout:
     index.html        page structure (this file)
@@ -23,7 +22,7 @@
   Run locally (images and modules need a server, not file://):
     python3 -m http.server 8765      then open http://localhost:8765
 -->
-<html lang="en" style="--bg: #071a24; background: #071a24">  <!-- sea glass, the one palette (js/theme.js): set inline so it doesn't flash -->
+<html lang="en" style="--bg: #071a24; background: #071a24">  <!-- sea glass, the default palette (js/theme.js): set inline so it doesn't flash -->
 
 <head>
   <meta charset="utf-8">
@@ -48,9 +47,10 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-15a">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-17a">
 
-  <!-- The site wears sea glass only, since Dec 10; there is no switch. js/theme.js. -->
+  <!-- The site opens on sea glass; the palette dial in the top-right changes it
+       for the visit. js/theme.js. -->
 
   <!-- Where imports download from.
        "three" is a trimmed copy served from this site (tools/build-three.sh).
@@ -59,34 +59,35 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-15a",
-      "./js/main.js": "./js/main.js?v=2026-12-15a",
-      "./js/panel.js": "./js/panel.js?v=2026-12-15a",
-      "./js/scene.js": "./js/scene.js?v=2026-12-15a",
-      "./js/input.js": "./js/input.js?v=2026-12-15a",
-      "./js/config.js": "./js/config.js?v=2026-12-15a",
-      "./js/content.js": "./js/content.js?v=2026-12-15a",
-      "./js/state.js": "./js/state.js?v=2026-12-15a",
-      "./js/theme.js": "./js/theme.js?v=2026-12-15a",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-15a",
-      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-15a",
-      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-15a",
-      "./js/logo.js": "./js/logo.js?v=2026-12-15a",
-      "./js/wonder.js": "./js/wonder.js?v=2026-12-15a",
-      "./js/boring.js": "./js/boring.js?v=2026-12-15a",
-      "./js/grid.js": "./js/grid.js?v=2026-12-15a",
-      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-15a",
-      "./js/environment.js": "./js/environment.js?v=2026-12-15a",
-      "./js/layers.js": "./js/layers.js?v=2026-12-15a",
-      "./js/stillness.js": "./js/stillness.js?v=2026-12-15a",
-      "./js/lists.js": "./js/lists.js?v=2026-12-15a",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-15a",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-15a",
-      "./js/riddle.js": "./js/riddle.js?v=2026-12-15a"
+      "three": "./js/vendor/three.js?v=2026-12-17a",
+      "./js/main.js": "./js/main.js?v=2026-12-17a",
+      "./js/panel.js": "./js/panel.js?v=2026-12-17a",
+      "./js/scene.js": "./js/scene.js?v=2026-12-17a",
+      "./js/input.js": "./js/input.js?v=2026-12-17a",
+      "./js/config.js": "./js/config.js?v=2026-12-17a",
+      "./js/content.js": "./js/content.js?v=2026-12-17a",
+      "./js/state.js": "./js/state.js?v=2026-12-17a",
+      "./js/theme.js": "./js/theme.js?v=2026-12-17a",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-17a",
+      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-17a",
+      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-17a",
+      "./js/logo.js": "./js/logo.js?v=2026-12-17a",
+      "./js/wonder.js": "./js/wonder.js?v=2026-12-17a",
+      "./js/everything.js": "./js/everything.js?v=2026-12-17a",
+      "./js/boring.js": "./js/boring.js?v=2026-12-17a",
+      "./js/grid.js": "./js/grid.js?v=2026-12-17a",
+      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-17a",
+      "./js/environment.js": "./js/environment.js?v=2026-12-17a",
+      "./js/layers.js": "./js/layers.js?v=2026-12-17a",
+      "./js/stillness.js": "./js/stillness.js?v=2026-12-17a",
+      "./js/lists.js": "./js/lists.js?v=2026-12-17a",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-17a",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-17a",
+      "./js/riddle.js": "./js/riddle.js?v=2026-12-17a"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-15a"></script>
+  <script type="module" src="js/main.js?v=2026-12-17a"></script>
 </head>
 
 <body>
@@ -110,7 +111,16 @@
     <!-- The mark spells F and L, so the name is not shown again. It stays in
          the page as the main heading for screen readers and search engines. -->
     <h1 class="visually-hidden">Feranno Liu</h1>
+    <!-- Set like a dictionary entry: headword, pronunciation, part of speech, sense.
+         Thauma switches to boring mode and back (js/everything.js); wonder rolls
+         the spheres through dust, wire and its cloud (js/wonder.js). -->
+    <p class="motto"><button type="button" class="motto-word" aria-pressed="false" aria-label="Thauma: switch to the plain index">Thauma</button> <span class="motto-quiet">(θαῦμα)</span> <i class="motto-quiet">n.</i> <button type="button" class="motto-hint" aria-pressed="false" aria-label="wonder">wonder</button></p>
   </header>
+
+  <!-- Palette, top-right: press the name to roll to the next one (js/theme.js) -->
+  <div class="palette-menu" id="palette-menu">
+    <button type="button" id="palette-current" aria-label="Palette: sea glass. Press for the next one.">sea glass</button>
+  </div>
 
   <!-- Menu, bottom-left. Buttons are generated from js/content.js -->
   <nav aria-label="Sections"></nav>
