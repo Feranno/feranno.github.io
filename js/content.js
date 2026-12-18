@@ -325,7 +325,6 @@ export const SECTIONS = [
       { tab: "past", title: "The Promised Neverland",      image: "images/the-promised-neverland.jpg" },
       { tab: "past", title: "The Tatami Galaxy",           image: "images/the-tatami-galaxy.jpg" },
       { tab: "past", title: "Your Lie in April",           image: "images/your-lie-in-april.jpg" },
-      { tab: "2026", title: "Classroom of the Elite",      image: "images/classroom-of-the-elite-s1.jpg" },
       { tab: "2026", title: "Re:Zero Season 4",            image: "images/re-zero-s4.jpg" },
 
       // films (brought back from the old movies section)
