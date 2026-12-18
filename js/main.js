@@ -11,7 +11,7 @@ import { placeLists } from "./lists.js";
 // Hidden 2026-12-10 with Collections in content.js: no lists in thoughts for now.
 // placeLists(SECTIONS);
 import { initLogo } from "./logo.js";
-import { initWonder } from "./wonder.js";
+import { initLooks, openingLook } from "./looks.js";
 import { initBoring } from "./boring.js";
 import { initGrid } from "./grid.js";
 import { initScrollSections } from "./scroll-sections.js";
@@ -25,27 +25,27 @@ import { ASKED } from "./config.js";
 // 1. The menu, panel and popup. Plain HTML, works on every browser.
 initPanel();
 
-// 2. The midnight/light switch.
+// 2. The palette: the address's, the visitor's last pick, or sea glass (js/theme.js).
 initTheme();
 
-// 3. The 3D scene, loaded only when the spheres are about to be seen. The
-//    bare address opens boring mode (a plain index, no canvas), so most
-//    visits never download three.js (~480 KB) at all. Until it arrives,
-//    `scene` is a stand-in: see lazyScene() below.
+// 3. The 3D scene, loaded only when the spheres are about to be seen. A visit
+//    that opens on the plain index (?shape=boring, or a visitor who last picked
+//    it) never downloads three.js (~480 KB) unless they leave it. Until it
+//    arrives, `scene` is a stand-in: see lazyScene() below.
 const scene = lazyScene();
 
 // 4. The rest of the page. (The canvas, mouse and animation start in
 //    lazyScene's load(), once the real scene exists.)
 // The logo: press it for the next of the three marks (js/logo.js)
 initLogo();
-// Wonder's cloud look only when asked: ?wonder=1 (js/wonder.js)
-initWonder(scene);
+// The look picker, top-right: every palette and shape, and the plain index (js/looks.js)
+initLooks(scene);
 
 // 4b. H peels the spheres a layer at a time (js/layers.js); holding still
 //     quiets everything and shows a line of writing (js/stillness.js)
 initLayers(scene);
 initStillness(scene);
-// Boring mode: the fifth shape, a plain index instead of spheres (js/boring.js)
+// Boring mode: a plain index instead of spheres (js/boring.js)
 const boring = initBoring(scene);
 // The background: grid, world lines or mycelium, under the palette name (js/grid.js)
 initGrid(scene);
@@ -53,7 +53,7 @@ initGrid(scene);
 // A deliberate scroll moves to the next section (js/scroll-sections.js)
 initScrollSections(boring);
 
-// 5. A link can open a section directly: feranno.github.io/spheres.html?open=anime
+// 5. A link can open a section directly: feranno.github.io/?open=anime
 const asked = new URLSearchParams(location.search).get("open");
 const opening = SECTIONS.find((section) => section.name === asked);
 if (opening) openSection(opening);
@@ -65,15 +65,15 @@ if (opening) openSection(opening);
 // last value each setter was given. As soon as the spheres would show
 // (a shape other than boring, not paused), it imports js/scene.js, builds
 // the real scene, hands it those settings, and from then on passes every
-// call straight through. Pointing at Thauma (the way out of boring mode)
-// starts the download early, so the spheres are usually ready on the click.
+// call straight through. Pointing at the look picker (the way out of the
+// plain index) starts the download early, so the spheres are usually ready
+// on the click.
 // If the browser can't do WebGL, the canvas never comes: the menu still
 // opens every section.
 // ----------------------------------------------------------------
 function lazyScene() {
-  const SHAPES = ["wire", "dust", "boring"];      // as in js/scene.js
-  const asked = ASKED.get("shape");
-  const told = { shape: SHAPES.includes(asked) ? asked : "dust", wonder: false, paused: false,   // dust: the orb of points with its rings (Dec 10)
+  const SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];      // as in js/scene.js
+  const told = { shape: openingLook().shape, wonder: false, paused: false,   // js/looks.js: the address's, the last pick, or the dust orb
     // Cleared: the page opens as if H had peeled every one of wonder's clouds, so there is
     // nothing to draw and three.js isn't loaded; the first press of H loads the scene.
     // Since Dec 10 the page opens on the dust orb and its rings; ?clear=1 still opens cleared.
@@ -144,6 +144,10 @@ function lazyScene() {
     peelWonder: (...a) => real ? real.peelWonder(...a) : a[0] === 0 && setter("peelWonder", null, true)(...a),
     restore: (...a) => real?.restore(...a),
   };
+
+  // Warm the download when a visitor heads for the way out of the plain index
+  const picker = document.querySelector("#looks-toggle");
+  for (const type of ["pointerenter", "focus", "touchstart"]) picker?.addEventListener(type, fetchScene, { once: true, passive: true });
 
   maybeLoad();                      // any address that opens on spheres loads at once
   return stand;

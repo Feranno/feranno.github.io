@@ -24,7 +24,7 @@
 }
 
 .site-nav a.site-nav__title,
-.site-nav a.site-nav__title:hover {   /* the title is the way back to spheres.html: looks like plain text */
+.site-nav a.site-nav__title:hover {   /* the title is the way back to the sphere home: looks like plain text */
   display: block;
   font-size: inherit;
   color: var(--color-accent-dark);

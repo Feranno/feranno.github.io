@@ -7,10 +7,11 @@ import * as THREE from "three";
 import { SECTIONS } from "./content.js";
 import {
   HOME_DISTANCE, CAMERA_EASE, RING_RADIUS, DOTS_PER_RING, RING_TILTS,
-  SPARK_COUNT, SPARK_TRAVEL, REDUCED_MOTION, ASKED,
+  SPARK_COUNT, SPARK_TRAVEL, REDUCED_MOTION,
 } from "./config.js";
 import { state } from "./state.js";
 import { palette, sectionColor, onThemeChange } from "./theme.js";
+import { openingLook } from "./looks.js";
 
 // Build the whole scene. Throws if the browser can't do WebGL
 // (main.js catches that and the site keeps working without 3D).
@@ -183,7 +184,7 @@ export function createScene() {
 
 
   // ---------- Wonder (EXPERIMENT): every shell becomes a cloud of sparks ----------
-  // The page opens with setWonder(true) (js/wonder.js; ?wonder=0 skips it): the spheres and
+  // Picking "cloud" in the look picker, or ?wonder=1, calls setWonder(true) (js/looks.js): the spheres and
   // orbit rings fade, and every shell at once throws off the same sparks a hovered sphere
   // does (see "Sparks"): particles flying out from its surface in every direction, in its
   // colour, so each shell stays a 3D sphere of particles. The cursor peels them: every
@@ -269,16 +270,28 @@ export function createScene() {
 
 
   // ---------- Shapes: what the spheres are made of ----------
-  // Three shapes, picked with ?shape=… in the
-  // address; the choice lasts for the visit, like the palette.
+  // Five shapes. The look picker in the top-right chooses among them, with
+  // wonder's cloud (above) and "plain index" for boring (js/looks.js); it keeps
+  // the last pick for the next visit, like the palette. ?shape= opens one directly.
   //   wire     lines of latitude and longitude, the original
   //   dust     a soft cloud of points on each shell, each shell turning its own way
+  //   fractal  thinner lines; the outer shell carries twelve small copies of
+  //            itself, each ringed with twelve points of light
+  //   spikes   spikes on a regular grid that rise and fall, outside in
   //   boring   no spheres at all: the canvas goes away and the homepage becomes a
   //            plain index (js/boring.js)
   // Switching crossfades: each shape has a weight from 0 to 1 that eases toward
   // the chosen one, and the opacities in animateSpheres() blend by those weights.
 
-  const SHAPES = ["wire", "dust", "boring"];
+  const SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];
+  const biggest = Math.max(...SECTIONS.map((s) => s.radius));
+
+  // The 12 corners of an icosahedron, as directions: where the fractal puts its children
+  const ICO = (() => {
+    const g = (1 + Math.sqrt(5)) / 2;
+    return [[-1, g, 0], [1, g, 0], [-1, -g, 0], [1, -g, 0], [0, -1, g], [0, 1, g], [0, -1, -g], [0, 1, -g], [g, 0, -1], [g, 0, 1], [-g, 0, -1], [-g, 0, 1]]
+      .map(([x, y, z]) => new THREE.Vector3(x, y, z).normalize());
+  })();
 
   // n points spread evenly over a sphere of radius r (the golden-angle spiral),
   // each nudged a little off the shell so the cloud looks soft, not printed
@@ -298,10 +311,32 @@ export function createScene() {
     points.frustumCulled = false;
     return points;
   };
+  const wireOf = (r, color, segments = Math.round(12 + r * 8)) => new THREE.Mesh(
+    new THREE.SphereGeometry(r, segments, segments),
+    new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0, depthWrite: false }));
   const dustCount = (r) => Math.round(90 + 300 * r * r);
   const dustSpeed = (r, i) => (0.04 + 0.12 / r) * (i % 2 ? 1 : -1);
-  const askedShape = ASKED.get("shape");
-  let shape = SHAPES.includes(askedShape) ? askedShape : "dust";   // the dust orb with its rings opens the page (Dec 10)
+  // spikes: how far a point on the shell (rest position x,y,z, radius r) is pushed out
+  function spikeAt(x, y, z, r, swell) {
+    const theta = Math.atan2(z, x), phi = Math.acos(Math.max(-1, Math.min(1, y / r)));
+    return 1 + 0.45 * swell * Math.max(0, Math.sin(4 * theta) * Math.sin(4 * phi)) ** 4;
+  }
+  function fractalOf(r, color) {
+    const group = new THREE.Group(), seeds = [], parts = [];
+    for (const d of ICO) {
+      const child = wireOf(r * 0.2, color, 10);
+      child.position.copy(d).multiplyScalar(r);
+      group.add(child);
+      parts.push(child);
+      for (const e of ICO) seeds.push(d.x * r + e.x * r * 0.3, d.y * r + e.y * r * 0.3, d.z * r + e.z * r * 0.3);
+    }
+    const lights = pointsOf(new Float32Array(seeds), color, 0.07);
+    group.add(lights);
+    parts.push(lights);
+    return { group, parts };
+  }
+
+  let shape = openingLook().shape;      // the address's, the visitor's last pick, or the dust orb (js/looks.js)
   const shapeWeight = Object.fromEntries(SHAPES.map((s) => [s, s === shape ? 1 : 0]));
 
   // Every sphere gets the extra pieces now, hung on its wireframe so they
@@ -311,6 +346,12 @@ export function createScene() {
     sphere.dust = pointsOf(spherePoints(dustCount(r), r), sphere.section.color, 0.06);
     sphere.dustSpeed = dustSpeed(r, i);
     sphere.wire.add(sphere.dust);
+    sphere.rest = sphere.wire.geometry.attributes.position.array.slice();   // for the spikes
+    sphere.spiked = false;
+    if (r === biggest) {
+      sphere.fractal = fractalOf(r, sphere.section.color);
+      sphere.wire.add(sphere.fractal.group);
+    }
   });
 
   function setShape(s) { if (SHAPES.includes(s)) shape = s; }
@@ -320,8 +361,22 @@ export function createScene() {
     for (const s of SHAPES) shapeWeight[s] += ((s === shape ? 1 : 0) - shapeWeight[s]) * k;
     const motion = REDUCED_MOTION ? 0 : 1;
     for (const sphere of spheres) {
+      const r = sphere.section.radius;
       sphere.dust.rotation.y = motion * t * sphere.dustSpeed;
       sphere.dust.rotation.x = motion * t * sphere.dustSpeed * 0.3;
+      if (sphere.fractal) { sphere.fractal.group.rotation.y = motion * t * 0.06; sphere.fractal.group.rotation.z = motion * t * 0.03; }
+      // spikes: push the wireframe's points out; once they're gone, put it back once
+      const amount = shapeWeight.spikes;
+      if (amount < 0.002 && !sphere.spiked) continue;
+      const pos = sphere.wire.geometry.attributes.position, rest = sphere.rest;
+      const swell = amount * (REDUCED_MOTION ? 0.7 : 0.5 + 0.5 * Math.sin(t * 1.2 - r * 1.3));
+      for (let i = 0; i < pos.count; i++) {
+        const x = rest[i * 3], y = rest[i * 3 + 1], z = rest[i * 3 + 2];
+        const f = amount < 0.002 ? 1 : spikeAt(x, y, z, r, swell);
+        pos.array[i * 3] = x * f; pos.array[i * 3 + 1] = y * f; pos.array[i * 3 + 2] = z * f;
+      }
+      pos.needsUpdate = true;
+      sphere.spiked = amount >= 0.002;
     }
   }
 
@@ -395,13 +450,20 @@ export function createScene() {
       const hot = section === state.hovered;
       wire.material.color.set(hot ? colors.hot : color);
       // each shape's share of the lines, the glow and the dust (see "Shapes")
-      const lines = W.wire + W.boring;   // dust has no lines (boring hides the canvas)
+      const lines = W.wire + W.spikes + 0.7 * W.fractal + W.boring;   // dust has no lines (boring hides the canvas)
       wire.material.opacity = colors.wire[hot ? 1 : 0] * (1 - gone) * lines;
       // dust has no glow behind it: only the points
       glow.material.opacity = colors.glow[hot ? 1 : 0] * (1 - gone) * (1 - W.dust);
       sphere.dust.material.color.set(hot ? colors.hot : color);
       sphere.dust.material.opacity = (hot ? 0.95 : 0.7) * W.dust * (1 - gone);
       sphere.dust.visible = W.dust > 0.002;
+      if (sphere.fractal) {
+        sphere.fractal.group.visible = W.fractal > 0.002;
+        for (const part of sphere.fractal.parts) {
+          part.material.color.set(hot ? colors.hot : color);
+          part.material.opacity = Math.min(0.95, colors.wire[hot ? 1 : 0] * 1.3) * W.fractal * (1 - gone);
+        }
+      }
       glow.material.emissiveIntensity = hot ? 1.5 + 0.3 * Math.sin(10 * t) : 0.4;
     }
   }

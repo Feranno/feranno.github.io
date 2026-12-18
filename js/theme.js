@@ -1,14 +1,18 @@
 // ================================================================
-// THEME: the site wears one palette, sea glass (pale glass to deep water on
-// a dark sea), since Dec 10. (index.html's theme-color and <html>'s inline
-// background match it, so the first frame doesn't flash.) Light (white page,
-// gray spheres) and forest are kept below unused: set `current` to bring one
-// back. The other experiments (cell, titanium) and the dial that switched
-// between them are in git history before Dec 9.
+// THEME: which palette the site wears: cell (midnight with each section's
+// own color, the original), light (white, like anandmaj's), and the palette
+// experiments below (titanium, forest, sea glass). The look picker in the
+// top-right chooses one (js/looks.js). The page opens on the address's
+// ?palette=…, else the visitor's last pick, else sea glass.
+// (index.html's theme-color, the picker's label and <html>'s inline
+// background match sea glass, and its first <script> paints a kept pick's
+// background, so the first frame doesn't flash.)
 //
 //   Page colors   css/style.css (:root for midnight, [data-theme="light"])
 //   3D colors     PALETTES below, read by scene.js
 // ================================================================
+
+import { ASKED, REMEMBERED } from "./config.js";
 
 // The 3D colors of each theme.
 //   shades   light mode's sphere colors, outermost sphere first, from pale
@@ -39,13 +43,29 @@ export const PALETTES = {
   },
 };
 
-// ---------- The palette (midnight only) ----------
+// ---------- Palette experiments (midnight only) ----------
+// Preview one with ?palette=cell | light | titanium | forest | seaglass in
+// the address; without it the site opens on the visitor's last pick, or
+// DEFAULT below.
+// Each uses a different color structure, not six hues like the original.
 //   colors   sphere colors, outermost sphere first
 //   bg       the page background behind the spheres
 //   hot      a hovered sphere's wireframe
 //   link     text in the section's color (links on hover, highlighted words)
 //            when that color is too dark to read on bg; see textColor below
 export const EXPERIMENTS = {
+  // A · Titanium (Apple). Almost no hue: the neutral metal finishes of Apple's
+  // hardware (Starlight, Silver, Natural Titanium, Space Gray, Blue Titanium,
+  // Midnight) on apple.com's near-black. Apple's link blue only on hover.
+  titanium: {
+    colors: ["#f0e5d3", "#e3e4e6", "#c2bcb2", "#86868b", "#5e6d7e", "#394150"],
+    bg: "#1d1d1f",
+    hot: "#2997ff",
+    link: "#2997ff",                   // apple.com's link blue
+    wire: [0.22, 0.9],
+    glow: [0.05, 0.14],
+    dots: { color: "#f5f5f7", halo: 0.1, core: 0.7 },
+  },
   // B · Forest (Michiyo Yasuda, after My Neighbor Totoro). Neighboring greens
   // from sunlit leaf to deep camphor shade, evening gold at the core, on a
   // night-forest green; warm gold dots like fireflies.
@@ -61,7 +81,6 @@ export const EXPERIMENTS = {
   // C · Sea glass (both). One hue in steps, from pale sea glass to deep water,
   // built on Bondi Blue (the iMac G3 color, inspired by beach glass) and
   // Yasuda's soft sea and sky; a stronger glow for the iMac's translucency.
-  // Back from git history (before 5838aae) as the site's palette on Dec 10.
   seaglass: {
     colors: ["#d6efec", "#a8dcd8", "#5fc0c8", "#0095b6", "#00718c", "#0e4a66"],
     bg: "#071a24",
@@ -72,16 +91,24 @@ export const EXPERIMENTS = {
     dots: { color: "#d6efec", halo: 0.16, core: 0.85 },
   },
 };
+// The palettes in the look picker, in order. `base` is the page look (light or
+// midnight CSS); experiments are midnight with their own colors.
 export const CHOICES = [
-  { id: "light",  label: "light",  base: "light" },
-  { id: "forest", label: "forest", base: "midnight" },   // kept, unused since Dec 10
+  { id: "cell", label: "cell", base: "midnight" },   // was "home"
+  { id: "light", label: "light", base: "light" },
+  { id: "titanium", label: "titanium", base: "midnight" },
+  { id: "forest", label: "forest", base: "midnight" },
   { id: "seaglass", label: "sea glass", base: "midnight" },
 ];
 const paletteOf = (id) => EXPERIMENTS[id]
   ? { ...PALETTES.midnight, ...EXPERIMENTS[id], shades: EXPERIMENTS[id].colors, pageBackground: EXPERIMENTS[id].bg }
-  : PALETTES[id] ?? PALETTES.midnight;
+  : PALETTES[id === "light" ? "light" : "midnight"];
 
-let current = "seaglass";
+const DEFAULT = "seaglass";
+let asked = ASKED.get("palette");
+if (asked === "home") asked = "cell";                  // old links
+const known = (id) => CHOICES.some((c) => c.id === id);
+let current = known(asked) ? asked : known(REMEMBERED.palette) ? REMEMBERED.palette : DEFAULT;
 const listeners = new Set();
 
 export function getTheme() {
@@ -125,7 +152,7 @@ function contrast(a, b) {
   return (x + 0.05) / (y + 0.05);
 }
 
-// Show palette `id` (spheres, page, button marks) without choosing it
+// Show palette `id`: the spheres, the page and the browser's bar color
 function paint(id) {
   current = id;
   const choice = CHOICES.find((c) => c.id === id);
@@ -140,7 +167,23 @@ function paint(id) {
   for (const fn of listeners) fn(id);
 }
 
+// Choose palette `id`: show it and name it in the picker (js/looks.js)
+export function choose(id) {
+  paint(id);
+  const name = document.querySelector("#palette-current");
+  if (name) name.textContent = CHOICES.find((c) => c.id === id).label;
+}
+
+// A palette's colors for its swatch in the picker: the page background and
+// the sphere colors, outermost sphere first (`sections` for cell, which uses
+// each section's own color)
+export function swatch(id, sections) {
+  const p = paletteOf(id);
+  const colors = p.shades ?? [...sections].sort((a, b) => b.radius - a.radius).map((s) => s.color);
+  return { bg: p.pageBackground, colors };
+}
+
 // ---------- Setup (called once from main.js) ----------
 export function initTheme() {
-  paint(current);
+  choose(current);
 }
