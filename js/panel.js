@@ -47,7 +47,9 @@ const sectionFor = new Map();    // button → section
 // ---------- Opening and closing ----------
 
 // Show a section in the panel. The camera flies to its sphere (see scene.js).
-export function openSection(section) {
+// `from`: "below" or "above" when a scroll opened it (the panel rises from
+// below going down the menu, drops from above going up); otherwise it slides in sideways.
+export function openSection(section, from) {
   state.current = section;
   main.hidden = false;
   titleEl.textContent = section.label ?? section.name;   // label: an optional display name
@@ -65,7 +67,8 @@ export function openSection(section) {
   proseEl.hidden = !section.body?.length;
   proseEl.replaceChildren(...(section.body ?? []).map(buildBlock));
 
-  animate(main, [{ opacity: 0, transform: "translateX(24px)" }, { opacity: 1, transform: "none" }],
+  const slideIn = from === "below" ? "translateY(24px)" : from === "above" ? "translateY(-24px)" : "translateX(24px)";
+  animate(main, [{ opacity: 0, transform: slideIn }, { opacity: 1, transform: "none" }],
     { duration: 600, easing: "ease-out" });
 
   for (const [s, button] of buttonFor) {
