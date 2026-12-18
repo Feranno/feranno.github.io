@@ -29,6 +29,7 @@ export function openingLook() {
   const look = REMEMBERED.look;
   if (look === "cloud") return { shape: "wire", wonder: true };
   if (look === "plain") return { shape: "boring", wonder: false };
+  if (!look) return { shape: "wire", wonder: true };
   return { shape: SCENE_SHAPES.includes(look) ? look : "dust", wonder: false };
 }
 
