@@ -6,12 +6,12 @@
 // the one the next press takes, in its own words from content.js (its
 // blurb, or its first line of text). Six shells reach the center, and the
 // note goes; the next press brings every shell and the rings back.
-// In wonder (js/wonder.js) it lifts the clouds of sparks one per press, without notes.
+// In wonder's cloud (js/looks.js, "cloud") it lifts the clouds of sparks one per press, without notes.
 // H works from anywhere on the spheres: with a section open, it closes it,
 // the camera pulls back to the outermost shell, and the press counts as usual
 // (the first one draws the rings away). It waits while a card is open
 // (the popup), so reading isn't interrupted. Opening a section restores the shells.
-// "wonder" in the motto hints at it ("press h").
+// The look picker names the key (js/looks.js, "key h peels the shells").
 // Styles: css/style.css, ".layer-note".
 // ================================================================
 
@@ -61,8 +61,8 @@ export function initLayers(scene) {
     note.hidden = true;
   }
 
-  addEventListener("wonder-closed", reset);       // wonder brought everything back
-  addEventListener("wonder-opened", reset);       // wonder starts its own count
+  addEventListener("wonder-closed", reset);       // leaving the cloud brought everything back
+  addEventListener("wonder-opened", reset);       // the cloud starts its own count
 
   // Opening a section restores the shells (scene.js) and starts over here
   new MutationObserver(() => { if (!main.hidden) reset(); }).observe(main, { attributes: true, attributeFilter: ["hidden"] });

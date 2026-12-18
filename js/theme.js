@@ -1,17 +1,18 @@
 // ================================================================
-// THEME: which palette the site wears. Pressing the name in the top-right
-// rolls through them: cell (midnight with each section's own color, the
-// original), light (white, like anandmaj's), and the palette experiments
-// below (titanium, forest, sea glass). The page opens on sea glass unless
-// the address says ?palette=…; the choice lasts for the visit only.
-// (index.html's theme-color, the button's label and <html>'s inline
-// background match sea glass, so the first frame doesn't flash.)
+// THEME: which palette the site wears: cell (midnight with each section's
+// own color, the original), light (white, like anandmaj's), and the palette
+// experiments below (titanium, forest, sea glass). The look picker in the
+// top-right chooses one (js/looks.js). The page opens on the address's
+// ?palette=…, else the visitor's last pick, else sea glass.
+// (index.html's theme-color, the picker's label and <html>'s inline
+// background match sea glass, and its first <script> paints a kept pick's
+// background, so the first frame doesn't flash.)
 //
 //   Page colors   css/style.css (:root for midnight, [data-theme="light"])
 //   3D colors     PALETTES below, read by scene.js
 // ================================================================
 
-import { ASKED } from "./config.js";
+import { ASKED, REMEMBERED } from "./config.js";
 
 // The 3D colors of each theme.
 //   shades   light mode's sphere colors, outermost sphere first, from pale
@@ -44,7 +45,8 @@ export const PALETTES = {
 
 // ---------- Palette experiments (midnight only) ----------
 // Preview one with ?palette=cell | light | titanium | forest | seaglass in
-// the address; without it the site opens on DEFAULT below.
+// the address; without it the site opens on the visitor's last pick, or
+// DEFAULT below.
 // Each uses a different color structure, not six hues like the original.
 //   colors   sphere colors, outermost sphere first
 //   bg       the page background behind the spheres
@@ -89,7 +91,7 @@ export const EXPERIMENTS = {
     dots: { color: "#d6efec", halo: 0.16, core: 0.85 },
   },
 };
-// The palettes on the dial, in order. `base` is the page look (light or
+// The palettes in the look picker, in order. `base` is the page look (light or
 // midnight CSS); experiments are midnight with their own colors.
 export const CHOICES = [
   { id: "cell", label: "cell", base: "midnight" },   // was "home"
@@ -105,7 +107,8 @@ const paletteOf = (id) => EXPERIMENTS[id]
 const DEFAULT = "seaglass";
 let asked = ASKED.get("palette");
 if (asked === "home") asked = "cell";                  // old links
-let current = CHOICES.some((c) => c.id === asked) ? asked : DEFAULT;
+const known = (id) => CHOICES.some((c) => c.id === id);
+let current = known(asked) ? asked : known(REMEMBERED.palette) ? REMEMBERED.palette : DEFAULT;
 const listeners = new Set();
 
 export function getTheme() {
@@ -149,7 +152,7 @@ function contrast(a, b) {
   return (x + 0.05) / (y + 0.05);
 }
 
-// Show palette `id` (spheres, page, button marks) without choosing it
+// Show palette `id`: the spheres, the page and the browser's bar color
 function paint(id) {
   current = id;
   const choice = CHOICES.find((c) => c.id === id);
@@ -164,46 +167,23 @@ function paint(id) {
   for (const fn of listeners) fn(id);
 }
 
-// Choose palette `id`: show it and name it
-let chosen = current;
-function apply(id) {
-  chosen = id;
+// Choose palette `id`: show it and name it in the picker (js/looks.js)
+export function choose(id) {
   paint(id);
-  const now = document.querySelector("#palette-current");
-  if (now) now.textContent = CHOICES.find((c) => c.id === id).label;
+  const name = document.querySelector("#palette-current");
+  if (name) name.textContent = CHOICES.find((c) => c.id === id).label;
+}
+
+// A palette's colors for its swatch in the picker: the page background and
+// the sphere colors, outermost sphere first (`sections` for cell, which uses
+// each section's own color)
+export function swatch(id, sections) {
+  const p = paletteOf(id);
+  const colors = p.shades ?? [...sections].sort((a, b) => b.radius - a.radius).map((s) => s.color);
+  return { bg: p.pageBackground, colors };
 }
 
 // ---------- Setup (called once from main.js) ----------
-// The name in the top-right turns like a dial: each press rolls it to the next
-// palette (shift-press, or the left arrow, goes back), and the page changes with it.
-// The old name rolls up and out as the new one rolls in from below.
-
 export function initTheme() {
-  const now = document.querySelector("#palette-current");
-  const ids = CHOICES.map((c) => c.id);
-  const label = (id) => CHOICES.find((c) => c.id === id).label;
-  const describe = () => now.setAttribute("aria-label", `Palette: ${label(chosen)}. Press for the next one.`);
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let rolling = null;
-
-  function turn(step) {
-    const next = ids[(ids.indexOf(chosen) + step + ids.length) % ids.length];
-    apply(next);
-    describe();
-    if (reduced || !now.animate) return;
-    // roll: the name now on screen is already the new one; animate it in from
-    // below (or above, going back), with a quick fade so a fast run of presses stays legible
-    rolling?.cancel();
-    const from = step > 0 ? "0.9em" : "-0.9em";
-    rolling = now.animate(
-      [{ transform: `translateY(${from}) rotateX(${step > 0 ? -70 : 70}deg)`, opacity: 0 }, { transform: "none", opacity: 1 }],
-      { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
-  }
-  now.addEventListener("click", (e) => turn(e.shiftKey ? -1 : 1));
-  now.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); turn(1); }
-    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); turn(-1); }
-  });
-  apply(current);
-  describe();
+  choose(current);
 }

@@ -26,6 +26,10 @@
 
 <head>
   <meta charset="utf-8">
+  <!-- A returning visitor's palette (js/config.js, REMEMBERED): paint its
+       background before anything else loads, so sea glass doesn't flash first.
+       The colors are the palettes' page backgrounds in js/theme.js. -->
+  <script>try { const p = new URLSearchParams(location.search).get("palette") ? null : JSON.parse(localStorage.getItem("spheres-look"))?.palette; const bg = { cell: "#0b0d17", light: "#ffffff", titanium: "#1d1d1f", forest: "#121a14" }[p]; if (bg) { document.documentElement.style.cssText = `--bg: ${bg}; background: ${bg}`; if (p === "light") document.documentElement.dataset.theme = "light"; } } catch {}</script>
   <!-- Background: mycelium is off for now (js/grid.js, BACKGROUND). To bring it back, uncomment this line:
   <script>if (new URLSearchParams(location.search).get("shape") !== "boring") document.documentElement.dataset.grid = "mycelium";</script> -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,8 +53,9 @@
 
   <link rel="stylesheet" href="css/style.css?v=2026-12-17a">
 
-  <!-- The site opens on sea glass; the palette dial in the top-right changes it
-       for the visit. js/theme.js. -->
+  <!-- The site opens on sea glass and the dust orb, or on a returning
+       visitor's last pick; the look picker in the top-right changes both
+       (js/looks.js, js/theme.js). -->
 
   <!-- Where imports download from.
        "three" is a trimmed copy served from this site (tools/build-three.sh).
@@ -72,8 +77,7 @@
       "./js/floorplan.js": "./js/floorplan.js?v=2026-12-17a",
       "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-17a",
       "./js/logo.js": "./js/logo.js?v=2026-12-17a",
-      "./js/wonder.js": "./js/wonder.js?v=2026-12-17a",
-      "./js/everything.js": "./js/everything.js?v=2026-12-17a",
+      "./js/looks.js": "./js/looks.js?v=2026-12-17a",
       "./js/boring.js": "./js/boring.js?v=2026-12-17a",
       "./js/grid.js": "./js/grid.js?v=2026-12-17a",
       "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-17a",
@@ -111,15 +115,26 @@
     <!-- The mark spells F and L, so the name is not shown again. It stays in
          the page as the main heading for screen readers and search engines. -->
     <h1 class="visually-hidden">Feranno Liu</h1>
-    <!-- Set like a dictionary entry: headword, pronunciation, part of speech, sense.
-         Thauma switches to boring mode and back (js/everything.js); wonder rolls
-         the spheres through dust, wire and its cloud (js/wonder.js). -->
-    <p class="motto"><button type="button" class="motto-word" aria-pressed="false" aria-label="Thauma: switch to the plain index">Thauma</button> <span class="motto-quiet">(θαῦμα)</span> <i class="motto-quiet">n.</i> <button type="button" class="motto-hint" aria-pressed="false" aria-label="wonder">wonder</button></p>
   </header>
 
-  <!-- Palette, top-right: press the name to roll to the next one (js/theme.js) -->
-  <div class="palette-menu" id="palette-menu">
-    <button type="button" id="palette-current" aria-label="Palette: sea glass. Press for the next one.">sea glass</button>
+  <!-- Look picker, top-right: a dot per palette and the current one's name.
+       Pressing it opens every palette and shape, and the plain index; the
+       swatches and shape buttons are filled in by js/looks.js. -->
+  <div class="looks" id="looks">
+    <button type="button" id="looks-toggle" aria-expanded="false" aria-controls="looks-panel" aria-label="Looks: sea glass, dust. Press to choose colors and shape.">
+      <span class="looks-dots" aria-hidden="true"></span>
+      <span id="palette-current">sea glass</span>
+    </button>
+    <div class="looks-panel" id="looks-panel" hidden>
+      <p class="looks-label" id="looks-colors-label">colors</p>
+      <div class="looks-colors" role="group" aria-labelledby="looks-colors-label"></div>
+      <p class="looks-label" id="looks-shape-label">shape</p>
+      <div class="looks-shapes" role="group" aria-labelledby="looks-shape-label"></div>
+      <div class="looks-foot">
+        <button type="button" class="looks-plain" aria-pressed="false">plain index</button>
+        <span class="looks-key">key h peels the shells</span>
+      </div>
+    </div>
   </div>
 
   <!-- Menu, bottom-left. Buttons are generated from js/content.js -->

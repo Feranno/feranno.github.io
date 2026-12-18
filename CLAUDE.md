@@ -14,7 +14,7 @@ Static site on GitHub Pages; no build step. The general rules are in ../CLAUDE.m
 - Push once Feranno has picked one, not after each experiment.
 
 ## Structure
-- `index.html` + `js/`: the 3D sphere home (palettes, Thauma, grid modes, the h easter egg).
+- `index.html` + `js/`: the 3D sphere home (the look picker with its palettes and shapes, grid modes, the h easter egg).
 - `js/logo.js`: clicking the logo switches between Crossing, Trace and Hairline.
 - Project pages: `build-a-gpu/` (Keep the ALUs Busy), `inference/`, `projects/`.
 - Lists, imagination, classes, thoughts, 2026: content sections.

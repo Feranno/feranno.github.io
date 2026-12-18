@@ -7,10 +7,11 @@ import * as THREE from "three";
 import { SECTIONS } from "./content.js";
 import {
   HOME_DISTANCE, CAMERA_EASE, RING_RADIUS, DOTS_PER_RING, RING_TILTS,
-  SPARK_COUNT, SPARK_TRAVEL, REDUCED_MOTION, ASKED,
+  SPARK_COUNT, SPARK_TRAVEL, REDUCED_MOTION,
 } from "./config.js";
 import { state } from "./state.js";
 import { palette, sectionColor, onThemeChange } from "./theme.js";
+import { openingLook } from "./looks.js";
 
 // Build the whole scene. Throws if the browser can't do WebGL
 // (main.js catches that and the site keeps working without 3D).
@@ -183,7 +184,7 @@ export function createScene() {
 
 
   // ---------- Wonder (EXPERIMENT): every shell becomes a cloud of sparks ----------
-  // Pressing "wonder" in the motto, or ?wonder=1, calls setWonder(true) (js/wonder.js): the spheres and
+  // Picking "cloud" in the look picker, or ?wonder=1, calls setWonder(true) (js/looks.js): the spheres and
   // orbit rings fade, and every shell at once throws off the same sparks a hovered sphere
   // does (see "Sparks"): particles flying out from its surface in every direction, in its
   // colour, so each shell stays a 3D sphere of particles. The cursor peels them: every
@@ -269,11 +270,9 @@ export function createScene() {
 
 
   // ---------- Shapes: what the spheres are made of ----------
-  // Five shapes. "wonder" in the motto rolls through dust and wire (and wonder's
-  // cloud, above); Thauma switches to boring and back (js/wonder.js,
-  // js/everything.js). Fractal and spikes open only from the address
-  // (?shape=fractal, ?shape=spikes), as on Dec 9. The choice lasts for the
-  // visit, like the palette.
+  // Five shapes. The look picker in the top-right chooses among them, with
+  // wonder's cloud (above) and "plain index" for boring (js/looks.js); it keeps
+  // the last pick for the next visit, like the palette. ?shape= opens one directly.
   //   wire     lines of latitude and longitude, the original
   //   dust     a soft cloud of points on each shell, each shell turning its own way
   //   fractal  thinner lines; the outer shell carries twelve small copies of
@@ -337,8 +336,7 @@ export function createScene() {
     return { group, parts };
   }
 
-  const askedShape = ASKED.get("shape");
-  let shape = SHAPES.includes(askedShape) ? askedShape : "dust";   // the dust orb with its rings opens the page (Dec 10)
+  let shape = openingLook().shape;      // the address's, the visitor's last pick, or the dust orb (js/looks.js)
   const shapeWeight = Object.fromEntries(SHAPES.map((s) => [s, s === shape ? 1 : 0]));
 
   // Every sphere gets the extra pieces now, hung on its wireframe so they

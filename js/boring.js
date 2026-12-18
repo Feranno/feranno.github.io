@@ -1,5 +1,5 @@
 // ================================================================
-// BORING MODE: Thauma in the motto switches to it (js/everything.js).
+// BORING MODE: "plain index" in the look picker switches to it (js/looks.js).
 //
 // Choosing it takes the spheres away entirely. The canvas stops drawing and
 // the homepage becomes a plain index: every section one after another as
@@ -8,10 +8,10 @@
 // Nothing animates.
 //   1–6        jump to a section
 //   ← →        the section before / after (stopping at the ends)
-//   Esc        back to the spheres (or Thauma, in the motto)
+//   Esc        back to the spheres (or any shape in the look picker)
 // A row with a picture or a note opens the same detail view the cards do;
-// a row that links somewhere goes there. Lasts for the visit, like the
-// palette; ?shape=boring opens straight into it.
+// a row that links somewhere goes there. The picker keeps it for the next
+// visit, like the palette; ?shape=boring opens straight into it.
 // Styles: css/style.css, "Boring mode".
 // ================================================================
 
@@ -90,7 +90,7 @@ export function initBoring(scene) {
   root.append(tabs, panel);
   document.body.append(root);
 
-  let current = 0, before = "wire", on = false;
+  let current = 0, before = "dust", on = false;      // before: the shape to go back to; dust when the page opened here
   const buttons = SECTIONS.map((s, i) => {
     const b = el("button", { type: "button", role: "tab", title: `${s.label ?? s.name} (${i + 1})` }, s.label ?? s.name);
     b.addEventListener("click", () => show(i));
