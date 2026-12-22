@@ -1853,12 +1853,12 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 
 
 /* Projects page (buildProfile in js/panel.js): one section per project, in the site's own palette */
-.profile { max-width: 760px; }
+.profile { max-width: 960px; font-family: "Newsreader", "Spectral", Georgia, serif; }
 .profile-item { padding: 28px 0; border-bottom: 1px solid var(--line, rgba(128,128,128,.3)); }
 .profile-item:last-child { border-bottom: 0; }
-.profile-item h3 { margin: 0 0 10px; font-size: 20px; }
-.profile-item h3 small { color: var(--muted); font-weight: 400; font-size: 14px; margin-left: 8px; }
-.profile-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
+.profile-item h3 { margin: 0 0 10px; font-size: 22px; font-weight: 500; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.profile-item h3 small { color: var(--muted); font-weight: 400; font-size: 15px; margin-left: 0; white-space: nowrap; }
+.profile-grid { display: grid; grid-template-columns: 3fr 1fr; gap: 28px; align-items: start; }
 .profile-grid p { margin: 0 0 8px; }
 .profile-lead { font-size: 17px; font-weight: 300; }
 .profile-empty { color: var(--muted); font-style: italic; }
