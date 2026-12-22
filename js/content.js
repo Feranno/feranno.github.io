@@ -213,7 +213,8 @@ export const SECTIONS = [
         text: "borebrawler",                                  // projects/text/borebrawler.txt
         tab: "2D",
         sortDate: "2026-12-22",
-        noteHref: "borebrawler/",   // the game: borebrawler/index.html; no cover picture yet
+        image: "projects/borebrawler/cover.jpg",   // screenshot of the live game, mid-round
+        noteHref: "borebrawler/",   // the game: borebrawler/index.html
       },
     ],
   },
