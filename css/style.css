@@ -1861,6 +1861,10 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 .profile-grid { display: grid; grid-template-columns: 3fr 1fr; gap: 28px; align-items: start; }
 .profile-grid p { margin: 0 0 8px; }
 .profile-lead { font-size: 17px; font-weight: 300; }
+.profile-grid p, .profile-links, .profile-links a { font-family: inherit; font-size: inherit; line-height: inherit; color: inherit; }
+.profile-links { font-weight: 600; }
+.profile-links a { text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+.profile-links strong { font-weight: 600; }
 .profile-empty { color: var(--muted); font-style: italic; }
 .profile-grid img { width: 100%; border-radius: 6px; display: block; cursor: pointer; }
 @media (max-width: 560px) { .profile-grid { grid-template-columns: 1fr; } }
