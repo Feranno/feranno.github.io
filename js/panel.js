@@ -461,7 +461,8 @@ function buildProfile(section) {
     const sec = el("section", "profile-item");
     sec.id = id;
     const head = el("h3", "", item.title);
-    head.appendChild(el("small", "", (item.date ?? "").replace(/ \d+, /, " ")));
+    const when = item.date ? item.date.replace(/ \d+, /, " ") : new Date(item.sortDate + "T12:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    head.appendChild(el("small", "", when));
     sec.appendChild(head);
 
     const grid = el("div", "profile-grid");
@@ -473,13 +474,14 @@ function buildProfile(section) {
     loadProjectText(item.text, body);
     const links = el("p", "profile-links");
     links.appendChild(el("strong", "", "Links: "));
-    const open = el("a", "", "");
-    linkLabels.push([item.text, open]);
+    const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    const open = el("a", "", item.noteHref ? cap(item.title) : "Documentation");
     if (item.noteHref) open.href = item.noteHref;
     else { open.href = "#"; open.addEventListener("click", (e) => { e.preventDefault(); openPopup(item, img); }); }
     links.appendChild(open);
     for (const l of [item.link ?? []].flat()) {
-      const x = el("a", "", l.text);
+      const host = new URL(l.href).hostname.replace(/^www\./, "");
+      const x = el("a", "", host === "github.com" ? "GitHub" : host);
       x.href = l.href; x.target = "_blank"; x.rel = "noopener noreferrer";
       links.append(", ", x);
     }
@@ -499,14 +501,12 @@ function buildProfile(section) {
 }
 
 // Reads projects/text/<name>.txt: an optional "Link text: …" line, then paragraphs separated by blank lines.
-const linkLabels = [];
 async function loadProjectText(name, body) {
   let raw = "";
   try { raw = await (await fetch(`projects/text/${name}.txt`, { cache: "no-cache" })).text(); } catch {}
-  let label = "";
   const paras = raw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).filter((p) => {
     const m = p.match(/^Link text:(.*)$/i);
-    if (m) { label = m[1].trim(); return false; }
+    if (m) return false;   // the old link-text line is not shown; links are named by destination
     return true;
   });
   for (const p of paras) { const e = document.createElement("p"); e.textContent = p; body.appendChild(e); }
@@ -516,7 +516,6 @@ async function loadProjectText(name, body) {
     e.textContent = `[write this in projects/text/${name}.txt]`;
     body.appendChild(e);
   }
-  for (const [n, a] of linkLabels) if (n === name) a.textContent = label || `[link text: projects/text/${name}.txt]`;
 }
 
 // Draft "sphere": its own section, one row per link with its thumbnail

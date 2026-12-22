@@ -210,11 +210,11 @@ export const SECTIONS = [
       },
       {
         title: "hog",
-        text: "borebrawler",                                  // projects/text/borebrawler.txt
+        text: "hog",                                  // projects/text/hog.txt
         tab: "2D",
         sortDate: "2026-12-22",
-        image: "projects/borebrawler/cover.jpg",   // screenshot of the live game, mid-round
-        noteHref: "borebrawler/",   // the game: borebrawler/index.html
+        image: "projects/hog/cover.jpg",   // screenshot of the live game, mid-round
+        noteHref: "hog/",   // the game: hog/index.html
       },
     ],
   },
