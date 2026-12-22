@@ -85,6 +85,7 @@ export const SECTIONS = [
         title: "building a computer, carefully",
         text: "computer",                                     // the projects page text: projects/text/computer.txt
         tab: "3D",
+        sortDate: "2026-11-26",                              // orders the projects page, newest first (not shown)
         scroll: 2,                                           // a long page: scrolls twice as fast
         image: "projects/computer/cover.jpg",                // card cover
         video: "projects/computer/conditional-jump-1080p.mp4", // replaces the poster in the detail view
@@ -185,6 +186,7 @@ export const SECTIONS = [
         // tapeout-tour/render_vivid.py. Unpicked drafts: projects/beyond-tinygpu/cover-drafts/ (b-race, c-cell).
         image: "projects/beyond-tinygpu/cover.jpg",
         subtitle: "experimenting with how to make gpus go brrr with claude",
+        sortDate: "2026-12-11",
         date: "December 11, 2026",                  // shown under the subtitle as "Date: …"
         // Plays in the card: the step-through, v2 from tapeout-tour/versions/step-v2, with the die image split in two
         // halves (texture size limit). js/panel.js shows `embed` across the card's full width.
@@ -200,6 +202,7 @@ export const SECTIONS = [
         title: "classes",
         text: "classes",                                      // projects/text/classes.txt
         tab: "1D",
+        sortDate: "2026-11-30",
         image: "projects/classes/cover-quad.jpg",  // McCarthy Quad at night (images/imagination/mccarthy-quad-at-night-1.jpg, cropped)
         subtitle: "ordered my classes based on how interesting they were + notes",
         note: "list of classes",
@@ -209,6 +212,7 @@ export const SECTIONS = [
         title: "borebrawler",
         text: "borebrawler",                                  // projects/text/borebrawler.txt
         tab: "2D",
+        sortDate: "2026-12-22",
         noteHref: "borebrawler/",   // the game: borebrawler/index.html; no cover picture yet
       },
     ],
