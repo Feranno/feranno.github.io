@@ -1,2 +1,5 @@
-Link text: 
+Link text: minimal implementation of the von neumann architecture
 
+I built a fully functional 8-bit computer using breadboards, 7400 TTL chips, wires, and EEPROMs for control based logic. The von Neumann architecture has some input program that when we go into run mode, the program counter starts, fetching instructions and data into our instruction register. The EEPROMs decode instructions into control signals using combinational logic. Once decoded, the clock executes microinstructions T1, T2, T3, T4, T5 in a loop. The program counter increments.
+
+The von neumann architecture unified memory and data into the same space. This allowed us to separate hardware from software, and work towards general purpose computers. The hardest part of this project was debugging through the entire stack - from chip faults like: power distribution loss, wiring, short-circuiting, and race conditions, to high level bugs like writing faulty code for my combinational logic gates, or designing assembly code that did not do what I intended.
