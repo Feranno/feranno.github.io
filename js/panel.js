@@ -472,6 +472,7 @@ function buildProfile(section) {
     text.appendChild(body);
     loadProjectText(item.text, body);
     const links = el("p", "profile-links");
+    links.appendChild(el("strong", "", "Links: "));
     const open = el("a", "", "");
     linkLabels.push([item.text, open]);
     if (item.noteHref) open.href = item.noteHref;
@@ -480,7 +481,7 @@ function buildProfile(section) {
     for (const l of [item.link ?? []].flat()) {
       const x = el("a", "", l.text);
       x.href = l.href; x.target = "_blank"; x.rel = "noopener noreferrer";
-      links.append(" · ", x);
+      links.append(", ", x);
     }
     text.appendChild(links);
     grid.appendChild(text);

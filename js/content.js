@@ -209,7 +209,7 @@ export const SECTIONS = [
         noteHref: "classes/",       // the page: classes/index.html
       },
       {
-        title: "borebrawler",
+        title: "hog",
         text: "borebrawler",                                  // projects/text/borebrawler.txt
         tab: "2D",
         sortDate: "2026-12-22",
