@@ -1,0 +1,27 @@
+# Pushes that skip tools/ship.sh (pull requests, web edits) can change js/ or css/
+# without a new ?v= tag, so browsers keep the cached copy. Bump it here.
+name: Bump cache tag
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Bump ?v= if scripts or styles changed without it
+        run: |
+          set -euo pipefail
+          RANGE="${{ github.event.before }}..${{ github.sha }}"
+          git diff --name-only "$RANGE" | grep -qE '^(js|css)/' || { echo "No js/css change."; exit 0; }
+          OLD=$(grep -o '?v=20[0-9][0-9]-[0-9][0-9]-[0-9][0-9][a-z]' index.html | head -1 | cut -c4-)
+          if git diff "$RANGE" -- index.html | grep -q "^+.*?v=" ; then echo "Tag already bumped."; exit 0; fi
+          TODAY=$(date -u +%F)
+          if [ "${OLD%?}" = "$TODAY" ]; then NEW="$TODAY$(echo "${OLD: -1}" | tr 'a-y' 'b-z')"; else NEW="${TODAY}a"; fi
+          git ls-files -z -- '*.html' | xargs -0 grep -l "?v=$OLD" | xargs sed -i "s/?v=$OLD/?v=$NEW/g"
+          git -c user.name=Feranno -c user.email=30134883+Feranno@users.noreply.github.com commit -qam "chore: bump cache tag to $NEW"
+          git push origin HEAD:main
