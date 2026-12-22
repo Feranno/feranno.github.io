@@ -486,7 +486,7 @@ function buildProfile(section) {
     grid.appendChild(text);
 
     const img = el("img");
-    setThumb(img, item.image);
+    if (item.image) setThumb(img, item.image);
     img.alt = item.title;
     img.loading = "lazy";
     img.addEventListener("click", () => item.noteHref ? (location.href = item.noteHref) : openPopup(item, img));

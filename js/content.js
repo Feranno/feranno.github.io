@@ -205,6 +205,12 @@ export const SECTIONS = [
         note: "list of classes",
         noteHref: "classes/",       // the page: classes/index.html
       },
+      {
+        title: "borebrawler",
+        text: "borebrawler",                                  // projects/text/borebrawler.txt
+        tab: "2D",
+        noteHref: "borebrawler/",   // the game: borebrawler/index.html; no cover picture yet
+      },
     ],
   },
   {
