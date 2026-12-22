@@ -456,41 +456,24 @@ function buildProfile(section) {
     return e;
   };
   const page = el("div", "profile");
-  const band = el("div", "profile-toc");
-  band.setAttribute("role", "navigation");
-  band.setAttribute("aria-label", "Table of contents");
-  band.appendChild(el("h3", "", "Table of contents"));
-  const toc = el("ul");
-  band.appendChild(toc);
-  page.appendChild(band);
-
   section.items.forEach((item, i) => {
     const id = `project-${i}`;
-    const li = el("li");
-    const a = el("a", "", item.title);
-    a.href = `#${id}`;
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-    li.appendChild(a);
-    toc.appendChild(li);
-
     const sec = el("section", "profile-item");
     sec.id = id;
     const head = el("h3", "", item.title);
-    head.appendChild(el("small", "", (item.date ?? item.dateLabel ?? "").replace(/ \d+, /, " ")));
+    head.appendChild(el("small", "", (item.date ?? "").replace(/ \d+, /, " ")));
     sec.appendChild(head);
-    const tags = el("div", "profile-tags");
-    for (const t of item.tags ?? []) tags.appendChild(el("span", "profile-tag", t));
-    sec.appendChild(tags);
 
     const grid = el("div", "profile-grid");
     const text = el("div");
     if (item.subtitle) text.appendChild(el("p", "profile-lead", item.subtitle));
-    if (item.summary) text.appendChild(el("p", "", item.summary));
+    // All other words come from projects/text/<name>.txt, written by Feranno. A blank file shows a marked gap.
+    const body = el("div", "profile-text");
+    text.appendChild(body);
+    loadProjectText(item.text, body);
     const links = el("p", "profile-links");
-    const open = el("a", "", item.noteHref ? "List of classes" : "Read more");
+    const open = el("a", "", "");
+    linkLabels.push([item.text, open]);
     if (item.noteHref) open.href = item.noteHref;
     else { open.href = "#"; open.addEventListener("click", (e) => { e.preventDefault(); openPopup(item, img); }); }
     links.appendChild(open);
@@ -512,6 +495,27 @@ function buildProfile(section) {
     page.appendChild(sec);
   });
   return page;
+}
+
+// Reads projects/text/<name>.txt: an optional "Link text: …" line, then paragraphs separated by blank lines.
+const linkLabels = [];
+async function loadProjectText(name, body) {
+  let raw = "";
+  try { raw = await (await fetch(`projects/text/${name}.txt`, { cache: "no-cache" })).text(); } catch {}
+  let label = "";
+  const paras = raw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).filter((p) => {
+    const m = p.match(/^Link text:(.*)$/i);
+    if (m) { label = m[1].trim(); return false; }
+    return true;
+  });
+  for (const p of paras) { const e = document.createElement("p"); e.textContent = p; body.appendChild(e); }
+  if (!paras.length) {
+    const e = document.createElement("p");
+    e.className = "profile-empty";
+    e.textContent = `[write this in projects/text/${name}.txt]`;
+    body.appendChild(e);
+  }
+  for (const [n, a] of linkLabels) if (n === name) a.textContent = label || `[link text: projects/text/${name}.txt]`;
 }
 
 // Draft "sphere": its own section, one row per link with its thumbnail

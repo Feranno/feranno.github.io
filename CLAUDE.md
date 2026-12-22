@@ -18,3 +18,7 @@ Static site on GitHub Pages; no build step. The general rules are in ../CLAUDE.m
 - `js/logo.js`: clicking the logo switches between Crossing, Trace and Hairline.
 - Project pages: `build-a-gpu/` (Keep the ALUs Busy), `inference/`, `projects/`.
 - Lists, imagination, classes, thoughts, 2026: content sections.
+
+## Visitor-facing text
+- Feranno writes every word visitors read. Never write, rewrite, summarize or "improve" it, and never invent placeholders that read like real copy.
+- Projects page text lives in `projects/text/<name>.txt`, one plain file per project (optional `Link text:` line, then paragraphs). Edit layout and code only; leave those files to Feranno. An empty file shows a marked gap on the page.
