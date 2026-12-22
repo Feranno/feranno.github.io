@@ -30,9 +30,19 @@
   select, .new { font:inherit; border:1px solid var(--line); border-radius:6px; padding:4px 8px; background:#fff; height:auto; min-width:0; }
   .row { display:flex; gap:12px; align-items:center; color:var(--mut); font-size:14px; }
   .rules { color:var(--mut); font-size:13px; max-width:34em; text-align:center; line-height:1.5; }
+  #intro { position:fixed; inset:0; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:24px; text-align:left; z-index:2; }
+  #intro ol { max-width:32em; line-height:1.6; font-size:17px; padding-left:1.2em; margin:0; }
+  #intro button { padding:0 24px; }
 </style>
 </head>
 <body>
+<div id="intro"><h1>How to play</h1><ol>
+<li>You and the bot take turns. First to <b>100</b> wins.</li>
+<li>On your turn, choose how many dice to roll, 0 to 10. Your turn scores their sum.</li>
+<li><b>Sow Sad:</b> if any die shows a 1, the turn scores just 1.</li>
+<li><b>Boar Brawl:</b> roll 0 dice and score 3 × the difference between your opponent's tens digit and your ones digit (at least 1).</li>
+<li><b>Sus Fuss:</b> if your new score has exactly 3 or 4 factors, it jumps to the next prime.</li></ol>
+<button id="go">Start playing</button></div>
 <h1>BoreBrawler</h1>
 <div class="row">Opponent
   <select id="bot">
@@ -91,6 +101,7 @@ for (let n = 0; n <= 10; n++) {
   const b = document.createElement('button'); b.textContent = n; b.onclick = () => play(n); $('pills').append(b);
 }
 $('new').onclick = () => { s = [0,0]; over = false; busy = false; say(''); draw(); };
+$('go').onclick = () => $('intro').remove();
 draw();
 </script>
 </body>
