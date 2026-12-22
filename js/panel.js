@@ -456,7 +456,7 @@ function buildProfile(section) {
     return e;
   };
   const page = el("div", "profile");
-  section.items.forEach((item, i) => {
+  [...section.items].sort((a, b) => (b.sortDate ?? "").localeCompare(a.sortDate ?? "")).forEach((item, i) => {   // newest first
     const id = `project-${i}`;
     const sec = el("section", "profile-item");
     sec.id = id;

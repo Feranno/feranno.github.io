@@ -22,7 +22,7 @@ export const CLICK_TOLERANCE = 5;    // pixels of movement before a press counts
 // Page elements the 3D scene should ignore clicks and hovers on
 // (links included, so clicking one opens its page instead of going home;
 // the whole look picker, so a press between its buttons doesn't reach the spheres)
-export const UI_ELEMENTS = "button, dialog, a, .looks";
+export const UI_ELEMENTS = "button, dialog, a, .looks, main:has(.profile)";
 
 // True if the visitor asked their OS to reduce motion. We then skip
 // decorative animation (auto-spin, panel slides, card cascades).
