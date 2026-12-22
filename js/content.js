@@ -72,7 +72,8 @@ export const SECTIONS = [
   {
     name: "projects",
     label: "Projects",               // the menu and the page title; links still use ?open=projects
-    columns: 3,                      // one column per project, so the row is filled edge to edge
+    layout: "profile",               // ekzhang.com/projects style: contents band, then one section per project
+    columns: 3,
     radius: 2.2,
     color: "#a78bfa",
     blurb: "beepboop",
@@ -88,6 +89,9 @@ export const SECTIONS = [
         video: "projects/computer/conditional-jump-1080p.mp4", // replaces the poster in the detail view
         poster: "projects/computer/video-poster-1080p.jpg", // still frame shown before the video loads
         subtitle: "There Is No Magic: Building an 8-Bit Computer from TTL Logic",
+        tags: ["Hardware", "Writing"],
+        // Short summary for the projects page (the full essay opens from "Read the essay")
+        summary: "A homemade 8-bit computer on breadboards, following the SAP-1 design: 16 bytes of memory, 11 instructions, an adder/subtractor with carry and zero flags, and a clock you can step by hand. The essay is about wrestling with the primitives until the black box stops being one, and the 70-80 times I wanted to give up.",
         date: "November 30, 2026",                  // shown under the subtitle as "Date: …"
         diagram: "sap1",
         // One paragraph per array entry; they're joined with a blank line between them.
@@ -182,6 +186,8 @@ export const SECTIONS = [
         // tapeout-tour/render_vivid.py. Unpicked drafts: projects/beyond-tinygpu/cover-drafts/ (b-race, c-cell).
         image: "projects/beyond-tinygpu/cover.jpg",
         subtitle: "experimenting with how to make gpus go brrr with claude",
+        tags: ["GPU", "Hardware"],
+        summary: "Starting from a tiny open-source GPU, this explores how to keep the ALUs busy: warps, caches and a floorplan taken all the way to a chip layout. It includes a step-through of the design that plays in the page.",
         date: "December 11, 2026",                  // shown under the subtitle as "Date: …"
         // Plays in the card: the step-through, v2 from tapeout-tour/versions/step-v2, with the die image split in two
         // halves (texture size limit). js/panel.js shows `embed` across the card's full width.
@@ -198,6 +204,9 @@ export const SECTIONS = [
         tab: "1D",
         image: "projects/classes/cover-quad.jpg",  // McCarthy Quad at night (images/imagination/mccarthy-quad-at-night-1.jpg, cropped)
         subtitle: "ordered my classes based on how interesting they were + notes",
+        tags: ["Notes"],
+        dateLabel: "2026",
+        summary: "A ranked list of the classes I have taken, with notes on each one and why it landed where it did.",
         note: "list of classes",
         noteHref: "classes/",       // the page: classes/index.html
       },

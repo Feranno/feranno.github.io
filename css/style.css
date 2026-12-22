@@ -1850,3 +1850,23 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 .fpc-axis em { position: absolute; right: 0; top: 4px; font-style: normal; }
 .fpc-end { margin-top: 12px !important; font-size: 15px; color: var(--text); }
 .fpc-run { color: var(--muted); font-size: 14px; }
+
+
+/* Projects page, ekzhang.com/projects style (buildProfile in js/panel.js) */
+.profile { background: #fff; color: #222; border-radius: 8px; overflow: hidden; max-width: 760px; }
+.profile a { color: #2563eb; }
+.profile-toc { background: #111827; color: #e5e5e5; padding: 20px 28px; }
+.profile-toc h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #fff; }
+.profile-toc ul { list-style: none; margin: 0; padding: 0; }
+.profile-toc a { color: #93c5fd; text-decoration: none; display: block; padding: 3px 0; }
+.profile-toc a:hover { text-decoration: underline; }
+.profile-item { padding: 28px; border-bottom: 1px solid #eee; scroll-margin-top: 16px; }
+.profile-item:last-child { border-bottom: 0; }
+.profile-item h3 { margin: 0 0 6px; font-size: 20px; }
+.profile-item h3 small { color: #737373; font-weight: 400; font-size: 14px; margin-left: 8px; }
+.profile-tag { display: inline-block; background: #f0f0f0; border-radius: 99px; padding: 1px 10px; font-size: 12px; margin: 0 6px 8px 0; }
+.profile-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
+.profile-grid p { margin: 0 0 8px; }
+.profile-lead { font-size: 17px; font-weight: 300; }
+.profile-grid img { width: 100%; border-radius: 6px; display: block; cursor: pointer; }
+@media (max-width: 560px) { .profile-grid { grid-template-columns: 1fr; } }

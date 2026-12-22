@@ -63,6 +63,7 @@ export function openSection(section, from) {
   wantedColumns = section.columns ?? (photos ? 4 : 6);
   showTabs(section);
   layColumns(true);
+  if (section.layout === "profile") cardsEl.replaceChildren(buildProfile(section));
   if (section.layout === "links") cardsEl.replaceChildren(buildReel());   // lists draft "sphere"
   proseEl.hidden = !section.body?.length;
   proseEl.replaceChildren(...(section.body ?? []).map(buildBlock));
@@ -117,7 +118,7 @@ const phone = matchMedia("(max-width: 560px)");    // phones: two columns, so ti
 function layColumns(force) {
   const n = phone.matches ? Math.min(2, wantedColumns) : narrow.matches ? Math.min(3, wantedColumns) : wantedColumns;
   if (n === shownColumns && !force) return;
-  if (state.current?.layout === "links") return;   // a list of links, not columns of cards
+  if (state.current?.layout === "links" || state.current?.layout === "profile") return;   // a list of links, not columns of cards
   shownColumns = n;
   const shown = tiles.filter((tile) =>
     (!tab || tile.dataset.tab === tab) && (!kind || tile.dataset.kind === kind));
@@ -443,6 +444,74 @@ function buildMarginList() {
   }
   if (links.length) wrap.appendChild(rows);         // no picks: just the link to the page
   return wrap;
+}
+
+// Projects page in the ekzhang.com/projects format: a dark contents band,
+// then one light section per project, text on the left and the picture on the right.
+function buildProfile(section) {
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  };
+  const page = el("div", "profile");
+  const band = el("div", "profile-toc");
+  band.setAttribute("role", "navigation");
+  band.setAttribute("aria-label", "Table of contents");
+  band.appendChild(el("h3", "", "Table of contents"));
+  const toc = el("ul");
+  band.appendChild(toc);
+  page.appendChild(band);
+
+  section.items.forEach((item, i) => {
+    const id = `project-${i}`;
+    const li = el("li");
+    const a = el("a", "", item.title);
+    a.href = `#${id}`;
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    li.appendChild(a);
+    toc.appendChild(li);
+
+    const sec = el("section", "profile-item");
+    sec.id = id;
+    const head = el("h3", "", item.title);
+    head.appendChild(el("small", "", (item.date ?? item.dateLabel ?? "").replace(/ \d+, /, " ")));
+    sec.appendChild(head);
+    const tags = el("div", "profile-tags");
+    for (const t of item.tags ?? []) tags.appendChild(el("span", "profile-tag", t));
+    sec.appendChild(tags);
+
+    const grid = el("div", "profile-grid");
+    const text = el("div");
+    if (item.subtitle) text.appendChild(el("p", "profile-lead", item.subtitle));
+    if (item.summary) text.appendChild(el("p", "", item.summary));
+    const links = el("p", "profile-links");
+    const open = el("a", "", item.noteHref ? "List of classes" : "Read more");
+    if (item.noteHref) open.href = item.noteHref;
+    else { open.href = "#"; open.addEventListener("click", (e) => { e.preventDefault(); openPopup(item, img); }); }
+    links.appendChild(open);
+    for (const l of [item.link ?? []].flat()) {
+      const x = el("a", "", l.text);
+      x.href = l.href; x.target = "_blank"; x.rel = "noopener noreferrer";
+      links.append(" · ", x);
+    }
+    text.appendChild(links);
+    grid.appendChild(text);
+
+    const img = el("img");
+    setThumb(img, item.image);
+    img.alt = item.title;
+    img.loading = "lazy";
+    img.addEventListener("click", () => item.noteHref ? (location.href = item.noteHref) : openPopup(item, img));
+    grid.appendChild(img);
+    sec.appendChild(grid);
+    page.appendChild(sec);
+  });
+  return page;
 }
 
 // Draft "sphere": its own section, one row per link with its thumbnail
