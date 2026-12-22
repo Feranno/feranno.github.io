@@ -1,1 +1,5 @@
-Link text: 
+Link text: A two player game, the goal is to reach 100 points.
+
+Roll a number of dice each round.
+
+Learned about higher order functions, and generalized methods of computing.

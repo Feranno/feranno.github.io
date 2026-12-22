@@ -1,2 +1,5 @@
-Link text: 
+Link text: keeping the ALUs busy
 
+A graphics processing unit can run threads in parallel. It does so through a number of hardware modifications: each thread gets its own program counter, cache instructions next to the core,  pipelining, adding a warp.
+
+I wanted to understand the difference between a cpu and a gpu. 
