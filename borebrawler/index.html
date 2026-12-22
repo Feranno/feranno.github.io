@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!--
+  BoreBrawler. rules = a port of hog.py with the same function names;
+  game = an append-only log of turns, and the board is a fold of that log
+  (the design of setwithfriends). No server.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoreBrawler</title>
+<style>
+  :root { --fg:#111; --mut:#777; --line:#ddd; --acc:#1a5fd0; }
+  body { margin:0; font-family: Georgia, serif; color:var(--fg); background:#fff;
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; padding:24px; box-sizing:border-box; }
+  h1 { font-weight:normal; font-size:22px; margin:0; letter-spacing:.04em; }
+  .scores { display:flex; gap:64px; }
+  .p { text-align:center; min-width:120px; }
+  .p small { color:var(--mut); font-size:13px; }
+  .p b { display:block; font-size:64px; font-weight:normal; font-variant-numeric:tabular-nums; }
+  .p.turn small { color:var(--acc); }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:34em; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; color:var(--fg); border-radius:999px;
+           min-width:44px; height:44px; cursor:pointer; }
+  button:hover:enabled { border-color:var(--fg); }
+  button:disabled { opacity:.35; cursor:default; }
+  .log { white-space:pre-line; color:var(--mut); font-size:15px; min-height:3em; text-align:center; max-width:34em; line-height:1.5; }
+  select, .new { font:inherit; border:1px solid var(--line); border-radius:6px; padding:4px 8px; background:#fff; height:auto; min-width:0; }
+  .row { display:flex; gap:12px; align-items:center; color:var(--mut); font-size:14px; }
+  .rules { color:var(--mut); font-size:13px; max-width:34em; text-align:center; line-height:1.5; }
+  #intro { position:fixed; inset:0; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:24px; text-align:left; z-index:2; }
+  #intro ol { max-width:32em; line-height:1.6; font-size:17px; padding-left:1.2em; margin:0; }
+  #intro button { padding:0 24px; }
+</style>
+</head>
+<body>
+<div id="intro"><h1>How to play</h1><ol>
+<li>You and the bot take turns. First to <b>100</b> wins.</li>
+<li>On your turn, choose how many dice to roll, 0 to 10. Your turn scores their sum.</li>
+<li><b>Sow Sad:</b> if any die shows a 1, the turn scores just 1.</li>
+<li><b>Boar Brawl:</b> roll 0 dice and score 3 × the difference between your opponent's tens digit and your ones digit (at least 1).</li>
+<li><b>Sus Fuss:</b> if your new score has exactly 3 or 4 factors, it jumps to the next prime.</li></ol>
+<button id="go">Start playing</button></div>
+<h1>BoreBrawler</h1>
+<div class="row">Opponent
+  <select id="bot">
+    <option value="always_roll_6">always roll 6</option>
+    <option value="catch_up">catch up</option>
+    <option value="boar_strategy">boar strategy</option>
+    <option value="sus_strategy" selected>sus strategy</option>
+  </select>
+  <button class="new" id="new">New game</button></div>
+<div class="scores">
+  <div class="p" id="p0"><small>You</small><b>0</b></div>
+  <div class="p" id="p1"><small>Bot</small><b>0</b></div>
+</div>
+<div class="pills" id="pills"></div>
+<div class="log" id="log"></div>
+<div class="rules">Roll 0–10 dice; a 1 on any die scores 1. Roll 0 and Boar Brawl scores 3 × |opponent's tens digit − your ones digit|. A score with 3 or 4 factors jumps to the next prime. First to 100 wins.</div>
+<script>
+// Rules: a port of hog.py, same names. Game: an append-only log of turns; the board is a fold of it.
+const GOAL = 100;
+const tens_digit = n => Math.floor((n % 100) / 10);
+const boar_brawl = (p, o) => Math.max(3 * Math.abs(tens_digit(o) - p % 10), 1);
+const roll_dice = rolls => rolls.includes(1) ? 1 : rolls.reduce((a, b) => a + b, 0);
+const take_turn = (n, p, o, rolls) => n === 0 ? boar_brawl(p, o) : roll_dice(rolls);
+const num_factors = n => { let c = 0; for (let i = 1; i <= n; i++) if (n % i === 0) c++; return c; };
+const is_prime = n => { if (n === 1) return false; for (let k = 2; k < n; k++) if (n % k === 0) return false; return true; };
+const sus_points = s => { if (![3, 4].includes(num_factors(s))) return s; let q = s + 1; while (!is_prime(q)) q++; return q; };
+const sus_update = (n, p, o, rolls = []) => sus_points(p + take_turn(n, p, o, rolls));
+const always_roll = n => () => n;
+const catch_up = (s, o) => s < o ? 6 : 5;
+const boar_strategy = (s, o, threshold = 11, n = 6) => boar_brawl(s, o) >= threshold ? 0 : n;
+const sus_strategy = (s, o, threshold = 11, n = 6) => sus_update(0, s, o) - s >= threshold ? 0 : n;
+const BOTS = {always_roll_6: always_roll(6), catch_up, boar_strategy, sus_strategy};
+
+// State is a pure function of the log: [{who, n, rolls}]
+function fold(log) {
+  const s = {scores: [0, 0], who: 0, winner: null};
+  for (const e of log) {
+    s.scores[e.who] = sus_update(e.n, s.scores[e.who], s.scores[1 - e.who], e.rolls);
+    if (s.scores[e.who] >= GOAL) s.winner = e.who;
+    s.who = 1 - e.who;
+  }
+  return s;
+}
+const six_sided = () => 1 + Math.floor(Math.random() * 6);
+const makeEvent = (who, n) => ({who, n, rolls: Array.from({length: n}, six_sided)});
+
+let log = [], busy = false;
+const $ = id => document.getElementById(id);
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const say = t => $('log').textContent = t;
+const dice = r => r.length ? 'rolled ' + r.join(' + ') : 'rolled 0 dice';
+
+function draw() {
+  const s = fold(log);
+  for (const i of [0, 1]) $('p' + i).querySelector('b').textContent = s.scores[i];
+  [...$('pills').children].forEach(b => b.disabled = busy || s.winner !== null);
+}
+const describe = (e, name) => { const s = fold(log); return name + ' ' + dice(e.rolls) + ' → ' + s.scores[e.who]; };
+
+async function play(n) {
+  if (busy || fold(log).winner !== null) return;
+  busy = true;
+  const you = makeEvent(0, n); log.push(you); draw();
+  let msg = describe(you, 'You');
+  if (fold(log).winner === 0) { say(msg + '. You win.'); busy = false; return draw(); }
+  say(msg + '…'); await pause(700);
+  const s = fold(log);
+  const bn = BOTS[$('bot').value](s.scores[1], s.scores[0]);
+  const bot = makeEvent(1, bn); log.push(bot); draw();
+  msg += '\nBot ' + dice(bot.rolls) + ' (' + bn + ' dice) → ' + fold(log).scores[1];
+  if (fold(log).winner === 1) msg += '. Bot wins.';
+  say(msg); busy = false; draw();
+}
+for (let n = 0; n <= 10; n++) {
+  const b = document.createElement('button'); b.textContent = n; b.onclick = () => play(n); $('pills').append(b);
+}
+$('new').onclick = () => { log = []; busy = false; say(''); draw(); };
+$('go').onclick = () => $('intro').remove();
+draw();
+</script>
+</body>
+</html>
