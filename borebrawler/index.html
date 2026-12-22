@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!--
+  BoreBrawler, board version. The page holds no game rules: every move is a
+  request to a server that runs the original hog.py (kept off this public repo).
+    POST /turn {num_rolls, score, opp}  -> {score, rolls}
+    POST /bot  {strategy, score, opp}   -> {num_rolls}
+  Server address: ?api=URL, or API below.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoreBrawler</title>
+<style>
+  :root { --fg:#111; --mut:#777; --line:#ddd; --acc:#1a5fd0; }
+  body { margin:0; font-family: Georgia, serif; color:var(--fg); background:#fff;
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; padding:24px; box-sizing:border-box; }
+  h1 { font-weight:normal; font-size:22px; margin:0; letter-spacing:.04em; }
+  .scores { display:flex; gap:64px; }
+  .p { text-align:center; min-width:120px; }
+  .p small { color:var(--mut); font-size:13px; }
+  .p b { display:block; font-size:64px; font-weight:normal; font-variant-numeric:tabular-nums; }
+  .p.turn small { color:var(--acc); }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:34em; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; color:var(--fg); border-radius:999px;
+           min-width:44px; height:44px; cursor:pointer; }
+  button:hover:enabled { border-color:var(--fg); }
+  button:disabled { opacity:.35; cursor:default; }
+  .log { color:var(--mut); font-size:15px; min-height:3em; text-align:center; max-width:34em; line-height:1.5; }
+  select, .new { font:inherit; border:1px solid var(--line); border-radius:6px; padding:4px 8px; background:#fff; height:auto; min-width:0; }
+  .row { display:flex; gap:12px; align-items:center; color:var(--mut); font-size:14px; }
+  .rules { color:var(--mut); font-size:13px; max-width:34em; text-align:center; line-height:1.5; }
+</style>
+</head>
+<body>
+<h1>BoreBrawler</h1>
+<div class="row">Opponent
+  <select id="bot">
+    <option value="always_roll_6">always roll 6</option>
+    <option value="catch_up">catch up</option>
+    <option value="boar_strategy">boar strategy</option>
+    <option value="sus_strategy" selected>sus strategy</option>
+  </select>
+  <button class="new" id="new">New game</button></div>
+<div class="scores">
+  <div class="p" id="p0"><small>You</small><b>0</b></div>
+  <div class="p" id="p1"><small>Bot</small><b>0</b></div>
+</div>
+<div class="pills" id="pills"></div>
+<div class="log" id="log"></div>
+<div class="rules">Roll 0–10 dice; a 1 on any die scores 1. Roll 0 and Boar Brawl scores 3 × |opponent's tens digit − your ones digit|. A score with 3 or 4 factors jumps to the next prime. First to 100 wins.</div>
+<script>
+const GOAL = 100;
+const API = new URLSearchParams(location.search).get('api') || '';   // set to the private server's address
+let s = [0, 0], over = false, busy = false;
+const $ = id => document.getElementById(id);
+const post = (path, body) => fetch(API + path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
+  .then(r => { if (!r.ok) throw 0; return r.json(); });
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+function draw() {
+  for (const i of [0,1]) $('p'+i).querySelector('b').textContent = s[i];
+  [...$('pills').children].forEach(b => b.disabled = busy || over);
+}
+function say(t) { $('log').textContent = t; }
+const dice = r => r.length ? 'rolled ' + r.join(' + ') : 'rolled 0 dice';
+
+async function turn(who, n) {
+  const r = await post('/turn', {num_rolls:n, score:s[who], opp:s[1-who]});
+  const gain = r.score - s[who];
+  s[who] = r.score; draw();
+  return (who ? 'Bot ' : 'You ') + dice(r.rolls) + (gain ? ' → ' + r.score : '') ;
+}
+async function play(n) {
+  if (busy || over) return;
+  busy = true; draw(); $('p0').classList.remove('turn');
+  try {
+    let msg = await turn(0, n);
+    if (s[0] >= GOAL) { over = true; say(msg + '. You win.'); return; }
+    say(msg + '…'); await pause(700);
+    $('p1').classList.add('turn');
+    const b = await post('/bot', {strategy:$('bot').value, score:s[1], opp:s[0]});
+    const m2 = await turn(1, b.num_rolls);
+    $('p1').classList.remove('turn');
+    say(msg + '\nBot rolled ' + b.num_rolls + ' dice — ' + m2.slice(4));
+    if (s[1] >= GOAL) { over = true; say($('log').textContent + '. Bot wins.'); }
+  } catch { say('The game server is unreachable.'); }
+  finally { busy = false; draw(); }
+}
+for (let n = 0; n <= 10; n++) {
+  const b = document.createElement('button'); b.textContent = n; b.onclick = () => play(n); $('pills').append(b);
+}
+$('new').onclick = () => { s = [0,0]; over = false; busy = false; say(''); draw(); };
+draw();
+</script>
+</body>
+</html>
