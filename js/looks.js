@@ -30,10 +30,16 @@ const STOPS = [
   { look: "concentric arcs", level: "arcs" },
 ];
 const VIEWS = STOPS.map((s) => s.look);
-const FIRST = "concentric arcs";                                  // the default, and where an unknown name opens
+const ARCS = "concentric arcs";
+const FIRST = "wire";                                             // the default, and where an unknown name opens
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", cloud: "wire", fractal: "fractal" };
 const CLOUD = new Set(["cloud"]);                                // wonder's clouds of sparks, with no lines behind them
+// Overlays, apart from the shape: the grid of squares, and mycelium growing on it. Both start off; ?overlays=grid,mycelium opens with them on.
+const OVERLAYS = ["grid", "mycelium"];
+const overlaysAsked = () => new Set((ASKED.get("overlays") ?? "").split(",").filter((o) => OVERLAYS.includes(o)));
+export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycelium: overlaysAsked().has("mycelium") });
+
 // A look asked for under an earlier name opens on the nearest of today's
 const OLD = { sections: "concentric arcs", "world lines": "concentric arcs", "trunk and forks": "concentric arcs", tone: "concentric arcs", "mirrored lens": "concentric arcs", plain: "concentric arcs", leaves: "concentric arcs", boring: "concentric arcs", list: "concentric arcs" };
 const nameOf = (look) => {
@@ -75,6 +81,16 @@ export function initLooks(scene) {
   const colorGroup = root.querySelector(".looks-colors");
   const skinGroup = el("div", { class: "looks-skins", role: "group", "aria-label": "skins" });
   colorGroup.after(skinGroup);
+  const overlayGroup = el("div", { class: "looks-skins", role: "group", "aria-label": "overlays" });
+  skinGroup.after(overlayGroup);
+  const overlays = openingOverlays();
+  const overlayButtons = OVERLAYS.map((o) => {
+    const b = el("button", { type: "button", "aria-pressed": String(overlays[o]) }, o);
+    b.dataset.overlay = o;
+    b.addEventListener("click", () => { overlays[o] = !overlays[o]; b.setAttribute("aria-pressed", String(overlays[o])); dispatchEvent(new CustomEvent("overlays", { detail: { ...overlays } })); });
+    overlayGroup.append(b);
+    return b;
+  });
 
   const inPlain = () => document.body.classList.contains("boring");
   // (the shape is "boring" before js/boring.js has opened the plain index on a visit that starts there)
@@ -143,7 +159,7 @@ export function initLooks(scene) {
     refresh();
   }
 
-  let lastStop = FIRST;                                           // the stop a skin sits over, for "none"
+  let lastStop = ARCS;                                           // the stop a skin sits over, for "none"
   function refresh() {
     const palette = getTheme(), now = look();
     if (!SKINS[now]) lastStop = now;
@@ -176,7 +192,7 @@ export function initLooks(scene) {
   // Esc leaves to the shape from before, which is the dust orb on a visit that opened here, and
   // the lines are off either way: put the picker's stop back (the one before, else the first)
   addEventListener("boring-off", () => queueMicrotask(() => {
-    if (!inPlain() && !lines && !SKINS[tab]) { const back = LINE_LOOKS[tab] ? tab : FIRST; tab = ""; go(back); }
+    if (!inPlain() && !lines && !SKINS[tab]) { const back = LINE_LOOKS[tab] ? tab : ARCS; tab = ""; go(back); }
     refresh();
   }));
 
