@@ -18,7 +18,9 @@
 import { palette, onThemeChange, sectionColor } from "./theme.js";
 import { SECTIONS } from "./content.js";
 import { openSection, openItem } from "./panel.js";
-import { state } from "./state.js";
+import { state, view } from "./state.js";
+import { opened } from "./trail.js";
+import { records, cardsOf, groupBy, orderBy, rings, join } from "./views.js";
 
 // what pressing this point does (a world line or a tip), for js/input.js; null if nothing
 let islandHit = null;
@@ -119,7 +121,6 @@ const DRAFTS = {
   worldlines,
   "worldlines-trunk": (env) => worldlines(env, "trunk"),
   "worldlines-thought": (env) => worldlines(env, "thought"),
-  "worldlines-lens": (env) => worldlines(env, "lens"),
   "worldlines-arcs": (env) => worldlines(env, "arcs"),
   mycelium: (env) => mycelium(env, flatSpace(env)),
 };
@@ -127,36 +128,34 @@ const DRAFTS = {
 // Control points for line k at time t on a W by H page, for the layouts besides
 // the default field lines. Each is shaped to leave the right of the page, where
 // cards open (45% across, 120px down), readable.
-const BOWS = [-0.45, -0.27, -0.1, 0.1, 0.27, 0.45];
 const smooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+// k of K lines (K varies: one per group the shape's function made)
 const LAYOUTS = {
-  // level poles, equal bows above and below: one even lens
-  lens(k, t, W, H) {
-    const a = [W * 0.1, H * 0.5], b = [W * 0.9, H * 0.5], bow = H * 0.9 * BOWS[k] * (1 + 0.04 * Math.sin(t * 0.3)), tail = 40 + 10 * k;
-    return [[a[0] - tail, a[1] - bow * 0.25], a, [W * 0.3, H * 0.5 + bow * 0.85], [W * 0.5, H * 0.5 + bow], [W * 0.7, H * 0.5 + bow * 0.85], b, [b[0] + tail, b[1] - bow * 0.25]];
-  },
-  // all six leave one point beside the top-left and fan out, one lane each
-  thought(k, t, W, H) {
-    const o = [W * 0.07, H * 0.17], end = H * (0.24 + 0.12 * k), pts = [];
+  // all lines leave one point beside the top-left and fan out, one lane each
+  thought(k, t, W, H, K) {
+    const o = [W * 0.07, H * 0.17], end = H * (K > 1 ? 0.24 + 0.52 * k / (K - 1) : 0.5), pts = [];
     for (let j = 0; j <= 6; j++) {
       const u = j / 6;
       pts.push([o[0] + (W * 1.04 - o[0]) * u, o[1] + (end - o[1]) * Math.pow(u, 1.5) + Math.sin(t * 0.3 + k) * H * 0.012 * u]);
     }
     return pts;
   },
-  // one shared trunk from the left that splits into six near the cards
-  trunk(k, t, W, H) {
-    const o = [W * 0.04, H * 0.5], end = H * (0.26 + 0.1 * k), spread = 0.2 + 0.08 * Math.abs(k - 2.5), pts = [];
+  // one shared trunk from the left that splits into one fork per group; two groups split up and down, mirrored
+  trunk(k, t, W, H, K) {
+    const mid = (K - 1) / 2, o = [W * 0.04, H * 0.5], pts = [];
+    const end = K === 2 ? H * (k ? 0.74 : 0.26) : H * (K > 1 ? 0.26 + 0.5 * k / (K - 1) : 0.5);
+    const spread = 0.2 + 0.08 * Math.abs(k - mid);
     for (let j = 0; j <= 8; j++) {
       const u = j / 8, b = smooth((u - spread) / 0.38);
-      pts.push([o[0] + (W * 1.04 - o[0]) * u, (o[1] + (k - 2.5) * 2.2 * (1 - b)) * (1 - b) + end * b + Math.sin(t * 0.3 + k) * H * 0.008 * b]);
+      pts.push([o[0] + (W * 1.04 - o[0]) * u, (o[1] + (k - mid) * 2.2 * (1 - b)) * (1 - b) + end * b + Math.sin(t * 0.3 + k) * H * 0.008 * b]);
     }
     return pts;
   },
-  // concentric arcs about a point at the left, about outermost
-  arcs(k, t, W, H) {
-    const c = [W * 0.2, H * 0.5], r = Math.min(W * (0.68 - 0.105 * k), H * (1.2 - 0.17 * k)) * (1 + 0.015 * Math.sin(t * 0.3 + k));
-    const sweep = (1.12 - 0.06 * k) * (1 + 0.04 * Math.sin(t * 0.2)), pts = [];
+  // concentric arcs about a point at the left, earliest outermost
+  arcs(k, t, W, H, K) {
+    const u = K > 1 ? k / (K - 1) : 0, c = [W * 0.2, H * 0.5];
+    const r = Math.min(W * (0.68 - 0.55 * u), H * (1.2 - 0.85 * u)) * (1 + 0.015 * Math.sin(t * 0.3 + k));
+    const sweep = (1.12 - 0.3 * u) * (1 + 0.04 * Math.sin(t * 0.2)), pts = [];
     for (let j = 0; j <= 10; j++) {
       const a = -sweep + 2 * sweep * j / 10;
       pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]);
@@ -184,23 +183,29 @@ function worldlines(env, layout = "field") {
   // then the other.
   const { ctx } = env;
   const N = 140;                                           // points along each line
-  const lines = SECTIONS.map((section, i) => ({
-    section, k: i,
-    phase: (i / SECTIONS.length) * Math.PI * 2,
-    pts: new Float32Array(N * 2),
-    lit: 0,
-  }));
-  const L = lines.length;
 
-  // what you've opened, on any visit
-  const SEEN_KEY = "worldlines-seen";
-  const opened = new Set((() => { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) ?? []; } catch { return []; } })());
-  const onThing = (e) => {
-    if (!state.current) return;
-    opened.add(state.current.name + "/" + (e.detail?.title ?? e.detail?.caption ?? ""));
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify([...opened])); } catch {}
-  };
-  addEventListener("thing-opened", onThing);
+  // Which lines there are depends on the look's function (js/views.js): the
+  // default and the section key of trunk and forks give one per section; the
+  // other keys one per group; arcs one per ring; one thought one per section
+  // of what joins the root. Each line carries the records it puts out stems for.
+  const all = records(), cards = cardsOf(all);
+  const sectionOf = (name) => SECTIONS.find((s) => s.name === name);
+  const bySection = () => SECTIONS.map((section) => ({ name: section.label ?? section.name, section, recs: cards.filter((r) => r.section === section.name) }));
+  function groups() {
+    if (layout === "trunk" && view.key !== "section") return groupBy(cards, view.key).map(([name, recs]) => ({ name, section: null, recs }));
+    if (layout === "arcs") return rings(orderBy(all, view.by), view.by).map(([name, recs]) => ({ name, section: null, recs }));
+    if (layout === "thought") {
+      const root = all.find((r) => r.id === view.root);
+      return root ? groupBy(join(root, all), "section").map(([name, recs]) => ({ name, section: sectionOf(name) ?? null, recs })) : [];
+    }
+    return bySection();
+  }
+  let lines = [], branches = [], lights = [];
+  const root = () => layout === "thought" ? all.find((r) => r.id === view.root) : null;
+
+  const visible = (b) => !(view.unopenedOnly && opened.has(b.id));
+  const dim = (b) => view.only && !view.only.has(b.id);
+  const colorOf = (l) => sectionColor(l.section ?? SECTIONS[l.k % SECTIONS.length], SECTIONS);
 
   // the readout, bottom-right: the line you're pointing at (or the open one)
   const readout = document.createElement("p");
@@ -222,7 +227,7 @@ function worldlines(env, layout = "field") {
     }
   }
   function field(l, t, W, H) {
-      if (layout !== "field") return through(l, LAYOUTS[layout](l.k, t, W, H));
+      if (layout !== "field") return through(l, LAYOUTS[layout](l.k, t, W, H, lines.length));
       // two poles, slowly circling their own spots; each line bows out by
       // its own amount (some one way, some the other) and curls past the poles
       const a = [W * (0.2 + 0.03 * Math.sin(t * 0.11)), H * (0.66 + 0.05 * Math.cos(t * 0.09))];
@@ -245,7 +250,6 @@ function worldlines(env, layout = "field") {
   }
 
   const reshape = (t) => { for (const l of lines) field(l, t, env.W, env.H); };
-  reshape(0);
 
   // a point along a line (s from 0 to 1), and the way the line runs there
   const pointAt = (l, s) => {
@@ -255,22 +259,11 @@ function worldlines(env, layout = "field") {
     return [x, y, tx / tl, ty / tl];
   };
 
-  // stems: one per thing, spread along the line, shorter where a line has many
-  const branches = lines.flatMap((l) => {
-    const items = l.section.items, i = l.k;
-    return items.map((item, k) => ({
-      line: l, item,
-      s: 0.1 + 0.85 * ((k + 0.5 + i * 0.37) % items.length) / items.length,
-      dir: k % 2 ? 1 : -1,
-      len: (items.length > 20 ? 16 : 24) + ((k * 13 + i * 7) % 14),
-    }));
-  });
   // a stem leaves its line going forward and curls off to one side
   const stemOf = (b) => {
     const [x, y, tx, ty] = pointAt(b.line, b.s), nx = -ty * b.dir, ny = tx * b.dir;
     return { x, y, cx: x + tx * b.len * 0.5, cy: y + ty * b.len * 0.5, ex: x + tx * b.len * 0.55 + nx * b.len * 0.75, ey: y + ty * b.len * 0.55 + ny * b.len * 0.75 };
   };
-  const idOf = (b) => b.line.section.name + "/" + (b.item.title ?? b.item.caption ?? "");
 
   // ---- lights: one for every thing on the site. They come out of the
   // middle, each flies to the tip of its own stem and stays there, steady.
@@ -278,10 +271,25 @@ function worldlines(env, layout = "field") {
   // the lines have the page (pressing "wonder" brings the spheres back).
   const { top, scene } = env;
   scene?.holdDust?.(true);                                 // js/scene.js; the look picker (js/looks.js) opens wonder
-  const lights = branches.map((b) => {
-    const a = Math.random() * Math.PI * 2, r = Math.random() * Math.min(env.W, env.H) * 0.2;
-    return { branch: b, id: idOf(b), x: env.W / 2 + Math.cos(a) * r, y: env.H / 2 + Math.sin(a) * r, vx: 0, vy: 0, wait: Math.random() * 1.2, glow: 0 };
-  });
+  // (re)make the lines, stems and lights: at the start, and when a control of js/shapes.js changes what the function returns
+  function build() {
+    const gs = groups();
+    lines = gs.map((g, i) => ({ ...g, k: i, pts: new Float32Array(N * 2), lit: 0 }));
+    branches = lines.flatMap((l) => l.recs.map((rec, k) => ({
+      line: l, rec, id: rec.id, sec: sectionOf(rec.section) ?? null,
+      s: 0.1 + 0.85 * ((k + 0.5 + l.k * 0.37) % l.recs.length) / l.recs.length,
+      dir: k % 2 ? 1 : -1,
+      len: (l.recs.length > 20 ? 16 : 24) + ((k * 13 + l.k * 7) % 14),
+    })));
+    reshape(0);
+    lights = branches.map((b) => {
+      const a = Math.random() * Math.PI * 2, r = Math.random() * Math.min(env.W, env.H) * 0.2;
+      return { branch: b, id: b.id, x: env.W / 2 + Math.cos(a) * r, y: env.H / 2 + Math.sin(a) * r, vx: 0, vy: 0, wait: Math.random() * 1.2, glow: 0 };
+    });
+    overBranch = overLine = null;
+  }
+  addEventListener("view-changed", build);
+  addEventListener("trail-changed", () => { shown = ""; });
   // a soft glow, drawn once per color
   const sprites = new Map();
   const sprite = (hex) => {
@@ -302,6 +310,7 @@ function worldlines(env, layout = "field") {
     if (env.scene?.sectionAt?.(x, y)) return [null, null];
     let bb = null, bd = 12;
     for (const b of branches) {
+      if (!visible(b)) continue;
       const st = stemOf(b), d = Math.hypot(st.ex - x, st.ey - y);
       if (d < bd) { bd = d; bb = b; }
     }
@@ -326,20 +335,26 @@ function worldlines(env, layout = "field") {
   addEventListener("pointermove", onMove);
   const hit = (x, y) => {
     const [b, l] = near(x, y);
-    if (b) return () => { openSection(b.line.section); openItem(b.item); };
-    if (l) return () => openSection(l.section);
+    if (b) return () => openRecord(b.rec);
+    if (l?.section) return () => openSection(l.section);
     return null;
   };
+  // a card opens in its section; a link opens its page
+  const openRecord = (rec) => {
+    if (rec.item) { openSection(sectionOf(rec.section)); openItem(rec.item); }
+    else window.open(rec.url, "_blank", "noopener");
+  };
 
+  build();
   return {
     hit,
-    lineAt: (x, y) => near(x, y)[1]?.section.name ?? null,   // for checking from the console
+    lineAt: (x, y) => near(x, y)[1]?.section?.name ?? null,   // for checking from the console
     usesTop: true,
     resize() {},
     end() {
       scene?.holdDust?.(false);
       readout.remove();
-      removeEventListener("thing-opened", onThing);
+      removeEventListener("view-changed", build);
       removeEventListener("pointermove", onMove);
       document.documentElement.classList.remove("over-island");
     },
@@ -348,19 +363,20 @@ function worldlines(env, layout = "field") {
       // each light settles on its tip (a spring with no bounce)
       for (const f of lights) {
         if (f.wait > 0) { f.wait -= dt; continue; }
+        if (!visible(f.branch)) continue;
         const st = stemOf(f.branch);
         f.vx += ((st.ex - f.x) * 9 - f.vx * 6) * dt;
         f.vy += ((st.ey - f.y) * 9 - f.vy * 6) * dt;
         f.x += f.vx * dt; f.y += f.vy * dt;
         f.glow += ((f.branch.line.lit > 0.5 || f.branch === overBranch ? 1 : 0) - f.glow) * (1 - Math.exp(-6 * dt));
       }
-      const focus = overLine ?? lines.find((l) => l.section === state.current) ?? null;
+      const focus = overLine ?? lines.find((l) => l.section && l.section === state.current) ?? null;
       for (const l of lines) l.lit += ((l === focus ? 1 : 0) - l.lit) * (1 - Math.exp(-6 * dt));
       // the readout: that line's name, and how much of it you've opened
       const pad = (n) => String(n).padStart(2, "0");
-      const got = focus ? branches.filter((b) => b.line === focus && opened.has(idOf(b))).length : 0;
+      const got = focus ? branches.filter((b) => b.line === focus && opened.has(b.id)).length : 0;
       // nothing opened yet reads "_", not "00"
-      const text = focus ? `${(focus.section.label ?? focus.section.name).toLowerCase()}  ${got ? pad(got) : "_"} / ${pad(focus.section.items.length)}` : "";
+      const text = focus ? `${String(focus.name).toLowerCase()}  ${got ? pad(got) : "_"} / ${pad(focus.recs.length)}` : "";
       if (text !== shown) { shown = text; rolling = 0.4; }
       if (rolling > 0) {
         rolling -= dt;
@@ -372,8 +388,8 @@ function worldlines(env, layout = "field") {
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       for (const l of lines) {
-        const quiet = open && open !== l.section ? 0.35 : 1;
-        ctx.strokeStyle = env.rgba(sectionColor(l.section, SECTIONS), Math.min(1, 0.6 + 0.4 * l.lit) * quiet);
+        const quiet = open && l.section && open !== l.section ? 0.35 : 1;
+        ctx.strokeStyle = env.rgba(colorOf(l), Math.min(1, 0.6 + 0.4 * l.lit) * quiet);
         ctx.lineWidth = 1.4 + 0.8 * l.lit;
         ctx.beginPath();
         for (let s = 0; s < N; s++) s ? ctx.lineTo(l.pts[s * 2], l.pts[s * 2 + 1]) : ctx.moveTo(l.pts[0], l.pts[1]);
@@ -381,22 +397,23 @@ function worldlines(env, layout = "field") {
       }
       // stems: a short curve off the line; opened ones brighter
       for (const b of branches) {
-        const quiet = open && open !== b.line.section ? 0.35 : 1;
-        const seen = opened.has(idOf(b)), on = b === overBranch, st = stemOf(b);
-        ctx.strokeStyle = env.rgba(sectionColor(b.line.section, SECTIONS), Math.min(1, 0.45 + 0.3 * b.line.lit + (seen ? 0.2 : 0) + (on ? 0.4 : 0)) * quiet);
+        if (!visible(b)) continue;
+        const quiet = (open && open !== b.sec ? 0.35 : 1) * (dim(b) ? 0.35 : 1);
+        const seen = opened.has(b.id), on = b === overBranch, st = stemOf(b);
+        ctx.strokeStyle = env.rgba(colorOf(b.line), Math.min(1, 0.45 + 0.3 * b.line.lit + (seen ? 0.2 : 0) + (on ? 0.4 : 0)) * quiet);
         ctx.lineWidth = on ? 1.6 : 1.2;
         ctx.beginPath(); ctx.moveTo(st.x, st.y); ctx.quadraticCurveTo(st.cx, st.cy, st.ex, st.ey); ctx.stroke();
       }
       // the lights, in front of the spheres: dim until opened, then full
       top.globalCompositeOperation = "lighter";
       for (const f of lights) {
-        if (f.wait > 0) continue;
+        if (f.wait > 0 || !visible(f.branch)) continue;
         const l = f.branch.line, seen = opened.has(f.id);
-        const quiet = open && open !== l.section ? 0.3 : 1;
+        const quiet = (open && open !== f.branch.sec ? 0.3 : 1) * (dim(f.branch) ? 0.4 : 1);
         const a = Math.min(1, (seen ? 1 : 0.6) + 0.3 * f.glow) * quiet;
         const r = (seen ? 10 : 7) + 2.5 * f.glow;
         top.globalAlpha = a;
-        top.drawImage(sprite(sectionColor(l.section, SECTIONS)), f.x - r, f.y - r, r * 2, r * 2);
+        top.drawImage(sprite(colorOf(l)), f.x - r, f.y - r, r * 2, r * 2);
         top.globalAlpha = Math.min(1, a * 1.3);
         top.fillStyle = env.ink(1);
         top.beginPath(); top.arc(f.x, f.y, seen ? 1.8 : 1.1, 0, Math.PI * 2); top.fill();
@@ -404,13 +421,22 @@ function worldlines(env, layout = "field") {
       top.globalAlpha = 1;
       top.globalCompositeOperation = "source-over";
 
+      // one thought: the root, at the point every lane leaves
+      const rt = root();
+      if (rt) {
+        ctx.font = "italic 15px Spectral, Times, serif";
+        ctx.textAlign = "left";
+        ctx.fillStyle = env.ink(0.95);
+        ctx.beginPath(); ctx.arc(env.W * 0.07, env.H * 0.17, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText(rt.title.toLowerCase(), env.W * 0.07 + 12, env.H * 0.17 - 10);
+      }
       // what a pointed-at tip is
       if (overBranch) {
         const st = stemOf(overBranch);
         ctx.font = "italic 13px Spectral, Times, serif";
         ctx.textAlign = st.ex > env.W - 180 ? "right" : "left";
         ctx.fillStyle = env.ink(0.85);
-        ctx.fillText((overBranch.item.title ?? overBranch.item.caption ?? "").toLowerCase(), st.ex + (ctx.textAlign === "left" ? 8 : -8), st.ey + 4);
+        ctx.fillText(overBranch.rec.title.toLowerCase(), st.ex + (ctx.textAlign === "left" ? 8 : -8), st.ey + 4);
         ctx.textAlign = "center";
       }
     },

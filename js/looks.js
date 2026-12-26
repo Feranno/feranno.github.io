@@ -3,10 +3,15 @@
 // pressing them opens one panel with every palette and every shape, so a
 // visitor sees all the looks at once and picks any of them with one press.
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js)
-//   shape         dust, wire, cloud, world lines (and its trunk and forks, one thought,
-//                 mirrored lens and concentric arcs layouts), fractal, spikes (js/scene.js, "Shapes";
-//                 cloud is wonder's sparks, which come off the wire spheres;
-//                 world lines is the cloud with the lines of js/environment.js behind it)
+//   shape         six tabs, each one operation over the site's content (js/views.js, js/shapes.js):
+//                 spheres (a skin: dust, wire, cloud, fractal, spikes; js/scene.js, "Shapes";
+//                 cloud is wonder's sparks, which come off the wire spheres),
+//                 mycelium (fold: the trail of what you opened),
+//                 world lines (filter: what you haven't opened),
+//                 trunk and forks (groupBy: section, when or kind),
+//                 one thought (join: what else names a card),
+//                 concentric arcs (orderBy: date or minutes, with a time budget).
+//                 The last four are the cloud with the lines of js/environment.js behind it.
 //   map           the site as a map of its sections and cards (js/map.js); a shape leaves it
 //   plain index   boring mode: no spheres (js/boring.js); a shape or Esc leaves it
 // Each pick is kept in this browser (js/config.js, REMEMBERED), so a returning
@@ -18,11 +23,17 @@
 import { ASKED, REMEMBERED, remember } from "./config.js";
 import { CHOICES, getTheme, choose, swatch } from "./theme.js";
 import { SECTIONS } from "./content.js";
+import { initShapeTools } from "./shapes.js";
 
 // world lines and its four other layouts: the cloud with the lines of js/environment.js behind it
-const LINE_LOOKS = { "world lines": "field", "trunk and forks": "trunk", "one thought": "thought", "mirrored lens": "lens", "concentric arcs": "arcs" };
-const SHAPES = ["dust", "wire", "cloud", "world lines", "trunk and forks", "one thought", "mirrored lens", "concentric arcs", "fractal", "spikes"];
+const LINE_LOOKS = { "world lines": "field", "trunk and forks": "trunk", "one thought": "thought", "concentric arcs": "arcs" };
+const SHAPES = ["spheres", "mycelium", "world lines", "trunk and forks", "one thought", "concentric arcs"];
+const SKINS = ["dust", "wire", "cloud", "fractal", "spikes"];   // the spheres tab's setting
 const SCENE_SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];   // as in js/scene.js
+// A look kept (or asked for) under an earlier name opens on the nearest of today's
+const OLD = { "mirrored lens": "trunk and forks", dust: "spheres", wire: "spheres", cloud: "spheres", fractal: "spheres", spikes: "spheres" };
+const nameOf = (look) => OLD[look] ?? look;
+const skinOf = () => REMEMBERED.skin ?? (SKINS.includes(REMEMBERED.look) ? REMEMBERED.look : "dust");
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
 // else the visitor's last pick, else the dust orb (Dec 10)
@@ -30,15 +41,18 @@ export function openingLook() {
   if (ASKED.has("shape") || ASKED.has("wonder")) {
     const shape = ASKED.get("shape");
     if (shape === "map") return { shape: "dust", wonder: false, map: true };
-    return { shape: SCENE_SHAPES.includes(shape) ? shape : "dust", wonder: ASKED.get("wonder") === "1" };
+    if (shape === "mycelium") return { shape: "dust", wonder: false, name: "mycelium" };
+    if (LINE_LOOKS[nameOf(shape)]) return { shape: "wire", wonder: true, lines: LINE_LOOKS[nameOf(shape)], name: nameOf(shape) };
+    return { shape: SCENE_SHAPES.includes(shape) ? shape : "dust", wonder: ASKED.get("wonder") === "1", name: "spheres" };
   }
-  const look = REMEMBERED.look;
-  if (look === "cloud") return { shape: "wire", wonder: true };
-  if (LINE_LOOKS[look]) return { shape: "wire", wonder: true, lines: LINE_LOOKS[look] };
+  const look = nameOf(REMEMBERED.look);
+  if (!REMEMBERED.look) return { shape: "wire", wonder: true, lines: "field", name: "world lines" };   // world lines, the default
+  if (LINE_LOOKS[look]) return { shape: "wire", wonder: true, lines: LINE_LOOKS[look], name: look };
   if (look === "plain") return { shape: "boring", wonder: false };
   if (look === "map") return { shape: "dust", wonder: false, map: true };
-  if (!look) return { shape: "wire", wonder: true, lines: "field" };   // world lines, the default
-  return { shape: SCENE_SHAPES.includes(look) ? look : "dust", wonder: false };
+  if (look === "mycelium") return { shape: "dust", wonder: false, name: "mycelium" };
+  const skin = skinOf();                                         // spheres
+  return skin === "cloud" ? { shape: "wire", wonder: true, name: "spheres" } : { shape: skin, wonder: false, name: "spheres" };
 }
 
 const el = (tag, attrs = {}, ...kids) => {
@@ -71,8 +85,14 @@ export function initLooks(scene) {
   const inPlain = () => document.body.classList.contains("boring");
   const inMap = () => document.body.classList.contains("mapmode");
   // (the shape is "boring" before js/boring.js has opened the plain index on a visit that starts there)
-  let lines = openingLook().lines || null;                        // world lines on: wonder, with the lines for a background
-  const look = () => inMap() ? "map" : inPlain() || scene.shape() === "boring" ? "plain" : scene.wonder() ? (lines ? Object.keys(LINE_LOOKS).find((n) => LINE_LOOKS[n] === lines) : "cloud") : scene.shape();
+  let lines = openingLook().lines || null;                        // a line shape on: wonder, with the lines for a background
+  let tab = openingLook().name ?? "spheres";                      // which of the six tabs a visit is on, apart from the plain index and the map
+  let skin = skinOf();
+  const asked = ASKED.get("shape");                               // an address that asks for a skin opens on it
+  if (SKINS.includes(asked)) skin = asked;
+  else if (!asked && ASKED.get("wonder") === "1") skin = "cloud";
+  const tools = initShapeTools();
+  const look = () => inMap() ? "map" : inPlain() || scene.shape() === "boring" ? "plain" : tab;
 
   const paletteButtons = CHOICES.map((c) => {
     const { bg, colors } = swatch(c.id, SECTIONS);
@@ -89,6 +109,28 @@ export function initLooks(scene) {
     colorGroup.append(b);
     return b;
   });
+
+  const skinGroup = el("div", { class: "looks-shapes looks-skins", role: "group", "aria-label": "[label]" });
+  const skinButtons = SKINS.map((s) => {
+    const b = el("button", { type: "button", "aria-pressed": "false" }, s);
+    b.dataset.skin = s;
+    b.addEventListener("click", () => setSkin(s));
+    skinGroup.append(b);
+    return b;
+  });
+  shapeGroup.after(skinGroup);
+  // the spheres tab's one setting: which of dust, wire, cloud, fractal and spikes
+  function setSkin(next) {
+    skin = next;
+    remember({ skin });
+    if (look() === "spheres") {
+      const was = scene.wonder();
+      scene.setShape(skin === "cloud" ? "wire" : skin);
+      if (skin === "cloud" && !was) { scene.setWonder(true); dispatchEvent(new Event("wonder-opened")); }
+      if (skin !== "cloud" && was) { scene.setWonder(false); dispatchEvent(new Event("wonder-closed")); }
+    }
+    refresh();
+  }
 
   const shapeButtons = SHAPES.map((s) => {
     const b = el("button", { type: "button", "aria-pressed": "false" }, s);
@@ -129,8 +171,9 @@ export function initLooks(scene) {
       scene.setShape("boring");
       dispatchEvent(new CustomEvent("boring-on", { detail: before }));
     } else if (next) {
-      const wonder = next === "cloud" || !!LINE_LOOKS[next];
-      scene.setShape(wonder ? "wire" : next);
+      tab = next;
+      const wonder = (next === "spheres" && skin === "cloud") || !!LINE_LOOKS[next];
+      scene.setShape(wonder ? "wire" : next === "spheres" ? skin : "dust");
       if (wonder) {
         scene.setWonder(true);
         dispatchEvent(new Event("wonder-opened"));
@@ -148,6 +191,9 @@ export function initLooks(scene) {
     for (const b of shapeButtons) b.setAttribute("aria-pressed", String(b.dataset.look === now));
     plain.setAttribute("aria-pressed", String(now === "plain"));
     mapBtn.setAttribute("aria-pressed", String(now === "map"));
+    skinGroup.hidden = now !== "spheres";
+    for (const b of skinButtons) b.setAttribute("aria-pressed", String(b.dataset.skin === skin));
+    tools.show(now === "plain" || now === "map" ? null : now);
     keyHint.hidden = now === "plain" || now === "map";                               // H has no spheres to peel there
     const name = CHOICES.find((c) => c.id === palette).label;
     toggle.setAttribute("aria-label", `Looks: ${name}, ${now === "plain" ? "plain index" : now}. Press to choose colors and shape.`);
@@ -175,5 +221,6 @@ export function initLooks(scene) {
 
   // ?wonder=1, or a kept cloud, opens on the clouds
   if (openingLook().wonder) scene.setWonder(true);
+
   refresh();
 }
