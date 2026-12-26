@@ -63,7 +63,7 @@ h1, h2, h3 {
 /* Content text: one font, size and line height for everything people read
    (about text, section one-liners, card titles, project notes, facts, captions).
    Headings and navigation keep their own fonts. */
-#section-blurb, .prose, .card span, .detail-subtitle, #popup-note,
+.section-blurb, .prose, .card span, .detail-subtitle, #popup-note,
 .detail-facts, .detail-gallery span, #lightbox figcaption {
   font-family: var(--font-prose);
   font-size: var(--prose-size);
@@ -417,27 +417,65 @@ main h2 {
   font-size: 64px;
   margin: 0 0 8px;
 }
+main h2:focus { outline: none; }
+
+/* The names row: the section names and the two views, sticky at the top of the reading
+   column. The plain index's tab style (.b-tabs); the one in view is underlined and has aria-current. */
+.names {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: -66px;                     /* sits above the first block, which has its own top room */
+  padding: 48px 0 12px;                  /* the top band is the look picker's, which stays above the row */
+  background: var(--bg);
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+}
+.names button {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.names button:hover { color: var(--text); }
+.names button[aria-current="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.names button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
+.names button:nth-last-child(2) { margin-left: 12px; }   /* the views, after the sections */
+.read-block { padding-top: 56px; scroll-margin-top: 64px; }
+.read-block:first-child { padding-top: 48px; }
+/* the back button of the wall (concentric arcs): top left, over the arcs */
+#wall-back { position: fixed; top: 20px; left: 24px; z-index: 6; margin: 0; }
+#wall-back[hidden] { display: none; }
+@media (max-width: 800px) {
+  .names { flex-wrap: nowrap; overflow-x: auto; gap: 20px; padding: 44px 0 0; scrollbar-width: none; }   /* stops above the list button */
+  .names::-webkit-scrollbar { display: none; }
+}
 
 /* The line under the title. A longer one is several short lines,
    then a lead-in and a small list, like the about page. */
-#section-blurb {
+.section-blurb {
   max-width: 36em;
   margin: 1em 0;
   text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg);   /* readable over the spheres, like .prose */
 }
 
-#section-blurb p { margin: 0; }
-#section-blurb .blurb-label { margin-top: 0.75em; }
+.section-blurb p { margin: 0; }
+.section-blurb .blurb-label { margin-top: 0.75em; }
 
-#section-blurb ul {
+.section-blurb ul {
   margin: 0.25em 0 0;
   padding-left: 1.25em;
 }
 
-#section-blurb li::marker { color: var(--bullet); }
+.section-blurb li::marker { color: var(--bullet); }
 
 /* A link in a blurb: underlined in the section's color, like links in written text */
-#section-blurb a {
+.section-blurb a {
   color: inherit;
   text-decoration: underline;
   text-decoration-color: var(--accent);
@@ -445,7 +483,7 @@ main h2 {
 }
 
 /* A highlighted word in a blurb ("Aincrad"): the section's color, glowing */
-#section-blurb mark {
+.section-blurb mark {
   background: none;
   color: var(--accent);
   text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
@@ -700,13 +738,13 @@ main h2 {
      .tabs-marks    radio marks in a row, like huang-tiffany.github.io (projects)
      .tabs-index    plain underlined tabs, with an all · anime · films filter across
      .tabs-shelves  jump links; the cards below are grouped under headings */
-#tabs {
+.sec-tabs {
   margin: 8px 0 22px;
 }
 
-#tabs[hidden] { display: none; }
+.sec-tabs[hidden] { display: none; }
 
-#tabs button {
+.sec-tabs button {
   padding: 0;
   border: none;
   background: none;
@@ -715,8 +753,8 @@ main h2 {
   transition: color 0.2s, border-color 0.2s;
 }
 
-#tabs button:hover,
-#tabs button[aria-pressed="true"] { color: var(--text); }
+.sec-tabs button:hover,
+.sec-tabs button[aria-pressed="true"] { color: var(--text); }
 
 /* Marks: ○ ALL ○ 1D ○ 2D, ● for the chosen one */
 .tab-row {
