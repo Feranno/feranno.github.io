@@ -22,7 +22,7 @@ import { openSection, openItem } from "./panel.js";
 import { state, view } from "./state.js";
 import { opened } from "./trail.js";
 import { createScreens } from "./screens.js";
-import { records, levelOf, orderBy, rings } from "./views.js";
+import { records, groupsOf, yearPos, YEAR_FROM, YEAR_TO } from "./views.js";
 import { N, through, pointAt as along, stemFor } from "./forks.js";
 
 // what pressing this point does (a world line or a tip), for js/input.js; null if nothing
@@ -165,7 +165,7 @@ function worldlines(env, layout) {
   const all = records();
   const sectionOf = (name) => SECTIONS.find((s) => s.name === name);
   function groups() {
-    return rings(orderBy(all.filter((r) => levelOf(r) === "root"), "date"), "date").map(([name, recs]) => ({ name, section: null, recs }));   // the roots: all the saved links
+    return groupsOf(all).map(([g, recs]) => ({ name: g.label, section: null, recs }));   // the roots: all the saved links, five rings by group (js/views.js)
   }
   let lines = [], branches = [], lights = [], lightById = new Map();
 
@@ -203,6 +203,7 @@ function worldlines(env, layout) {
     branches = lines.flatMap((l) => l.recs.map((rec, k) => ({
       line: l, rec, id: rec.id, sec: sectionOf(rec.section) ?? null,
       ...stemFor(k, l.recs.length, l.k),
+      s: 0.06 + 0.88 * yearPos(rec.date),                 // a link sits on its ring where its year falls on the ruler
     })));
     reshape(0);
     lights = branches.map((b) => {
@@ -355,6 +356,27 @@ function worldlines(env, layout) {
         ctx.beginPath();
         for (let s = 0; s < N; s++) s ? ctx.lineTo(l.pts[s * 2], l.pts[s * 2 + 1]) : ctx.moveTo(l.pts[0], l.pts[1]);
         ctx.stroke();
+      }
+      // the ruler: one set of year ticks across all the rings (a link sits at the same angle whichever ring it is on), and each ring named at its top end
+      const inner = lines[lines.length - 1], outer = lines[0];
+      const onWall = document.querySelector("main")?.hidden;           // the words only show on the wall, never behind the reading page
+      if (onWall && outer && inner) {
+        ctx.font = "11px ui-monospace, Menlo, monospace"; ctx.textBaseline = "alphabetic";
+        for (const y of [2010, 2015, 2020, 2025]) {
+          const u = 0.06 + 0.88 * (y - YEAR_FROM) / (YEAR_TO - YEAR_FROM);
+          const [x1, y1] = along(outer.pts, u), [x2, y2] = along(inner.pts, u);
+          ctx.strokeStyle = env.ink(0.14); ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = env.ink(0.6); ctx.textAlign = "left"; ctx.fillText(String(y), x1 + 8, y1 + 4);   // outside the outermost ring, clear of the ring names
+        }
+      }
+      ctx.textAlign = "left";
+      if (onWall) for (const l of lines) {
+        const [x, y] = along(l.pts, 0), tx = `${l.name} · ${l.recs.length}`;
+        ctx.fillStyle = env.ink(0.85);                      // the page's ink: the palettes' pale outer rings would leave their names faint
+        const lx = Math.max(8, Math.min(x - 4, env.W - 8 - ctx.measureText(tx).width));
+        ctx.lineWidth = 4; ctx.strokeStyle = getComputedStyle(document.body).backgroundColor; ctx.strokeText(tx, lx, y - 12);   // a halo, so a year label under it stays readable
+        ctx.fillText(tx, Math.max(8, Math.min(x - 4, env.W - 8 - ctx.measureText(tx).width)), y - 12);
       }
       // stems: a short curve off the line; opened ones brighter
       for (const b of branches) {

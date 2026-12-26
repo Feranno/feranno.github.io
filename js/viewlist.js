@@ -1,12 +1,12 @@
 // ================================================================
 // VIEW LIST: the list panel and "list" button (css: .m-bar, .m-grp, .m-list)
-// on the concentric arcs view: each ring of the trunk cards, outermost first.
+// on the wall: each of the five rings of saved links, outermost first.
 // Pressing the button sets body.vlist; js/environment.js then draws the arcs
 // to the right of the panel so every line stays on screen.
 // ================================================================
 
 import { openItem } from "./panel.js";
-import { records, levelOf, orderBy, rings } from "./views.js";
+import { records, groupsOf } from "./views.js";
 
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -33,7 +33,7 @@ export function initViewList() {
     const ul = el("ul");
     rowOf.clear();
     const groups = now === "concentric arcs"
-      ? rings(orderBy(all.filter((r) => levelOf(r) === "root"), "date"), "date").map(([name, recs]) => ({ name, recs }))
+      ? groupsOf(all).map(([g, recs]) => ({ name: g.label, recs }))
       : [];
     for (const g of groups) {
       const hb = el("button", { type: "button", class: "m-list-hub" }, g.name);

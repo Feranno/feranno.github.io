@@ -88,3 +88,25 @@ export function rings(recs, by) {
   for (const r of recs) groups.get(ringOf(r, by)).push(r);
   return [...groups].filter(([, rs]) => rs.length);
 }
+
+// The saved links in five groups by what they are for (labels as the captain read them on the plan card; the
+// counts come from the links). Every link has one kind (kindOf, js/lists.js), and each kind sits in one group.
+export const GROUPS = [
+  { id: "essays", label: "Anime and film essays", kinds: ["essays", "craft"] },
+  { id: "music", label: "Music", kinds: ["music"] },
+  { id: "clips", label: "Scenes and voice clips", kinds: ["scenes", "voices"] },
+  { id: "life", label: "Life advice", kinds: ["life"] },
+  { id: "learning", label: "Learning resources", kinds: ["learning"] },
+];
+// [[group, links oldest first], …]: the links without a date come last
+export function groupsOf(recs) {
+  const roots = recs.filter((r) => levelOf(r) === "root");
+  return GROUPS.map((g) => [g, orderBy(roots.filter((r) => g.kinds.includes(r.kind)), "date").reverse().filter((r) => r.date != null).concat(roots.filter((r) => g.kinds.includes(r.kind) && r.date == null))]);
+}
+// where a date sits on the wall's years ruler: 0 at the start of YEAR_FROM, 1 at the end of YEAR_TO (a link with no year sits at the start)
+export const YEAR_FROM = 2009, YEAR_TO = 2027;
+export function yearPos(date) {
+  const m = String(date ?? "").match(/^(\d{4})(?:-(\d\d))?/);
+  if (!m) return 0;
+  return Math.max(0, Math.min(1, (+m[1] + ((+m[2] || 7) - 1) / 12 - YEAR_FROM) / (YEAR_TO - YEAR_FROM)));
+}

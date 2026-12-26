@@ -10,7 +10,8 @@ import { textColor, onThemeChange } from "./theme.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
 import { VIEW_NAMES } from "./keys.js";
-import { newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
+import { groupsOf, records } from "./views.js";
+import { LINKS, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
 // Page elements, looked up once
 const main = document.querySelector("main");
@@ -47,7 +48,9 @@ const lightboxCaption = document.querySelector("#lightbox-caption");
 // wall (concentric arcs) and returns to the reading position it left.
 
 export const ORDER = ["about", "projects", "photos", "thoughts", "books", "anime"];
-export const readingSections = () => [...ORDER.map((n) => SECTIONS.find((s) => s.name === n)).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name))];
+// The links section after Fiction: its own reading block, not a sphere (it borrows Fiction's color)
+const THINGS = { ...SECTIONS.find((s) => s.name === "anime"), name: "things", label: "Things I like", thing: true, items: [], tabs: [] };
+export const readingSections = () => [...ORDER.map((n) => SECTIONS.find((s) => s.name === n)).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name)), THINGS];
 
 const blocks = [];                                 // one per section: its elements and its own state
 let cx = null;                                     // the block the module variables below belong to
@@ -60,7 +63,56 @@ function use(c) {
 }
 const ctxOf = (tile) => blocks.find((c) => (c === cx ? tiles : c.tiles).includes(tile)) ?? cx;
 
+// ---------- Things I like: the saved links in five groups ----------
+// A tab per group (the list is the group's links, newest first, eight rows and then "show more"), and a
+// button that brings the wall up full: the same five groups as rings, each link placed by date (js/environment.js).
+const ROWS = 8;
+let openWall = () => {};
+function buildThings(section) {
+  const el = document.createElement("section");
+  el.className = "read-block";
+  el.id = `read-${section.name}`;
+  el.dataset.section = section.name;
+  const h2 = document.createElement("h2");
+  h2.id = `read-${section.name}-title`;
+  h2.tabIndex = -1;
+  h2.textContent = section.label;
+  el.setAttribute("aria-labelledby", h2.id);
+  const blurb = document.createElement("div"); blurb.className = "section-blurb"; blurb.textContent = "[write the blurb for this section]";
+  const tabsDiv = document.createElement("div"); tabsDiv.className = "sec-tabs things-tabs"; tabsDiv.setAttribute("role", "group"); tabsDiv.setAttribute("aria-label", "Group");
+  const wall = document.createElement("button"); wall.type = "button"; wall.className = "things-wall"; wall.textContent = "[open the wall]";
+  wall.addEventListener("click", () => openWall());
+  const list = document.createElement("div");
+  el.append(h2, blurb, tabsDiv, wall, list);
+  const groups = groupsOf(records()).map(([g, recs]) => [g, [...recs].sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")))]);
+  let at = 0, shown = ROWS;
+  const show = () => {
+    const [, recs] = groups[at];
+    const ol = buildReel(recs.slice(0, shown).map((r) => LINKS.find((l) => l.title === r.title && l.url === r.url)));
+    list.replaceChildren(ol);
+    if (recs.length > shown) {
+      const more = document.createElement("button"); more.type = "button"; more.className = "things-more";
+      more.textContent = `show more (${recs.length - shown})`;
+      more.addEventListener("click", () => { shown += ROWS; show(); ol.querySelectorAll("a")[shown - ROWS]?.focus({ preventScroll: true }); });
+      list.append(more);
+    }
+  };
+  const row = document.createElement("div"); row.className = "tab-row";
+  const buttons = groups.map(([g, recs], i) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.textContent = `${g.label} (${recs.length})`;
+    b.addEventListener("click", (e) => { if (e.detail > 0) b.blur(); at = i; shown = ROWS; mark(); show(); });
+    return b;
+  });
+  const mark = () => buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+  row.append(...buttons); tabsDiv.append(row);
+  mark(); show();
+  blocks.push({ section, el, tiles: [], wantedColumns: 6, shownColumns: 0, tab: null, kind: null, tabStyle: "marks", sectionTabs: [], expanded: null, cardsEl: list, tabsEl: tabsDiv });
+  return el;
+}
+
 function buildSection(section) {
+  if (section.thing) return buildThings(section);
   const el = document.createElement("section");
   el.className = "read-block";
   el.id = `read-${section.name}`;
@@ -209,6 +261,7 @@ export function sectionFromMenu(element) {
 }
 // The names row: the section labels, then the two views of the look picker (main.js passes the picker)
 export function initNames(looks) {
+  openWall = () => { if (looks.look() !== "concentric arcs") looks.go("concentric arcs"); goHome(); };
   names.replaceChildren();
   nameButtons = readingSections().map((section) => {
     const button = document.createElement("button");
@@ -647,10 +700,10 @@ async function loadProjectText(name, body) {
 }
 
 // Draft "sphere": its own section, one row per link with its thumbnail
-function buildReel() {
+function buildReel(links = newestFirst()) {
   const list = document.createElement("ol");
   list.className = "reel";
-  newestFirst().forEach((link, index) => {
+  links.forEach((link, index) => {
     const row = document.createElement("li");
     const a = outLink(link, "reel-item");
     a.textContent = "";                            // rebuilt below with picture + text

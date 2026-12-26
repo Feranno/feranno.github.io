@@ -3,9 +3,9 @@
 // own color, the original), light (white, like anandmaj's), and the palette
 // experiments below (titanium, forest, sea glass). The look picker in the
 // top-right chooses one (js/looks.js). The page opens on the address's
-// ?palette=…, else cell; no pick is kept for the next load.
+// ?palette=…, else light (white); no pick is kept for the next load.
 // (index.html's theme-color, the picker's label and <html>'s inline
-// background match cell, so the first frame doesn't flash.)
+// background match light, so the first frame doesn't flash.)
 //
 //   Page colors   css/style.css (:root for midnight, [data-theme="light"])
 //   3D colors     PALETTES below, read by scene.js
@@ -102,7 +102,7 @@ const paletteOf = (id) => EXPERIMENTS[id]
   ? { ...PALETTES.midnight, ...EXPERIMENTS[id], shades: EXPERIMENTS[id].colors, pageBackground: EXPERIMENTS[id].bg }
   : PALETTES[id === "light" ? "light" : "midnight"];
 
-const DEFAULT = "cell";
+const DEFAULT = "light";
 let asked = ASKED.get("palette");
 if (asked === "home") asked = "cell";                  // old links
 const known = (id) => CHOICES.some((c) => c.id === id);
