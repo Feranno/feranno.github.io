@@ -8,9 +8,7 @@
 
 import { initEnvironment } from "./environment.js";
 
-// Mycelium is off for now (Dec 15, 2026): the page shows only the still grid.
-// To bring it back, set this to "mycelium" and restore the line in index.html's <head>.
-const BACKGROUND = "flat";
+const BACKGROUND = "mycelium";
 
 export function initGrid(scene) {
   const environment = initEnvironment(scene);
