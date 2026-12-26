@@ -374,6 +374,8 @@ function worldlines(env, layout) {
       if (onWall) for (const l of lines) {
         const [x, y] = along(l.pts, 0), tx = `${l.name} · ${l.recs.length}`;
         ctx.fillStyle = env.rgba(colorOf(l), 1);
+        const lx = Math.max(8, Math.min(x - 4, env.W - 8 - ctx.measureText(tx).width));
+        ctx.lineWidth = 4; ctx.strokeStyle = getComputedStyle(document.body).backgroundColor; ctx.strokeText(tx, lx, y - 12);   // a halo, so a year label under it stays readable
         ctx.fillText(tx, Math.max(8, Math.min(x - 4, env.W - 8 - ctx.measureText(tx).width)), y - 12);
       }
       // stems: a short curve off the line; opened ones brighter
