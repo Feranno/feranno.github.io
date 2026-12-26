@@ -51,6 +51,8 @@ const send = (frame, kind, yt, vm) => {
 };
 
 const isDocked = () => innerWidth < 760 || matchMedia("(hover: none)").matches || navigator.connection?.saveData === true;
+// the width the list panel takes on the left while it is open (matches js/environment.js)
+const listW = () => (document.body.classList.contains("vlist") ? Math.min(284, innerWidth * 0.4) : 0);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // host: { env, recs, lightOf(id) → { x, y, color } | null, sectionOpen() }
@@ -71,7 +73,7 @@ export function createScreens(host) {
   const outer = new Set();
   { let n = 0; for (const [, rs] of ringList) { if (n < ringRecs.length / 2) rs.forEach((r) => outer.add(r)); n += rs.length; } }
   const recSide = (r) => (outer.has(r) ? "right" : "left");
-  let sound = -1, paused = false, stamp = 0, rotateAt = 0, startAt = 1.5, clock = 0;
+  let lastList = listW(), sound = -1, paused = false, stamp = 0, rotateAt = 0, startAt = 1.5, clock = 0;
 
   function make(i) {
     const el = document.createElement("div");
@@ -96,7 +98,8 @@ export function createScreens(host) {
   const clash = (r, self) => screens.some((o) => o !== self && o.rec && !o.el.hidden && hits(r, o.rect));
   const fit = (r) => {
     const w = Math.min(r.w, innerWidth - 8), h = Math.min(r.h, innerHeight - 8);
-    return { x: Math.max(4, Math.min(innerWidth - 4 - w, r.x)), y: Math.max(4, Math.min(innerHeight - 4 - h, r.y)), w, h };
+    const x0 = 4 + (isDocked() ? 0 : listW());
+    return { x: Math.max(x0, Math.min(innerWidth - 4 - w, r.x)), y: Math.max(4, Math.min(innerHeight - 4 - h, r.y)), w, h };
   };
   function gesture(s, handle, mode) {
     handle.addEventListener("pointerdown", (e) => {
@@ -134,7 +137,7 @@ export function createScreens(host) {
 
   // ---- what a screen holds
   function unload(s) { s.frame?.remove(); s.frame = null; s.body.textContent = ""; s.kind = null; s.live = false; }
-  function clear(s) { if (s.big) { s.big = false; s.el.classList.remove("big"); } unload(s); s.rec = null; s.picked = false; s.user = null; s.el.hidden = true; }
+  function clear(s) { if (s.el.classList.contains("chosen")) { s.el.classList.remove("chosen"); window.dispatchEvent(new CustomEvent("arc-chosen", { detail: null })); } if (s.big) { s.big = false; s.el.classList.remove("big"); } unload(s); s.rec = null; s.picked = false; s.user = null; s.el.hidden = true; }
 
   // now: the visitor asked for this link (a light, a list row, a drag), so a docked screen plays it at once
   function fill(s, rec, picked, now = false) {
@@ -213,6 +216,31 @@ export function createScreens(host) {
     const unpicked = mine.filter((s) => !s.picked);
     return oldest(unpicked.length ? unpicked : mine);
   }
+  // held: a frame the visitor took by sound, drag, resize or an earlier pick keeps its link
+  const held = (s) => s.picked || s.user || sound === s.i || s.big;
+  // the frame a pressed link refills: the one whose slot it sorts into by light height, so the column
+  // order holds; if that frame is held, the nearest free frame on the side takes it and the column re-sorts
+  function slotFor(rec) {
+    if (isDocked()) return target(rec);
+    const want = count === 1 ? "right" : recSide(rec);
+    const side = screens.slice(0, live()).filter((s) => colOf(s) === want);
+    const col = side.slice().sort((a, b) => yOf(a) - yOf(b) || a.i - b.i);
+    if (!col.length) return target(rec);
+    const y = host.lightOf(rec.id)?.y ?? 0;
+    const fits = (k) => {
+      const lo = col.slice(0, k).reverse().find((s) => s.rec)?.rec, hi = col.slice(k + 1).find((s) => s.rec)?.rec;
+      const ylo = lo ? yOf({ rec: lo }) : -Infinity, yhi = hi ? yOf({ rec: hi }) : Infinity;
+      return y >= ylo && y <= yhi;
+    };
+    const dist = (k) => (col[k].rec ? Math.abs(yOf(col[k]) - y) : 0);
+    const ok = col.map((s, k) => k).filter((k) => !held(col[k]) && fits(k));
+    if (ok.length) return col[ok.reduce((a, b) => (dist(b) < dist(a) ? b : a))];
+    const at = col.findIndex((s) => !s.rec || yOf(s) > y), ins = at < 0 ? col.length : at;
+    const free = col.map((s, k) => k).filter((k) => !held(col[k]));
+    if (free.length) return col[free.reduce((a, b) => (Math.abs(b - ins) < Math.abs(a - ins) ? b : a))];
+    return target(rec);
+  }
+  const yOf = (s) => (s.rec ? host.lightOf(s.rec.id)?.y ?? 0 : Infinity);
   const shown = (rec) => screens.some((s) => s.rec === rec);
   // videos that no screen shows, from the rings on the screen's side
   function pool(s) {
@@ -225,21 +253,20 @@ export function createScreens(host) {
   function slots() {
     const W = innerWidth, H = innerHeight;
     if (isDocked()) { const w = Math.min(240, W - 32); return { docked: { x: 16, y: H - 16 - w * 0.5625, w, h: w * 0.5625 } }; }
-    const m = 24, top = 92, avail = H - 56 - top;
+    const m = 24, left = m + listW(), top = 92, avail = H - 56 - top;
     // the room the arcs leave on each side, from their lights (plus a margin for the lines)
     let lo = W / 2, hi = W / 2;
     for (const r of ringRecs) { const f = host.lightOf(r.id); if (f) { lo = Math.min(lo, f.x); hi = Math.max(hi, f.x); } }
-    const room = { left: lo - 16 - m, right: W - m - (hi + 16) };
+    const room = { left: lo - 16 - left, right: W - m - (hi + 16) };
     const out = new Map();
     for (const side of ["left", "right"]) {
       // each column, ordered by its lights' height; empty screens go last
       const col = screens.slice(0, count).filter((s) => colOf(s) === side);
-      const yOf = (s) => (s.rec ? host.lightOf(s.rec.id)?.y ?? 0 : Infinity);
       col.sort((a, b) => yOf(a) - yOf(b) || a.i - b.i);
       const k = col.length, cell = avail / Math.max(1, k), cw = Math.max(MIN_W, Math.min(300, W * 0.17, room[side]));
       col.forEach((s, row) => {
         const h = Math.min(cw * 0.5625, cell - GAP * 2), w = h / 0.5625;
-        out.set(s, { x: side === "right" ? W - m - w : m, y: top + row * cell + (cell - h) / 2, w, h });
+        out.set(s, { x: side === "right" ? W - m - w : left, y: top + row * cell + (cell - h) / 2, w, h });
       });
     }
     return out;
@@ -284,6 +311,11 @@ export function createScreens(host) {
   }
   document.addEventListener("visibilitychange", applyPause);
 
+  // the pick: its frame is outlined and its list row is marked until the next pick
+  function mark(s) {
+    for (const o of screens) o.el.classList.toggle("chosen", o === s);
+    window.dispatchEvent(new CustomEvent("arc-chosen", { detail: s.rec?.id ?? null }));
+  }
   const glowAt = new Map();
   function glow(s) {
     s.el.classList.add("aim"); clearTimeout(glowAt.get(s));
@@ -293,10 +325,11 @@ export function createScreens(host) {
     // a light or list row: a link already on a screen only glows it
     show(rec) {
       const on = screens.find((s) => s.rec === rec && !s.el.hidden);
-      if (on) { glow(on); return; }
-      fill(target(rec), rec, false, true); place();
+      if (on) { glow(on); mark(on); return; }
+      const s = slotFor(rec);
+      fill(s, rec, true, true); mark(s); place();
     },
-    set(i, rec) { const s = screens[i]; if (!s || i >= live()) return; fill(s, rec, true, true); place(); },
+    set(i, rec) { const s = screens[i]; if (!s || i >= live()) return; fill(s, rec, true, true); mark(s); place(); },
     // the screen under a point, or -1
     at(x, y) { return screens.findIndex((s) => s.rec && !s.el.hidden && x >= s.rect.x && x <= s.rect.x + s.rect.w && y >= s.rect.y && y <= s.rect.y + s.rect.h); },
     aim(i) { screens.forEach((s) => s.el.classList.toggle("aim", s.i === i)); },
@@ -304,6 +337,8 @@ export function createScreens(host) {
     hung: () => new Set(screens.filter((s) => s.rec).map((s) => s.rec.id)),
     step(dt) {
       applyPause();
+      const lw = listW();
+      if (lw !== lastList) { lastList = lw; place(); }
       if (paused) return;
       clock += dt;
       const n = live();

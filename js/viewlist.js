@@ -22,6 +22,7 @@ export function initViewList() {
   document.body.append(bar, list);
   const all = records();
   let now = "";
+  const rowOf = new Map();
 
   const open = (r) => {
     if (now === "concentric arcs" && r.url) window.dispatchEvent(new CustomEvent("arc-link", { detail: r.id }));   // fills a screen like a light press (js/screens.js)
@@ -30,6 +31,7 @@ export function initViewList() {
   };
   function fill() {
     const ul = el("ul");
+    rowOf.clear();
     const groups = now === "concentric arcs"
       ? rings(orderBy(all.filter((r) => levelOf(r) === "root"), "date"), "date").map(([name, recs]) => ({ name, recs }))
       : [];
@@ -39,12 +41,18 @@ export function initViewList() {
       for (const r of g.recs) {
         const b = el("button", { type: "button" }, r.title);
         b.addEventListener("click", () => open(r));
+        rowOf.set(r.id, b);
         sub.append(el("li", {}, b));
       }
       ul.append(el("li", {}, hb, sub));
     }
     list.replaceChildren(ul);
   }
+  // the frame a press filled: its row keeps aria-current until the next pick
+  window.addEventListener("arc-chosen", (e) => {
+    for (const b of list.querySelectorAll("button[aria-current]")) b.removeAttribute("aria-current");
+    if (e.detail != null) rowOf.get(e.detail)?.setAttribute("aria-current", "true");
+  });
   const show = (on) => { list.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on)); document.body.classList.toggle("vlist", on && !bar.hidden); };
   btn.addEventListener("click", () => show(!list.classList.contains("on")));
 
