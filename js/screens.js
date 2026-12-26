@@ -1,0 +1,291 @@
+// ================================================================
+// SCREENS: up to five floating screens over the concentric arcs (js/environment.js).
+// Each hangs from its link's light by a stem in the ring's color. A video plays
+// muted (one screen at a time may have sound); a page scrolls inside; a page
+// that refuses frames (js/refused.js, written by tools/frame-check.sh) shows its
+// title, byline, year and length with ↗. Press a light to fill the oldest
+// screen nobody picked; drag a light onto a screen to set that one. Unpicked
+// screens change one at a time. Only glyphs here: the words are the links' own.
+// Created when the arcs view opens, destroyed (every iframe removed) when it ends.
+// ================================================================
+
+import { isVideo, formatMinutes } from "./lists.js";
+import { REFUSED } from "./refused.js";
+import { orderBy, rings, levelOf } from "./views.js";
+
+// the settings approved on the plan's preview
+const SETTINGS = {
+  screens: 5,
+  rotate_s: 60,
+  rotate_kinds: ["essays", "craft", "scenes", "music", "voices", "learning", "life"],
+  glow: 0.3,                // soft
+  keep_picks: true,
+  start_gap_s: 2,           // screens start by themselves, one at a time
+};
+
+const YT = /(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/)([\w-]{11})/;
+const PL = /youtube\.com\/playlist\?(?:[^#]*&)?list=([\w-]+)/;
+const VM = /vimeo\.com\/(\d+)/;
+
+// "https://…" → the iframe address that plays it muted and looping, or null for a page
+export function embedOf(url) {
+  let m;
+  if ((m = YT.exec(url))) {
+    const t = (/[?&]t=(\d+)/.exec(url) || [])[1] || 0;
+    return { kind: "yt", src: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&mute=1&controls=0&start=${t}&playsinline=1&loop=1&playlist=${m[1]}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}` };
+  }
+  if ((m = PL.exec(url))) return { kind: "yt", src: `https://www.youtube-nocookie.com/embed/videoseries?list=${m[1]}&autoplay=1&mute=1&controls=0&playsinline=1&loop=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}` };
+  if ((m = VM.exec(url))) return { kind: "vm", src: `https://player.vimeo.com/video/${m[1]}?background=1&autoplay=1&loop=1&muted=1` };
+  return null;
+}
+
+const ORIGIN = { yt: "https://www.youtube-nocookie.com", vm: "https://player.vimeo.com" };
+const send = (frame, kind, yt, vm) => {
+  try { frame.contentWindow.postMessage(kind === "yt" ? JSON.stringify({ event: "command", func: yt[0], args: yt[1] ?? [] }) : JSON.stringify(vm), ORIGIN[kind]); } catch { /* not ready */ }
+};
+
+const isDocked = () => innerWidth < 760 || matchMedia("(hover: none)").matches || navigator.connection?.saveData === true;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// host: { env, recs, lightOf(id) → { x, y, color } | null, sectionOpen() }
+export function createScreens(host) {
+  const { recs } = host;
+  const root = document.createElement("div");
+  root.className = "yui-screens";
+  document.body.append(root);
+  const ringList = rings(orderBy(recs.filter((r) => levelOf(r) === "root"), "date"), "date");
+  const ringLabel = (n) => (n === "earlier" ? "≤2014" : n);
+
+  const screens = Array.from({ length: SETTINGS.screens }, (_, i) => make(i));
+  let sound = -1, paused = false, stamp = 0, rotateAt = 0, rotateNext = 0, startAt = 1.5, clock = 0;
+
+  function make(i) {
+    const el = document.createElement("div");
+    el.className = "yui-screen";
+    el.hidden = true;
+    el.innerHTML = `<div class="ys-bar"><button type="button" class="ys-pick" aria-label="screen: choose">⌄</button><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-out" aria-label="screen: open in a new tab">↗</button><button type="button" class="ys-big" aria-label="screen: grow" aria-pressed="false">⤢</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-list" hidden></div>`;
+    el.addEventListener("pointerdown", (e) => e.stopPropagation());   // a press on a screen is not a press on the page
+    root.append(el);
+    const s = { i, el, body: el.querySelector(".ys-body"), list: el.querySelector(".ys-list"), rec: null, picked: false, closed: false, since: 0, frame: null, kind: null, big: false, live: false, shape: "video", rect: { x: 0, y: 0, w: 0, h: 0 } };
+    el.querySelector(".ys-pick").onclick = () => toggleList(s);
+    el.querySelector(".ys-x").onclick = () => { clear(s); s.closed = true; if (sound === i) sound = -1; };
+    el.querySelector(".ys-out").onclick = () => s.rec && window.open(s.rec.url, "_blank", "noopener");
+    el.querySelector(".ys-big").onclick = () => { s.big = !s.big; el.querySelector(".ys-big").setAttribute("aria-pressed", s.big); el.classList.toggle("big", s.big); };
+    el.querySelector(".ys-snd").onclick = () => setSound(sound === i ? -1 : i);
+    el.addEventListener("keydown", (e) => { if (e.key === "Escape" && !s.list.hidden) { s.list.hidden = true; e.stopPropagation(); } });
+    return s;
+  }
+
+  // ---- what a screen holds
+  function unload(s) { s.frame?.remove(); s.frame = null; s.body.textContent = ""; s.kind = null; s.live = false; }
+  function clear(s) { unload(s); s.rec = null; s.picked = false; s.el.hidden = true; s.list.hidden = true; }
+
+  function fill(s, rec, picked) {
+    const docked = isDocked();
+    unload(s);
+    s.rec = rec; s.closed = false; s.picked = picked; s.since = ++stamp;
+    s.el.hidden = false; s.list.hidden = true;
+    s.el.style.setProperty("--c", host.lightOf(rec.id)?.color ?? "#8a8fa8");
+    const embed = embedOf(rec.url);
+    s.shape = embed ? "video" : "page";
+    s.el.dataset.shape = s.shape;
+    s.el.querySelector(".ys-snd").hidden = !embed;
+    if (sound === s.i) sound = -1;
+    if (REFUSED.has(rec.url)) { card(s); s.shape = "page"; s.el.dataset.shape = "page"; return; }
+    if (docked) { poster(s, embed); return; }
+    play(s, embed);
+  }
+  function card(s) {
+    const r = s.rec, bits = [r.by, r.year, r.minutes ? formatMinutes(Math.round(r.minutes * 60)) : ""].filter(Boolean);
+    const c = document.createElement("div"); c.className = "ys-card";
+    const t = document.createElement("p"); t.className = "t"; t.textContent = r.title;
+    const b = document.createElement("p"); b.className = "b"; b.textContent = bits.join(" · ");
+    const go = document.createElement("button"); go.type = "button"; go.className = "go"; go.textContent = "↗"; go.setAttribute("aria-label", "screen: open in a new tab");
+    go.onclick = () => window.open(r.url, "_blank", "noopener");
+    c.append(t, b, go); s.body.append(c);
+  }
+  function poster(s, embed) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ys-poster";
+    b.setAttribute("aria-label", "screen: play");
+    b.innerHTML = "<span></span><i>▶</i>"; b.firstChild.textContent = s.rec.title;
+    b.onclick = () => { s.body.textContent = ""; play(s, embed); };
+    s.body.append(b);
+  }
+  function play(s, embed) {
+    const f = document.createElement("iframe");
+    f.src = embed ? embed.src : s.rec.url;
+    f.title = s.rec.title;
+    f.loading = "lazy";
+    if (embed) { f.allow = "autoplay; encrypted-media"; f.setAttribute("allowfullscreen", ""); }
+    else { f.referrerPolicy = "no-referrer"; f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms"); }
+    s.body.append(f); s.frame = f; s.kind = embed?.kind ?? "page"; s.live = true;
+    if (embed) f.addEventListener("load", () => { if (paused) hold(s, true); });
+  }
+
+  // ---- sound: one screen at a time
+  function setSound(i) {
+    sound = i;
+    for (const s of screens) {
+      const on = s.i === i, b = s.el.querySelector(".ys-snd");
+      b.setAttribute("aria-pressed", on);
+      if (s.frame && s.kind !== "page") {
+        send(s.frame, s.kind, [on ? "unMute" : "mute"], { method: "setVolume", value: on ? 1 : 0 });
+        if (on) send(s.frame, s.kind, ["setVolume", [100]], { method: "setVolume", value: 1 });
+      }
+    }
+  }
+  function hold(s, stop) {
+    if (s.frame && s.kind !== "page") send(s.frame, s.kind, [stop ? "pauseVideo" : "playVideo"], { method: stop ? "pause" : "play" });
+  }
+
+  // ---- the list of every link, by ring year
+  function toggleList(s) {
+    if (!s.list.hidden) { s.list.hidden = true; return; }
+    for (const o of screens) o.list.hidden = true;
+    s.list.textContent = "";
+    const chips = document.createElement("div"); chips.className = "ys-chips";
+    const rows = document.createElement("div"); rows.className = "ys-rows";
+    const ring0 = s.rec ? ringList.find(([, rs]) => rs.includes(s.rec))?.[0] : ringList[ringList.length - 1]?.[0];
+    const show = (name) => {
+      for (const c of chips.children) c.setAttribute("aria-pressed", c.dataset.ring === name);
+      rows.textContent = "";
+      for (const rec of ringList.find(([n]) => n === name)?.[1] ?? []) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = rec.title;
+        if (rec === s.rec) b.setAttribute("aria-current", "true");
+        b.onclick = () => { fill(s, rec, true); };
+        rows.append(b);
+      }
+      rows.scrollTop = 0;
+    };
+    for (const [name] of ringList) {
+      const c = document.createElement("button"); c.type = "button"; c.dataset.ring = name; c.textContent = ringLabel(name);
+      c.onclick = () => show(name); chips.append(c);
+    }
+    s.list.append(chips, rows); s.list.hidden = false; show(ring0);
+    rows.querySelector("[aria-current]")?.scrollIntoView({ block: "center" });
+  }
+
+  // ---- choosing
+  const live = () => (isDocked() ? 1 : SETTINGS.screens);
+  const oldest = (list) => list.reduce((a, b) => (b.since < a.since ? b : a));
+  function target() {
+    const open = screens.slice(0, live());
+    const free = open.filter((s) => !s.rec);
+    if (free.length) return free[0];
+    const unpicked = open.filter((s) => !s.picked);
+    return oldest(unpicked.length ? unpicked : open);
+  }
+  const shown = (rec) => screens.some((s) => s.rec === rec);
+  function pool() {
+    return recs.filter((r) => levelOf(r) === "root" && isVideo(r) && !REFUSED.has(r.url) && !shown(r) && SETTINGS.rotate_kinds.includes(r.kind));
+  }
+  const random = (a) => a[Math.floor(Math.random() * a.length)];
+
+  // ---- layout: five slots in the room the arcs leave (both left corners, the right side)
+  function slots() {
+    const W = innerWidth, H = innerHeight;
+    if (isDocked()) { const w = Math.min(240, W - 32); return [{ x: 16, y: H - 16 - w * 0.5625, w, h: w * 0.5625, cx: 16 + w / 2, cy: H - 16 - w * 0.28 }]; }
+    const S = Math.max(190, Math.min(300, W * 0.17)), hS = S * 1.25, m = 24;
+    const top = 92, bottom = H - 56 - hS;
+    const xr = W - m - S;
+    return [
+      { x: m, y: top, w: S, h: hS },
+      { x: m, y: Math.max(top + hS * 0.5, bottom), w: S, h: hS },
+      { x: xr, y: top + 36, w: S, h: hS },
+      { x: xr, y: Math.max(top + hS * 0.5, bottom), w: S, h: hS },
+      { x: xr - S - m, y: (H - hS) / 2, w: S, h: hS },
+    ];
+  }
+  function place() {
+    const sl = slots();
+    screens.forEach((s, i) => {
+      const slot = sl[i];
+      if (!slot) { if (s.rec) clear(s); return; }
+      let w = slot.w, h = s.shape === "page" ? slot.h : slot.w * 0.5625;
+      if (isDocked()) h = slot.h;
+      let x = slot.x, y = slot.y + (slot.h - h) / 2;
+      if (s.big) {
+        const k = 1.7, nw = Math.min(innerWidth - 24, w * k), nh = Math.min(innerHeight - 24, h * k);
+        x = Math.max(12, Math.min(innerWidth - 12 - nw, x + w / 2 - nw / 2)); y = Math.max(12, Math.min(innerHeight - 12 - nh, y + h / 2 - nh / 2)); w = nw; h = nh;
+      }
+      s.rect = { x, y, w, h };
+      const st = s.el.style;
+      st.left = x + "px"; st.top = y + "px"; st.width = w + "px"; st.height = h + "px";
+    });
+  }
+  addEventListener("resize", place);
+
+  // ---- pausing: a hidden tab, or a card open
+  const stopped = () => document.hidden || host.sectionOpen();
+  function applyPause() {
+    const now = stopped();
+    if (now === paused) return;
+    paused = now;
+    root.classList.toggle("paused", paused);
+    for (const s of screens) hold(s, paused);
+  }
+  document.addEventListener("visibilitychange", applyPause);
+
+  const api = {
+    show(rec) { const s = target(); fill(s, rec, true); place(); },
+    set(i, rec) { const s = screens[i]; if (!s || i >= live()) return; fill(s, rec, true); place(); },
+    // the screen under a point, or -1
+    at(x, y) { return screens.findIndex((s) => s.rec && !s.el.hidden && x >= s.rect.x && x <= s.rect.x + s.rect.w && y >= s.rect.y && y <= s.rect.y + s.rect.h); },
+    aim(i) { screens.forEach((s) => s.el.classList.toggle("aim", s.i === i)); },
+    dragging(on) { root.classList.toggle("dragging", on); },
+    hung: () => new Set(screens.filter((s) => s.rec).map((s) => s.rec.id)),
+    step(dt) {
+      applyPause();
+      place();
+      if (paused) return;
+      clock += dt;
+      const n = live();
+      // starting by themselves, one at a time
+      const empty = screens.slice(0, n).find((s) => !s.rec && !s.closed);
+      if (empty && clock > startAt) {
+        startAt = clock + SETTINGS.start_gap_s;
+        const rec = random(pool());
+        if (rec) { fill(empty, rec, false); place(); }
+      }
+      // then one unpicked screen changes every rotate_s / (screens on show)
+      if (REDUCED || isDocked()) return;
+      const swappable = screens.slice(0, n).filter((s) => s.rec && (!s.picked || !SETTINGS.keep_picks));
+      if (!swappable.length || screens.slice(0, n).some((s) => !s.rec && !s.closed)) return;
+      rotateAt += dt;
+      if (rotateAt >= SETTINGS.rotate_s) {
+        rotateAt = 0;
+        const s = oldest(swappable), rec = random(pool());
+        if (rec) { fill(s, rec, false); place(); }
+      }
+    },
+    // each stem: from its light to the nearest edge of its screen, in the ring's color
+    draw(g) {
+      if (paused) return;
+      g.lineCap = "round";
+      for (const s of screens) {
+        if (!s.rec || s.el.hidden) continue;
+        const f = host.lightOf(s.rec.id);
+        if (!f) continue;
+        const { x, y, w, h } = s.rect, cx = x + w / 2, cy = y + h / 2;
+        const dx = f.x - cx, dy = f.y - cy, horiz = Math.abs(dx) / w > Math.abs(dy) / h;
+        const ax = horiz ? (dx < 0 ? x : x + w) : cx, ay = horiz ? cy : dy < 0 ? y : y + h;
+        g.strokeStyle = host.env.rgba(f.color, 0.75);
+        g.fillStyle = host.env.rgba(f.color, 0.9);
+        g.lineWidth = 1.1;
+        g.beginPath(); g.moveTo(f.x, f.y);
+        if (horiz) g.bezierCurveTo(f.x + (ax - f.x) * 0.5, f.y, f.x + (ax - f.x) * 0.5, ay, ax, ay);
+        else g.bezierCurveTo(f.x, f.y + (ay - f.y) * 0.5, ax, f.y + (ay - f.y) * 0.5, ax, ay);
+        g.stroke();
+        g.beginPath(); g.arc(ax, ay, 2.2, 0, Math.PI * 2); g.fill();
+      }
+    },
+    destroy() {
+      removeEventListener("resize", place);
+      document.removeEventListener("visibilitychange", applyPause);
+      for (const s of screens) unload(s);
+      root.remove();
+    },
+  };
+  root.style.setProperty("--glow", SETTINGS.glow);
+  return api;
+}

@@ -20,6 +20,7 @@ import { SECTIONS } from "./content.js";
 import { openSection, openItem } from "./panel.js";
 import { state, view } from "./state.js";
 import { opened } from "./trail.js";
+import { createScreens } from "./screens.js";
 import { records, cardsOf, levelOf, groupBy, orderBy, rings, TONES } from "./views.js";
 
 // what pressing this point does (a world line or a tip), for js/input.js; null if nothing
@@ -194,7 +195,7 @@ function worldlines(env, layout = "field") {
     if (layout === "arcs") return rings(orderBy(all.filter((r) => levelOf(r) === "root"), "date"), "date").map(([name, recs]) => ({ name, section: null, recs }));   // the roots: all the saved links
     return bySection();
   }
-  let lines = [], branches = [], lights = [];
+  let lines = [], branches = [], lights = [], lightById = new Map();
 
   const colorOf = (l) => sectionColor(l.section ?? SECTIONS[l.k % SECTIONS.length], SECTIONS);
 
@@ -278,6 +279,7 @@ function worldlines(env, layout = "field") {
       return { branch: b, id: b.id, x: env.W / 2 + Math.cos(a) * r, y: env.H / 2 + Math.sin(a) * r, vx: 0, vy: 0, wait: Math.random() * 1.2, glow: 0 };
     });
     overBranch = overLine = null;
+    lightById = new Map(lights.map((f) => [f.id, f]));
   }
   addEventListener("view-changed", build);
   addEventListener("trail-changed", () => { shown = ""; });
@@ -324,6 +326,7 @@ function worldlines(env, layout = "field") {
   };
   addEventListener("pointermove", onMove);
   const hit = (x, y) => {
+    if (dragged) return () => {};                          // a drag that ended on the page is not a press
     const [b, l] = near(x, y);
     if (b) return () => openRecord(b.rec);
     if (l?.section) return () => openSection(l.section);
@@ -332,8 +335,37 @@ function worldlines(env, layout = "field") {
   // a card opens in its section; a link opens its page
   const openRecord = (rec) => {
     if (rec.item) { openSection(sectionOf(rec.section)); openItem(rec.item); }
+    else if (screens) screens.show(rec);                   // the arcs: a link fills a screen (js/screens.js)
     else window.open(rec.url, "_blank", "noopener");
   };
+
+  // the arcs' screens hang from the links' lights; press a light to fill one, drag a light onto one to set it
+  const lightOf = (id) => {
+    const f = lightById.get(id);
+    return f ? { x: f.x, y: f.y, color: colorOf(f.branch.line) } : null;
+  };
+  const screens = layout === "arcs" ? createScreens({ env, recs: all, lightOf, sectionOpen: env.sectionOpen }) : null;
+  let drag = null, dragged = false;
+  const onDown = (e) => {
+    dragged = false; drag = null;
+    if (!screens || !e.isPrimary || e.target.closest?.("header, nav, main, dialog, button, a, .looks, .yui-screen")) return;
+    const [b] = near(e.clientX, e.clientY);
+    if (b?.rec.url) drag = { rec: b.rec, x: e.clientX, y: e.clientY, over: -1 };
+  };
+  const onDrag = (e) => {
+    if (!drag) return;
+    if (!dragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) { dragged = true; screens.dragging(true); }
+    if (dragged) { drag.over = screens.at(e.clientX, e.clientY); screens.aim(drag.over); drag.px = e.clientX; drag.py = e.clientY; }
+  };
+  const onUp = () => {
+    if (drag && dragged && drag.over >= 0) screens.set(drag.over, drag.rec);
+    screens?.aim(-1); screens?.dragging(false);
+    drag = null;                                           // `dragged` stays set until the next press: input.js asks hit() right after this
+  };
+  addEventListener("pointerdown", onDown);
+  addEventListener("pointermove", onDrag);
+  addEventListener("pointerup", onUp, true);
+  addEventListener("pointercancel", onUp, true);
 
   build();
   return {
@@ -346,10 +378,16 @@ function worldlines(env, layout = "field") {
       readout.remove();
       removeEventListener("view-changed", build);
       removeEventListener("pointermove", onMove);
+      removeEventListener("pointerdown", onDown);
+      removeEventListener("pointermove", onDrag);
+      removeEventListener("pointerup", onUp, true);
+      removeEventListener("pointercancel", onUp, true);
+      screens?.destroy();
       document.documentElement.classList.remove("over-island");
     },
     step(dt, t) {
       reshape(t);
+      screens?.step(dt);
       // each light settles on its tip (a spring with no bounce)
       for (const f of lights) {
         if (f.wait > 0) { f.wait -= dt; continue; }
@@ -393,6 +431,8 @@ function worldlines(env, layout = "field") {
         ctx.beginPath(); ctx.moveTo(st.x, st.y); ctx.quadraticCurveTo(st.cx, st.cy, st.ex, st.ey); ctx.stroke();
       }
       // the lights, in front of the spheres: dim until opened, then full
+      screens?.draw(top);
+      const hung = screens?.hung();
       top.globalCompositeOperation = "lighter";
       for (const f of lights) {
         if (f.wait > 0) continue;
@@ -402,6 +442,7 @@ function worldlines(env, layout = "field") {
         const r = (seen ? 10 : 7) + 2.5 * f.glow;
         top.globalAlpha = a;
         top.drawImage(sprite(colorOf(l)), f.x - r, f.y - r, r * 2, r * 2);
+        if (hung?.has(f.id)) { top.globalAlpha = 0.9; top.strokeStyle = env.rgba(colorOf(l), 1); top.lineWidth = 1; top.beginPath(); top.arc(f.x, f.y, 8, 0, Math.PI * 2); top.stroke(); }
         top.globalAlpha = Math.min(1, a * 1.3);
         top.fillStyle = env.ink(1);
         top.beginPath(); top.arc(f.x, f.y, seen ? 1.8 : 1.1, 0, Math.PI * 2); top.fill();
