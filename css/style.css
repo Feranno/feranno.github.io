@@ -1155,7 +1155,7 @@ video.detail-media {
 
 /* A card with `embed`: the page plays across the card's full width, the text under it */
 .detail.has-embed { grid-template-columns: 1fr; align-items: start; align-content: start; overflow-y: auto; row-gap: 28px; }
-.detail.has-embed .detail-text { max-width: 760px; order: -1; padding-bottom: 8px; }   /* the title and headline sit above the page */
+.detail.has-embed .detail-text { max-width: 760px; order: -1; padding-bottom: 8px; max-height: none; overflow: visible; flex: none; }   /* the title and headline sit above the page */
 iframe.detail-embed { border: 0; max-height: none; background: #05090e; }
 .detail.has-embed .detail-poster { flex-direction: column; align-items: center; gap: 8px; }
 /* Under the embedded page, at its right edge: the same page in a tab of its own */
