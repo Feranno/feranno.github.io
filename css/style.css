@@ -2002,3 +2002,13 @@ nav { display: none; }
 .kp-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kp-tag { color: var(--muted); font-size: 12px; }
 .key-cursor:focus { outline: 1px solid var(--accent, var(--text)); outline-offset: 3px; }
+
+/* Things I like (js/panel.js, buildThings): group tabs, the wall button, the rows */
+.things-tabs { margin: 8px 0 14px; }
+.things-wall, .things-more {
+  margin: 0 0 18px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: none; color: var(--muted); font: 13px/1.2 var(--font-body); letter-spacing: 0.04em; cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.things-more { margin: 16px 0 0; }
+.things-wall:hover, .things-more:hover { color: var(--text); border-color: var(--muted); }
