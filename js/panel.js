@@ -1157,6 +1157,7 @@ async function openPopup(item, card) {
   popup.querySelector(".detail").classList.toggle("has-embed", hasEmbed);
   popupEmbed.hidden = popupEmbedOpen.hidden = !hasEmbed;
   if (hasEmbed) {
+    loadProjectText(item.text, popupNote);         // the headline, above the page, from the same text file as the projects page
     popupEmbedOpen.href = item.embed;
     popupEmbed.title = item.title;
     popupEmbed.src = item.embed;
