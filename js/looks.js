@@ -8,7 +8,7 @@
 //   view          the tree, bottom up (levelOf, js/views.js); every load opens on concentric arcs with the cell palette.
 //                 leaves           leaves: what Feranno builds; the plain index of the leaf cards (js/boring.js)
 //                 sections         branches: world lines, one line per section
-//                 concentric arcs  trunk: rings by date of the curated books, anime, films and series
+//                 concentric arcs  trunk: rings by date of every card and all the saved links
 //                 list             roots: the plain index with the saved links, no 3D scene (js/boring.js)
 //                 The line views are the cloud with the lines of js/environment.js behind it.
 // Sections and concentric arcs have a list panel and "list" button (js/viewlist.js).
