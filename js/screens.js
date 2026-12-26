@@ -59,8 +59,9 @@ export function createScreens(host) {
   const ringRecs = ringList.flatMap(([, rs]) => rs);
   const ringLabel = (n) => (n === "earlier" ? "≤2014" : n);
 
-  let count = SETTINGS.screens;
-  try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 1 && v <= MAX_SCREENS) count = v; } catch { /* private mode */ }
+  const single = !!host.single;                    // the sections view: one box, opened by a node, closed by × or moved by another node
+  let count = single ? 1 : SETTINGS.screens;
+  try { if (single) throw 0; const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 1 && v <= MAX_SCREENS) count = v; } catch { /* private mode */ }
   const screens = Array.from({ length: MAX_SCREENS }, (_, i) => make(i));
   // the count control: one square per screen, press the nth to show n
   const pick = document.createElement("div");
@@ -70,7 +71,7 @@ export function createScreens(host) {
     b.onclick = () => setCount(n); pick.append(b);
   }
   pick.addEventListener("pointerdown", (e) => e.stopPropagation());
-  root.append(pick);
+  if (!single) root.append(pick);
   function setCount(n) {
     count = n;
     try { localStorage.setItem(KEY, String(n)); } catch { /* private mode */ }
@@ -147,6 +148,7 @@ export function createScreens(host) {
     s.rec = rec; s.closed = false; s.picked = picked; s.since = ++stamp;
     s.el.hidden = false; s.list.hidden = true;
     s.el.style.setProperty("--c", host.lightOf(rec.id)?.color ?? "#8a8fa8");
+    if (rec.item) { cardMedia(s, rec); return; }
     const embed = embedOf(rec.url);
     s.shape = embed ? "video" : "page";
     s.el.dataset.shape = s.shape;
@@ -155,6 +157,17 @@ export function createScreens(host) {
     if (REFUSED.has(rec.url)) { card(s); s.shape = "page"; s.el.dataset.shape = "page"; return; }
     if (docked) { poster(s, embed); return; }
     play(s, embed);
+  }
+  // a section's card: its video if it has one, else its picture
+  function cardMedia(s, rec) {
+    const it = rec.item;
+    s.shape = "video"; s.el.dataset.shape = "video";
+    s.el.querySelector(".ys-snd").hidden = true;
+    s.el.querySelector(".ys-out").hidden = true;
+    let m;
+    if (it.video) { m = document.createElement("video"); m.src = it.video; if (it.poster) m.poster = it.poster; m.muted = true; m.loop = true; m.controls = true; m.autoplay = true; m.playsInline = true; }
+    else { m = document.createElement("img"); m.src = it.image; m.alt = rec.title; m.style.objectFit = "contain"; }
+    s.body.append(m);
   }
   function card(s) {
     const r = s.rec, bits = [r.by, r.year, r.minutes ? formatMinutes(Math.round(r.minutes * 60)) : ""].filter(Boolean);
@@ -316,6 +329,7 @@ export function createScreens(host) {
       clock += dt;
       const n = live();
       // starting by themselves, one at a time
+      if (single) return;
       const empty = screens.slice(0, n).find((s) => !s.rec && !s.closed);
       if (empty && clock > startAt) {
         startAt = clock + SETTINGS.start_gap_s;

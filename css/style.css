@@ -2040,3 +2040,4 @@ nav { display: none; }
 .ys-count button { opacity: .4; } .ys-count button.on { color: #fff; opacity: 1; }
 .ys-count button[aria-pressed="true"] { text-shadow: 0 0 6px currentColor; }
 @media (max-width: 759px), (hover: none) { .ys-count { display: none; } }
+.ys-body > img, .ys-body > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
