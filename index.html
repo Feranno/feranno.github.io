@@ -30,8 +30,8 @@
        background before anything else loads, so sea glass doesn't flash first.
        The colors are the palettes' page backgrounds in js/theme.js. -->
   <script>try { const p = new URLSearchParams(location.search).get("palette") ? null : JSON.parse(localStorage.getItem("spheres-look"))?.palette; const bg = { cell: "#0b0d17", light: "#ffffff", titanium: "#1d1d1f", forest: "#121a14" }[p]; if (bg) { document.documentElement.style.cssText = `--bg: ${bg}; background: ${bg}`; if (p === "light") document.documentElement.dataset.theme = "light"; } } catch {}</script>
-  <!-- Background: mycelium is off for now (js/grid.js, BACKGROUND). To bring it back, uncomment this line:
-  <script>if (new URLSearchParams(location.search).get("shape") !== "boring") document.documentElement.dataset.grid = "mycelium";</script> -->
+  <!-- Background: mycelium (js/grid.js, js/environment.js), set before the first paint. ?shape=boring has none. -->
+  <script>if (new URLSearchParams(location.search).get("shape") !== "boring") document.documentElement.dataset.grid = "mycelium";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
   <meta name="theme-color" content="#071a24">
