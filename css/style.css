@@ -331,6 +331,19 @@ nav button.active::before {         /* colored dot before the open section */
   background: var(--swatch-rings);
 }
 .looks-colors button[aria-pressed="true"] .swatch { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--text); }
+.looks-skins { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; }   /* wire and fractal: skins that keep the palette */
+.looks-skins button, .looks-shapes button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: 12.5px/1 var(--font-body);
+  cursor: pointer;
+}
+.looks-skins button:hover { border-color: var(--muted); }
+.looks-skins button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
+.looks-shapes button small { display: block; margin-top: 3px; font-size: 10.5px; opacity: .65; }   /* the view under its level name */
 .looks-shapes {
   display: flex;
   flex-wrap: wrap;

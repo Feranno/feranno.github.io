@@ -12,11 +12,16 @@
 // A row with a picture or a note opens the same detail view the cards do;
 // a row that links somewhere goes there. The picker keeps it for the next
 // visit, like the palette; ?shape=boring opens straight into it.
+// The leaves stop of the look picker (js/looks.js) shows the same index limited to
+// the cards Feranno built (levelOf, js/views.js): no written blocks, and only the
+// sections that have such a card.
 // Styles: css/style.css, "Boring mode".
 // ================================================================
 
 import { SECTIONS } from "./content.js";
 import { openItem } from "./panel.js";
+import { records, levelOf } from "./views.js";
+import { openingLook } from "./looks.js";
 
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -87,31 +92,42 @@ export function initBoring(scene) {
   document.body.append(root);
 
   let current = 0, before = "dust", on = false;      // before: the shape to go back to; dust when the page opened here
-  const buttons = SECTIONS.map((s, i) => {
-    const b = el("button", { type: "button", role: "tab", title: `${s.label ?? s.name} (${i + 1})` }, s.label ?? s.name);
-    b.addEventListener("click", () => show(i));
-    tabs.append(b);
-    return b;
-  });
+  let buttons = [], blocks = [];
+  const leaves = new Set(records().filter((r) => levelOf(r) === "leaf").map((r) => r.item));
 
   // Every section, one after another, so you can scroll straight down
-  // through all of them; the names above jump to one and mark where you are
-  const blocks = SECTIONS.map((s, i) => {
-    const out = [el("h2", { class: "b-heading" }, s.label ?? s.name)];
-    if (typeof s.blurb === "string") out.push(el("p", { class: "b-blurb" }, s.blurb));
-    else if (s.blurb?.lines) out.push(el("p", { class: "b-blurb" }, ...s.blurb.lines.flatMap((l, k) => k ? [el("br"), ...rich(l)] : rich(l))));
-    out.push(...body(s.body ?? []));
-    const items = s.items ?? [];
-    if (items.length) {
-      const order = s.tabs ?? [null];      // in the tabs' own order: past, then 2026
-      const ul = el("ul", { class: "b-rows" });
-      for (const tab of order) for (const item of items.filter((it) => !s.tabs || it.tab === tab)) ul.append(el("li", {}, row(item, s)));
-      out.push(ul);
-    }
-    if (out.length === 1) out.push(el("p", { class: "b-blurb" }, "nothing here yet"));
-    return el("section", { class: "b-section", id: `b-${s.name}`, "aria-label": s.label ?? s.name }, ...out);
-  });
-  panel.replaceChildren(...blocks);
+  // through all of them; the names above jump to one and mark where you are.
+  // level "leaf": only the leaf cards, in the sections that have any.
+  function build(level) {
+    const shown = SECTIONS.filter((s) => level !== "leaf" || (s.items ?? []).some((it) => leaves.has(it)));
+    current = 0;
+    buttons = shown.map((s, i) => {
+      const b = el("button", { type: "button", role: "tab", title: `${s.label ?? s.name} (${i + 1})` }, s.label ?? s.name);
+      b.addEventListener("click", () => show(i));
+      return b;
+    });
+    tabs.replaceChildren(...buttons);
+    blocks = shown.map((s) => {
+      const out = [el("h2", { class: "b-heading" }, s.label ?? s.name)];
+      if (level !== "leaf") {
+        if (typeof s.blurb === "string") out.push(el("p", { class: "b-blurb" }, s.blurb));
+        else if (s.blurb?.lines) out.push(el("p", { class: "b-blurb" }, ...s.blurb.lines.flatMap((l, k) => k ? [el("br"), ...rich(l)] : rich(l))));
+        out.push(...body(s.body ?? []));
+      }
+      const items = (s.items ?? []).filter((it) => level !== "leaf" || leaves.has(it));
+      if (items.length) {
+        const order = s.tabs ?? [null];      // in the tabs' own order: past, then 2026
+        const ul = el("ul", { class: "b-rows" });
+        for (const tab of order) for (const item of items.filter((it) => !s.tabs || it.tab === tab)) ul.append(el("li", {}, row(item, s)));
+        out.push(ul);
+      }
+      if (out.length === 1) out.push(el("p", { class: "b-blurb" }, "nothing here yet"));
+      return el("section", { class: "b-section", id: `b-${s.name}`, "aria-label": s.label ?? s.name }, ...out);
+    });
+    panel.replaceChildren(...blocks);
+  }
+  build(openingLook().level);
+  addEventListener("boring-level", (e) => { build(e.detail); if (on) mark(); });
 
   // mark the section you're reading: the last one whose top has passed the tabs
   function mark() {
@@ -126,7 +142,7 @@ export function initBoring(scene) {
 
   // jump to section i (stops at the first and last)
   function show(i) {
-    current = Math.max(0, Math.min(SECTIONS.length - 1, i));
+    current = Math.max(0, Math.min(blocks.length - 1, i));
     const top = blocks[current].getBoundingClientRect().top + scrollY - tabs.offsetHeight - 16;
     scrollTo({ top: current === 0 ? 0 : top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     buttons.forEach((b, j) => b.setAttribute("aria-selected", String(j === current)));
@@ -156,7 +172,7 @@ export function initBoring(scene) {
     if (!on || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
     if (document.querySelector("dialog[open]")) return;   // the detail view handles its own keys
-    if (/^[1-9]$/.test(e.key) && +e.key <= SECTIONS.length) { show(+e.key - 1); buttons[current].focus({ preventScroll: true }); }
+    if (/^[1-9]$/.test(e.key) && +e.key <= blocks.length) { show(+e.key - 1); buttons[current].focus({ preventScroll: true }); }
     // the arrows stop at the first and last section, like scrolling does
     else if (e.key === "ArrowRight") { show(current + 1); buttons[current].focus({ preventScroll: true }); }
     else if (e.key === "ArrowLeft") { show(current - 1); buttons[current].focus({ preventScroll: true }); }

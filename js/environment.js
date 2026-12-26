@@ -20,7 +20,7 @@ import { SECTIONS } from "./content.js";
 import { openSection, openItem } from "./panel.js";
 import { state, view } from "./state.js";
 import { opened } from "./trail.js";
-import { records, cardsOf, groupBy, orderBy, rings, TONES } from "./views.js";
+import { records, cardsOf, levelOf, groupBy, orderBy, rings, TONES } from "./views.js";
 
 // what pressing this point does (a world line or a tip), for js/input.js; null if nothing
 let islandHit = null;
@@ -188,7 +188,7 @@ function worldlines(env, layout = "field") {
       const tagged = groupBy(all.filter((r) => r.tone), "tone");
       return TONES.map((name) => ({ name, section: null, recs: tagged.find(([g]) => g === name)?.[1] ?? [] }));
     }
-    if (layout === "arcs") return rings(orderBy(all, "date"), "date").map(([name, recs]) => ({ name, section: null, recs }));
+    if (layout === "arcs") return rings(orderBy(all.filter((r) => levelOf(r) === "trunk"), "date"), "date").map(([name, recs]) => ({ name, section: null, recs }));   // the trunk: what Feranno consumes
     return bySection();
   }
   let lines = [], branches = [], lights = [];
