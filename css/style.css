@@ -430,7 +430,9 @@ main h2:focus { outline: none; }
   gap: 4px 20px;
   margin-top: -66px;                     /* sits above the first block, which has its own top room */
   padding: 48px 0 12px;                  /* the top band is the look picker's, which stays above the row */
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 40%, transparent);   /* no solid fill: the blur keeps the names readable over the scrolling content */
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
 }
 .names button {
@@ -806,6 +808,9 @@ main h2:focus { outline: none; }
 
 .tab-kinds { gap: 4px 16px; }
 
+.tabs-index button,
+.tab-jumps button,
+.tab-row button { padding: 0; border: 0; background: none; cursor: pointer; }
 .tab-years button { font: 15px/1.6 var(--font-body); }
 .tab-kinds button { font: 13px/1.6 var(--font-body); }
 
@@ -1805,7 +1810,9 @@ body.boring .layer-note { display: none !important; }
   position: sticky;                    /* stays on top while the sections scroll under it */
   top: 0;
   z-index: 2;
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
