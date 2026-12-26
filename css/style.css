@@ -452,7 +452,7 @@ main h2:focus { outline: none; }
 #wall-back { position: fixed; top: 20px; left: 24px; z-index: 6; margin: 0; }
 #wall-back[hidden] { display: none; }
 @media (max-width: 800px) {
-  .names { flex-wrap: nowrap; overflow-x: auto; gap: 20px; scrollbar-width: none; }
+  .names { flex-wrap: nowrap; overflow-x: auto; gap: 20px; padding: 44px 0 0; scrollbar-width: none; }   /* stops above the list button */
   .names::-webkit-scrollbar { display: none; }
 }
 
