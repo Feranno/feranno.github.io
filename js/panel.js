@@ -1290,6 +1290,7 @@ async function openPopup(item, card) {
   popup.querySelector(".detail").classList.toggle("has-embed", hasEmbed);
   popupEmbed.hidden = popupEmbedOpen.hidden = !hasEmbed;
   if (hasEmbed) {
+    loadProjectText(item.text, popupNote);         // the headline, above the page, from the same text file as the projects page
     popupEmbedOpen.href = item.embed;
     popupEmbed.title = item.title;
     // replace, never assign src: a new src adds a history entry of its own, and Back would step inside the card

@@ -26,16 +26,17 @@
   .refh { margin-top: 36px; font-size: 18px; }
   .ref { font-size: 14px; margin-top: 8px; }
   .ref a { color: #dbe3ee; text-decoration: underline; }
+  .ref .url a { color: inherit; text-decoration: none; }
   .ref .url { color: #7f8da1; font-size: 12px; margin-left: 6px; word-break: break-all; }
 </style>
 </head>
 <body>
-<h1>fictional worlds</h1>
-<p class="sub">In Defense of Wasting Time</p>
+<h1>Sword Art Online: Aincrad</h1>
 <div id="grid"></div>
 <div id="floors"></div>
 <h2 class="refh">References</h2>
 <p class="ref">[1] Nguyen, C. Thi. <a href="https://objectionable.net/games-agency-as-art/" target="_blank" rel="noopener"><i>Games: Agency as Art</i></a>. Oxford University Press, 2020. <span class="url">https://objectionable.net/games-agency-as-art/</span></p>
+<p class="ref" id="photos">[2] Photo sources. </p>
 <script>
 fetch("atlas.json").then(r => r.json()).then(data => {
   const grid = document.getElementById("grid"), box = document.getElementById("floors");
@@ -52,13 +53,17 @@ fetch("atlas.json").then(r => r.json()).then(data => {
     const row = s.querySelector(".row");
     for (const p of d.pics) {
       const fg = document.createElement("figure");
-      fg.innerHTML = `<a target="_blank" rel="noopener"><img loading="lazy" alt=""></a><figcaption><span></span> · <a target="_blank" rel="noopener">source</a></figcaption>`;
-      const [a, src] = fg.querySelectorAll("a"); a.href = src.href = p.u;
+      fg.innerHTML = `<img loading="lazy" alt=""><figcaption><span></span></figcaption>`;
       fg.querySelector("img").src = "t/" + p.t + ".jpg"; fg.querySelector("img").alt = p.c;
       fg.querySelector("span").textContent = p.c + " (" + p.w + ")";
       row.append(fg);
     }
     box.append(s);
+  }
+  const photos = document.getElementById("photos");
+  for (const u of new Set(Object.values(data).flatMap(d => d.pics.map(p => p.u)).filter(Boolean))) {
+    const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = u;
+    const sp = document.createElement("div"); sp.className = "url"; sp.style.marginLeft = "0"; sp.append(a); photos.append(sp);
   }
   const mark = () => { box.querySelectorAll('section').forEach(x => x.classList.toggle('cur', '#' + x.id === location.hash)); grid.querySelectorAll('a').forEach(a => a.classList.toggle('cur', a.hash === location.hash && !!location.hash)); };
   addEventListener('hashchange', mark); mark();
