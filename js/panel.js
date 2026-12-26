@@ -9,16 +9,13 @@ import { state } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
+import { VIEW_NAMES } from "./keys.js";
 import { newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
 // Page elements, looked up once
-const nav = document.querySelector("nav");
 const main = document.querySelector("main");
-const titleEl = document.querySelector("#section-title");
-const blurbEl = document.querySelector("#section-blurb");
-const cardsEl = document.querySelector("#cards");
-const tabsEl = document.querySelector("#tabs");
-const proseEl = document.querySelector("#prose");
+const pageEl = document.querySelector("#reading");               // the sections, one block each
+let cardsEl = null, tabsEl = null;                              // the block being worked on (see use())
 const popup = document.querySelector("#popup");
 const popupImg = document.querySelector("#popup-img");
 const popupTitle = document.querySelector("#popup-title");
@@ -38,68 +35,200 @@ const lightbox = document.querySelector("#lightbox");
 const lightboxImg = document.querySelector("#lightbox-img");
 const lightboxCaption = document.querySelector("#lightbox-caption");
 
-// Menu buttons ↔ sections, so each can find the other
-const buttonFor = new Map();     // section → button
-const sectionFor = new Map();    // button → section
 
 
-// ---------- Opening and closing ----------
+// ---------- The reading page ----------
+// One page, one block per section in the reading column (About, Projects, Photos, Thoughts,
+// then Books and Fiction), scrolled the native way: no snapping, no wheel capture, no timers.
+// Each block keeps its own cards, filter tabs and enlarged photo; the functions below work on
+// the block loaded by use(). The names row above the page (initNames) jumps between blocks and
+// marks the one in view, by the rule js/boring.js uses for the plain index.
+// A jump pushes ?open=<section>; scrolling only replaces it. The back button belongs to the
+// wall (concentric arcs) and returns to the reading position it left.
 
-// Show a section in the panel. The camera flies to its sphere (see scene.js).
-// `from`: "below" or "above" when a scroll opened it (the panel rises from
-// below going down the menu, drops from above going up); otherwise it slides in sideways.
-export function openSection(section, from) {
-  state.current = section;
-  main.hidden = false;
-  titleEl.textContent = section.label ?? section.name;   // label: an optional display name
-  showBlurb(section.blurb);
-  setAccent();
+export const ORDER = ["about", "projects", "photos", "thoughts", "books", "anime"];
+export const readingSections = () => [...ORDER.map((n) => SECTIONS.find((s) => s.name === n)).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name))];
 
+const blocks = [];                                 // one per section: its elements and its own state
+let cx = null;                                     // the block the module variables below belong to
+function save(c) { Object.assign(c, { tiles, wantedColumns, shownColumns, tab, kind, tabStyle, sectionTabs, expanded }); }
+function use(c) {
+  if (cx === c) return;
+  if (cx) save(cx);
+  ({ tiles, wantedColumns, shownColumns, tab, kind, tabStyle, sectionTabs, expanded, cardsEl, tabsEl } = c);
+  cx = c;
+}
+const ctxOf = (tile) => blocks.find((c) => (c === cx ? tiles : c.tiles).includes(tile)) ?? cx;
+
+function buildSection(section) {
+  const el = document.createElement("section");
+  el.className = "read-block";
+  el.id = `read-${section.name}`;
+  el.dataset.section = section.name;
+  const h2 = document.createElement("h2");
+  h2.id = `read-${section.name}-title`;
+  h2.tabIndex = -1;
+  h2.textContent = section.label ?? section.name;
+  el.setAttribute("aria-labelledby", h2.id);
+  const blurb = document.createElement("div"); blurb.className = "section-blurb";
+  const tabsDiv = document.createElement("div"); tabsDiv.className = "sec-tabs"; tabsDiv.setAttribute("role", "group"); tabsDiv.setAttribute("aria-label", "Filter"); tabsDiv.hidden = true;
+  const prose = document.createElement("div"); prose.className = "prose"; prose.hidden = true;
+  const cards = document.createElement("div"); cards.className = "grid";
+  el.append(h2, blurb, tabsDiv, prose, cards);
+  const c = { section, el, tiles: [], wantedColumns: 6, shownColumns: 0, tab: null, kind: null, tabStyle: "marks", sectionTabs: [], expanded: null, cardsEl: cards, tabsEl: tabsDiv };
+  blocks.push(c);
+  use(c);
+
+  showBlurb(blurb, section.blurb);
   const photos = section.layout === "photos";
-  expanded = null;                                 // any enlarged photo goes with the old cards
-  cardsEl.classList.toggle("photos", photos);
+  cards.classList.toggle("photos", photos);
   tiles = section.items.map(photos ? buildPhoto : buildCard);
   wantedColumns = section.columns ?? (photos ? 4 : 6);
   showTabs(section);
   layColumns(true);
-  if (section.layout === "profile") cardsEl.replaceChildren(buildProfile(section));
-  if (section.layout === "links") cardsEl.replaceChildren(buildReel());   // lists draft "sphere"
-  proseEl.hidden = !section.body?.length;
-  proseEl.replaceChildren(...(section.body ?? []).map(buildBlock));
-
-  const slideIn = from === "below" ? "translateY(24px)" : from === "above" ? "translateY(-24px)" : "translateX(24px)";
-  animate(main, [{ opacity: 0, transform: slideIn }, { opacity: 1, transform: "none" }],
-    { duration: 600, easing: "ease-out" });
-
-  for (const [s, button] of buttonFor) {
-    button.classList.toggle("active", s === section);
-    button.setAttribute("aria-current", s === section ? "true" : "false");
-  }
-  // on phones the menu is one sideways row: keep the open tab in view
-  buttonFor.get(section)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  if (section.layout === "profile") cards.replaceChildren(buildProfile(section));
+  if (section.layout === "links") cards.replaceChildren(buildReel());
+  prose.hidden = !section.body?.length;
+  prose.replaceChildren(...(section.body ?? []).map(buildBlock));
+  return el;
 }
 
-// --accent: the open section's color in the current theme (its own color at
-// midnight, its gray in light mode). Cards, the menu dot and focus rings use it.
+// --accent: the section in view's color in the current theme (its own color at
+// midnight, its gray in light mode). Cards, the names row and focus rings use it.
 function setAccent() {
   if (state.current) document.body.style.setProperty("--accent", textColor(state.current, SECTIONS));   // readable on the page
 }
 onThemeChange(setAccent);
 
-// Back to the home view
-export function goHome() {
-  state.current = null;
-  main.hidden = true;
-  for (const button of buttonFor.values()) {
-    button.classList.remove("active");
-    button.setAttribute("aria-current", "false");
+const names = document.querySelector("#names");
+const wallBack = document.querySelector("#wall-back");
+let nameButtons = [];                              // { section, button } for the sections
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// The section in view: the last block whose top has passed the names row (the plain index's rule, js/boring.js)
+function inView() {
+  const line = names.getBoundingClientRect().bottom + 24;
+  let at = 0;
+  blocks.forEach((c, i) => { if (c.el.getBoundingClientRect().top <= line) at = i; });
+  if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = blocks.length - 1;
+  return blocks[at]?.section ?? null;
+}
+function markNames(section) {
+  for (const n of nameButtons) {
+    if (n.section === section) n.button.setAttribute("aria-current", "true"); else n.button.removeAttribute("aria-current");
   }
+  if (section) { state.current = section; setAccent(); }
+}
+const urlFor = (section) => { const u = new URL(location.href); u.searchParams.set("open", section.name); return u; };
+const open_ = () => new URLSearchParams(location.search).get("open");
+// Scrolling only replaces the address; the history entry keeps the scroll position for Back and Forward
+function replaceHere(force) {
+  if (main.hidden || (popup.open && !force) || document.body.classList.contains("boring") || !state.current) return;
+  history.replaceState({ y: Math.round(scrollY) }, "", urlFor(state.current));
+}
+let still = false, frame = 0;
+function onScroll() {
+  if (frame || main.hidden || document.body.classList.contains("boring")) return;
+  frame = requestAnimationFrame(() => { frame = 0; markNames(inView()); if (!still) replaceHere(); });
+}
+addEventListener("scroll", onScroll, { passive: true });
+
+const topOf = (c) => blocks[0] === c ? 0 : Math.max(0, Math.round(c.el.getBoundingClientRect().top + scrollY - names.offsetHeight - 16));
+// Move to a section: `push` adds a history entry (a jump); `write: false` leaves the address alone (the first landing)
+function jump(section, { push = true, write = true } = {}) {
+  const c = blocks.find((b) => b.section === section);
+  if (!c) return;
+  if (!main.hidden) replaceHere();                 // the entry we leave keeps its position
+  main.hidden = false;
+  const was = scrollY;
+  still = true;
+  scrollTo({ top: topOf(c), behavior: "instant" });
+  markNames(section);
+  const same = open_() === section.name && Math.abs(scrollY - was) < 4;
+  if (write) history[push && !same ? "pushState" : "replaceState"]({ y: Math.round(scrollY) }, "", urlFor(section));
+  requestAnimationFrame(() => requestAnimationFrame(() => { still = false; }));
+  if (document.activeElement === document.body || document.activeElement === null) c.el.querySelector("h2").focus({ preventScroll: true });
 }
 
-// If `element` is (inside) a menu button, return that button's section
+// The wall: the concentric arcs with no reading page over them
+let wall = null;                                   // where the reading page was left: { y, focus }
+export function goHome() {
+  if (main.hidden) return;
+  wall = { y: scrollY, focus: document.activeElement };
+  main.hidden = true;
+}
+function backToReading() {
+  if (!main.hidden) return;
+  main.hidden = false;
+  scrollTo({ top: wall?.y ?? 0, behavior: "instant" });
+  const f = wall?.focus;
+  (f && f.isConnected && f !== document.body ? f : nameButtons.find((n) => n.section === state.current)?.button)?.focus({ preventScroll: true });
+}
+new MutationObserver(() => { wallBack.hidden = !main.hidden; }).observe(main, { attributes: true, attributeFilter: ["hidden"] });
+wallBack.hidden = main.hidden;
+
+// The plain index covers the page; coming back puts the reading position back
+let before = 0;
+addEventListener("boring-on", () => { before = scrollY; });
+addEventListener("boring-off", () => requestAnimationFrame(() => { if (!main.hidden) scrollTo({ top: before, behavior: "instant" }); }));
+
+addEventListener("popstate", (e) => {
+  if (popup.open) { if (!e.state?.card) closePopup(); return; }   // Back closes an open card
+  const section = SECTIONS.find((s) => s.name === open_()) ?? SECTIONS.find((s) => s.name === "about");
+  if (!section) return;
+  main.hidden = false;
+  still = true;
+  scrollTo({ top: typeof e.state?.y === "number" ? e.state.y : topOf(blocks.find((b) => b.section === section)), behavior: "instant" });
+  markNames(inView() ?? section);
+  requestAnimationFrame(() => requestAnimationFrame(() => { still = false; }));
+});
+
+// The first landing (a load, or a Back from another page): the address's section, or the position
+// the history entry kept. Images and fonts move the blocks after the first paint, so the target is
+// held until the visitor scrolls, presses or taps, or four seconds pass.
+export function land(section, asked) {
+  const c = blocks.find((b) => b.section === section);
+  const kept = history.state?.y;
+  jump(section, { push: false, write: asked && typeof kept !== "number" });
+  const target = () => typeof kept === "number" ? kept : topOf(c);
+  const go = () => { still = true; scrollTo({ top: target(), behavior: "instant" }); markNames(inView() ?? section); requestAnimationFrame(() => { still = false; }); };
+  go();
+  const watch = new ResizeObserver(go);
+  watch.observe(pageEl);
+  const stop = () => watch.disconnect();
+  for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(type, stop, { once: true, passive: true });
+  setTimeout(stop, 4000);
+}
+
+// Where a section opens from: every way in (the names row, ⌘K, the wall's lines) jumps
+export function openSection(section, from, opts) { jump(section, opts); }
+// the section a names-row button stands for
 export function sectionFromMenu(element) {
-  const button = element.closest("nav button");
-  return button ? sectionFor.get(button) : null;
+  const button = element.closest?.("#names button");
+  return nameButtons.find((n) => n.button === button)?.section ?? null;
+}
+// The names row: the section labels, then the two views of the look picker (main.js passes the picker)
+export function initNames(looks) {
+  names.replaceChildren();
+  nameButtons = readingSections().map((section) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = section.label ?? section.name;
+    button.addEventListener("click", () => jump(section));
+    names.append(button);
+    return { section, button };
+  });
+  const view = (look, text, run) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.addEventListener("click", run);
+    names.append(button);
+  };
+  const label = (look) => VIEW_NAMES[look] ?? look;
+  view("concentric arcs", label("concentric arcs"), () => { if (looks.look() !== "concentric arcs") looks.go("concentric arcs"); goHome(); });
+  view("list", label("list"), () => looks.go("list"));
+  markNames(state.current ?? inView());
 }
 
 
@@ -108,7 +237,7 @@ export function sectionFromMenu(element) {
 // 2nd in column 2, ...), and each column stacks its own at their natural
 // heights, like anandmaj.com/books. Narrow screens use 3 columns.
 
-let tiles = [];                                    // the open section's cards or photos, in order
+let tiles = [];                                    // the block's cards or photos, in order
 let wantedColumns = 6, shownColumns = 0;
 const narrow = matchMedia("(max-width: 800px)");
 
@@ -117,7 +246,7 @@ const phone = matchMedia("(max-width: 560px)");    // phones: two columns, so ti
 function layColumns(force) {
   const n = phone.matches ? Math.min(2, wantedColumns) : narrow.matches ? Math.min(3, wantedColumns) : wantedColumns;
   if (n === shownColumns && !force) return;
-  if (state.current?.layout === "links" || state.current?.layout === "profile") return;   // a list of links, not columns of cards
+  if (cx?.section.layout === "links" || cx?.section.layout === "profile") return;   // a list of links, not columns of cards
   shownColumns = n;
   const shown = tiles.filter((tile) =>
     (!tab || tile.dataset.tab === tab) && (!kind || tile.dataset.kind === kind));
@@ -165,8 +294,9 @@ function layColumns(force) {
   if (cut < shown.length) parts.push(band(shown.slice(cut), cut));
   cardsEl.replaceChildren(...parts);
 }
-narrow.addEventListener("change", () => layColumns());
-phone.addEventListener("change", () => layColumns());
+const layAll = () => { for (const c of blocks) { use(c); layColumns(); } };
+narrow.addEventListener("change", layAll);
+phone.addEventListener("change", layAll);
 
 
 // ---------- Tabs ----------
@@ -201,12 +331,14 @@ function emptyNote() {
 function choiceRow(choices, label, isChosen, pick, className) {
   const row = document.createElement("div");
   row.className = className;
+  const own = cx;                                  // the block these buttons belong to
   const buttons = choices.map((choice) => {
     const b = document.createElement("button");
     b.type = "button";
     label(b, choice);
     b.addEventListener("click", (e) => {
       if (e.detail > 0) b.blur();                  // keep the spacebar for the music
+      use(own);
       pick(choice);
       mark();
     });
@@ -278,7 +410,7 @@ function showTabs(section) {
 
 // A string is one line. { lines, label, list } is several lines, then a
 // lead-in line and a short bulleted list (see photos in content.js).
-function showBlurb(blurb = "") {
+function showBlurb(blurbEl, blurb = "") {
   blurbEl.replaceChildren();
   if (typeof blurb === "string") { blurbEl.textContent = blurb; return; }
   if (Array.isArray(blurb)) {                      // strings, { mark } words, { text, href } links, "\n" breaks
@@ -620,12 +752,12 @@ function buildCard(raw, index) {
   card.appendChild(label);
   card.dataset.tab = item.tab ?? "";
   // Its kind: the section's first kind unless the card names another (anime: "film")
-  const kinds = state.current?.kinds ?? [];
+  const kinds = cx?.section.kinds ?? [];
   card.dataset.kind = item.kind ?? kinds[0]?.name ?? "";
 
   // Its tab in brackets under the title, like Tiffany's tags, unless the
   // section turns tab tags off (anime does). Kinds ("film") are never printed.
-  const tagText = state.current?.tabTags === false ? null : item.tab;
+  const tagText = cx?.section.tabTags === false ? null : item.tab;
   if (tagText) {
     const tag = document.createElement("small");
     tag.className = "card-tag";
@@ -687,6 +819,7 @@ function photoParts(item, large = false) {
 let expanded = null;                               // { photo, item, block } or null
 
 function expandPhoto(photo, item) {
+  use(ctxOf(photo));
   const wasOpen = expanded?.photo === photo;
   if (expanded) unmark(expanded.photo);
   expanded = null;
@@ -707,10 +840,10 @@ function expandPhoto(photo, item) {
     block.setAttribute("aria-label", `${item.caption}: click for the next picture`);
     block.addEventListener("click", (e) => {
       if (clicks++ < stages.length) { next(e); return; }
-      collapsePhoto(); photo.focus();
+      use(ctxOf(photo)); collapsePhoto(); photo.focus();
     });
   } else {
-    block.addEventListener("click", () => { collapsePhoto(); photo.focus(); });
+    block.addEventListener("click", () => { use(ctxOf(photo)); collapsePhoto(); photo.focus(); });
   }
 
   const from = photo.querySelector(".photo-frame").getBoundingClientRect();
@@ -1192,6 +1325,7 @@ async function openPopup(item, card) {
   }
 
   popup.showModal();
+  if (!history.state?.card) { replaceHere(true); history.pushState({ card: true, y: Math.round(scrollY) }, ""); }   // Back closes the card and lands where it was
   fitPoster();
   fitEmbed();
   setupHover(item);
@@ -1427,6 +1561,7 @@ function closePopup() {
 // Runs however the dialog closed: put everything back for next time
 function resetPopup() {
   closing = false;
+  if (history.state?.card) history.back();         // the card's own history entry goes with it
   for (const el of [popup, popupImg, popupFrame, popupDiagram, popupText, popupBack, slideBar]) {
     for (const run of el.getAnimations()) run.cancel();
   }
@@ -1480,19 +1615,13 @@ function animate(element, keyframes, options) {
 // ---------- Setup (called once from main.js) ----------
 
 export function initPanel() {
-  // One menu button per section
-  for (const section of SECTIONS) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = section.label ?? section.name;
-    button.addEventListener("click", () => openSection(section));
-    buttonFor.set(section, button);
-    sectionFor.set(button, section);
-    nav.appendChild(button);
-  }
+  // One block per section, in reading order
+  history.scrollRestoration = "manual";            // the entries keep the position themselves (replaceHere)
+  pageEl.replaceChildren(...readingSections().map(buildSection));
+  use(blocks[0]);
 
-  // Ways to close things
-  document.querySelector(".back").addEventListener("click", goHome);
+  // Ways to close things: the wall's back button returns to the reading page
+  wallBack.addEventListener("click", backToReading);
   popupBack.addEventListener("click", closePopup);
   popup.addEventListener("click", (e) => {
     // clicked empty space (not the poster, text, or back button) → close
@@ -1514,7 +1643,10 @@ export function initPanel() {
   addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (popup.open || lightbox.open) return;       // the dialog closes itself on Escape
-    if (expanded) {                                // first Escape closes an enlarged photo
+    if (main.hidden) { backToReading(); return; }  // on the wall, Escape is back
+    const open = blocks.find((c) => (c === cx ? expanded : c.expanded));
+    if (open) {                                    // first Escape closes an enlarged photo
+      use(open);
       const photo = expanded.photo;
       collapsePhoto();
       photo.focus();

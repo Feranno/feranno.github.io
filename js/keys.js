@@ -48,11 +48,10 @@ const el = (tag, attrs = {}, ...kids) => {
 export function initKeys(d) {
   const { state, panel, looks } = d;
   const recs = d.records();
-  const sections = () => [...document.querySelectorAll("nav button")].map(panel.sectionFromMenu).filter(Boolean);
+  const sections = () => panel.readingSections();
   function toSection(to) {
-    if (!to || to === state.current) return false;
+    if (!to) return false;
     panel.openSection(to);
-    scrollTo({ top: 0, behavior: "instant" });
   }
   const absolute = (href) => new URL(href, location.href).href;
   function openRecord(r) {

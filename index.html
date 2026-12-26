@@ -120,20 +120,13 @@
     </div>
   </div>
 
-  <!-- Menu, bottom-left. Buttons are generated from js/content.js -->
-  <nav aria-label="Sections"></nav>
-
-  <!-- Content panel. Hidden on the home view; filled in by openSection() -->
+  <!-- The reading page: the names row, then one block per section (js/panel.js).
+       Hidden on the wall (the concentric arcs), where the back button returns to it. -->
   <main hidden>
-    <button type="button" class="back">back</button>
-    <h2 id="section-title"></h2>
-    <div id="section-blurb"></div>
-    <!-- Filter tabs for sections with `tabs` (e.g. projects: 1D 2D 3D 4D) -->
-    <div id="tabs" role="group" aria-label="Filter" hidden></div>
-    <!-- Written text for sections with a `body` (e.g. about) -->
-    <div class="prose" id="prose" hidden></div>
-    <div class="grid" id="cards"></div>
+    <div class="names" id="names" role="group" aria-label="Sections"></div>
+    <div id="reading"></div>
   </main>
+  <button type="button" class="back" id="wall-back" hidden>back</button>
 
   <!-- Card detail view: full poster on the left, title and notes on the right.
        Covers the whole screen. Filled in by openPopup() -->
