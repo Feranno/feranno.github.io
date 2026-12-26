@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fictional worlds</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b1016; color: #dbe3ee; font: 14px/1.4 system-ui, sans-serif; padding: 20px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .sub { margin: 0 0 16px; color: #9aa7b8; }
+  #grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; max-width: 760px; margin-bottom: 28px; }
+  #grid a { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 46px; border-radius: 6px; border: 1px solid #243040; color: #5d6b7e; text-decoration: none; font-size: 13px; }
+  #grid a.on { background: #4b3d8f; border-color: #a78bfa; color: #fff; }
+  #grid a.on small { opacity: .75; font-size: 10px; }
+  section { margin-bottom: 26px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+  h2 span { color: #7f8da1; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  figure { margin: 0; width: 150px; }
+  figure img { width: 150px; height: 84px; object-fit: cover; border-radius: 4px; display: block; }
+  figcaption { font-size: 11px; color: #9aa7b8; margin-top: 3px; }
+  figcaption a { color: #a78bfa; }
+  .refh { margin-top: 36px; font-size: 18px; }
+  .ref { font-size: 14px; margin-top: 8px; }
+  .ref a { color: #dbe3ee; text-decoration: underline; }
+  .ref .url { color: #7f8da1; font-size: 12px; margin-left: 6px; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>fictional worlds</h1>
+<p class="sub">In Defense of Wasting Time</p>
+<div id="grid"></div>
+<div id="floors"></div>
+<h2 class="refh">References</h2>
+<p class="ref">[1] Nguyen, C. Thi. <a href="https://objectionable.net/games-agency-as-art/" target="_blank" rel="noopener"><i>Games: Agency as Art</i></a>. Oxford University Press, 2020. <span class="url">https://objectionable.net/games-agency-as-art/</span></p>
+<script>
+fetch("atlas.json").then(r => r.json()).then(data => {
+  const grid = document.getElementById("grid"), box = document.getElementById("floors");
+  for (let f = 1; f <= 100; f++) {
+    const a = document.createElement("a"), d = data[f];
+    a.textContent = f;
+    if (d) { a.className = "on"; a.href = "#f" + f; const s = document.createElement("small"); s.textContent = d.pics.length; a.append(s); }
+    grid.append(a);
+  }
+  for (const f of Object.keys(data).sort((a, b) => a - b)) {
+    const d = data[f], s = document.createElement("section"); s.id = "f" + f;
+    s.innerHTML = `<h2>Floor ${f} <span></span></h2><div class="row"></div>`;
+    s.querySelector("span").textContent = "· " + d.place;
+    const row = s.querySelector(".row");
+    for (const p of d.pics) {
+      const fg = document.createElement("figure");
+      fg.innerHTML = `<a target="_blank" rel="noopener"><img loading="lazy" alt=""></a><figcaption><span></span> · <a target="_blank" rel="noopener">source</a></figcaption>`;
+      const [a, src] = fg.querySelectorAll("a"); a.href = src.href = p.u;
+      fg.querySelector("img").src = "t/" + p.t + ".jpg"; fg.querySelector("img").alt = p.c;
+      fg.querySelector("span").textContent = p.c + " (" + p.w + ")";
+      row.append(fg);
+    }
+    box.append(s);
+  }
+});
+</script>
+</body>
+</html>
