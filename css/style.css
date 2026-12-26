@@ -114,6 +114,21 @@ html[data-grid="dotted"] body::before { display: none; }
 
 /* Mycelium (js/environment.js): a 2D canvas on the grid that never takes the pointer */
 canvas.environment { pointer-events: none; }
+html[data-grid="worldlines"] body::before { display: none; }
+html.over-island, html.over-island body { cursor: pointer; }
+.env-readout {
+  position: fixed;
+  right: 24px;
+  bottom: 20px;
+  z-index: 1;
+  margin: 0;
+  font: 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  pointer-events: none;
+}
+@media (max-width: 640px) { .env-readout { right: 16px; bottom: 16px; } }
+body.boring .env-readout,
 body.boring canvas.environment { display: none; }
 
 

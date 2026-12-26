@@ -3,8 +3,9 @@
 // pressing them opens one panel with every palette and every shape, so a
 // visitor sees all the looks at once and picks any of them with one press.
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js)
-//   shape         dust, wire, cloud, fractal, spikes (js/scene.js, "Shapes";
-//                 cloud is wonder's sparks, which come off the wire spheres)
+//   shape         dust, wire, cloud, world lines, fractal, spikes (js/scene.js, "Shapes";
+//                 cloud is wonder's sparks, which come off the wire spheres;
+//                 world lines is the cloud with the lines of js/environment.js behind it)
 //   plain index   boring mode: no spheres (js/boring.js); a shape or Esc leaves it
 // Each pick is kept in this browser (js/config.js, REMEMBERED), so a returning
 // visitor opens on their last look. An address that asks (?palette=,
@@ -16,7 +17,7 @@ import { ASKED, REMEMBERED, remember } from "./config.js";
 import { CHOICES, getTheme, choose, swatch } from "./theme.js";
 import { SECTIONS } from "./content.js";
 
-const SHAPES = ["dust", "wire", "cloud", "fractal", "spikes"];
+const SHAPES = ["dust", "wire", "cloud", "world lines", "fractal", "spikes"];
 const SCENE_SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];   // as in js/scene.js
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
@@ -28,6 +29,7 @@ export function openingLook() {
   }
   const look = REMEMBERED.look;
   if (look === "cloud") return { shape: "wire", wonder: true };
+  if (look === "world lines") return { shape: "wire", wonder: true, lines: true };
   if (look === "plain") return { shape: "boring", wonder: false };
   if (!look) return { shape: "wire", wonder: false };
   return { shape: SCENE_SHAPES.includes(look) ? look : "dust", wonder: false };
@@ -61,7 +63,8 @@ export function initLooks(scene) {
 
   const inPlain = () => document.body.classList.contains("boring");
   // (the shape is "boring" before js/boring.js has opened the plain index on a visit that starts there)
-  const look = () => inPlain() || scene.shape() === "boring" ? "plain" : scene.wonder() ? "cloud" : scene.shape();
+  let lines = openingLook().lines === true;                       // world lines on: wonder, with the lines for a background
+  const look = () => inPlain() || scene.shape() === "boring" ? "plain" : scene.wonder() ? (lines ? "world lines" : "cloud") : scene.shape();
 
   const paletteButtons = CHOICES.map((c) => {
     const { bg, colors } = swatch(c.id, SECTIONS);
@@ -98,6 +101,7 @@ export function initLooks(scene) {
   function go(next) {
     const now = look();
     if (next === now) return;
+    if (lines) { lines = false; dispatchEvent(new Event("worldlines-off")); }   // js/grid.js puts the mycelium back
     if (now === "plain") dispatchEvent(new Event("boring-off"));   // unpauses the scene and puts back the shape from before
     if (scene.wonder()) {
       scene.setWonder(false);
@@ -108,11 +112,13 @@ export function initLooks(scene) {
       scene.setShape("boring");
       dispatchEvent(new CustomEvent("boring-on", { detail: before }));
     } else if (next) {
-      scene.setShape(next === "cloud" ? "wire" : next);
-      if (next === "cloud") {
+      const wonder = next === "cloud" || next === "world lines";
+      scene.setShape(wonder ? "wire" : next);
+      if (wonder) {
         scene.setWonder(true);
         dispatchEvent(new Event("wonder-opened"));
       }
+      if (next === "world lines") { lines = true; dispatchEvent(new Event("worldlines-on")); }
     }
     remember({ look: look() });
     refresh();
