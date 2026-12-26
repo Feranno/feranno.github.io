@@ -1,7 +1,6 @@
 // ================================================================
 // TRAIL: what the visitor has opened, in order, kept in this browser.
-// The log [{ id, at }] feeds the mycelium tab's fold (js/views.js) and the
-// world lines' "unopened" filter. The old unordered set ("worldlines-seen")
+// The log [{ id, at }] lights the stems of the line views (js/environment.js). The old unordered set ("worldlines-seen")
 // is read once and kept as the start of the log, with no order or time.
 // ================================================================
 
