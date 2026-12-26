@@ -90,7 +90,7 @@ export function initMap(scene) {
   const listBtn = el("button", { type: "button", "aria-pressed": "false", "aria-controls": "map-list" }, "list");
   const read = el("p", { class: "m-read", "aria-hidden": "true" });
   const tip = el("div", { class: "m-tip", "aria-hidden": "true" });
-  const card = el("div", { class: "m-card", role: "dialog", "aria-label": "Card" });
+  const card = el("div", { class: "m-card", role: "dialog", "aria-label": "Card", "aria-hidden": "true", inert: "" });   // closed: out of the tab order and out of the reading order
   // (not a <nav>: css/style.css hides every nav, the side menu)
   const list = el("div", { class: "m-list", id: "map-list", role: "navigation", "aria-label": "The map as a list" });
   root.append(cv, bar, tip, read, card, list);
@@ -116,12 +116,12 @@ export function initMap(scene) {
   for (const hub of hubs) {
     const li = el("li");
     const hb = el("button", { type: "button", class: "m-list-hub" }, hub.title);
-    hb.addEventListener("click", () => select(hub));
+    hb.addEventListener("click", () => select(hub, hb));
     listButtons.set(hub, hb);
     const sub = el("ul");
     for (const n of hub.links.filter((m) => m.kind === "card")) {
       const b = el("button", { type: "button" }, n.title);
-      b.addEventListener("click", () => select(n));
+      b.addEventListener("click", () => select(n, b));
       listButtons.set(n, b);
       sub.append(el("li", {}, b));
     }
@@ -276,9 +276,11 @@ export function initMap(scene) {
       } else if (s > faceZoom(n)) {
         ctx.font = `500 ${Math.min(13, 11 * s)}px ${fonts.body}`;
         const room = n.dense ? 46 * s * 0.95 : 210, tw = Math.min(room, ctx.measureText(n.title).width + 20), h = 30 * Math.min(1.1, s * 0.8);
+        let label = n.title;
+        while (label.length > 1 && ctx.measureText(label).width > tw - 12) label = label.slice(0, -2).trimEnd() + "…";   // read from the start, not centered and cut at both ends
         ctx.fillStyle = C.bg; ctx.strokeStyle = n === sel ? C.ink : col; ctx.lineWidth = n === sel ? 2 : 1.2;
         ctx.beginPath(); ctx.roundRect(X - tw / 2, Y - h / 2, tw, h, 6); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = C.ink; ctx.save(); ctx.beginPath(); ctx.rect(X - tw / 2 + 4, Y - h, tw - 8, 2 * h); ctx.clip(); ctx.fillText(n.title, X, Y + 4); ctx.restore();
+        ctx.fillStyle = C.ink; ctx.save(); ctx.beginPath(); ctx.rect(X - tw / 2 + 4, Y - h, tw - 8, 2 * h); ctx.clip(); ctx.fillText(label, X, Y + 4); ctx.restore();
       } else {
         const rr = n.r * Math.max(0.8, Math.min(1.6, s * 1.4)) * (n === hover || n === sel ? 1.4 : 1);
         ctx.beginPath(); ctx.arc(X, Y, rr, 0, 6.3); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke();
@@ -301,8 +303,9 @@ export function initMap(scene) {
     return best;
   };
   let drag = null;
-  cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, vx, vy, moved: false }; fly = null; });
+  cv.addEventListener("pointerdown", (e) => { if (!e.isPrimary) return; cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, vx, vy, moved: false }; fly = null; });
   cv.addEventListener("pointermove", (e) => {
+    if (!e.isPrimary) return;
     const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -314,6 +317,7 @@ export function initMap(scene) {
     if (hover) { tip.textContent = hover.title; tip.style.left = mx + "px"; tip.style.top = my + "px"; tip.style.opacity = 1; } else tip.style.opacity = 0;
   });
   cv.addEventListener("pointerup", (e) => {
+    if (!e.isPrimary) return;
     const was = drag; drag = null; cv.classList.remove("drag");
     if (was && !was.moved) { const r = cv.getBoundingClientRect(); select(pick(e.clientX - r.left, e.clientY - r.top)); }
   });
@@ -328,10 +332,19 @@ export function initMap(scene) {
   card.append(el("button", { type: "button", class: "m-x", "aria-label": "close the card" }, "×"), el("p", { class: "m-k" }), el("h3"), el("p", { class: "m-by" }), el("div", { class: "m-body" }), el("div", { class: "m-act" }), el("div", { class: "m-near" }));
   const q = (sel_) => card.querySelector(sel_);
   q(".m-x").addEventListener("click", () => select(null));
-  function select(n) {
+  // `from`: the list entry that chose it. Focus goes to the card's first action and comes back to that entry (or the map) when it closes.
+  let opener = null;
+  function select(n, from) {
+    const inCard = card.contains(document.activeElement);
+    if (from) opener = from;
     sel = n;
     for (const [m, b] of listButtons) b.toggleAttribute("aria-current", m === n);
-    if (!n) { card.classList.remove("on"); return; }
+    if (!n) {
+      if (inCard || document.activeElement === document.body) (opener?.isConnected ? opener : cv).focus({ preventScroll: true });
+      opener = null;
+      card.classList.remove("on"); card.inert = true; card.setAttribute("aria-hidden", "true");
+      return;
+    }
     q(".m-k").textContent = n.hub ? "section" : n.section.label ?? n.section.name;
     q("h3").textContent = n.text ? (n.section.label ?? n.section.name) : n.title;
     q(".m-by").textContent = n.meta ?? "";
@@ -347,10 +360,15 @@ export function initMap(scene) {
       b.addEventListener("click", () => { select(m); });
       near.append(b);
     });
-    card.classList.add("on");
+    card.classList.add("on"); card.inert = false; card.removeAttribute("aria-hidden");
+    if (from || inCard) (card.querySelector(".m-act button, .m-act a") ?? q(".m-x")).focus({ preventScroll: true });
     const z = n.hub ? 0.75 : n.dense ? 2.4 : 1.3;
     fly = { s: clampZ(Math.max(s, z)), x: n.bx + (n.hub ? 0 : 60 / Math.max(s, z)), y: n.by, t: 0, s0: s, x0: vx, y0: vy };
   }
+
+  // a section opened over the map takes the whole page: the map's controls leave the tab order and the reading order
+  const mainEl = document.querySelector("main");
+  if (mainEl) new MutationObserver(() => { root.inert = !mainEl.hidden; }).observe(mainEl, { attributes: true, attributeFilter: ["hidden"] });
 
   // keys on the map: arrows pan, + − zoom, Esc closes the card (the list and card buttons keep their own keys)
   root.addEventListener("keydown", (e) => {

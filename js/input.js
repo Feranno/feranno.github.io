@@ -36,6 +36,7 @@ export function initInput(scene) {
 
   addEventListener("pointerdown", (e) => {
     if (onUI(e) || !e.isPrimary) return;
+    if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: a drag there must not spin the spheres
     press = { id: e.pointerId, lastX: e.clientX, lastY: e.clientY, moved: 0 };
     if (e.pointerType !== "mouse") updateHover(e);   // a finger has no hover: light the sphere on touch
   });

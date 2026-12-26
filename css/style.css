@@ -1902,6 +1902,7 @@ body.mapmode main:not([hidden]) { position: fixed; inset: 0; z-index: 3; margin:
   .m-bar { top: 70px; left: 12px; right: 12px; }
   .m-card { right: 12px; bottom: 12px; width: calc(100% - 24px); }
 }
+@media (max-width: 800px) { body.mapmode main:not([hidden]) { padding-left: 16px; } }   /* phones: the section's own small-screen layout */
 @media (prefers-reduced-motion: reduce) { .m-card, .m-tip { transition: none; } }
 
 /* Floorplan comparison (js/fpcompare.js): under the block picture, where the cycles go, one bar per design */

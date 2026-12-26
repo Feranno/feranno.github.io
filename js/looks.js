@@ -111,13 +111,13 @@ export function initLooks(scene) {
   });
 
   // Move to look `next` from wherever the page is. null leaves the plain
-  // index for the shape it came from (js/boring.js keeps that one).
+  // index or the map for the shape it came from (js/boring.js and js/map.js keep that one).
   function go(next) {
     const now = look();
     if (next === now) return;
     if (lines) { lines = null; dispatchEvent(new Event("worldlines-off")); }   // js/grid.js puts the mycelium back
-    if (now === "plain") dispatchEvent(new Event("boring-off"));
-    if (now === "map") dispatchEvent(new Event("map-off"));        // unpauses the scene and puts back the shape from before   // unpauses the scene and puts back the shape from before
+    if (now === "plain") dispatchEvent(new Event("boring-off"));   // unpauses the scene and puts back the shape from before
+    if (now === "map") dispatchEvent(new Event("map-off"));        // unpauses the scene and puts back the shape from before
     if (scene.wonder()) {
       scene.setWonder(false);
       dispatchEvent(new Event("wonder-closed"));                    // js/layers.js starts its count over

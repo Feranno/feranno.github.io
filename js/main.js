@@ -73,7 +73,7 @@ if (opening) openSection(opening);
 // ----------------------------------------------------------------
 function lazyScene() {
   const SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];      // as in js/scene.js
-  const told = { shape: openingLook().shape, wonder: false, paused: !!openingLook().map,   // the map opens with the scene paused, so three.js isn't loaded   // js/looks.js: the address's, the last pick, or the dust orb
+  const told = { shape: openingLook().shape, wonder: false, paused: !!openingLook().map,   // shape: js/looks.js (the address's, the last pick, or the dust orb); paused: the map opens with the scene paused, so three.js isn't loaded
     // Cleared: the page opens as if H had peeled every one of wonder's clouds, so there is
     // nothing to draw and three.js isn't loaded; the first press of H loads the scene.
     // Since Dec 10 the page opens on the dust orb and its rings; ?clear=1 still opens cleared.
