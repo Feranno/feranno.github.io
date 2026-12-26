@@ -633,7 +633,7 @@ function buildCard(raw, index) {
     card.appendChild(tag);
   }
 
-  card.addEventListener("click", () => item.noteHref && !item.note ? (location.href = item.noteHref) : openPopup(item, frame));
+  card.addEventListener("click", () => openPopup(item, frame));
 
   animate(card, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
     { duration: 500, delay: cascade(index), easing: "ease-out", fill: "backwards" });
@@ -1088,6 +1088,7 @@ async function openPopup(item, card) {
   scrollTimes = item.scroll ?? 1;
   glide = null;
   dispatchEvent(new CustomEvent("thing-opened", { detail: item }));
+  if (item.noteHref && !item.note) { location.href = item.noteHref; return; }   // a card that is only a link to a page I wrote
   popupTitle.textContent = item.title;
   popupNote.replaceChildren(...noteBlocks(item.note)); // empty if there's no note
   if (item.note && item.noteHref) {               // a note can link to something I wrote
