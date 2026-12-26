@@ -10,7 +10,6 @@
 // can be saved in the browser and replayed after an absence. Pure: no page,
 // no clock; the page (js/characters.js) steps it and draws it, and
 // tests/chase.test.mjs runs it on the real content.
-// The rules and timings follow the approved design for the two characters.
 // ================================================================
 
 import { trunkControls, through, pointAt, stemFor, N } from "./forks.js";

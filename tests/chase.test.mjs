@@ -27,12 +27,12 @@ function watch(G, w, seconds, dt, look) {
   }
 }
 
-// ---- crossings. Captain: "it can get a rope, or bring a ladder, but it cannot
-// fly"; "the bad guy is a bit stronger and equipped". Approved reach: her rope
-// only goes down, her ladder spans 100 px either way, his hook 150 px either
-// way. 14 px is the trunk: forks closer than that are drawn as one line, and a
-// figure steps across. (No two of the six forks are 170 px apart, so the
-// rope's reach never binds, and she never needs a second rope or ladder at once.)
+// ---- crossings. Neither figure flies: she crosses with a rope or a ladder, he
+// with his hook, which reaches farther. Her rope only goes down, her ladder
+// spans 100 px either way, his hook 150 px either way. 14 px is the trunk:
+// forks closer than that are drawn as one line, and a figure steps across. (No
+// two of the six forks are 170 px apart, so the rope's reach never binds, and
+// she never needs a second rope or ladder at once.)
 const offered = { keeper: C.ways(G, "keeper"), maw: C.ways(G, "maw") };
 const key = (e) => [e.a, e.b, e.type].join();
 {
@@ -65,14 +65,11 @@ const key = (e) => [e.a, e.b, e.type].join();
   console.log("crossings ok", w.stats);
 }
 
-// ---- lights. Captain: "one that steals the light, and one that puts it back";
-// "it examines it for a while then puts it back"; "examining it and growing it,
-// and finding the best version of it". Approved: at most 10% of lights dark at
-// once (the captain's pick, so that growth shows), a relit light comes back one
-// level lower, a studied one goes back one level higher, 3 is the best, and a
-// catch returns a held light unchanged. The captain's ceiling, then the lowest
-// one offered (5%), where lights at their best are common enough that lifting
-// one would show.
+// ---- lights. Only he puts a light out; she relights it one level lower, or
+// lifts a lit one, studies it for the set time and puts it back one level
+// higher, up to 3, its best. At most 10% of lights are dark at once, and a
+// catch returns a held light unchanged. Run at the site's 10% and again at
+// 5%, where lights at their best are common enough that lifting one would show.
 for (const dark of [C.SETTINGS.dark, 5]) {
   const Gd = C.geometry(forks, { ...C.SETTINGS, dark }), w = C.make(Gd, 99);
   const ceiling = Math.floor(cards.length * dark / 100);
@@ -104,8 +101,8 @@ for (const dark of [C.SETTINGS.dark, 5]) {
   console.log("lights ok at", dark + "%", seen, w.stats);
 }
 
-// ---- saving. Approved: one world per browser, saved and replayed on return.
-// A world restored from its checkpoint goes on exactly as the one that never stopped.
+// ---- saving. One world per browser, saved and replayed on return. A world
+// restored from its checkpoint goes on exactly as the one that never stopped.
 {
   const a = C.make(G, 1);
   C.run(G, a, 1800, C.AWAY_STEP);
@@ -116,8 +113,8 @@ for (const dark of [C.SETTINGS.dark, 5]) {
   console.log("replay ok at", a.time, "s");
 }
 
-// Approved: lights come back by card id; a removed card's growth never moves to
-// another card, and a new card starts lit at level 0. The figures start again
+// Lights come back by card id; a removed card's growth never moves to another
+// card, and a new card starts lit at level 0. The figures start again
 // when the cards change.
 {
   const w = C.make(G, 5);

@@ -5,8 +5,7 @@
 // extinguisher, a ferry's lamp tender with a white ceramic visor, an iron
 // winch gauntlet and a furnace belly whose five-notch iris counts his meals.
 // Shoulders, elbows, hips, knees, ankles, head and clothing pivot on their
-// own; boots stay on the line and hands on the gear. Drawn by the design
-// pass that made the characters; the art below is kept as it was approved.
+// own; boots stay on the line and hands on the gear.
 //   rig(ctx, who, x, y, scale, face, act, tm, prog, belly, freq)
 //     who   "keeper" | "maw"          x, y   where the soles touch the line
 //     act   walk, ladder, rope, hook, brace, look, lift, put, relight, eat,
