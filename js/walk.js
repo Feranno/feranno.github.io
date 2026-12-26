@@ -3,8 +3,8 @@
 // A row of buttons at the bottom of the page.
 //   plain index   ↑ ↓ go to the level before / after: leaves, trunk, roots, in the order the
 //                 page lists them. The direction button reorders the page itself to top down (the trunk,
-//                 then the leaves, then the roots), so the walk always goes down the page. Shift ↑ ↓ do the same from the keyboard, since the bare
-//                 arrows scroll the page. The ↓ on a heading walks on from that level, and is
+//                 then the leaves, then the roots), so the walk always goes down the page. Shift ↑ ↓ do the same from the keyboard (the keymap, js/keys.js), since
+//                 the bare arrows scroll the page. The ↓ on a heading walks on from that level, and is
 //                 left out on the last one.
 //   sections      the tone button regroups the sections' lines and list by tone
 // Concentric arcs and the skins have no walk.
@@ -45,13 +45,8 @@ export function initWalk({ look, tone }) {
   toneBtn.addEventListener("click", () => { tone.set(!tone.get()); refresh(); });
   addEventListener("walk-seen", (e) => { seen = e.detail; refresh(); });
 
-  addEventListener("keydown", (e) => {
-    if ((e.key !== "ArrowUp" && e.key !== "ArrowDown") || !e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (look() !== "list" || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    if (document.querySelector("dialog[open]")) return;                       // the detail view has its own keys
-    e.preventDefault();
-    step(e.key === "ArrowDown" ? 1 : -1);
-  });
+  // Shift ↑ ↓ arrive from the keymap (js/keys.js), which owns every key
+  addEventListener("walk-step", (e) => { if (look() === "list") step(e.detail); });
 
   function refresh() {
     const now = look(), plain = now === "list", order = walkOrder(view.topDown);

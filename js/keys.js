@@ -7,6 +7,7 @@
 //   [ ]   previous / next stop   g w  g a  g i   sections, arcs, plain index
 //   h l   previous / next section (1–9 jump, g h home)    j k  item    g g  G  first / last    { }  group
 //   o  open    g x  open in a new tab    y  copy the link    u  U  back / forward
+//   Shift ↑ ↓  the level before / after in the plain index (js/walk.js)
 //   g p  next palette    g s  next skin    H  peel the clouds    Esc  leave the plain index
 // A key never fires in a field, over a dialog (a card takes only h l j k), with
 // ⌘/Ctrl/Alt held (except ⌘K) or while composing text. Space, Tab and Backspace are
@@ -62,6 +63,9 @@ export function keymap(c) {
     e("Open", "open in a new tab", ["g x"], () => c.openTab()),
     e("Open", "copy link", ["y"], () => c.copy()),
 
+    e("Walk", "previous level", ["Shift+ArrowUp"], () => c.walk(-1), { inPalette: false }),
+    e("Walk", "next level", ["Shift+ArrowDown"], () => c.walk(1), { inPalette: false }),
+
     e("Back", "back", ["u"], () => c.history(-1)),
     e("Back", "forward", ["U"], () => c.history(1)),
     e("Back", "leave the plain index", ["Escape"], () => c.escape(), { inPalette: false }),
@@ -88,7 +92,7 @@ export function resolve(entries, pending, token, off = false) {
 }
 
 // Keys as the list shows them: "g g", "Esc", "←"
-const SHOWN = { ArrowLeft: "←", ArrowRight: "→", Escape: "Esc" };
+const SHOWN = { ArrowLeft: "←", ArrowRight: "→", Escape: "Esc", "Shift+ArrowUp": "Shift ↑", "Shift+ArrowDown": "Shift ↓" };
 export const shown = (en) => en.display ?? en.keys.map((s) => s.map((t) => SHOWN[t] ?? t).join(" "));
 
 // Rank of `text` for the typed words: every word must match, in order of letters; null when one does not
@@ -288,6 +292,7 @@ export function initKeys(d) {
       if (!href) return false;
       try { await navigator.clipboard.writeText(href); say(href, 3000); } catch { say(href, 4000); }
     },
+    walk(by) { if (looks.look() !== "list") return false; dispatchEvent(new CustomEvent("walk-step", { detail: by })); },
     history,
     escape() { if (!boring.on()) return false; dispatchEvent(new Event("boring-off")); },
     nextPalette() {
@@ -334,12 +339,13 @@ export function initKeys(d) {
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey || palette.dialog.open) return;
-    if (e.shiftKey && e.key.length > 1) return;                     // Shift with an arrow or Esc is not a key of ours
+    if (e.shiftKey && e.key.length > 1 && !e.key.startsWith("Arrow")) return;   // Shift with Esc is not a key of ours
     if (inField(e.target)) return;
     const dialog = document.querySelector("dialog[open]");
     // A card takes h l j k (slides and scrolling) and nothing else
     if (dialog && !(dialog.id === "popup" && ["h", "l", "j", "k"].includes(e.key))) return;
-    const hit = resolve(table.filter((en) => !en.mod), pending, e.key, off);
+    const token = e.shiftKey && e.key.startsWith("Arrow") ? `Shift+${e.key}` : e.key;
+    const hit = resolve(table.filter((en) => !en.mod), pending, token, off);
     if (hit === "wait") { startPending(e.key); e.preventDefault(); return; }
     if (!hit && pending.length) { clearPending(); return; }
     if (!hit) return;
