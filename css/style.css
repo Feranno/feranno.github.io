@@ -1752,7 +1752,7 @@ iframe.detail-embed { border: 0; max-height: none; background: #05090e; }
 body.boring canvas,
 body.boring > nav,
 body.boring main,
-body.boring .layer-note,
+body.boring .layer-note { display: none !important; }
 #boring {
   position: relative;
   z-index: 1;
