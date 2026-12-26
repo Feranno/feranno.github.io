@@ -311,8 +311,8 @@ export const SECTIONS = [
     color: "#f87171",
     items: [],
     body: [
-      // "character analysis" opens the riddle right under it (js/riddle.js), which leads on to 2026/leorio-is-truth.html
-      { text: ["feranno is obsessed with ", { text: "character analysis", href: "riddle/", riddle: true }] },
+      // "character analysis" opens the riddle page (riddle/), which leads on to 2026/leorio-is-truth.html
+      { text: ["feranno is obsessed with ", { text: "character analysis", href: "riddle/" }] },
       // Hidden 2026-12-10 ("remove for now"). The pages still exist at lists/ and
       // imagination/; to bring them back, restore this block and placeLists in main.js.
       // { heading: "Collections" },

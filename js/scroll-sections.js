@@ -30,9 +30,11 @@ export function initScrollSections(boring) {
     if (isBoring() || document.querySelector("dialog[open]")) return;   // the plain index and the detail view have their own keys
     if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
     const list = order(), i = list.indexOf(state.current);
-    let to;
-    if (e.key === "ArrowRight") to = list[i + 1];     // from home i is -1: the first section
-    else if (e.key === "ArrowLeft") to = i < 0 ? undefined : i === 0 ? "home" : list[i - 1];
+    let to, key = e.key;
+    // concentric arcs run right to left (the first section is outermost), so ← → swap there
+    if (document.querySelector('[data-look="concentric arcs"][aria-pressed="true"]')) key = key === "ArrowLeft" ? "ArrowRight" : key === "ArrowRight" ? "ArrowLeft" : key;
+    if (key === "ArrowRight") to = list[i + 1];     // from home i is -1: the first section
+    else if (key === "ArrowLeft") to = i < 0 ? undefined : i === 0 ? "home" : list[i - 1];
     else if (/^[1-9]$/.test(e.key)) to = list[+e.key - 1];
     else return;
     e.preventDefault();
