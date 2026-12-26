@@ -22,14 +22,10 @@
   Run locally (images and modules need a server, not file://):
     python3 -m http.server 8765      then open http://localhost:8765
 -->
-<html lang="en" style="--bg: #0b0d17; background: #0b0d17">  <!-- sea glass, the default palette (js/theme.js): set inline so it doesn't flash -->
+<html lang="en" style="--bg: #0b0d17; background: #0b0d17">  <!-- cell, the default palette (js/theme.js): set inline so it doesn't flash -->
 
 <head>
   <meta charset="utf-8">
-  <!-- The opening palette (cell, or the one ?palette= asks for): paint its
-       background before anything else loads, so no other color flashes first.
-       The colors are the palettes' page backgrounds in js/theme.js. -->
-  <script>try { const p = new URLSearchParams(location.search).get("palette") ? null : "cell"; const bg = { cell: "#0b0d17", light: "#ffffff", titanium: "#1d1d1f", forest: "#121a14" }[p]; if (bg) { document.documentElement.style.cssText = `--bg: ${bg}; background: ${bg}`; if (p === "light") document.documentElement.dataset.theme = "light"; } } catch {}</script>
   <!-- Background: mycelium (js/grid.js, js/environment.js), set before the first paint. ?shape=boring has none. -->
   <script>if (new URLSearchParams(location.search).get("shape") !== "boring") document.documentElement.dataset.grid = "mycelium";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,9 +49,8 @@
 
   <link rel="stylesheet" href="css/style.css?v=2026-12-26z">
 
-  <!-- The site opens on sea glass and the dust orb, or on a returning
-       visitor's last pick; the look picker in the top-right changes both
-       (js/looks.js, js/theme.js). -->
+  <!-- The site opens on the cell palette and concentric arcs; the look picker
+       in the top-right changes both until the page reloads (js/looks.js, js/theme.js). -->
 
   <!-- Where imports download from.
        "three" is a trimmed copy served from this site (tools/build-three.sh).

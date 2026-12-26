@@ -3,10 +3,9 @@
 // own color, the original), light (white, like anandmaj's), and the palette
 // experiments below (titanium, forest, sea glass). The look picker in the
 // top-right chooses one (js/looks.js). The page opens on the address's
-// ?palette=…, else the visitor's last pick, else sea glass.
+// ?palette=…, else cell; no pick is kept for the next load.
 // (index.html's theme-color, the picker's label and <html>'s inline
-// background match sea glass, and its first <script> paints a kept pick's
-// background, so the first frame doesn't flash.)
+// background match cell, so the first frame doesn't flash.)
 //
 //   Page colors   css/style.css (:root for midnight, [data-theme="light"])
 //   3D colors     PALETTES below, read by scene.js
@@ -45,8 +44,7 @@ export const PALETTES = {
 
 // ---------- Palette experiments (midnight only) ----------
 // Preview one with ?palette=cell | light | titanium | forest | seaglass in
-// the address; without it the site opens on the visitor's last pick, or
-// DEFAULT below.
+// the address; without it the site opens on DEFAULT below.
 // Each uses a different color structure, not six hues like the original.
 //   colors   sphere colors, outermost sphere first
 //   bg       the page background behind the spheres
