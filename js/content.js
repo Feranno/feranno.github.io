@@ -222,7 +222,12 @@ export const SECTIONS = [
     // Clicking one enlarges it with its caption.
     layout: "photos",
     items: [
-      { image: "photos/13-basketball-layup.jpg",   caption: "layup" },
+      { image: "photos/13-basketball-layup.jpg",   caption: "layup",
+        // enlarged, each click percolates the next picture through it, then back to the layup
+        percolate: [
+          { image: "photos/13b-russell.jpg", caption: "russell" },
+          { image: "photos/13c-fujino.jpg",  caption: "ayumu fujino" },
+        ] },
     ],
   },
   {
