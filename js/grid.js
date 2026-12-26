@@ -11,18 +11,21 @@ import { openingLook } from "./looks.js";
 
 const BACKGROUND = "mycelium";
 
+// the world lines' layout a look picks ("field" is the original) → the environment's name for it
+const kindOf = (layout) => !layout || layout === "field" ? "worldlines" : "worldlines-" + layout;
+
 export function initGrid(scene) {
   const environment = initEnvironment(scene);
   function apply(kind) {
     if (kind === "flat") delete document.documentElement.dataset.grid;
-    else document.documentElement.dataset.grid = kind;
+    else document.documentElement.dataset.grid = kind.startsWith("worldlines") ? "worldlines" : kind;
     scene?.setGrid?.(kind);
     environment.set(kind);
   }
   addEventListener("boring-on", () => apply("flat"));
   addEventListener("boring-off", () => apply(BACKGROUND));
   // "world lines" in the look picker (js/looks.js) swaps mycelium for the lines
-  addEventListener("worldlines-on", () => apply("worldlines"));
+  addEventListener("worldlines-on", (e) => apply(kindOf(e.detail)));
   addEventListener("worldlines-off", () => apply(BACKGROUND));
-  apply(scene?.shape?.() === "boring" ? "flat" : openingLook().lines ? "worldlines" : BACKGROUND);
+  apply(scene?.shape?.() === "boring" ? "flat" : openingLook().lines ? kindOf(openingLook().lines) : BACKGROUND);
 }

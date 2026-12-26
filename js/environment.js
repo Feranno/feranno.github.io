@@ -114,11 +114,60 @@ export function initEnvironment(scene) {
   return { set };
 }
 
-const DRAFTS = { worldlines, mycelium: (env) => mycelium(env, flatSpace(env)) };
+// the world lines' layouts, by the look that picks them (js/looks.js)
+const DRAFTS = {
+  worldlines,
+  "worldlines-trunk": (env) => worldlines(env, "trunk"),
+  "worldlines-thought": (env) => worldlines(env, "thought"),
+  "worldlines-lens": (env) => worldlines(env, "lens"),
+  "worldlines-arcs": (env) => worldlines(env, "arcs"),
+  mycelium: (env) => mycelium(env, flatSpace(env)),
+};
+
+// Control points for line k at time t on a W by H page, for the layouts besides
+// the default field lines. Each is shaped to leave the right of the page, where
+// cards open (45% across, 120px down), readable.
+const BOWS = [-0.45, -0.27, -0.1, 0.1, 0.27, 0.45];
+const smooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const LAYOUTS = {
+  // level poles, equal bows above and below: one even lens
+  lens(k, t, W, H) {
+    const a = [W * 0.1, H * 0.5], b = [W * 0.9, H * 0.5], bow = H * 0.9 * BOWS[k] * (1 + 0.04 * Math.sin(t * 0.3)), tail = 40 + 10 * k;
+    return [[a[0] - tail, a[1] - bow * 0.25], a, [W * 0.3, H * 0.5 + bow * 0.85], [W * 0.5, H * 0.5 + bow], [W * 0.7, H * 0.5 + bow * 0.85], b, [b[0] + tail, b[1] - bow * 0.25]];
+  },
+  // all six leave one point beside the top-left and fan out, one lane each
+  thought(k, t, W, H) {
+    const o = [W * 0.07, H * 0.17], end = H * (0.24 + 0.12 * k), pts = [];
+    for (let j = 0; j <= 6; j++) {
+      const u = j / 6;
+      pts.push([o[0] + (W * 1.04 - o[0]) * u, o[1] + (end - o[1]) * Math.pow(u, 1.5) + Math.sin(t * 0.3 + k) * H * 0.012 * u]);
+    }
+    return pts;
+  },
+  // one shared trunk from the left that splits into six near the cards
+  trunk(k, t, W, H) {
+    const o = [W * 0.04, H * 0.5], end = H * (0.26 + 0.1 * k), spread = 0.2 + 0.08 * Math.abs(k - 2.5), pts = [];
+    for (let j = 0; j <= 8; j++) {
+      const u = j / 8, b = smooth((u - spread) / 0.38);
+      pts.push([o[0] + (W * 1.04 - o[0]) * u, (o[1] + (k - 2.5) * 2.2 * (1 - b)) * (1 - b) + end * b + Math.sin(t * 0.3 + k) * H * 0.008 * b]);
+    }
+    return pts;
+  },
+  // concentric arcs about a point at the left, about outermost
+  arcs(k, t, W, H) {
+    const c = [W * 0.2, H * 0.5], r = Math.min(W * (0.68 - 0.105 * k), H * (1.2 - 0.17 * k)) * (1 + 0.015 * Math.sin(t * 0.3 + k));
+    const sweep = (1.12 - 0.06 * k) * (1 + 0.04 * Math.sin(t * 0.2)), pts = [];
+    for (let j = 0; j <= 10; j++) {
+      const a = -sweep + 2 * sweep * j / 10;
+      pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]);
+    }
+    return pts;
+  },
+};
 
 
 // ---------------------------------------------------------------- world lines
-function worldlines(env) {
+function worldlines(env, layout = "field") {
   // One line per section, in its color. Each line puts out a stem for every
   // thing in its section, with a small ball of light at its tip: dim until
   // you've opened that thing, then full, and it stays lit on later visits
@@ -173,6 +222,7 @@ function worldlines(env) {
     }
   }
   function field(l, t, W, H) {
+      if (layout !== "field") return through(l, LAYOUTS[layout](l.k, t, W, H));
       // two poles, slowly circling their own spots; each line bows out by
       // its own amount (some one way, some the other) and curls past the poles
       const a = [W * (0.2 + 0.03 * Math.sin(t * 0.11)), H * (0.66 + 0.05 * Math.cos(t * 0.09))];
