@@ -107,7 +107,7 @@ export function initBoring(scene) {
     out.push(...body(s.body ?? []));
     const items = s.items ?? [];
     if (items.length) {
-      const order = s.tabs ?? [null];      // in the tabs' own order: 2026, then past
+      const order = s.tabs ?? [null];      // in the tabs' own order: past, then 2026
       const ul = el("ul", { class: "b-rows" });
       for (const tab of order) for (const item of items.filter((it) => !s.tabs || it.tab === tab)) ul.append(el("li", {}, row(item, s)));
       out.push(ul);

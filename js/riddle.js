@@ -9,7 +9,7 @@
 // ================================================================
 
 const QUESTION = "Ging used this alias on Greed Island";
-const DEST = "2026/index.html";
+const DEST = "2026/leorio-is-truth.html";
 const ANSWERS = [
   "8628cb9a93c32e710792fa96b298d08a60ebff719fe9cf7156a2d49dd2dc3529",
   "038c9ccdd226f5728bd0a945bdbb0a25c0f877f2f36f4092ee8c004e810aa300",
