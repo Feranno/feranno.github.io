@@ -29,14 +29,13 @@ export const UI_ELEMENTS = "button, dialog, a, .looks, main:has(.profile)";
 export const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // What the address asks for. With nothing asked, the page opens on the
-// visitor's last pick in the look picker (REMEMBERED below), or else on sea
-// glass and the still grid with the dust orb and its rings (js/main.js,
-// js/theme.js, js/looks.js). ?clear=1 opens with the clouds already peeled and
+// visitor's last palette (REMEMBERED below), or else on the cell palette, in the
+// concentric arcs view (js/main.js, js/theme.js, js/looks.js). ?clear=1 opens with the clouds already peeled and
 // the 3D scene not loaded (js/main.js, lazyScene: "cleared"); H brings it in.
 // ?palette=, ?grid=, ?shape= and ?wonder= open exactly as asked, over any pick.
 export const ASKED = new URLSearchParams(location.search);
 
-// The visitor's last pick in the look picker (js/looks.js): { palette, look, mapThreads },
+// The visitor's last palette in the look picker (js/looks.js): { palette },
 // kept in this browser. index.html's first <script> reads the same key to
 // paint the palette's background before the page loads.
 const KEPT = "spheres-look";

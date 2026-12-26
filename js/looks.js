@@ -5,20 +5,20 @@
 // of them with one press.
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
 //                 then two skins that keep the palette: wire, fractal (the spheres' old shapes)
-//   view          the tree, bottom up (levelOf, js/views.js); the site opens on the first stop:
+//   view          the tree, bottom up (levelOf, js/views.js); a first visit opens on concentric arcs with the cell palette.
 //                 leaves           leaves: what Feranno builds; the plain index limited to the leaf cards (js/boring.js)
 //                 sections         branches: world lines, one line per section
 //                 concentric arcs  trunk: rings by date of the curated books, anime, films and series
 //                 list             roots: the plain index with the saved links, no 3D scene (js/boring.js)
 //                 The line views are the cloud with the lines of js/environment.js behind it.
 // Sections and concentric arcs have a list panel and "list" button (js/viewlist.js).
-// Each pick is kept in this browser (js/config.js, REMEMBERED), so a returning
-// visitor opens on their last look. An address that asks (?palette=,
-// ?shape=) still opens exactly as asked.
+// A palette pick is kept in this browser (js/config.js, REMEMBERED); a view or skin
+// is not: every load opens on concentric arcs, and only an address that asks
+// (?shape=, ?palette=) opens on another.
 // Styles: css/style.css, "Look picker".
 // ================================================================
 
-import { ASKED, REMEMBERED, remember } from "./config.js";
+import { ASKED, remember } from "./config.js";
 import { CHOICES, getTheme, choose, swatch } from "./theme.js";
 import { SECTIONS } from "./content.js";
 import { records } from "./views.js";
@@ -35,18 +35,20 @@ const STOPS = [
   { look: "list", level: "roots" },
 ];
 const VIEWS = STOPS.map((s) => s.look);
+const FIRST = "concentric arcs";                                  // a first visit, or an unknown name, opens on the trunk
 // the spheres' old shapes, now skins beside the colors: [scene shape, wonder's clouds on]
 const SKINS = { wire: ["wire", false], fractal: ["fractal", false] };
 // A look kept (or asked for) under an earlier name opens on the nearest of today's
 const OLD = { "world lines": "sections", "trunk and forks": "sections", tone: "sections", "mirrored lens": "sections", plain: "list", boring: "list", cloud: "wire" };
 const nameOf = (look) => {
   const n = OLD[look] ?? look;
-  return VIEWS.includes(n) || SKINS[n] ? n : VIEWS[0];            // spheres, mycelium, one thought and the rest are gone; the site opens on the leaves
+  return VIEWS.includes(n) || SKINS[n] ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
 };
-const wanted = () => ASKED.has("shape") ? ASKED.get("shape") : REMEMBERED.look;
+// Every load opens on the default: a view picked earlier is not kept, only an address asks for another
+const wanted = () => ASKED.get("shape");
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
-// else the visitor's last pick, else the leaves
+// else concentric arcs
 export function openingLook() {
   const name = nameOf(wanted());
   if (name === "leaves") return { shape: "boring", wonder: false, level: "leaf" };
@@ -128,7 +130,7 @@ export function initLooks(scene) {
   function go(next) {
     const now = look();
     if (next === now) return;
-    if (!next) next = VIEWS[0];
+    if (!next) next = FIRST;
     if (lines) { lines = null; dispatchEvent(new Event("worldlines-off")); }   // js/grid.js puts the mycelium back
     if (now === "list" || now === "leaves") dispatchEvent(new Event("boring-off"));   // unpauses the scene and puts back the shape from before
     if (scene.wonder()) {
@@ -153,7 +155,6 @@ export function initLooks(scene) {
       dispatchEvent(new Event("wonder-opened"));
       lines = LINE_LOOKS[next]; dispatchEvent(new CustomEvent("worldlines-on", { detail: lines }));
     }
-    remember({ look: look() });
     refresh();
   }
 
@@ -185,7 +186,7 @@ export function initLooks(scene) {
   // marks and the kept look true. A microtask, so boring.js has handled the
   // event first, whichever listener was added first.
   addEventListener("boring-on", () => queueMicrotask(refresh));
-  addEventListener("boring-off", () => queueMicrotask(() => { remember({ look: look() }); refresh(); }));
+  addEventListener("boring-off", () => queueMicrotask(refresh));
 
   // ?wonder=1, or a kept cloud, opens on the clouds
   if (openingLook().wonder) scene.setWonder(true);

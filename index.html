@@ -29,7 +29,7 @@
   <!-- A returning visitor's palette (js/config.js, REMEMBERED): paint its
        background before anything else loads, so sea glass doesn't flash first.
        The colors are the palettes' page backgrounds in js/theme.js. -->
-  <script>try { const p = new URLSearchParams(location.search).get("palette") ? null : (JSON.parse(localStorage.getItem("spheres-look"))?.palette || "light"); const bg = { cell: "#0b0d17", light: "#ffffff", titanium: "#1d1d1f", forest: "#121a14" }[p]; if (bg) { document.documentElement.style.cssText = `--bg: ${bg}; background: ${bg}`; if (p === "light") document.documentElement.dataset.theme = "light"; } } catch {}</script>
+  <script>try { const p = new URLSearchParams(location.search).get("palette") ? null : (JSON.parse(localStorage.getItem("spheres-look"))?.palette || "cell"); const bg = { cell: "#0b0d17", light: "#ffffff", titanium: "#1d1d1f", forest: "#121a14" }[p]; if (bg) { document.documentElement.style.cssText = `--bg: ${bg}; background: ${bg}`; if (p === "light") document.documentElement.dataset.theme = "light"; } } catch {}</script>
   <!-- Background: mycelium (js/grid.js, js/environment.js), set before the first paint. ?shape=boring has none. -->
   <script>if (new URLSearchParams(location.search).get("shape") !== "boring") document.documentElement.dataset.grid = "mycelium";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
