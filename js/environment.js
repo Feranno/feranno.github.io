@@ -171,11 +171,6 @@ function worldlines(env, layout) {
 
   const colorOf = (l) => sectionColor(l.section ?? SECTIONS[l.k % SECTIONS.length], SECTIONS);
 
-  // the readout, bottom-right: the line you're pointing at (or the open one)
-  const readout = document.createElement("p");
-  readout.className = "env-readout";
-  document.body.append(readout);
-  let shown = "", rolling = 0;
 
   // ---- shapes: each line's l.pts holds N points, start to end, through its layout's control points
   const shape = LAYOUTS[layout];
@@ -214,7 +209,6 @@ function worldlines(env, layout) {
     lightById = new Map(lights.map((f) => [f.id, f]));
   }
   addEventListener("view-changed", build);
-  addEventListener("trail-changed", () => { shown = ""; });
   // a soft glow, drawn once per color
   const sprites = new Map();
   const sprite = (hex) => {
@@ -309,7 +303,6 @@ function worldlines(env, layout) {
     resize() {},
     end() {
       scene?.holdDust?.(false);
-      readout.remove();
       removeEventListener("view-changed", build);
       removeEventListener("pointermove", onMove);
       removeEventListener("pointerdown", onDown);
@@ -334,16 +327,6 @@ function worldlines(env, layout) {
       }
       const focus = overLine ?? lines.find((l) => l.section && l.section === state.current) ?? null;
       for (const l of lines) l.lit += ((l === focus ? 1 : 0) - l.lit) * (1 - Math.exp(-6 * dt));
-      // the readout: that line's name, and how much of it you've opened
-      const pad = (n) => String(n).padStart(2, "0");
-      const got = focus ? branches.filter((b) => b.line === focus && opened.has(b.id)).length : 0;
-      // nothing opened yet reads "_", not "00"
-      const text = focus ? `${String(focus.name).toLowerCase()}  ${got ? pad(got) : "_"} / ${pad(focus.recs.length)}` : "";
-      if (text !== shown) { shown = text; rolling = 0.4; }
-      if (rolling > 0) {
-        rolling -= dt;
-        readout.textContent = rolling > 0 ? shown.replace(/\d/g, () => Math.floor(Math.random() * 10)) : shown;
-      }
     },
     draw(t) {
       const open = state.current;
@@ -369,14 +352,6 @@ function worldlines(env, layout) {
           ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
           ctx.fillStyle = env.ink(0.6); ctx.textAlign = "left"; ctx.fillText(String(y), x1 + 8, y1 + 4);   // outside the outermost ring, clear of the ring names
         }
-      }
-      ctx.textAlign = "left";
-      if (onWall) for (const l of lines) {
-        const [x, y] = along(l.pts, 0), tx = `${l.name} · ${l.recs.length}`;
-        ctx.fillStyle = env.ink(0.85);                      // the page's ink: the palettes' pale outer rings would leave their names faint
-        const lx = Math.max(8, Math.min(x - 4, env.W - 8 - ctx.measureText(tx).width));
-        ctx.lineWidth = 4; ctx.strokeStyle = getComputedStyle(document.body).backgroundColor; ctx.strokeText(tx, lx, y - 12);   // a halo, so a year label under it stays readable
-        ctx.fillText(tx, Math.max(8, Math.min(x - 4, env.W - 8 - ctx.measureText(tx).width)), y - 12);
       }
       // stems: a short curve off the line; opened ones brighter
       for (const b of branches) {

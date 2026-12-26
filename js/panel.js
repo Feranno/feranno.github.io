@@ -9,7 +9,6 @@ import { state } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
-import { VIEW_NAMES } from "./keys.js";
 import { groupsOf, records } from "./views.js";
 import { LINKS, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
@@ -64,10 +63,8 @@ function use(c) {
 const ctxOf = (tile) => blocks.find((c) => (c === cx ? tiles : c.tiles).includes(tile)) ?? cx;
 
 // ---------- Things I like: the saved links in five groups ----------
-// A tab per group (the list is the group's links, newest first, eight rows and then "show more"), and a
-// button that brings the wall up full: the same five groups as rings, each link placed by date (js/environment.js).
+// A tab per group (the list is the group's links, newest first, eight rows and then "show more").
 const ROWS = 8;
-let openWall = () => {};
 function buildThings(section) {
   const el = document.createElement("section");
   el.className = "read-block";
@@ -78,12 +75,9 @@ function buildThings(section) {
   h2.tabIndex = -1;
   h2.textContent = section.label;
   el.setAttribute("aria-labelledby", h2.id);
-  const blurb = document.createElement("div"); blurb.className = "section-blurb"; blurb.textContent = "[write the blurb for this section]";
   const tabsDiv = document.createElement("div"); tabsDiv.className = "sec-tabs things-tabs"; tabsDiv.setAttribute("role", "group"); tabsDiv.setAttribute("aria-label", "Group");
-  const wall = document.createElement("button"); wall.type = "button"; wall.className = "things-wall"; wall.textContent = "[open the wall]";
-  wall.addEventListener("click", () => openWall());
   const list = document.createElement("div");
-  el.append(h2, blurb, tabsDiv, wall, list);
+  el.append(h2, tabsDiv, list);
   const groups = groupsOf(records()).map(([g, recs]) => [g, [...recs].sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")))]);
   let at = 0, shown = ROWS;
   const show = () => {
@@ -92,7 +86,7 @@ function buildThings(section) {
     list.replaceChildren(ol);
     if (recs.length > shown) {
       const more = document.createElement("button"); more.type = "button"; more.className = "things-more";
-      more.textContent = `show more (${recs.length - shown})`;
+      more.textContent = "show more";
       more.addEventListener("click", () => { shown += ROWS; show(); ol.querySelectorAll("a")[shown - ROWS]?.focus({ preventScroll: true }); });
       list.append(more);
     }
@@ -100,7 +94,7 @@ function buildThings(section) {
   const row = document.createElement("div"); row.className = "tab-row";
   const buttons = groups.map(([g, recs], i) => {
     const b = document.createElement("button"); b.type = "button";
-    b.textContent = `${g.label} (${recs.length})`;
+    b.textContent = g.label;
     b.addEventListener("click", (e) => { if (e.detail > 0) b.blur(); at = i; shown = ROWS; mark(); show(); });
     return b;
   });
@@ -261,7 +255,6 @@ export function sectionFromMenu(element) {
 }
 // The names row: the section labels, then the two views of the look picker (main.js passes the picker)
 export function initNames(looks) {
-  openWall = () => { if (looks.look() !== "concentric arcs") looks.go("concentric arcs"); goHome(); };
   names.replaceChildren();
   nameButtons = readingSections().map((section) => {
     const button = document.createElement("button");
@@ -271,15 +264,6 @@ export function initNames(looks) {
     names.append(button);
     return { section, button };
   });
-  const view = (look, text, run) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = text;
-    button.addEventListener("click", run);
-    names.append(button);
-  };
-  const label = (look) => VIEW_NAMES[look] ?? look;
-  view("concentric arcs", label("concentric arcs"), () => { if (looks.look() !== "concentric arcs") looks.go("concentric arcs"); goHome(); });
   markNames(state.current ?? inView());
 }
 
