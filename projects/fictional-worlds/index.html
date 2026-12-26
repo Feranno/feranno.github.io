@@ -20,7 +20,13 @@
   h2 span { color: #7f8da1; font-weight: 400; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
   figure { margin: 0; width: 150px; }
+  figure .pic { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  figure .pic.open { visibility: hidden; }
   figure img { width: 150px; height: 84px; object-fit: cover; border-radius: 4px; display: block; }
+  .big { flex-basis: 100%; display: flex; flex-direction: column; align-items: center; padding: 16px 0; border: 0; background: none; color: inherit; font: inherit; cursor: zoom-out; }
+  .big .frame { width: 66.667%; aspect-ratio: 16 / 9; transform-origin: left top; }
+  .big img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; }
+  .big span { margin-top: 8px; font-size: 14px; color: #dbe3ee; }
   figcaption { font-size: 11px; color: #9aa7b8; margin-top: 3px; }
   figcaption a { color: #a78bfa; }
   .refh { margin-top: 36px; font-size: 18px; }
@@ -53,13 +59,58 @@ fetch("atlas.json").then(r => r.json()).then(data => {
     const row = s.querySelector(".row");
     for (const p of d.pics) {
       const fg = document.createElement("figure");
-      fg.innerHTML = `<img loading="lazy" alt=""><figcaption><span></span></figcaption>`;
+      fg.innerHTML = `<button type="button" class="pic" aria-expanded="false"><img loading="lazy" alt=""></button><figcaption><span></span></figcaption>`;
       fg.querySelector("img").src = "t/" + p.t + ".jpg"; fg.querySelector("img").alt = p.c;
+      fg.querySelector(".pic").addEventListener("click", () => enlarge(fg, p));
       fg.querySelector("span").textContent = p.c + " (" + p.w + ")";
       row.append(fg);
     }
     box.append(s);
   }
+  // A click opens a full-width copy after the clicked row, pushing later rows down;
+  // it grows out of the small photo. Click it to close; another photo moves it.
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cur = null;   // { fg, big }
+  function close() {
+    if (!cur) return;
+    cur.fg.querySelector(".pic").classList.remove("open");
+    cur.fg.querySelector(".pic").setAttribute("aria-expanded", "false");
+    cur.big.remove(); cur = null;
+  }
+  function place(fg, big) {
+    big.remove();
+    const top = fg.offsetTop; let last = fg;
+    while (last.nextElementSibling && last.nextElementSibling.offsetTop === top) last = last.nextElementSibling;
+    last.after(big);
+  }
+  function enlarge(fg, p) {
+    const was = cur && cur.fg === fg;
+    close();
+    if (was) { fg.querySelector(".pic").focus(); return; }
+    const pic = fg.querySelector(".pic"), row = fg.parentNode;
+    const big = document.createElement("button");
+    big.type = "button"; big.className = "big"; big.setAttribute("aria-label", "Close: " + p.c);
+    big.innerHTML = `<div class="frame"><img alt=""></div><span></span>`;
+    const img = big.querySelector("img"); img.alt = p.c;
+    img.src = "t/" + p.t + ".jpg";                       // already loaded; sharpens when m/ arrives
+    const hi = new Image(); hi.onload = () => { img.src = hi.src; }; hi.src = "m/" + p.t + ".jpg";
+    big.querySelector("span").textContent = p.c + " (" + p.w + ")";
+    big.addEventListener("click", () => { close(); pic.focus(); });
+    const from = pic.querySelector("img").getBoundingClientRect();
+    // the last figure on the clicked row: same top as the clicked one
+    place(fg, big);
+    pic.classList.add("open"); pic.setAttribute("aria-expanded", "true");
+    cur = { fg, big, row };
+    const frame = big.querySelector(".frame"), to = frame.getBoundingClientRect();
+    if (!REDUCED) {
+      frame.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transform: "none" }], { duration: 500, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+      big.querySelector("span").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 250, easing: "ease-out", fill: "backwards" });
+    }
+    big.scrollIntoView({ block: "nearest", behavior: REDUCED ? "auto" : "smooth" });
+  }
+  addEventListener("keydown", e => { if (e.key === "Escape" && cur) { const pic = cur.fg.querySelector(".pic"); close(); pic.focus(); } });
+  addEventListener("resize", () => { if (cur) place(cur.fg, cur.big); });
+  addEventListener("hashchange", close);
   const photos = document.getElementById("photos");
   for (const u of new Set(Object.values(data).flatMap(d => d.pics.map(p => p.u)).filter(Boolean))) {
     const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = u;
