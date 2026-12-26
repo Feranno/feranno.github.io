@@ -5,13 +5,12 @@
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js)
 //   view          five, each one arrangement of the site's content (js/views.js):
 //                 sections      world lines, one line per section (the default)
-//                 map           the site as a map of its sections and cards (js/map.js); a view leaves it
 //                 tone          trunk and forks, one fork per tone step (comedic, mixed, serious);
 //                               hidden until at least one card or link carries a tone
 //                 list          the plain index: no 3D scene (js/boring.js); a view or Esc leaves it
 //                 concentric arcs  rings by date
 //                 The line views are the cloud with the lines of js/environment.js behind it.
-// Sections and concentric arcs have the map's list panel and "list" button (js/viewlist.js).
+// Sections and concentric arcs have a list panel and "list" button (js/viewlist.js).
 // Each pick is kept in this browser (js/config.js, REMEMBERED), so a returning
 // visitor opens on their last look. An address that asks (?palette=,
 // ?shape=) still opens exactly as asked.
@@ -30,7 +29,7 @@ const LINE_LOOKS = { sections: "field", tone: "trunk", "concentric arcs": "arcs"
 const hasTone = records().some((r) => r.tone);
 // the spheres' old skins, back as views: [scene shape, wonder's clouds on]
 const SPHERES = { wire: ["wire", false], cloud: ["wire", true], fractal: ["fractal", false] };
-const VIEWS = ["sections", "map", ...(hasTone ? ["tone"] : []), "list", "concentric arcs", ...Object.keys(SPHERES)];
+const VIEWS = ["sections", ...(hasTone ? ["tone"] : []), "list", "concentric arcs", ...Object.keys(SPHERES)];
 // A look kept (or asked for) under an earlier name opens on the nearest of today's
 const OLD = { "world lines": "sections", "trunk and forks": "tone", plain: "list", boring: "list", "mirrored lens": "tone" };
 const nameOf = (look) => {
@@ -43,7 +42,6 @@ const wanted = () => ASKED.has("shape") ? ASKED.get("shape") : REMEMBERED.look;
 // else the visitor's last pick, else sections
 export function openingLook() {
   const name = nameOf(wanted());
-  if (name === "map") return { shape: "dust", wonder: false, map: true };
   if (name === "list") return { shape: "boring", wonder: false };
   if (SPHERES[name]) return { shape: SPHERES[name][0], wonder: SPHERES[name][1], name };
   return { shape: "wire", wonder: true, lines: LINE_LOOKS[name], name };
@@ -74,13 +72,12 @@ export function initLooks(scene) {
   const shapeGroup = root.querySelector(".looks-shapes");
 
   const inPlain = () => document.body.classList.contains("boring");
-  const inMap = () => document.body.classList.contains("mapmode");
   // (the shape is "boring" before js/boring.js has opened the plain index on a visit that starts there)
   let lines = openingLook().lines || null;                        // a line shape on: wonder, with the lines for a background
-  let tab = openingLook().name ?? "sections";                     // which of the three line views a visit is on, apart from the list and the map
+  let tab = openingLook().name ?? "sections";                     // which of the three line views a visit is on, apart from the list
   view.key = tab === "tone" ? "tone" : "section";
   const viewList = initViewList();                                // the list panel on sections and concentric arcs
-  const look = () => inMap() ? "map" : inPlain() || scene.shape() === "boring" ? "list" : tab;
+  const look = () => inPlain() || scene.shape() === "boring" ? "list" : tab;
 
   const paletteButtons = CHOICES.map((c) => {
     const { bg, colors } = swatch(c.id, SECTIONS);
@@ -105,8 +102,8 @@ export function initLooks(scene) {
     shapeGroup.append(b);
     return b;
   });
-  // The list fills the page under the panel, and the map does too, so going there closes the picker
-  const open_ = (name) => { go(name); if (name === "list" || name === "map") open(false); };
+  // The list fills the page under the panel, so going there closes the picker
+  const open_ = (name) => { go(name); if (name === "list") open(false); };
 
   // Move to look `next` from wherever the page is.
   function go(next) {
@@ -115,14 +112,11 @@ export function initLooks(scene) {
     if (!next) next = "sections";
     if (lines) { lines = null; dispatchEvent(new Event("worldlines-off")); }   // js/grid.js puts the mycelium back
     if (now === "list") dispatchEvent(new Event("boring-off"));   // unpauses the scene and puts back the shape from before
-    if (now === "map") dispatchEvent(new Event("map-off"));        // unpauses the scene and puts back the shape from before
     if (scene.wonder()) {
       scene.setWonder(false);
       dispatchEvent(new Event("wonder-closed"));                    // js/layers.js starts its count over
     }
-    if (next === "map") {
-      dispatchEvent(new CustomEvent("map-on", { detail: scene.shape() }));
-    } else if (next === "list") {
+    if (next === "list") {
       const before = scene.shape();
       scene.setShape("boring");
       dispatchEvent(new CustomEvent("boring-on", { detail: before }));

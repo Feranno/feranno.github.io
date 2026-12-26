@@ -1837,33 +1837,7 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
   .b-meta { max-width: 40%; }
 }
 
-/* ---------- Map (js/map.js) ----------
-   "map" in the look picker: the sections and their cards as a map you pan and
-   zoom. It takes the page like the plain index does (no spheres, no menu) and
-   draws on one canvas; the list beside it holds the same cards for keyboards. */
-body.mapmode > canvas,
-body.mapmode > nav,
-body.mapmode .layer-note,
-body.mapmode .still-line,
-body.mapmode .env-readout { display: none !important; }
-#map {
-  position: fixed;
-  inset: 0;
-  z-index: 0;                          /* under the mark and the look picker (z-index 1 and up) */
-  background: var(--bg);
-  color: var(--text);
-  font: 12px/1 var(--font-body);
-  user-select: none;
-  -webkit-user-select: none;
-}
-#map[hidden] { display: none; }
-/* A section opened from the map covers it; "back" returns to the map */
-body.mapmode header { z-index: 4; }
-body.mapmode main:not([hidden]) { position: fixed; inset: 0; z-index: 3; margin: 0; padding-left: clamp(280px, 45%, 50%); overflow-y: auto; background: var(--bg); }
-#map canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-#map canvas.drag { cursor: grabbing; }
-#map canvas.hot { cursor: pointer; }
-#map canvas:focus-visible { outline: 1px dotted var(--muted); outline-offset: -4px; }
+/* ---------- List panel (js/viewlist.js): the "list" button and panel on the sections and concentric arcs views ---------- */
 .m-bar { position: absolute; top: 76px; left: 24px; right: 24px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
 .m-grp { display: flex; gap: 2px; pointer-events: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
 .m-grp:last-child { margin-left: auto; }
@@ -1871,24 +1845,6 @@ body.mapmode main:not([hidden]) { position: fixed; inset: 0; z-index: 3; margin:
 .m-grp button:hover { color: var(--text); }
 .m-grp button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 .m-grp button:focus-visible, .m-card button:focus-visible, .m-list button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 2px; }
-.m-read { position: absolute; left: 24px; bottom: 20px; margin: 0; max-width: 48%; color: var(--muted); font: 11px/1.2 ui-monospace, "SF Mono", Menlo, monospace; pointer-events: none; }
-.m-tip { position: absolute; z-index: 1; pointer-events: none; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); white-space: nowrap; font: 500 12px/1.2 var(--font-body); transform: translate(12px, -120%); opacity: 0; transition: opacity 0.12s; }
-.m-card { position: absolute; right: 24px; bottom: 20px; width: min(320px, calc(100% - 48px)); max-height: 60vh; overflow: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 0.2s, transform 0.2s; user-select: text; -webkit-user-select: text; }
-.m-card.on { opacity: 1; transform: none; pointer-events: auto; }
-.m-card:not(.on) * { visibility: hidden; }
-.m-k { margin: 0; color: var(--muted); font: 11px/1.2 ui-monospace, "SF Mono", Menlo, monospace; text-transform: uppercase; letter-spacing: 0.06em; }
-.m-card h3 { margin: 4px 0 2px; font: 400 24px/1.1 var(--font-display); }
-.m-by { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
-.m-by:empty { display: none; }
-.m-body { font: 15px/1.45 var(--font-prose); }
-.m-body:empty { display: none; }
-.m-act { margin-top: 10px; }
-.m-act:empty { display: none; }
-.m-act button, .m-act a, .m-near button { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--text); font: 12px/1.3 var(--font-body); cursor: pointer; text-decoration: none; }
-.m-act button:hover, .m-act a:hover, .m-near button:hover { border-color: var(--muted); }
-.m-near { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
-.m-near:empty { display: none; }
-.m-x { position: absolute; top: 6px; right: 8px; padding: 0 6px; border: 0; background: none; color: var(--muted); font-size: 16px; cursor: pointer; }
 /* The list mirror: in the page for keyboards and screen readers; it shows as a panel when it has focus or the "list" button is on */
 .m-list:not(.on):not(:focus-within) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .m-list.on, .m-list:focus-within { position: absolute; top: 120px; left: 24px; bottom: 56px; width: min(260px, calc(100% - 48px)); overflow: auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
@@ -1897,13 +1853,7 @@ body.mapmode main:not([hidden]) { position: fixed; inset: 0; z-index: 3; margin:
 .m-list button { display: block; width: 100%; padding: 4px 0; border: 0; background: none; color: var(--muted); font: 13px/1.3 var(--font-body); text-align: left; cursor: pointer; }
 .m-list button:hover, .m-list button[aria-current] { color: var(--text); }
 .m-list .m-list-hub { margin-top: 6px; color: var(--text); font: 400 17px/1.3 var(--font-display); }
-@media (max-width: 560px) {
-  .m-read { display: none; }
-  .m-bar { top: 70px; left: 12px; right: 12px; }
-  .m-card { right: 12px; bottom: 12px; width: calc(100% - 24px); }
-}
-@media (max-width: 800px) { body.mapmode main:not([hidden]) { padding-left: 16px; } }   /* phones: the section's own small-screen layout */
-@media (prefers-reduced-motion: reduce) { .m-card, .m-tip { transition: none; } }
+@media (max-width: 560px) { .m-bar { top: 70px; left: 12px; right: 12px; } }
 
 /* Floorplan comparison (js/fpcompare.js): under the block picture, where the cycles go, one bar per design */
 .fpc-intro { margin: 0 0 8px !important; font-size: 16px; font-weight: 600; color: var(--text); }

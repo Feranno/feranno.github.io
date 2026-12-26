@@ -1,5 +1,5 @@
 // ================================================================
-// VIEW LIST: the map's list panel and "list" button (css: .m-bar, .m-grp, .m-list)
+// VIEW LIST: the list panel and "list" button (css: .m-bar, .m-grp, .m-list)
 // on the sections and concentric arcs views. Sections: each section with its
 // cards. Concentric arcs: each ring, outermost first, with its cards and links.
 // Pressing the button sets body.vlist; js/environment.js then draws the arcs
