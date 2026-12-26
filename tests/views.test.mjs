@@ -33,8 +33,8 @@ assert.deepEqual(rings(t, "date").map(([n]) => n), ["earlier", "2020", "2026"]);
 const count = (lvl) => recs.filter((r) => levelOf(r) === lvl).length;
 assert.equal(count("trunk"), 71);                                               // books 7 + anime 44 + films 16 + series 4
 assert.equal(count("root"), 299);
-assert.equal(count("leaf"), cards.length - 71);                                 // projects and photos so far
-assert.ok(recs.filter((r) => levelOf(r) === "leaf").every((r) => r.item && ["projects", "photos"].includes(r.section)));
+assert.equal(count("leaf"), cards.length - 71);                                 // projects, photos and the inbox pages in thoughts
+assert.ok(recs.filter((r) => levelOf(r) === "leaf").every((r) => r.item && ["projects", "photos", "thoughts"].includes(r.section)));
 assert.ok(recs.filter((r) => levelOf(r) === "trunk").every((r) => r.item), "a link is never the trunk");
 assert.deepEqual(LEVELS, ["leaf", "branch", "trunk", "root"]);
 console.log("ok");

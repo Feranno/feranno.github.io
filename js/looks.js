@@ -114,7 +114,7 @@ export function initLooks(scene) {
     return b;
   });
   const shapeButtons = STOPS.map(({ look: s, level }) => {
-    const b = el("button", { type: "button", "aria-pressed": "false" }, level, el("small", {}, s));
+    const b = el("button", { type: "button", "aria-pressed": "false" }, level, el("small", {}, s === level ? "list" : s));
     b.dataset.look = s;
     b.dataset.level = level;
     b.addEventListener("click", () => open_(s));
