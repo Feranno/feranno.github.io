@@ -1989,7 +1989,7 @@ nav { display: none; }
   font: 12.5px/1 var(--font-body);
   cursor: pointer;
 }
-.walk button[hidden] { display: none; }
+.walk[hidden], .walk button[hidden] { display: none; }
 .walk button:hover:not(:disabled) { border-color: var(--muted); }
 .walk button:disabled { color: var(--muted); opacity: .5; cursor: default; }
 .walk button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
@@ -2004,5 +2004,3 @@ nav { display: none; }
   cursor: pointer;
 }
 .b-through:hover { color: var(--text); }
-@media (max-width: 640px) { .walk { bottom: 64px; } }   /* above the menu row */
-body.boring #boring { padding-bottom: 64px; }   /* the walk buttons sit over the page bottom */

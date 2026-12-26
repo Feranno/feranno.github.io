@@ -8,7 +8,7 @@
 
 import { SECTIONS } from "./content.js";
 import { openItem, openSection } from "./panel.js";
-import { records, levelOf, orderBy, rings, groupBy } from "./views.js";
+import { records, levelOf, orderBy, rings, groupBy, TONES } from "./views.js";
 
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -33,7 +33,7 @@ export function initViewList() {
     const ul = el("ul");
     const groups = now === "concentric arcs"
       ? rings(orderBy(all.filter((r) => levelOf(r) === "root"), "date"), "date").map(([name, recs]) => ({ name, recs }))
-      : tone ? groupBy(all, "tone").map(([name, recs]) => ({ name, recs }))      // sections regrouped by tone
+      : tone ? groupBy(all, "tone").sort((a, b) => TONES.indexOf(a[0]) - TONES.indexOf(b[0])).map(([name, recs]) => ({ name, recs }))   // sections regrouped by tone, in the forks' order
       : SECTIONS.map((s) => ({ name: s.label ?? s.name, section: s, recs: all.filter((r) => r.section === s.name) }));
     for (const g of groups) {
       const hb = el("button", { type: "button", class: "m-list-hub" }, g.name);

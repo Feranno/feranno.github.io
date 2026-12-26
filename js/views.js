@@ -55,9 +55,10 @@ const TRUNK_KINDS = ["books", "anime", "film", "series"];
 export const levelOf = (r) => !r.item ? "root" : TRUNK_KINDS.includes(r.kind) ? "trunk" : "leaf";
 // most comedic first: comedic, mixed, serious, then what has no tone yet; ties keep their order
 export const byTone = (recs) => [...recs].sort((a, b) => (a.tone ? TONES.indexOf(a.tone) : TONES.length) - (b.tone ? TONES.indexOf(b.tone) : TONES.length));
-// The walk (js/walk.js) goes level by level through the plain index, in the order the page lists them
+// The walk (js/walk.js) goes level by level through the plain index. Bottom up: leaves, trunk, roots.
+// Top down, as the captain put it: the trunk first, then the leaves (the branches are the leaves' section headings); the roots are not part of it.
 export const LEVELS = ["leaves", "trunk", "roots"];
-export const walkOrder = (topDown) => topDown ? [...LEVELS].reverse() : LEVELS;
+export const walkOrder = (topDown) => topDown ? ["trunk", "leaves"] : LEVELS;
 export const stepFrom = (order, level, by) => order.includes(level) ? order[order.indexOf(level) + by] ?? null : null;
 export const cardsOf = (recs) => recs.filter((r) => r.item);
 

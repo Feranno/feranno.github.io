@@ -1,6 +1,6 @@
 // Run: node tests/views.test.mjs   (the pure functions of js/views.js on the real content)
 import assert from "node:assert/strict";
-import { records, cardsOf, levelOf, groupBy, orderBy, rings, byTone, TONES, LEVELS, walkOrder, stepFrom } from "../js/views.js";
+import { records, cardsOf, levelOf, groupBy, orderBy, rings, byTone, TONES, walkOrder, stepFrom } from "../js/views.js";
 
 const recs = records();
 const cards = cardsOf(recs);
@@ -39,13 +39,15 @@ assert.ok(recs.filter((r) => levelOf(r) === "trunk").every((r) => r.item), "a li
 // the roots list runs most comedic first (the captain's ask); untagged last, ties keep their order
 assert.deepEqual(byTone([{ id: "x" }, { id: "s", tone: "serious" }, { id: "c", tone: "comedic" }, { id: "m", tone: "mixed" }, { id: "y" }]).map((r) => r.id), ["c", "m", "s", "x", "y"]);
 
-// walking both ways through the plain index (the captain: leaves, then trunk, then roots; or the reverse)
+// walking both ways through the plain index: bottom up is leaves, trunk, roots; top down is the trunk, then the leaves (the captain's words)
 assert.deepEqual(walkOrder(false), ["leaves", "trunk", "roots"]);
-assert.deepEqual(walkOrder(true), ["roots", "trunk", "leaves"]);
+assert.deepEqual(walkOrder(true), ["trunk", "leaves"]);
 assert.equal(stepFrom(walkOrder(false), "leaves", 1), "trunk");
-assert.equal(stepFrom(walkOrder(true), "leaves", 1), null, "the leaves end the top down walk");
 assert.equal(stepFrom(walkOrder(false), "leaves", -1), null);
-assert.equal(stepFrom(walkOrder(true), "trunk", -1), "roots");
+assert.equal(stepFrom(walkOrder(false), "roots", 1), null);
+assert.equal(stepFrom(walkOrder(true), "trunk", 1), "leaves");
+assert.equal(stepFrom(walkOrder(true), "trunk", -1), null, "the trunk opens the top down walk");
+assert.equal(stepFrom(walkOrder(true), "leaves", 1), null, "the leaves end it");
+assert.equal(stepFrom(walkOrder(true), "roots", -1), null, "the roots are no stop of the top down walk");
 assert.equal(stepFrom(walkOrder(false), "branches", 1), null, "a level the index does not have is no stop");
-assert.deepEqual(LEVELS, walkOrder(false));
 console.log("ok");

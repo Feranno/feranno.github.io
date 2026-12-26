@@ -16,6 +16,6 @@ export const state = {
 // Which grouping the lines draw (js/looks.js sets it; js/environment.js reads it every frame).
 export const view = {
   key: "section",        // sections: one line per section; tone: one fork per tone step
-  topDown: false,        // the walk's direction: leaves first (false), or the roots first (js/walk.js)
+  topDown: false,        // the walk's direction: leaves, trunk, roots (false), or trunk then leaves (true) (js/walk.js)
   level: null,           // the plain index level on screen: leaves, trunk or roots (js/boring.js)
 };

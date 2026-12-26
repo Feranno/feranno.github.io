@@ -31,7 +31,7 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 // The press on a heading that walks on from its level (js/walk.js)
 function through(level, name) {
-  const b = el("button", { type: "button", class: "b-through", "aria-label": `Walk on from ${name}` }, "↓");
+  const b = el("button", { type: "button", class: "b-through", "data-level": level, "aria-label": `↓ ${name}` }, "↓");
   b.addEventListener("click", () => dispatchEvent(new CustomEvent("walk-on", { detail: level })));
   return b;
 }
@@ -63,7 +63,7 @@ export function initBoring(scene) {
   const links = all.filter((r) => levelOf(r) === "root");
 
   // The groups one after another, so you can scroll straight down through all of them;
-  // the names above jump to one and mark where you are. Each is { name, id, rows }.
+  // the names above jump to one and mark where you are. Each is { level, name, id, rows }.
   // One index for the whole tree: the leaf cards by section (the branches), the trunk cards by kind,
   // then the roots, every saved link in one list, most comedic first (Feranno's tone tags)
   const groupsOf = () => {
@@ -88,7 +88,7 @@ export function initBoring(scene) {
     });
     tabs.replaceChildren(...buttons);
     blocks = shown.map((g) => el("section", { class: "b-section", id: `b-${g.id}`, "data-level": g.level, "aria-label": g.name },
-      el("h2", { class: "b-heading" }, g.name, g.level === "roots" ? null : through(g.level, g.name)), el("ul", { class: "b-rows" }, ...g.rows.map((r) => el("li", {}, r)))));
+      el("h2", { class: "b-heading" }, g.name, through(g.level, g.name)), el("ul", { class: "b-rows" }, ...g.rows.map((r) => el("li", {}, r)))));
     panel.replaceChildren(...blocks);
   }
   build();
