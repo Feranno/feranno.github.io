@@ -1955,3 +1955,10 @@ body.mapmode main:not([hidden]) { position: fixed; inset: 0; z-index: 3; margin:
 
 /* The side menu is hidden; its buttons stay in the page for the ← → and 1–6 keys (js/scroll-sections.js). */
 nav { display: none; }
+/* The list panel on sections and concentric arcs (js/viewlist.js), made of the map's list parts */
+.vl-bar { position: fixed; z-index: 5; }
+.vl-bar[hidden] { display: none; }
+.vl-list.on, .vl-list:focus-within { position: fixed; z-index: 5; }
+.vl-list:not(.on):not(:focus-within) { display: none; }
+.vl-list.on { width: min(260px, 40vw); }
+.vl-bar .m-grp { margin-left: 0; }

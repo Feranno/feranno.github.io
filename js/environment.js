@@ -144,8 +144,10 @@ const LAYOUTS = {
   },
   // concentric arcs about a point at the left, earliest outermost
   arcs(k, t, W, H, K) {
-    const u = K > 1 ? k / (K - 1) : 0, c = [W * 0.2, H * 0.5];
-    const r = Math.min(W * (0.68 - 0.55 * u), H * (1.2 - 0.85 * u)) * (1 + 0.015 * Math.sin(t * 0.3 + k));
+    // with the list panel open (body.vlist, 284px), the arcs fit in the page to its right
+    const x0 = document.body.classList.contains("vlist") ? Math.min(284, W * 0.4) : 0, w = W - x0;
+    const u = K > 1 ? k / (K - 1) : 0, c = [x0 + w * 0.2, H * 0.5];
+    const r = Math.min(w * (0.68 - 0.55 * u), H * (1.2 - 0.85 * u)) * (1 + 0.015 * Math.sin(t * 0.3 + k));
     const sweep = (1.12 - 0.3 * u) * (1 + 0.04 * Math.sin(t * 0.2)), pts = [];
     for (let j = 0; j <= 10; j++) {
       const a = -sweep + 2 * sweep * j / 10;
