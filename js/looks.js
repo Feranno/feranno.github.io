@@ -6,13 +6,11 @@
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
 //                 then two skins that keep the palette: wire, fractal (the spheres' old shapes)
 //   view          the tree, bottom up (levelOf, js/views.js); every load opens on concentric arcs with the cell palette.
-//                 sections         trunk and forks, one fork per section, with two figures that come
-//                                  out when the page is still (js/characters.js)
 //                 concentric arcs  rings by year holding all 299 saved links
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
 //                 The line views are the cloud with the lines of js/environment.js behind it.
-// The plain index and sections have a walk (js/walk.js): the levels one after another, and the tone regroup.
-// Sections and concentric arcs have a list panel and "list" button (js/viewlist.js).
+// The plain index has a walk (js/walk.js): Shift ↑ ↓ go level to level.
+// Concentric arcs have a list panel and "list" button (js/viewlist.js).
 // Nothing picked here is kept: every load opens on concentric arcs with the cell
 // palette, and only an address (?shape=, ?palette=) opens on another.
 // Styles: css/style.css, "Look picker".
@@ -26,11 +24,9 @@ import { initViewList } from "./viewlist.js";
 import { initWalk } from "./walk.js";
 
 // the views that draw lines (js/environment.js): the cloud with the lines behind it
-const LINE_LOOKS = { sections: "forks", "concentric arcs": "arcs" };
-const TONE_LINES = "trunk";                                       // sections regrouped by tone: one fork per tone step
+const LINE_LOOKS = { "concentric arcs": "arcs" };
 // The four stops, bottom up. The level names are placeholders for Feranno to write.
 const STOPS = [
-  { look: "sections", level: "sections" },
   { look: "concentric arcs", level: "arcs" },
   { look: "list", level: "plain index" },
 ];
@@ -39,7 +35,7 @@ const FIRST = "concentric arcs";                                  // the default
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", fractal: "fractal" };
 // A look asked for under an earlier name opens on the nearest of today's
-const OLD = { "world lines": "sections", "trunk and forks": "sections", tone: "sections", "mirrored lens": "sections", plain: "list", leaves: "list", boring: "list", cloud: "wire" };
+const OLD = { sections: "concentric arcs", "world lines": "concentric arcs", "trunk and forks": "concentric arcs", tone: "concentric arcs", "mirrored lens": "concentric arcs", plain: "list", leaves: "list", boring: "list", cloud: "wire" };
 const nameOf = (look) => {
   const n = OLD[look] ?? look;
   return VIEWS.includes(n) || SKINS[n] ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
@@ -87,9 +83,8 @@ export function initLooks(scene) {
   let lines = openingLook().lines || null;                        // a line shape on: wonder, with the lines for a background
   let tab = openingLook().name ?? FIRST;                     // the line stop or skin a visit is on, apart from the list
   view.key = "section";
-  let byTone = false;                                             // sections regrouped by tone
-  const linesOf = (name) => name === "sections" && byTone ? TONE_LINES : LINE_LOOKS[name];
-  const viewList = initViewList();                                // the list panel on sections and concentric arcs
+  const linesOf = (name) => LINE_LOOKS[name];
+  const viewList = initViewList();                                // the list panel on concentric arcs
   const look = () => inPlain() || scene.shape() === "boring" ? "list" : tab;
 
   const paletteButtons = CHOICES.map((c) => {
@@ -122,15 +117,7 @@ export function initLooks(scene) {
     shapeGroup.append(b);
     return b;
   });
-  const tone = {
-    get: () => byTone,
-    set(on) {
-      byTone = on;
-      if (tab === "sections" && lines) { lines = linesOf("sections"); dispatchEvent(new CustomEvent("worldlines-on", { detail: lines })); }
-      refresh();
-    },
-  };
-  const walk = initWalk({ look, tone });
+  initWalk({ look });
   // The plain index fills the page under the panel, so going to it closes the picker
   const open_ = (name) => { go(name); if (name === "list") open(false); };
 
@@ -171,8 +158,7 @@ export function initLooks(scene) {
     for (const b of paletteButtons) b.setAttribute("aria-pressed", String(b.dataset.palette === palette));
     for (const d of dots.children) d.classList.toggle("on", d.dataset.palette === palette);
     for (const b of skinButtons.concat(shapeButtons)) b.setAttribute("aria-pressed", String(b.dataset.look === now));
-    viewList(now, byTone);
-    walk();
+    viewList(now);
     const name = CHOICES.find((c) => c.id === palette).label;
     toggle.setAttribute("aria-label", `Looks: ${name}, ${now}. Press to choose colors and view.`);
   }

@@ -4,10 +4,6 @@
 //               (dim until opened, then full, kept between visits), in the
 //               layouts of the look picker's line views (js/looks.js), each
 //               opened in wonder, without dust:
-//                 forks   sections: one trunk, one fork per section, in its
-//                         color, with the two figures of js/characters.js
-//                 trunk   the same shape, one fork per tone step: the sections
-//                         regrouped by the tone button (js/walk.js)
 //                 arcs    concentric arcs: one arc per ring of years
 //               Point at a line for its name and how much of it you've
 //               opened (bottom-right); press it to open the section, press a
@@ -15,8 +11,7 @@
 //   mycelium    rest the pointer and threads grow along the grid lines from
 //               there, branching toward the spheres and flowering on them;
 //               old threads die back.
-// One 2D canvas behind the spheres and one in front (for the lights; the
-// figures draw on their own, js/characters.js),
+// One 2D canvas behind the spheres and one in front (for the lights),
 // neither taking the pointer; input.js asks islandAt() whether a press landed
 // on something here. Styles: css/style.css, "Environments".
 // ================================================================
@@ -27,9 +22,8 @@ import { openSection, openItem } from "./panel.js";
 import { state, view } from "./state.js";
 import { opened } from "./trail.js";
 import { createScreens } from "./screens.js";
-import { records, cardsOf, levelOf, groupBy, orderBy, rings, TONES } from "./views.js";
-import { N, trunkControls, through, pointAt as along, stemFor } from "./forks.js";
-import { initCharacters } from "./characters.js";
+import { records, levelOf, orderBy, rings } from "./views.js";
+import { N, through, pointAt as along, stemFor } from "./forks.js";
 
 // what pressing this point does (a world line or a tip), for js/input.js; null if nothing
 let islandHit = null;
@@ -127,8 +121,6 @@ export function initEnvironment(scene) {
 
 // the world lines' layouts, by the look that picks them (js/looks.js)
 const DRAFTS = {
-  "worldlines-forks": (env) => worldlines(env, "forks"),
-  "worldlines-trunk": (env) => worldlines(env, "trunk"),
   "worldlines-arcs": (env) => worldlines(env, "arcs"),
   mycelium: (env) => mycelium(env, flatSpace(env)),
 };
@@ -139,8 +131,6 @@ const DRAFTS = {
 // panel open (body.vlist, 284px), they fit in the page to its right.
 const listWidth = (W) => document.body.classList.contains("vlist") ? Math.min(284, W * 0.4) : 0;
 const LAYOUTS = {
-  // one shared trunk from the left that splits into one fork per group (js/forks.js)
-  trunk: (k, t, W, H, K) => trunkControls(k, t, W, H, K, listWidth(W)),
   // concentric arcs about a point at the left, earliest outermost
   arcs(k, t, W, H, K) {
     const x0 = listWidth(W), w = W - x0;
@@ -172,16 +162,10 @@ function worldlines(env, layout) {
   // Which lines there are depends on the view (js/looks.js): sections, one per
   // section; tone, one per tone step; arcs, one per ring. Each line carries the
   // records it puts out stems for.
-  const all = records(), cards = cardsOf(all);
+  const all = records();
   const sectionOf = (name) => SECTIONS.find((s) => s.name === name);
-  const bySection = () => SECTIONS.map((section) => ({ name: section.label ?? section.name, section, recs: cards.filter((r) => r.section === section.name) }));
   function groups() {
-    if (layout === "trunk") {                              // tone: one fork per step, in order, among every card and link that carries one
-      const tagged = groupBy(all.filter((r) => r.tone), "tone");
-      return TONES.map((name) => ({ name, section: null, recs: tagged.find(([g]) => g === name)?.[1] ?? [] }));
-    }
-    if (layout === "arcs") return rings(orderBy(all.filter((r) => levelOf(r) === "root"), "date"), "date").map(([name, recs]) => ({ name, section: null, recs }));   // the roots: all the saved links
-    return bySection();
+    return rings(orderBy(all.filter((r) => levelOf(r) === "root"), "date"), "date").map(([name, recs]) => ({ name, section: null, recs }));   // the roots: all the saved links
   }
   let lines = [], branches = [], lights = [], lightById = new Map();
 
@@ -194,7 +178,7 @@ function worldlines(env, layout) {
   let shown = "", rolling = 0;
 
   // ---- shapes: each line's l.pts holds N points, start to end, through its layout's control points
-  const shape = LAYOUTS[layout === "forks" ? "trunk" : layout];
+  const shape = LAYOUTS[layout];
   const reshape = (t) => { for (const l of lines) through(l.pts, shape(l.k, t, env.W, env.H, lines.length)); };
 
   // a point along a line (s from 0 to 1), and the way the line runs there
@@ -227,13 +211,7 @@ function worldlines(env, layout) {
     });
     overBranch = overLine = null;
     lightById = new Map(lights.map((f) => [f.id, f]));
-    // on the sections' forks, the two figures and the lights they take and tend
-    chase?.end();
-    if (layout === "forks") {
-      chase = initCharacters(env, { lines, colorOf, lightAt: (id) => { const f = lightById.get(id); return f && f.wait <= 0 ? [f.x, f.y] : null; } });
-    }
   }
-  let chase = null;
   addEventListener("view-changed", build);
   addEventListener("trail-changed", () => { shown = ""; });
   // a soft glow, drawn once per color
@@ -287,8 +265,7 @@ function worldlines(env, layout) {
   };
   // a card opens in its section; a link opens its page
   const openRecord = (rec) => {
-    if (rec.item && screens && layout === "forks") screens.show(rec);   // the sections: a node opens one box that stays until × or another node
-    else if (rec.item) { openSection(sectionOf(rec.section)); openItem(rec.item); }
+    if (rec.item) { openSection(sectionOf(rec.section)); openItem(rec.item); }
     else if (screens) screens.show(rec);                   // the arcs: a link fills a screen (js/screens.js)
     else window.open(rec.url, "_blank", "noopener");
   };
@@ -298,7 +275,7 @@ function worldlines(env, layout) {
     const f = lightById.get(id);
     return f ? { x: f.x, y: f.y, color: colorOf(f.branch.line) } : null;
   };
-  const screens = layout === "arcs" || layout === "forks" ? createScreens({ env, recs: all, lightOf, sectionOpen: env.sectionOpen, single: layout === "forks" }) : null;
+  const screens = createScreens({ env, recs: all, lightOf, sectionOpen: env.sectionOpen });
   const onArcLink = (e) => { const rec = all.find((r) => r.id === e.detail); if (rec && screens) screens.show(rec); };
   addEventListener("arc-link", onArcLink);
   let drag = null, dragged = false;
@@ -328,10 +305,8 @@ function worldlines(env, layout) {
     hit,
     lineAt: (x, y) => near(x, y)[1]?.section?.name ?? null,   // for checking from the console
     usesTop: true,
-    get chase() { return chase; },                         // for checking from the console
     resize() {},
     end() {
-      chase?.end();
       scene?.holdDust?.(false);
       readout.remove();
       removeEventListener("view-changed", build);
@@ -347,7 +322,6 @@ function worldlines(env, layout) {
     step(dt, t) {
       reshape(t);
       screens?.step(dt);
-      chase?.step();
       // each light settles on its tip (a spring with no bounce)
       for (const f of lights) {
         if (f.wait > 0) { f.wait -= dt; continue; }
@@ -393,52 +367,23 @@ function worldlines(env, layout) {
       // the lights, in front of the spheres: dim until opened, then full
       screens?.draw(top);
       const hung = screens?.hung();
-      // On the forks, as the chase has them (js/characters.js): an eaten light is
-      // an empty ring, a grown one is larger with a ring (a star at its best), and
-      // one in a figure's hands is drawn there instead.
-      const eaten = [], grown = [];
       top.globalCompositeOperation = "lighter";
       for (const f of lights) {
         if (f.wait > 0) continue;
-        const l = f.branch.line, seen = opened.has(f.id), c = chase?.light(f.id);
-        if (c?.away) continue;
+        const l = f.branch.line, seen = opened.has(f.id);
         const quiet = (open && open !== f.branch.sec ? 0.3 : 1);
-        if (c?.eaten) { eaten.push([f, quiet]); continue; }
         const a = Math.min(1, (seen ? 1 : 0.6) + 0.3 * f.glow) * quiet;
-        const r = (seen ? 10 : 7) + 2.5 * f.glow + (c ? c.level * 5.4 + c.pulse * 10 : 0);
+        const r = (seen ? 10 : 7) + 2.5 * f.glow;
         top.globalAlpha = a;
         top.drawImage(sprite(colorOf(l)), f.x - r, f.y - r, r * 2, r * 2);
         if (hung?.has(f.id)) { top.globalAlpha = 0.9; top.strokeStyle = env.rgba(colorOf(l), 1); top.lineWidth = 1; top.beginPath(); top.arc(f.x, f.y, 8, 0, Math.PI * 2); top.stroke(); }
         top.globalAlpha = Math.min(1, a * 1.3);
         top.fillStyle = env.ink(1);
         top.beginPath(); top.arc(f.x, f.y, seen ? 1.8 : 1.1, 0, Math.PI * 2); top.fill();
-        if (c?.level) grown.push([f, c.level, quiet]);
       }
       top.globalAlpha = 1;
       top.globalCompositeOperation = "source-over";
-      for (const [f, quiet] of eaten) {
-        top.globalAlpha = quiet;
-        top.strokeStyle = "#9a96a3"; top.lineWidth = 1.4; top.setLineDash([2, 2.5]);
-        top.beginPath(); top.arc(f.x, f.y, 6, 0, Math.PI * 2); top.stroke();
-        top.setLineDash([]);
-        top.fillStyle = "#d8d4de";
-        top.beginPath(); top.arc(f.x, f.y, 2, 0, Math.PI * 2); top.fill();
-      }
-      for (const [f, level, quiet] of grown) {
-        const color = colorOf(f.branch.line);
-        top.globalAlpha = quiet;
-        top.strokeStyle = color; top.lineWidth = 1.3;
-        top.beginPath(); top.arc(f.x, f.y, 7.4 + 1.8 * level, 0, Math.PI * 2); top.stroke();
-        if (level < 3) continue;
-        top.fillStyle = color;
-        top.beginPath();
-        for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4, rr = i % 2 ? 5 : 13; top.lineTo(f.x + Math.cos(an) * rr, f.y + Math.sin(an) * rr); }
-        top.closePath(); top.fill();
-        top.fillStyle = "#fff";
-        top.beginPath(); top.arc(f.x, f.y, 2.4, 0, Math.PI * 2); top.fill();
-      }
       top.globalAlpha = 1;
-      chase?.draw(t);
 
       // what a pointed-at tip is
       if (overBranch) {

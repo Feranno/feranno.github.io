@@ -15,6 +15,6 @@ export const state = {
 
 // Which grouping the lines draw (js/looks.js sets it), and which way the plain index lists (topDown, js/walk.js).
 export const view = {
-  key: "section",        // sections: one line per section; tone: one fork per tone step
+  key: "section",        
   topDown: false,        // the plain index lists leaves, trunk, roots (false), or trunk, leaves, roots (true) (js/walk.js flips it, js/boring.js lists by it)
 };

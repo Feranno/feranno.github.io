@@ -406,27 +406,6 @@ nav button.active::before {         /* colored dot before the open section */
   .layer-note.in { animation: none; }
 }
 
-/* The keeper's window (js/characters.js): the picture of the card she is
-   studying, beside her on the sections view's forks. Never takes the pointer. */
-.chase-window {
-  position: fixed;
-  z-index: 2;
-  width: 100px;
-  aspect-ratio: 100 / 76;
-  border: 2px solid var(--light, #79827a);
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--light, #79827a) 18%, #f5f4ef);   /* tinted: shows round the picture, or alone without one */
-  box-shadow: 0 2px 7px #2223;
-  overflow: hidden;
-  pointer-events: none;
-}
-.chase-window[hidden], .chase-window img:not([src]) { display: none; }
-.chase-window img { display: block; width: 100%; height: 100%; object-fit: contain; }
-@media (max-width: 560px) { .chase-window { width: 76px; } }
-/* The figures' own canvas (js/characters.js): over the page's other canvases and the keeper's window, under the list panel */
-canvas.chase-figures { z-index: 4; pointer-events: none; }
-body.boring .chase-window, body.boring .chase-figures { display: none !important; }
-
 /* ---------- 5. Content panel: the right side of the screen ---------- */
 main {
   position: relative;
@@ -1963,35 +1942,6 @@ nav { display: none; }
 .ys-poster span { position: relative; }
 .ys-poster i { position: absolute; right: 12px; bottom: 10px; font-style: normal; font-size: 20px; color: var(--c); }
 @media (prefers-reduced-motion: reduce) { .yui-screen { transition: none; } }
-/* Walk (js/walk.js): the buttons that go level to level, bottom-center, over the plain index and sections */
-.walk {
-  position: fixed;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
-  z-index: 25;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  max-width: calc(100vw - 32px);
-  pointer-events: none;
-}
-.walk button {
-  pointer-events: auto;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  color: var(--text);
-  font: 12.5px/1 var(--font-body);
-  cursor: pointer;
-}
-.walk[hidden], .walk button[hidden] { display: none; }
-.walk button:hover:not(:disabled) { border-color: var(--muted); }
-.walk button:disabled { color: var(--muted); opacity: .5; cursor: default; }
-.walk button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
-.walk button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
 /* ---------- Keys (js/keys.js): the palette, the item cursor and the g hint ---------- */
 .keys-palette {
   width: min(560px, calc(100vw - 32px)); max-height: min(70vh, 520px); margin: 12vh auto 0; padding: 0;
@@ -2017,4 +1967,3 @@ nav { display: none; }
   font: 12px/1.4 ui-monospace, monospace; pointer-events: none;
 }
 .keys-hint[hidden] { display: none; }
-.ys-body > img, .ys-body > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
