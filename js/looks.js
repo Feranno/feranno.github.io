@@ -28,7 +28,9 @@ import { initViewList } from "./viewlist.js";
 // the views that draw lines (js/environment.js): the cloud with the lines behind it
 const LINE_LOOKS = { sections: "field", tone: "trunk", "concentric arcs": "arcs" };
 const hasTone = records().some((r) => r.tone);
-const VIEWS = ["sections", "map", ...(hasTone ? ["tone"] : []), "list", "concentric arcs"];
+// the spheres' old skins, back as views: [scene shape, wonder's clouds on]
+const SPHERES = { wire: ["wire", false], cloud: ["wire", true], fractal: ["fractal", false] };
+const VIEWS = ["sections", "map", ...(hasTone ? ["tone"] : []), "list", "concentric arcs", ...Object.keys(SPHERES)];
 // A look kept (or asked for) under an earlier name opens on the nearest of today's
 const OLD = { "world lines": "sections", "trunk and forks": "tone", plain: "list", boring: "list", "mirrored lens": "tone" };
 const nameOf = (look) => {
@@ -43,6 +45,7 @@ export function openingLook() {
   const name = nameOf(wanted());
   if (name === "map") return { shape: "dust", wonder: false, map: true };
   if (name === "list") return { shape: "boring", wonder: false };
+  if (SPHERES[name]) return { shape: SPHERES[name][0], wonder: SPHERES[name][1], name };
   return { shape: "wire", wonder: true, lines: LINE_LOOKS[name], name };
 }
 
@@ -123,6 +126,11 @@ export function initLooks(scene) {
       const before = scene.shape();
       scene.setShape("boring");
       dispatchEvent(new CustomEvent("boring-on", { detail: before }));
+    } else if (SPHERES[next]) {
+      tab = next;
+      view.key = "section";
+      scene.setShape(SPHERES[next][0]);
+      if (SPHERES[next][1]) { scene.setWonder(true); dispatchEvent(new Event("wonder-opened")); }
     } else if (next) {
       tab = next;
       view.key = next === "tone" ? "tone" : "section";
