@@ -39,7 +39,7 @@ assert.ok(recs.filter((r) => levelOf(r) === "trunk").every((r) => r.item), "a li
 // the roots list runs most comedic first (the captain's ask); untagged last, ties keep their order
 assert.deepEqual(byTone([{ id: "x" }, { id: "s", tone: "serious" }, { id: "c", tone: "comedic" }, { id: "m", tone: "mixed" }, { id: "y" }]).map((r) => r.id), ["c", "m", "s", "x", "y"]);
 
-// walking both ways through the plain index (the captain: the flip reorders the page): bottom up lists leaves, trunk, roots; top down lists the trunk first, then the leaves, roots last
+// walking both ways through the plain index (Feranno: the flip reorders the page): bottom up lists leaves, trunk, roots; top down lists the trunk first, then the leaves, roots last
 assert.deepEqual(walkOrder(false), ["leaves", "trunk", "roots"]);
 assert.deepEqual(walkOrder(true), ["trunk", "leaves", "roots"]);
 assert.equal(stepFrom(walkOrder(false), "leaves", 1), "trunk");
