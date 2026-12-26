@@ -9,13 +9,30 @@
   body { margin: 0; background: #0b1016; color: #dbe3ee; font: 14px/1.4 system-ui, sans-serif; padding: 20px; }
   h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
   .sub { margin: 0 0 16px; color: #9aa7b8; }
-  #grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; max-width: 760px; margin-bottom: 28px; }
-  #grid a { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 46px; border-radius: 6px; border: 1px solid #243040; color: #5d6b7e; text-decoration: none; font-size: 13px; }
-  #grid a.on { background: #4b3d8f; border-color: #a78bfa; color: #fff; }
-  #grid a.on small { opacity: .75; font-size: 10px; }
+  #grid { max-width: 750px; margin-bottom: 28px; background: #0a1220; border: 1px solid #1d3558; border-radius: 8px; padding: 10px; color: #9cc4ff; }
+  #grid svg { display: block; width: 100%; height: auto; }
+  #grid a { cursor: pointer; outline: none; }
+  #grid .hit { fill: transparent; }
+  #grid .plate { fill: rgba(40,110,220,.07); stroke: #2f6fc7; stroke-width: 1; }
+  #grid .rib { stroke: #2a5da8; stroke-width: .6; opacity: .55; }
+  #grid .dec { stroke: #3f86e0; stroke-width: .8; fill: none; opacity: .75; }
+  #grid .dec.f { fill: rgba(63,134,224,.25); }
+  #grid .col { stroke: #2a5da8; stroke-width: .8; stroke-dasharray: 2 3; opacity: .6; }
+  #grid .out { stroke: #6db3ff; stroke-width: .8; fill: none; }
+  #grid .nd { fill: #0a1220; stroke: #bfe0ff; stroke-width: 1.2; }
+  #grid .num { fill: #5f8fd0; font: 10px ui-monospace, monospace; }
+  #grid .lab { fill: #dbeaff; font-size: 12px; }
+  #grid .lab2 { fill: #8fb8ee; font-size: 12px; }
+  #grid a.on .plate, #grid a:focus-visible .plate { fill: rgba(80,160,255,.28); stroke: #9fd0ff; stroke-width: 1.6; }
+  #grid a.on .dec, #grid a:focus-visible .dec { stroke: #bfe0ff; opacity: 1; }
+  #grid a.cur .plate { stroke: #fff; stroke-width: 1.6; }
+  #grid a.cur .num { fill: #fff; }
+  #desc { margin-top: 8px; padding: 8px 10px; border: 1px solid #1d3558; border-radius: 6px; min-height: 64px; color: #dbeaff; font-size: 13px; line-height: 1.4; }
+  #desc q { display: inline; }
+  #desc strong { display: block; }
+  .quote { color: #c4d4ea; font-size: 13px; max-width: 760px; margin: 0 0 10px; }
   section { margin-bottom: 26px; display: none; }
   section.cur { display: block; }
-  #grid a.cur { outline: 2px solid #fff; }
   h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
   h2 span { color: #7f8da1; font-weight: 400; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -38,7 +55,7 @@
 </head>
 <body>
 <h1>Sword Art Online: Aincrad</h1>
-<div id="grid"></div>
+<div id="grid"><svg viewBox="0 0 750 810" role="group" aria-label="Aincrad floors"></svg><div id="desc" aria-live="polite"></div></div>
 <div id="floors"></div>
 <h2 class="refh">References</h2>
 <p class="ref">[1] Nguyen, C. Thi. <a href="https://objectionable.net/games-agency-as-art/" target="_blank" rel="noopener"><i>Games: Agency as Art</i></a>. Oxford University Press, 2020. <span class="url">https://objectionable.net/games-agency-as-art/</span></p>
@@ -46,20 +63,89 @@
 <p class="ref">[3] Kawahara, R. <a href="https://yenpress.com/titles/9780316259361-sword-art-online-progressive-1-light-novel" target="_blank" rel="noopener"><i>Sword Art Online Progressive, volumes 1–8 (light novels)</i></a>. Yen Press, 2014–2022. <span class="url">https://yenpress.com/titles/9780316259361-sword-art-online-progressive-1-light-novel</span></p>
 <p class="ref">[4] Kawahara, R. <a href="https://sao-p.net/intro-character/story/" target="_blank" rel="noopener">劇場版 ソードアート・オンライン -プログレッシブ- 冥き夕闇のスケルツォ (Sword Art Online Progressive: Scherzo of Deep Night) official site, Story</a>. KADOKAWA/SAO-P Project, 2022. <span class="url">https://sao-p.net/intro-character/story/</span></p>
 <p class="ref">[5] Kawahara, R. <a href="https://sao-movie.net/story/" target="_blank" rel="noopener">劇場版 ソードアート・オンライン -オーディナル・スケール- (Sword Art Online: Ordinal Scale) official site, Story</a>. Aniplex Inc., 2017. <span class="url">https://sao-movie.net/story/</span></p>
-<p class="ref">[6] NamuWiki contributors. <a href="https://en.namu.wiki/w/%EC%95%84%EC%9D%B8%ED%81%AC%EB%9D%BC%EB%93%9C" target="_blank" rel="noopener">Aincrad</a>. NamuWiki, 2026. <span class="url">https://en.namu.wiki/w/%EC%95%84%EC%9D%B8%ED%81%AC%EB%9D%BC%EB%93%9C</span></p>
+<p class="ref">[6] NamuWiki contributors. <a href="https://en.namu.wiki/w/%EC%95%84%EC%9D%B8%ED%81%AC%EB%9D%BC%EB%93%9C" target="_blank" rel="noopener">Aincrad</a>. NamuWiki, last modified 2026-12-01. <span class="url">https://en.namu.wiki/w/%EC%95%84%EC%9D%B8%ED%81%AC%EB%9D%BC%EB%93%9C</span></p>
 <script>
 fetch("atlas.json").then(r => r.json()).then(data => {
   const grid = document.getElementById("grid"), box = document.getElementById("floors");
-  for (let f = 1; f <= 100; f++) {
-    const a = document.createElement("a"), d = data[f];
-    a.textContent = f;
-    if (d) { a.className = "on"; a.href = "#f" + f; const s = document.createElement("small"); s.textContent = d.pics.length; a.append(s); }
-    grid.append(a);
+  const svg = grid.querySelector("svg"), desc = document.getElementById("desc");
+  const NS = "http://www.w3.org/2000/svg", CITE = n => " [" + n + "]";
+  const floors = Object.keys(data).map(Number).sort((a, b) => a - b);
+  const CX = 215, TOP = 46, H = 690, T = 9;
+  const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); (p || svg).append(e); return e; };
+  const hw = f => 200 - (f - 1) * 1.1;                   // half width: floor 1 widest, floor 100 narrowest
+  const yOf = i => TOP + H - i * (H / (floors.length - 1));
+  function deco(g, f, y, w) {
+    const d = (n, a) => el(n, Object.assign({ class: "dec" }, a), g), P = (pts, c) => d("polygon", { points: pts, class: "dec" + (c ? " f" : "") });
+    const q = f % 25 === 0;                                // quarter floors: taller, filled turrets
+    [-1, 1].forEach(sd => { const x = CX + sd * (w - 5);
+      d("rect", { x: x - 2, y: y - (q ? 11 : 6), width: 4, height: q ? 11 : 6 });
+      P(`${x - 3},${y - (q ? 11 : 6)} ${x},${y - (q ? 19 : 11)} ${x + 3},${y - (q ? 11 : 6)}`, q); });
+    const M = {
+      1: () => d("path", { d: `M${CX - 9},${y} V${y - 8} A9,9 0 0 1 ${CX + 9},${y - 8} V${y}` }),
+      22: () => d("path", { d: `M${CX - 40},${y - 3} q5,-4 10,0 t10,0 t10,0 t10,0 t10,0 t10,0 t10,0 t10,0` }),
+      35: () => [-30, -14, 16, 32].forEach(x => P(`${CX + x - 3},${y} ${CX + x},${y - 8} ${CX + x + 3},${y}`)),
+      47: () => [-24, -8, 8, 24].forEach(x => { d("circle", { cx: CX + x, cy: y - 3, r: 2 }); d("line", { x1: CX + x, y1: y - 1, x2: CX + x, y2: y }); }),
+      50: () => d("path", { d: `M${CX - 4},${y} l3,-4 l-3,-3 l4,-4 l-1,-4` }),
+      55: () => P(`${CX - 60},${y} ${CX - 40},${y - 10} ${CX - 28},${y - 4} ${CX - 12},${y - 13} ${CX + 8},${y}`),
+      74: () => [-6, 6].forEach(x => d("line", { x1: CX + x, y1: y, x2: CX + x, y2: y - 8 })),
+      75: () => { d("line", { x1: CX - 9, y1: y - 12, x2: CX + 9, y2: y }); d("line", { x1: CX + 9, y1: y - 12, x2: CX - 9, y2: y }); },
+      100: () => { P(`${CX - 12},${y} ${CX - 12},${y - 9} ${CX - 6},${y - 14} ${CX},${y - 9} ${CX + 6},${y - 14} ${CX + 12},${y - 9} ${CX + 12},${y}`, 1); d("line", { x1: CX, y1: y - 14, x2: CX, y2: y - 28 }); P(`${CX - 3},${y - 28} ${CX},${y - 34} ${CX + 3},${y - 28}`, 1); }
+    };
+    if (M[f]) M[f]();
   }
+  { // the rock the castle floats on, and the central pillar
+    const yb = TOP + H + T, w = hw(1) - 4, g = el("g", {});
+    el("polygon", { class: "plate", points: `${CX - w},${yb} ${CX + w},${yb} ${CX},${yb + 38}`, style: "fill:rgba(40,110,220,.04)" }, g);
+    for (let k = -4; k <= 4; k++) el("line", { class: "rib", x1: CX + k * w / 5, y1: yb, x2: CX + k * w / 40, y2: yb + 30 - Math.abs(k) * 2 }, g);
+    [8, 18, 28].forEach(t => el("line", { class: "rib", x1: CX - w * (1 - t / 38), y1: yb + t, x2: CX + w * (1 - t / 38), y2: yb + t }, g));
+    el("line", { class: "col", x1: CX, y1: TOP, x2: CX, y2: yb + 38 }, g);
+  }
+  const layers = floors.map((f, i) => {
+    const d = data[f], y = yOf(i), w = hw(f);
+    const a = el("a", { href: "#f" + f, "aria-label": "Floor " + f + ", " + d.place }), g = a;
+    el("polygon", { class: "plate", points: `${CX - w},${y} ${CX + w},${y} ${CX + w - 4},${y + T} ${CX - w + 4},${y + T}` }, g);
+    for (let k = 1; k < 10; k++) { const x = CX - w + k * (2 * w / 10); el("line", { class: "rib", x1: x, y1: y, x2: x + (k < 5 ? .4 : -.4) * 4, y2: y + T }, g); }
+    deco(g, f, y, w);
+    el("text", { class: "num", x: CX + w + 8, y: y + T }, g).textContent = f;
+    el("rect", { class: "hit", x: CX - w - 4, y: y - 3, width: 2 * w + 40, height: T + 6 }, g);
+    return { f, a, y, w, d };
+  });
+  let out = null;
+  function showDesc(f) {
+    desc.textContent = "";
+    const d = data[f]; if (!d) return;
+    const h = document.createElement("strong"); h.textContent = "Floor " + f + " · " + d.place; desc.append(h);
+    if (d.quote) { const q = document.createElement("q"); q.textContent = d.quote; desc.append(q, CITE(d.cite).trim()); }
+  }
+  function curFloor() { const m = /^#f(\d+)$/.exec(location.hash); return m ? +m[1] : null; }
+  function off() { if (out) out.remove(); out = null; layers.forEach(l => l.a.classList.remove("on")); const c = curFloor(); if (c) showDesc(c); else desc.textContent = ""; }
+  function on(l) {
+    if (out) out.remove();
+    layers.forEach(x => x.a.classList.toggle("on", x === l));
+    const n = l.d.pics.length, y0 = l.y + T / 2, lx = CX + l.w + 34;
+    out = el("g", { "pointer-events": "none" });
+    for (let k = 0; k < n; k++) {                         // one node per photo, each wired to the floor label
+      const x = CX - l.w + (k + .5) * (2 * l.w / n);
+      el("line", { class: "out", x1: x, y1: y0, x2: lx, y2: y0 - 30 + k * (60 / Math.max(n - 1, 1)) }, out);
+      el("circle", { class: "nd", cx: x, cy: y0, r: 3.2 }, out);
+    }
+    el("line", { class: "out", x1: lx, y1: y0 - 30, x2: lx, y2: y0 + 30 }, out);
+    el("text", { class: "lab", x: lx + 8, y: y0 - 6 }, out).textContent = "Floor " + l.f;
+    el("text", { class: "lab2", x: lx + 8, y: y0 + 10 }, out).textContent = l.d.place + " · " + n + " photo" + (n > 1 ? "s" : "");
+    showDesc(l.f);
+  }
+  layers.forEach(l => {
+    l.a.addEventListener("mouseenter", () => on(l)); l.a.addEventListener("focus", () => on(l));
+    l.a.addEventListener("mouseleave", off); l.a.addEventListener("blur", off);
+    // touch has no hover: the first tap shows the nodes, the second opens the floor
+    l.a.addEventListener("click", e => { if (e.pointerType === "touch" && !l.a.classList.contains("on")) { e.preventDefault(); on(l); } });
+  });
+  svg.addEventListener("mouseleave", off);
   for (const f of Object.keys(data).sort((a, b) => a - b)) {
     const d = data[f], s = document.createElement("section"); s.id = "f" + f;
     s.innerHTML = `<h2>Floor ${f} <span></span></h2><div class="row"></div>`;
     s.querySelector("span").textContent = "· " + d.place;
+    if (d.quote) { const p = document.createElement("p"), q = document.createElement("q"); p.className = "quote"; q.textContent = d.quote; p.append(q, CITE(d.cite)); s.querySelector("h2").after(p); }
     const row = s.querySelector(".row");
     for (const p of d.pics) {
       const fg = document.createElement("figure");
@@ -115,7 +201,7 @@ fetch("atlas.json").then(r => r.json()).then(data => {
   addEventListener("keydown", e => { if (e.key === "Escape" && cur) { const pic = cur.fg.querySelector(".pic"); close(); pic.focus(); } });
   addEventListener("resize", () => { if (cur) place(cur.fg, cur.big); });
   addEventListener("hashchange", close);
-  const mark = () => { box.querySelectorAll('section').forEach(x => x.classList.toggle('cur', '#' + x.id === location.hash)); grid.querySelectorAll('a').forEach(a => a.classList.toggle('cur', a.hash === location.hash && !!location.hash)); };
+  const mark = () => { box.querySelectorAll('section').forEach(x => x.classList.toggle('cur', '#' + x.id === location.hash)); svg.querySelectorAll('a').forEach(a => a.classList.toggle('cur', a.getAttribute('href') === location.hash && !!location.hash)); if (!out) off(); };
   addEventListener('hashchange', mark); mark();
 });
 </script>
