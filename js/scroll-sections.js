@@ -27,7 +27,7 @@ export function initScrollSections(boring) {
   // keys: ← → step through the sections, 1–6 jump
   addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-    if (isBoring() || document.querySelector("dialog[open]")) return;   // the plain index and the detail view have their own keys
+    if (isBoring() || document.body.classList.contains("mapmode") || document.querySelector("dialog[open]")) return;   // the plain index, the map and the detail view have their own keys
     if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
     const list = order(), i = list.indexOf(state.current);
     let to, key = e.key;

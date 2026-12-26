@@ -12,6 +12,7 @@ import { placeLists } from "./lists.js";
 // placeLists(SECTIONS);
 import { initLooks, openingLook } from "./looks.js";
 import { initBoring } from "./boring.js";
+import { initMap } from "./map.js";
 import { initGrid } from "./grid.js";
 import { initScrollSections } from "./scroll-sections.js";
 import { initLayers } from "./layers.js";
@@ -35,7 +36,9 @@ const scene = lazyScene();
 
 // 4. The rest of the page. (The canvas, mouse and animation start in
 //    lazyScene's load(), once the real scene exists.)
-// The look picker, top-right: every palette and shape, and the plain index (js/looks.js)
+// The map, before the look picker so the picker opens knowing whether the page starts on it (js/map.js)
+initMap(scene);
+// The look picker, top-right: every palette and shape, the map and the plain index (js/looks.js)
 initLooks(scene);
 
 // 4b. H peels the spheres a layer at a time (js/layers.js); holding still
@@ -51,7 +54,7 @@ initGrid(scene);
 initScrollSections(boring);
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime
-const asked = new URLSearchParams(location.search).get("open") ?? (Object.keys(REMEMBERED).length ? null : "about");   // a first visit opens About
+const asked = new URLSearchParams(location.search).get("open") ?? (Object.keys(REMEMBERED).length || openingLook().map ? null : "about");   // a first visit opens About
 const opening = SECTIONS.find((section) => section.name === asked);
 if (opening) openSection(opening);
 
@@ -70,7 +73,7 @@ if (opening) openSection(opening);
 // ----------------------------------------------------------------
 function lazyScene() {
   const SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];      // as in js/scene.js
-  const told = { shape: openingLook().shape, wonder: false, paused: false,   // js/looks.js: the address's, the last pick, or the dust orb
+  const told = { shape: openingLook().shape, wonder: false, paused: !!openingLook().map,   // shape: js/looks.js (the address's, the last pick, or the dust orb); paused: the map opens with the scene paused, so three.js isn't loaded
     // Cleared: the page opens as if H had peeled every one of wonder's clouds, so there is
     // nothing to draw and three.js isn't loaded; the first press of H loads the scene.
     // Since Dec 10 the page opens on the dust orb and its rings; ?clear=1 still opens cleared.

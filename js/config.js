@@ -36,7 +36,7 @@ export const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").mat
 // ?palette=, ?grid=, ?shape= and ?wonder= open exactly as asked, over any pick.
 export const ASKED = new URLSearchParams(location.search);
 
-// The visitor's last pick in the look picker (js/looks.js): { palette, look },
+// The visitor's last pick in the look picker (js/looks.js): { palette, look, mapThreads },
 // kept in this browser. index.html's first <script> reads the same key to
 // paint the palette's background before the page loads.
 const KEPT = "spheres-look";

@@ -7,6 +7,7 @@
 //                 mirrored lens and concentric arcs layouts), fractal, spikes (js/scene.js, "Shapes";
 //                 cloud is wonder's sparks, which come off the wire spheres;
 //                 world lines is the cloud with the lines of js/environment.js behind it)
+//   map           the site as a map of its sections and cards (js/map.js); a shape leaves it
 //   plain index   boring mode: no spheres (js/boring.js); a shape or Esc leaves it
 // Each pick is kept in this browser (js/config.js, REMEMBERED), so a returning
 // visitor opens on their last look. An address that asks (?palette=,
@@ -28,12 +29,14 @@ const SCENE_SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];   // as in
 export function openingLook() {
   if (ASKED.has("shape") || ASKED.has("wonder")) {
     const shape = ASKED.get("shape");
+    if (shape === "map") return { shape: "dust", wonder: false, map: true };
     return { shape: SCENE_SHAPES.includes(shape) ? shape : "dust", wonder: ASKED.get("wonder") === "1" };
   }
   const look = REMEMBERED.look;
   if (look === "cloud") return { shape: "wire", wonder: true };
   if (LINE_LOOKS[look]) return { shape: "wire", wonder: true, lines: LINE_LOOKS[look] };
   if (look === "plain") return { shape: "boring", wonder: false };
+  if (look === "map") return { shape: "dust", wonder: false, map: true };
   if (!look) return { shape: "wire", wonder: true, lines: "field" };   // world lines, the default
   return { shape: SCENE_SHAPES.includes(look) ? look : "dust", wonder: false };
 }
@@ -61,13 +64,15 @@ export function initLooks(scene) {
   const dots = root.querySelector(".looks-dots");
   const colorGroup = root.querySelector(".looks-colors");
   const shapeGroup = root.querySelector(".looks-shapes");
-  const plain = root.querySelector(".looks-plain");
+  const plain = root.querySelector(".looks-plain:not(.looks-map)");
+  const mapBtn = root.querySelector(".looks-map");
   const keyHint = root.querySelector(".looks-key");
 
   const inPlain = () => document.body.classList.contains("boring");
+  const inMap = () => document.body.classList.contains("mapmode");
   // (the shape is "boring" before js/boring.js has opened the plain index on a visit that starts there)
   let lines = openingLook().lines || null;                        // world lines on: wonder, with the lines for a background
-  const look = () => inPlain() || scene.shape() === "boring" ? "plain" : scene.wonder() ? (lines ? Object.keys(LINE_LOOKS).find((n) => LINE_LOOKS[n] === lines) : "cloud") : scene.shape();
+  const look = () => inMap() ? "map" : inPlain() || scene.shape() === "boring" ? "plain" : scene.wonder() ? (lines ? Object.keys(LINE_LOOKS).find((n) => LINE_LOOKS[n] === lines) : "cloud") : scene.shape();
 
   const paletteButtons = CHOICES.map((c) => {
     const { bg, colors } = swatch(c.id, SECTIONS);
@@ -99,18 +104,27 @@ export function initLooks(scene) {
     if (entering) open(false);
   });
 
+  mapBtn.addEventListener("click", () => {
+    const entering = !inMap();
+    go(entering ? "map" : null);
+    if (entering) open(false);
+  });
+
   // Move to look `next` from wherever the page is. null leaves the plain
-  // index for the shape it came from (js/boring.js keeps that one).
+  // index or the map for the shape it came from (js/boring.js and js/map.js keep that one).
   function go(next) {
     const now = look();
     if (next === now) return;
     if (lines) { lines = null; dispatchEvent(new Event("worldlines-off")); }   // js/grid.js puts the mycelium back
     if (now === "plain") dispatchEvent(new Event("boring-off"));   // unpauses the scene and puts back the shape from before
+    if (now === "map") dispatchEvent(new Event("map-off"));        // unpauses the scene and puts back the shape from before
     if (scene.wonder()) {
       scene.setWonder(false);
       dispatchEvent(new Event("wonder-closed"));                    // js/layers.js starts its count over
     }
-    if (next === "plain") {
+    if (next === "map") {
+      dispatchEvent(new CustomEvent("map-on", { detail: scene.shape() }));
+    } else if (next === "plain") {
       const before = scene.shape();
       scene.setShape("boring");
       dispatchEvent(new CustomEvent("boring-on", { detail: before }));
@@ -133,7 +147,8 @@ export function initLooks(scene) {
     for (const d of dots.children) d.classList.toggle("on", d.dataset.palette === palette);
     for (const b of shapeButtons) b.setAttribute("aria-pressed", String(b.dataset.look === now));
     plain.setAttribute("aria-pressed", String(now === "plain"));
-    keyHint.hidden = now === "plain";                               // H has no spheres to peel there
+    mapBtn.setAttribute("aria-pressed", String(now === "map"));
+    keyHint.hidden = now === "plain" || now === "map";                               // H has no spheres to peel there
     const name = CHOICES.find((c) => c.id === palette).label;
     toggle.setAttribute("aria-label", `Looks: ${name}, ${now === "plain" ? "plain index" : now}. Press to choose colors and shape.`);
   }

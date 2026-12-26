@@ -51,7 +51,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,500;1,400&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-26o">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-26p">
 
   <!-- The site opens on sea glass and the dust orb, or on a returning
        visitor's last pick; the look picker in the top-right changes both
@@ -64,33 +64,34 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-26o",
-      "./js/main.js": "./js/main.js?v=2026-12-26o",
-      "./js/panel.js": "./js/panel.js?v=2026-12-26o",
-      "./js/scene.js": "./js/scene.js?v=2026-12-26o",
-      "./js/input.js": "./js/input.js?v=2026-12-26o",
-      "./js/config.js": "./js/config.js?v=2026-12-26o",
-      "./js/content.js": "./js/content.js?v=2026-12-26o",
-      "./js/state.js": "./js/state.js?v=2026-12-26o",
-      "./js/theme.js": "./js/theme.js?v=2026-12-26o",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-26o",
-      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-26o",
-      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-26o",
-      "./js/looks.js": "./js/looks.js?v=2026-12-26o",
-      "./js/boring.js": "./js/boring.js?v=2026-12-26o",
-      "./js/grid.js": "./js/grid.js?v=2026-12-26o",
-      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-26o",
-      "./js/environment.js": "./js/environment.js?v=2026-12-26o",
-      "./js/layers.js": "./js/layers.js?v=2026-12-26o",
-      "./js/stillness.js": "./js/stillness.js?v=2026-12-26o",
-      "./js/lists.js": "./js/lists.js?v=2026-12-26o",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-26o",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-26o",
-      "./js/riddle.js": "./js/riddle.js?v=2026-12-26o"
+      "three": "./js/vendor/three.js?v=2026-12-26p",
+      "./js/main.js": "./js/main.js?v=2026-12-26p",
+      "./js/panel.js": "./js/panel.js?v=2026-12-26p",
+      "./js/scene.js": "./js/scene.js?v=2026-12-26p",
+      "./js/input.js": "./js/input.js?v=2026-12-26p",
+      "./js/config.js": "./js/config.js?v=2026-12-26p",
+      "./js/content.js": "./js/content.js?v=2026-12-26p",
+      "./js/state.js": "./js/state.js?v=2026-12-26p",
+      "./js/theme.js": "./js/theme.js?v=2026-12-26p",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-26p",
+      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-26p",
+      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-26p",
+      "./js/looks.js": "./js/looks.js?v=2026-12-26p",
+      "./js/boring.js": "./js/boring.js?v=2026-12-26p",
+      "./js/grid.js": "./js/grid.js?v=2026-12-26p",
+      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-26p",
+      "./js/environment.js": "./js/environment.js?v=2026-12-26p",
+      "./js/layers.js": "./js/layers.js?v=2026-12-26p",
+      "./js/stillness.js": "./js/stillness.js?v=2026-12-26p",
+      "./js/lists.js": "./js/lists.js?v=2026-12-26p",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-26p",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-26p",
+      "./js/riddle.js": "./js/riddle.js?v=2026-12-26p",
+      "./js/map.js": "./js/map.js?v=2026-12-26p"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-26o"></script>
+  <script type="module" src="js/main.js?v=2026-12-26p"></script>
 </head>
 
 <body>
@@ -103,7 +104,7 @@
   </header>
 
   <!-- Look picker, top-right: a dot per palette and the current one's name.
-       Pressing it opens every palette and shape, and the plain index; the
+       Pressing it opens every palette and shape, the map and the plain index; the
        swatches and shape buttons are filled in by js/looks.js. -->
   <div class="looks" id="looks">
     <button type="button" id="looks-toggle" aria-expanded="false" aria-controls="looks-panel" aria-label="Looks: cell, dust. Press to choose colors and shape.">
@@ -116,7 +117,10 @@
       <p class="looks-label" id="looks-shape-label">shape</p>
       <div class="looks-shapes" role="group" aria-labelledby="looks-shape-label"></div>
       <div class="looks-foot">
-        <button type="button" class="looks-plain" aria-pressed="false">plain index</button>
+        <span class="looks-modes">
+          <button type="button" class="looks-plain looks-map" aria-pressed="false">map</button>
+          <button type="button" class="looks-plain" aria-pressed="false">plain index</button>
+        </span>
         <span class="looks-key">key h peels the shells · ← → sections · 1–6</span>
       </div>
     </div>
