@@ -4,8 +4,11 @@
 import assert from "node:assert/strict";
 import { keymap, resolve, isPlain, score, shown, STOP_KEYS } from "../js/keys.js";
 
-// the three views of js/looks.js STOPS, under their look names
-const stops = [{ look: "sections", level: "sections" }, { look: "concentric arcs", level: "arcs" }, { look: "list", level: "plain index" }];
+// the views of js/looks.js STOPS, read from its source (it needs a page, so it cannot be imported)
+import { readFileSync } from "node:fs";
+const looksSource = readFileSync(new URL("../js/looks.js", import.meta.url), "utf8");
+const stops = [...looksSource.match(/const STOPS = \[([\s\S]*?)\];/)[1].matchAll(/look: "([^"]+)", level: "([^"]+)"/g)].map((m) => ({ look: m[1], level: m[2] }));
+assert.equal(stops.length, 3, "looks.js STOPS: sections, arcs, plain index");
 const calls = [];
 const ctx = new Proxy({ stops: () => stops }, { get: (t, k) => t[k] ?? ((...a) => { calls.push([k, ...a]); }) });
 const table = keymap(ctx);
