@@ -9,7 +9,7 @@ import { state } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
-import { groupsOf, records } from "./views.js";
+import { thingsGroups, thingsView, records } from "./views.js";
 import { LINKS, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
 // Page elements, looked up once
@@ -78,11 +78,13 @@ function buildThings(section) {
   const tabsDiv = document.createElement("div"); tabsDiv.className = "sec-tabs things-tabs"; tabsDiv.setAttribute("role", "group"); tabsDiv.setAttribute("aria-label", "Group");
   const list = document.createElement("div");
   el.append(h2, tabsDiv, list);
-  const groups = groupsOf(records()).map(([g, recs]) => [g, [...recs].sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")))]);
+  const all = records();
+  const newest = (gs) => gs.map(([g, recs]) => [g, [...recs].sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")))]);
+  let groups = newest(thingsGroups(all));
   let at = 0, shown = ROWS;
   const show = () => {
     const [, recs] = groups[at];
-    const ol = buildReel(recs.slice(0, shown).map((r) => LINKS.find((l) => l.title === r.title && l.url === r.url)));
+    const ol = buildReel(recs.slice(0, shown).map((r) => LINKS.find((l) => l.title === r.title && l.url === r.url)), true);
     list.replaceChildren(ol);
     if (recs.length > shown) {
       const more = document.createElement("button"); more.type = "button"; more.className = "things-more";
@@ -92,15 +94,29 @@ function buildThings(section) {
     }
   };
   const row = document.createElement("div"); row.className = "tab-row";
-  const buttons = groups.map(([g, recs], i) => {
-    const b = document.createElement("button"); b.type = "button";
-    b.textContent = g.label;
-    b.addEventListener("click", (e) => { if (e.detail > 0) b.blur(); at = i; shown = ROWS; mark(); show(); });
-    return b;
-  });
+  let buttons = [];
   const mark = () => buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
-  row.append(...buttons); tabsDiv.append(row);
-  mark(); show();
+  const tabs = () => {
+    buttons = groups.map(([g], i) => {
+      const b = document.createElement("button"); b.type = "button";
+      b.textContent = g.label;
+      b.addEventListener("click", (e) => { if (e.detail > 0) b.blur(); at = i; shown = ROWS; mark(); show(); });
+      return b;
+    });
+    row.replaceChildren(...buttons, toggle);
+  };
+  // the toggle: year view (the default) or the function view (five groups)
+  const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "things-toggle";
+  toggle.textContent = "function view"; toggle.setAttribute("aria-pressed", "false");
+  toggle.addEventListener("click", (e) => {
+    if (e.detail > 0) toggle.blur();
+    thingsView.by = thingsView.by === "year" ? "function" : "year";
+    toggle.setAttribute("aria-pressed", String(thingsView.by === "function"));
+    groups = newest(thingsGroups(all)); at = 0; shown = ROWS; tabs(); mark(); show();
+    dispatchEvent(new CustomEvent("things-view"));
+  });
+  tabsDiv.append(row);
+  tabs(); mark(); show();
   blocks.push({ section, el, tiles: [], wantedColumns: 6, shownColumns: 0, tab: null, kind: null, tabStyle: "marks", sectionTabs: [], expanded: null, cardsEl: list, tabsEl: tabsDiv });
   return el;
 }
@@ -684,13 +700,20 @@ async function loadProjectText(name, body) {
 }
 
 // Draft "sphere": its own section, one row per link with its thumbnail
-function buildReel(links = newestFirst()) {
+function buildReel(links = newestFirst(), asNode = false) {
   const list = document.createElement("ol");
   list.className = "reel";
   links.forEach((link, index) => {
     const row = document.createElement("li");
     const a = outLink(link, "reel-item");
     a.textContent = "";                            // rebuilt below with picture + text
+    if (asNode) {                                  // opens as a node on the wall (js/screens.js), never another site
+      a.removeAttribute("href"); a.removeAttribute("target"); a.removeAttribute("rel");
+      a.setAttribute("role", "button"); a.tabIndex = 0;
+      const go = () => { goHome(); dispatchEvent(new CustomEvent("arc-link", { detail: "lists/" + link.title })); };
+      a.addEventListener("click", go);
+      a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    }
 
     const thumb = document.createElement("span");
     thumb.className = "reel-thumb";

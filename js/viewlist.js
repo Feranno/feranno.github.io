@@ -6,7 +6,7 @@
 // ================================================================
 
 import { openItem } from "./panel.js";
-import { records, groupsOf } from "./views.js";
+import { records, groupsOf, thingsGroups } from "./views.js";
 
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -33,7 +33,7 @@ export function initViewList() {
     const ul = el("ul");
     rowOf.clear();
     const groups = now === "concentric arcs"
-      ? groupsOf(all).map(([g, recs]) => ({ name: g.label, recs }))
+      ? thingsGroups(all).map(([g, recs]) => ({ name: g.label, recs }))
       : [];
     for (const g of groups) {
       const hb = el("button", { type: "button", class: "m-list-hub" }, g.name);
@@ -48,6 +48,7 @@ export function initViewList() {
     }
     list.replaceChildren(ul);
   }
+  window.addEventListener("things-view", () => { if (now) fill(); });   // the toggle in Things I like
   // the frame a press filled: its row keeps aria-current until the next pick
   window.addEventListener("arc-chosen", (e) => {
     for (const b of list.querySelectorAll("button[aria-current]")) b.removeAttribute("aria-current");

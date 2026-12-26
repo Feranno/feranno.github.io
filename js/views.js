@@ -110,3 +110,12 @@ export function yearPos(date) {
   if (!m) return 0;
   return Math.max(0, Math.min(1, (+m[1] + ((+m[2] || 7) - 1) / 12 - YEAR_FROM) / (YEAR_TO - YEAR_FROM)));
 }
+
+// Things I like has two views of the saved links (the toggle in its section, js/panel.js). "year": earlier, then 2015 to 2026,
+// newest link first inside a year. "function": the five groups above. The wall's rings stay the five groups either way.
+export const thingsView = { by: "year" };
+export function thingsGroups(recs, by = thingsView.by) {
+  if (by === "function") return groupsOf(recs);
+  const roots = recs.filter((r) => levelOf(r) === "root");
+  return rings(orderBy(roots, "date"), "date").map(([name, rs]) => [{ id: name, label: name }, rs]);
+}
