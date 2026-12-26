@@ -11,7 +11,7 @@
 //   1–9        jump to a group
 //   ← →        the group before / after (stopping at the ends)
 //   Esc        back to the stop the picker marks
-//   Shift ↑ ↓  the level before / after: leaves, trunk, roots (js/walk.js)
+//   Shift ↑ ↓  the level before / after down the page: leaves, trunk, roots; top down lists the trunk first (js/walk.js)
 // A card row with a picture or a note opens the same detail view the cards do;
 // a row that links somewhere goes there. ?shape=leaves and ?shape=list open
 // straight into one.
@@ -57,7 +57,7 @@ export function initBoring(scene) {
   document.body.append(root);
 
   let current = 0, before = "dust", on = false;      // before: the shape to go back to; dust when the page opened here
-  let buttons = [], blocks = [];
+  let buttons = [], blocks = [], seen = null;      // seen: the level last told to the walk
   const all = records();
   const leaves = new Set(all.filter((r) => levelOf(r) === "leaf").map((r) => r.item));
   const links = all.filter((r) => levelOf(r) === "root");
@@ -76,7 +76,7 @@ export function initBoring(scene) {
     const trunkGroup = { level: "trunk", name: "Trunk", id: "trunk", rows: trunk.map((r) => row(r.item, sectionOf(r.section))) };
     const rootGroup = { level: "roots", name: "Roots", id: "roots", rows: byTone(links).map((r) =>
       el("a", { class: "b-row", href: r.url, target: "_blank", rel: "noopener" }, el("span", { class: "b-title" }, r.title), r.by ? el("span", { class: "b-meta" }, r.by) : null)) };
-    return [...sections, trunkGroup, rootGroup].filter((g) => g.rows.length);
+    return (view.topDown ? [trunkGroup, ...sections, rootGroup] : [...sections, trunkGroup, rootGroup]).filter((g) => g.rows.length);   // top down: the trunk first (js/walk.js)
   };
   function build() {
     const shown = groupsOf();
@@ -101,7 +101,7 @@ export function initBoring(scene) {
     if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = blocks.length - 1;   // the end; a page too short to scroll starts on its first group
     current = at;
     const level = blocks[at]?.dataset.level;                // the level a walk goes on from
-    if (level !== view.level) { view.level = level; dispatchEvent(new Event("walk-seen")); }
+    if (level !== seen) { seen = level; dispatchEvent(new CustomEvent("walk-seen", { detail: level })); }
     buttons.forEach((b, j) => b.setAttribute("aria-selected", String(j === current)));
   }
   addEventListener("scroll", () => { if (on) mark(); }, { passive: true });
@@ -131,6 +131,8 @@ export function initBoring(scene) {
     scene?.setPaused?.(false);
   }
 
+  // the flip reorders the page: top down lists the trunk first, and the page starts over
+  addEventListener("walk-flip", () => { build(); seen = null; scrollTo(0, 0); mark(); });
   // a walk step: the first group of that level
   addEventListener("walk-to", (e) => {
     const i = blocks.findIndex((b) => b.dataset.level === e.detail);

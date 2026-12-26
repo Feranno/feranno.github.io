@@ -125,7 +125,6 @@ export function initLooks(scene) {
     get: () => byTone,
     set(on) {
       byTone = on;
-      view.key = on ? "tone" : "section";
       if (tab === "sections" && lines) { lines = linesOf("sections"); dispatchEvent(new CustomEvent("worldlines-on", { detail: lines })); }
       refresh();
     },
