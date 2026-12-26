@@ -11,7 +11,9 @@ assert.equal(recs.length - cards.length, 299);                                  
 const tagged = [{ id: "a", tone: "serious" }, { id: "b", tone: "comedic" }, { id: "c", tone: null }, { id: "d", tone: "serious" }];
 assert.deepEqual(groupBy(tagged, "tone").map(([g, rs]) => [g, rs.length]), [["serious", 2], ["comedic", 1]]);
 assert.deepEqual(TONES, ["comedic", "mixed", "serious"]);
-assert.equal(groupBy(recs, "tone").length, 0, "no card or link is tagged until Feranno tags it");
+// Feranno tagged the 73 cards (47 serious, 11 comedic, 15 mixed); no link is tagged
+assert.deepEqual(groupBy(recs, "tone").map(([g, rs]) => [g, rs.length]).sort(), [["comedic", 11], ["mixed", 15], ["serious", 47]]);
+assert.ok(groupBy(recs, "tone").every(([, rs]) => rs.every((r) => r.item)), "no link is tagged");
 assert.throws(() => groupBy(recs, "when"));
 
 // orderBy + rings, with typed records
