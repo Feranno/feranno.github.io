@@ -2045,3 +2045,5 @@ body:not(:has(#wall-back:not([hidden]))) .vl-bar { top: 78px; }
 .vl-bar { top: 106px; }
 @media (max-width: 560px) { .vl-bar { top: 94px; } }
 @media (max-width: 800px) { .names { padding-top: 136px; } main { padding-top: 164px; } }
+/* the year / function toggle sits at the end of the tab row, set apart by a gap */
+.things-toggle { margin-left: 18px; font-style: italic; }
