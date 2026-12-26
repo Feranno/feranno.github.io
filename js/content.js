@@ -205,7 +205,7 @@ export const SECTIONS = [
   {
     name: "photos",
     label: "Photos",                 // the menu and the page title; links still use ?open=photos
-    columns: 3,
+    columns: 1,
     radius: 1.0,
     color: "#fbbf24",
     blurb: "feranno likes taiwanese beef noodle soup",
@@ -222,25 +222,12 @@ export const SECTIONS = [
     // Clicking one enlarges it with its caption.
     layout: "photos",
     items: [
-      { image: "photos/01-soccer.jpg",             caption: "first kick" },
-      { image: "photos/02-smoothies.jpg",          caption: "mango smoothies" },
-      { image: "photos/03-cub-scouts.jpg",         caption: "cub scouts gift exchange" },
-      { image: "photos/04-shanghai-tower.jpg",     caption: "oriental pearl tower, shanghai" },
-      { image: "photos/05-skewers.jpg",            caption: "night market skewers" },
-      { image: "photos/06-hawker-noodles.jpg",     caption: "hawker centre noodles" },
-      { image: "photos/07-marina-bay.jpg",         caption: "marina bay, singapore" },
-      { image: "photos/08-hawker-shells.jpg",      caption: "cockles and sea snails" },
-      { image: "photos/09-rose-syrup.jpg",         caption: "nasi lemak and rose syrup" },
-      { image: "photos/10-hor-fun.jpg",            caption: "hor fun" },
-      { image: "photos/11-budapest-ice-cream.jpg", caption: "ice cream walk, budapest" },
-      { image: "photos/12-basketball-rebound.jpg", caption: "going up for it" },
       { image: "photos/13-basketball-layup.jpg",   caption: "layup",
         // enlarged, each click percolates the next picture through it, then back to the layup
         percolate: [
           { image: "photos/13b-russell.jpg", caption: "russell" },
           { image: "photos/13c-fujino.jpg",  caption: "ayumu fujino" },
         ] },
-      { image: "photos/14-basketball-line.jpg",    caption: "waiting in line" },
     ],
   },
   {

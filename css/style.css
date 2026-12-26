@@ -899,6 +899,7 @@ main h2 {
    its neighbours; a click opens a large copy in a full-width row after its
    row, as on anandmaj.com/artwork. */
 .photo {
+  width: min(320px, 100%);          /* one fixed size: readable on desktop, fits a phone */
   display: flex;
   flex-direction: column;
   padding: 0;
