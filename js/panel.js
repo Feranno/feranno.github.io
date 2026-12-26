@@ -654,7 +654,12 @@ function buildPhoto(item, index) {
   button.className = "photo";
   button.setAttribute("aria-expanded", "false");
   button.append(...photoParts(item));
-  button.addEventListener("click", () => expandPhoto(button, item));
+  if (item.percolate) {
+    // percolates in place on each click (js/percolate.js); no larger copy, no caption
+    const stages = [{ image: item.image, caption: item.caption }, ...item.percolate];
+    const next = percolate(button.querySelector(".photo-frame"), document.createElement("span"), stages);
+    button.addEventListener("click", (e) => next(e));
+  } else button.addEventListener("click", () => expandPhoto(button, item));
 
   animate(button, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
     { duration: 500, delay: cascade(index), easing: "ease-out", fill: "backwards" });
@@ -672,7 +677,7 @@ function photoParts(item, large = false) {
   frame.appendChild(img);
   const caption = document.createElement("span");
   caption.textContent = item.caption ?? "";
-  return [frame, caption];
+  return item.percolate && !large ? [frame] : [frame, caption];
 }
 
 
