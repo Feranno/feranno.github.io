@@ -18,18 +18,17 @@ import { initLayers } from "./layers.js";
 import { initStillness } from "./stillness.js";
 import { initInput } from "./input.js";
 import { initTheme } from "./theme.js";
-import { ASKED, REMEMBERED } from "./config.js";
+import { ASKED } from "./config.js";
 
 
 // 1. The menu, panel and popup. Plain HTML, works on every browser.
 initPanel();
 
-// 2. The palette: the address's, the visitor's last pick, or sea glass (js/theme.js).
+// 2. The palette: the address's, or cell (js/theme.js).
 initTheme();
 
 // 3. The 3D scene, loaded only when the spheres are about to be seen. A visit
-//    that opens on the plain index (?shape=boring, or a visitor who last picked
-//    it) never downloads three.js (~480 KB) unless they leave it. Until it
+//    that opens on the plain index (?shape=boring) never downloads three.js (~480 KB) unless they leave it. Until it
 //    arrives, `scene` is a stand-in: see lazyScene() below.
 const scene = lazyScene();
 
@@ -51,7 +50,7 @@ initGrid(scene);
 initScrollSections(boring);
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime
-const asked = new URLSearchParams(location.search).get("open") ?? (Object.keys(REMEMBERED).length ? null : "about");   // a first visit opens About
+const asked = new URLSearchParams(location.search).get("open") ?? "about";   // every load opens About, as a first visit does
 const opening = SECTIONS.find((section) => section.name === asked);
 if (opening) openSection(opening);
 
@@ -70,7 +69,7 @@ if (opening) openSection(opening);
 // ----------------------------------------------------------------
 function lazyScene() {
   const SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];      // as in js/scene.js
-  const told = { shape: openingLook().shape, wonder: false, paused: false,   // shape: js/looks.js (the address's, the last pick, or the dust orb)
+  const told = { shape: openingLook().shape, wonder: false, paused: false,   // shape: js/looks.js (the address's, or the wire scene)
     // Cleared: the page opens as if H had peeled every one of wonder's clouds, so there is
     // nothing to draw and three.js isn't loaded; the first press of H loads the scene.
     // Since Dec 10 the page opens on the dust orb and its rings; ?clear=1 still opens cleared.

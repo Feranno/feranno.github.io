@@ -331,12 +331,15 @@ nav button.active::before {         /* colored dot before the open section */
   background: var(--swatch-rings);
 }
 .looks-colors button[aria-pressed="true"] .swatch { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--text); }
+.looks-skins { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; }   /* wire and fractal: skins that keep the palette */
+.looks-shapes button small { display: block; margin-top: 3px; font-size: 10.5px; opacity: .65; }   /* the view under its level name */
 .looks-shapes {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 14px;
 }
+.looks-skins button,
 .looks-shapes button {
   padding: 6px 10px;
   border: 1px solid var(--line);
@@ -346,7 +349,9 @@ nav button.active::before {         /* colored dot before the open section */
   font: 12.5px/1 var(--font-body);
   cursor: pointer;
 }
+.looks-skins button:hover,
 .looks-shapes button:hover { border-color: var(--muted); }
+.looks-skins button[aria-pressed="true"],
 .looks-shapes button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
 .looks-foot {
   display: flex;
@@ -1807,12 +1812,7 @@ body.boring .still-line { display: none !important; }
 .b-panel { padding-top: 20px; }
 .b-section + .b-section { margin-top: 56px; }
 .b-heading { margin: 0 0 10px; font: 400 26px/1.2 var(--font-display); color: var(--text); }
-.b-panel p { margin: 0 0 12px; }
-.b-panel h3 { margin: 24px 0 6px; color: var(--muted); font: 500 13px/1.4 var(--font-body); }
 .b-panel a { color: var(--text); text-underline-offset: 3px; }
-.b-blurb { color: var(--muted); }
-.b-sub { color: var(--muted); }
-.b-text-list { margin: 0 0 12px; padding-left: 1.2em; }
 .b-rows { list-style: none; margin: 8px 0 0; padding: 0; }
 .b-row {
   display: flex;

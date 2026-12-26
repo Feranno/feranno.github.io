@@ -271,8 +271,8 @@ export function createScene() {
 
   // ---------- Shapes: what the spheres are made of ----------
   // Five shapes. The look picker in the top-right chooses among them, with
-  // wonder's cloud (above) and "plain index" for boring (js/looks.js); it keeps
-  // the last pick for the next visit, like the palette. ?shape= opens one directly.
+  // wonder's cloud (above) and "plain index" for boring (js/looks.js); ?shape=
+  // opens one directly; nothing picked there is kept for the next load.
   //   wire     lines of latitude and longitude, the original
   //   dust     a soft cloud of points on each shell, each shell turning its own way
   //   fractal  thinner lines; the outer shell carries twelve small copies of
@@ -336,7 +336,7 @@ export function createScene() {
     return { group, parts };
   }
 
-  let shape = openingLook().shape;      // the address's, the visitor's last pick, or the dust orb (js/looks.js)
+  let shape = openingLook().shape;      // the address's, or the wire scene (js/looks.js)
   const shapeWeight = Object.fromEntries(SHAPES.map((s) => [s, s === shape ? 1 : 0]));
 
   // Every sphere gets the extra pieces now, hung on its wireframe so they

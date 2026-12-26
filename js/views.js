@@ -6,7 +6,8 @@
 //   sections          one line per section (js/environment.js reads the cards)
 //   tone              groupBy(records, "tone")   one fork per step in TONES; a card or link
 //                     says `tone: "comedic" | "mixed" | "serious"`, and none has one until Feranno tags it
-//   concentric arcs   orderBy(records, "date"), then rings(…)
+//   concentric arcs   orderBy(trunk cards, "date"), then rings(…)
+// levelOf(record) puts a record on its level of the tree the look picker walks: leaf, trunk or root.
 // No page, no storage: tests/views.test.mjs runs them on the real content.
 // ================================================================
 
@@ -46,6 +47,12 @@ export function records(sections = SECTIONS, links = LINKS) {
   }
   return out;
 }
+
+// The tree: what Feranno builds is the leaves, what Feranno consumes is the trunk (the
+// curated books, anime, films and series cards) and the roots (the saved links).
+// Branches are the sections that group the leaves, so a record is never one.
+const TRUNK_KINDS = ["books", "anime", "film", "series"];
+export const levelOf = (r) => !r.item ? "root" : TRUNK_KINDS.includes(r.kind) ? "trunk" : "leaf";
 export const cardsOf = (recs) => recs.filter((r) => r.item);
 
 // tone: [[group, records], …] in first-seen order; records with no value in the key are left out
