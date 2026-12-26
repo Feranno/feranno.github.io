@@ -572,7 +572,7 @@ const cascade = (index) => 120 + Math.min(index, 8) * 40;
 // `index` sets the stagger, so the cards cascade in one after another.
 // The small copy of an image for the grids (tools/make-thumbs.py writes
 // thumbs/<path>.webp). If it's missing, the <img> falls back to the original.
-function thumbOf(src) {
+export function thumbOf(src) {
   return /\.(jpe?g|png|webp)$/i.test(src) ? "thumbs/" + src.replace(/\.[^.]+$/, ".webp") : src;
 }
 // The detail view's copy: at most 1600 x 1000 px (tools/make-thumbs.py), not the

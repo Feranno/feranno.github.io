@@ -3,7 +3,7 @@
 // on the sections and concentric arcs views. Sections: each section with its
 // cards. Concentric arcs: each ring of the trunk cards, outermost first.
 // Pressing the button sets body.vlist; js/environment.js then draws the arcs
-// to the right of the panel so every ring stays on screen.
+// and the sections' forks to the right of the panel so every line stays on screen.
 // ================================================================
 
 import { SECTIONS } from "./content.js";

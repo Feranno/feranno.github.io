@@ -6,7 +6,8 @@
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
 //                 then two skins that keep the palette: wire, fractal (the spheres' old shapes)
 //   view          the tree, bottom up (levelOf, js/views.js); every load opens on concentric arcs with the cell palette.
-//                 sections         world lines, one line per section
+//                 sections         trunk and forks, one fork per section, with two figures that come
+//                                  out when the page is still (js/characters.js)
 //                 concentric arcs  rings by year holding all 299 saved links
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
 //                 The line views are the cloud with the lines of js/environment.js behind it.
@@ -25,7 +26,7 @@ import { initViewList } from "./viewlist.js";
 import { initWalk } from "./walk.js";
 
 // the views that draw lines (js/environment.js): the cloud with the lines behind it
-const LINE_LOOKS = { sections: "field", "concentric arcs": "arcs" };
+const LINE_LOOKS = { sections: "forks", "concentric arcs": "arcs" };
 const TONE_LINES = "trunk";                                       // sections regrouped by tone: one fork per tone step
 // The four stops, bottom up. The level names are placeholders for Feranno to write.
 const STOPS = [

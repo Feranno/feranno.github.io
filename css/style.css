@@ -406,6 +406,27 @@ nav button.active::before {         /* colored dot before the open section */
   .layer-note.in { animation: none; }
 }
 
+/* The keeper's window (js/characters.js): the picture of the card she is
+   studying, beside her on the sections view's forks. Never takes the pointer. */
+.chase-window {
+  position: fixed;
+  z-index: 2;
+  width: 100px;
+  aspect-ratio: 100 / 76;
+  border: 2px solid var(--light, #79827a);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--light, #79827a) 18%, #f5f4ef);   /* tinted: shows round the picture, or alone without one */
+  box-shadow: 0 2px 7px #2223;
+  overflow: hidden;
+  pointer-events: none;
+}
+.chase-window[hidden], .chase-window img:not([src]) { display: none; }
+.chase-window img { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 560px) { .chase-window { width: 76px; } }
+/* The figures' own canvas (js/characters.js): over the page's other canvases and the keeper's window, under the list panel */
+canvas.chase-figures { z-index: 4; pointer-events: none; }
+body.boring .chase-window, body.boring .chase-figures { display: none !important; }
+
 /* ---------- 5. Content panel: the right side of the screen ---------- */
 main {
   position: relative;

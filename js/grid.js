@@ -11,8 +11,8 @@ import { openingLook } from "./looks.js";
 
 const BACKGROUND = "mycelium";
 
-// the world lines' layout a look picks ("field" is the original) → the environment's name for it
-const kindOf = (layout) => !layout || layout === "field" ? "worldlines" : "worldlines-" + layout;
+// the world lines' layout a look picks → the environment's name for it
+const kindOf = (layout) => "worldlines-" + layout;
 
 export function initGrid(scene) {
   const environment = initEnvironment(scene);
