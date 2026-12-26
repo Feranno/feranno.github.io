@@ -341,4 +341,6 @@ const SECTION_LIST = [
 // outermost first, so the rings and the names row agree.
 const NEST = ["about", "projects", "photos", "thoughts", "books", "anime"];
 const RADII = SECTION_LIST.map((s) => s.radius).sort((a, b) => b - a);
-export const SECTIONS = NEST.map((n, i) => ({ ...SECTION_LIST.find((s) => s.name === n), radius: RADII[i] }));
+// Each section keeps the palette shade its original radius gave it, so the reorder leaves every sphere's color and dot as they were.
+const SHADE = Object.fromEntries([...SECTION_LIST].sort((a, b) => b.radius - a.radius).map((s, i) => [s.name, i]));
+export const SECTIONS = NEST.map((n, i) => ({ ...SECTION_LIST.find((s) => s.name === n), radius: RADII[i], shade: SHADE[n] }));
