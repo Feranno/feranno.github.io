@@ -5,7 +5,7 @@
 // press a node to open its card. Zoomed out you see the sections, closer the
 // cards, closest the card faces.
 //
-// Threads, chosen in the map's own bar: mycelium (default), world lines, cell wire.
+// Threads: mycelium. The map's one button, "list", shows the list beside it; the wheel, drag and keys do the rest.
 // Colors: the page's palette (js/theme.js), so the look picker's colors apply.
 // Words: all of them come from js/content.js (titles, captions, lines of the
 // about page); nothing is written here.
@@ -32,7 +32,6 @@ const el = (tag, attrs = {}, ...kids) => {
   return e;
 };
 
-const THREADS = [["myc", "mycelium"], ["wl", "world lines"], ["wire", "cell wire"]];
 // Where each section's hub sits on the map (world units), by section name. A
 // section not listed goes on a ring around them.
 const HUBS = { about: [0, 0], projects: [-560, -250], books: [560, -280], photos: [-520, 330], anime: [-20, -720], thoughts: [430, 300] };
@@ -85,30 +84,17 @@ export function initMap(scene) {
   const root = el("section", { id: "map", "aria-label": "Map of the site", hidden: "" });
   const cv = el("canvas", { "aria-hidden": "true" });
   const bar = el("div", { class: "m-bar" });
-  const threadGroup = el("div", { class: "m-grp", role: "group", "aria-label": "threads" });
-  const zoomGroup = el("div", { class: "m-grp", role: "group", "aria-label": "zoom" });
   const listBtn = el("button", { type: "button", "aria-pressed": "false", "aria-controls": "map-list" }, "list");
-  const read = el("p", { class: "m-read", "aria-hidden": "true" });
   const tip = el("div", { class: "m-tip", "aria-hidden": "true" });
   const card = el("div", { class: "m-card", role: "dialog", "aria-label": "Card", "aria-hidden": "true", inert: "" });   // closed: out of the tab order and out of the reading order
   // (not a <nav>: css/style.css hides every nav, the side menu)
   const list = el("div", { class: "m-list", id: "map-list", role: "navigation", "aria-label": "The map as a list" });
-  root.append(cv, bar, tip, read, card, list);
+  root.append(cv, bar, tip, card, list);
   document.body.append(root);
 
-  let thread = THREADS.some(([k]) => k === REMEMBERED.mapThreads) ? REMEMBERED.mapThreads : "myc";
-  const threadButtons = THREADS.map(([k, label]) => {
-    const b = el("button", { type: "button", "aria-pressed": String(k === thread) }, label);
-    b.addEventListener("click", () => { thread = k; grow = REDUCED_MOTION ? 1 : 0; remember({ mapThreads: k }); threadButtons.forEach((o) => o.setAttribute("aria-pressed", String(o === b))); });
-    threadGroup.append(b);
-    return b;
-  });
-  const zoomBtn = (label, name, fn) => { const b = el("button", { type: "button", "aria-label": name }, label); b.addEventListener("click", fn); zoomGroup.append(b); };
-  zoomBtn("−", "zoom out", () => zoomBy(1 / 1.5));
-  zoomBtn("fit", "fit the whole map", () => fit());
-  zoomBtn("+", "zoom in", () => zoomBy(1.5));
-  bar.append(threadGroup, zoomGroup, el("div", { class: "m-grp" }, listBtn));
+  bar.append(el("div", { class: "m-grp" }, listBtn));
   listBtn.addEventListener("click", () => { const on = !list.classList.contains("on"); list.classList.toggle("on", on); listBtn.setAttribute("aria-pressed", String(on)); });
+  const thread = "myc";                                // mycelium threads: the one kind
 
   // ---- the list mirror: sections, each with its cards ----
   const listButtons = new Map();
@@ -288,7 +274,6 @@ export function initMap(scene) {
       }
       ctx.globalAlpha = 1;
     }
-    read.textContent = `${THREADS.find(([k]) => k === thread)[1]} · zoom ${(s / fitScale()).toFixed(1)}× · ${!showCards() ? "sections" : s <= 1.05 ? "cards" : "card faces"}`;
   }
 
   // ---- pointer: drag to pan, wheel to zoom, hover lights threads, press opens a card ----

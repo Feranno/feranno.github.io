@@ -13,13 +13,7 @@ export const state = {
   spin: { x: 0, y: 0 },   // extra rotation added by dragging
 };
 
-// What the visitor chose in the shape tabs' controls (js/shapes.js); js/environment.js reads it
-// every frame, and "view-changed" says it moved.
+// Which grouping the lines draw (js/looks.js sets it; js/environment.js reads it every frame).
 export const view = {
-  key: "section",        // trunk and forks: group by section, when or kind
-  unopenedOnly: false,   // world lines: show only what's still dark
-  root: null,            // one thought: the id of the card at the root
-  by: "date",            // concentric arcs: rings by date or minutes
-  budget: 30,            // concentric arcs: minutes to fit
-  only: null,            // the ids a result list picked out (lit on the lines), or null
+  key: "section",        // sections: one line per section; tone: one fork per tone step
 };

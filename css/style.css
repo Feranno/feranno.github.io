@@ -130,53 +130,6 @@ html.over-island, html.over-island body { cursor: pointer; }
 @media (max-width: 640px) { .env-readout { right: 16px; bottom: 16px; } }
 
 /* ---------- Shape tools ---------- */
-/* The controls and results of a shape tab (js/shapes.js): a narrow column at the left, under the mark, over the lines */
-.shape-tools {
-  position: fixed;
-  left: 24px;
-  top: 34vh;
-  bottom: 190px;
-  width: 232px;
-  z-index: 2;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font: 12px/1.35 ui-monospace, "SF Mono", Menlo, monospace;
-  color: var(--muted);
-  padding: 10px;
-  margin: -10px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  backdrop-filter: blur(6px);
-}
-.shape-tools[hidden], body.boring .shape-tools, body.mapmode .shape-tools { display: none; }
-.shape-tools .st-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.shape-tools button, .shape-tools select, .shape-tools input {
-  font: inherit;
-  color: var(--text);
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 3px 10px;
-  cursor: pointer;
-}
-.shape-tools input { width: 64px; cursor: text; }
-.shape-tools select { max-width: 100%; border-radius: 8px; }
-.shape-tools button:hover { border-color: var(--muted); }
-.shape-tools button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
-.shape-tools .st-count { margin: 0; font-size: 14px; color: var(--text); letter-spacing: 0.08em; }
-.shape-tools .st-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.shape-tools .st-order { list-style: decimal inside; }
-.shape-tools .st-link { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; border: 0; border-radius: 4px; padding: 2px 4px; }
-.shape-tools .st-link:hover { background: var(--line); }
-.shape-tools .st-link[aria-pressed="true"] { background: var(--text); color: var(--bg); }
-.shape-tools .st-link small { color: var(--muted); flex: none; }
-.shape-tools .st-trail { width: 100%; max-width: 220px; }
-.shape-tools .st-trail line { stroke: var(--muted); }
-.shape-tools .st-trail circle { fill: var(--text); }
-.looks-skins[hidden] { display: none; }
-@media (max-width: 640px) { .shape-tools { display: none; } }
 
 body.boring .env-readout,
 body.boring canvas.environment { display: none; }
@@ -417,11 +370,8 @@ nav button.active::before {         /* colored dot before the open section */
 .looks-plain[aria-pressed="true"] { color: var(--text); text-decoration: none; }
 .looks-plain[aria-pressed="true"]::before { content: "● "; }   /* like the menu's open section */
 .looks-modes { display: flex; gap: 14px; }
-.looks-key { color: var(--muted); font-size: 11px; }
-.looks-key[hidden] { display: none; }
 @media (hover: none) {
-  .looks-key { display: none; }             /* phones and tablets have no H key */
-}
+  }
 @media (max-width: 640px) {
   .looks { top: 16px; right: 16px; }
 }
