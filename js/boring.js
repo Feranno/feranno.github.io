@@ -11,6 +11,7 @@
 //   1–9        jump to a group
 //   ← →        the group before / after (stopping at the ends)
 //   Esc        back to the stop the picker marks
+//   Shift ↑ ↓  the level before / after down the page: leaves, trunk, roots; top down lists the trunk first (js/walk.js)
 // A card row with a picture or a note opens the same detail view the cards do;
 // a row that links somewhere goes there. ?shape=leaves and ?shape=list open
 // straight into one.
@@ -20,6 +21,7 @@
 import { SECTIONS } from "./content.js";
 import { openItem } from "./panel.js";
 import { records, levelOf, byTone } from "./views.js";
+import { view } from "./state.js";
 
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -27,6 +29,12 @@ const el = (tag, attrs = {}, ...kids) => {
   e.append(...kids.filter((k) => k != null && k !== false));
   return e;
 };
+// The press on a heading that walks on from its level (js/walk.js)
+function through(level, name) {
+  const b = el("button", { type: "button", class: "b-through", "data-level": level, "aria-label": `↓ ${name}` }, "↓");
+  b.addEventListener("click", () => dispatchEvent(new CustomEvent("walk-on", { detail: level })));
+  return b;
+}
 // One item as a row: its title, what it is, and when (its tab)
 function row(item, section) {
   const title = item.title ?? item.caption ?? "untitled";
@@ -49,26 +57,26 @@ export function initBoring(scene) {
   document.body.append(root);
 
   let current = 0, before = "dust", on = false;      // before: the shape to go back to; dust when the page opened here
-  let buttons = [], blocks = [];
+  let buttons = [], blocks = [], seen = null;      // seen: the level last told to the walk
   const all = records();
   const leaves = new Set(all.filter((r) => levelOf(r) === "leaf").map((r) => r.item));
   const links = all.filter((r) => levelOf(r) === "root");
 
   // The groups one after another, so you can scroll straight down through all of them;
-  // the names above jump to one and mark where you are. Each is { name, id, rows }.
+  // the names above jump to one and mark where you are. Each is { level, name, id, rows }.
   // One index for the whole tree: the leaf cards by section (the branches), the trunk cards by kind,
   // then the roots, every saved link in one list, most comedic first (Feranno's tone tags)
   const groupsOf = () => {
     const sections = SECTIONS.filter((s) => (s.items ?? []).some((it) => leaves.has(it))).map((s) => {
       const items = s.items.filter((it) => leaves.has(it));
-      return { name: s.label ?? s.name, id: s.name, rows: (s.tabs ?? [null]).flatMap((tab) => items.filter((it) => !s.tabs || it.tab === tab)).map((it) => row(it, s)) };
+      return { level: "leaves", name: s.label ?? s.name, id: s.name, rows: (s.tabs ?? [null]).flatMap((tab) => items.filter((it) => !s.tabs || it.tab === tab)).map((it) => row(it, s)) };
     });
     const trunk = all.filter((r) => levelOf(r) === "trunk");
     const sectionOf = (name) => SECTIONS.find((s) => s.name === name);
-    const trunkGroup = { name: "Trunk", id: "trunk", rows: trunk.map((r) => row(r.item, sectionOf(r.section))) };
-    const rootGroup = { name: "Roots", id: "roots", rows: byTone(links).map((r) =>
+    const trunkGroup = { level: "trunk", name: "Trunk", id: "trunk", rows: trunk.map((r) => row(r.item, sectionOf(r.section))) };
+    const rootGroup = { level: "roots", name: "Roots", id: "roots", rows: byTone(links).map((r) =>
       el("a", { class: "b-row", href: r.url, target: "_blank", rel: "noopener" }, el("span", { class: "b-title" }, r.title), r.by ? el("span", { class: "b-meta" }, r.by) : null)) };
-    return [...sections, trunkGroup, rootGroup].filter((g) => g.rows.length);
+    return (view.topDown ? [trunkGroup, ...sections, rootGroup] : [...sections, trunkGroup, rootGroup]).filter((g) => g.rows.length);   // top down: the trunk first (js/walk.js)
   };
   function build() {
     const shown = groupsOf();
@@ -79,8 +87,8 @@ export function initBoring(scene) {
       return b;
     });
     tabs.replaceChildren(...buttons);
-    blocks = shown.map((g) => el("section", { class: "b-section", id: `b-${g.id}`, "aria-label": g.name },
-      el("h2", { class: "b-heading" }, g.name), el("ul", { class: "b-rows" }, ...g.rows.map((r) => el("li", {}, r)))));
+    blocks = shown.map((g) => el("section", { class: "b-section", id: `b-${g.id}`, "data-level": g.level, "aria-label": g.name },
+      el("h2", { class: "b-heading" }, g.name, through(g.level, g.name)), el("ul", { class: "b-rows" }, ...g.rows.map((r) => el("li", {}, r)))));
     panel.replaceChildren(...blocks);
   }
   build();
@@ -92,6 +100,8 @@ export function initBoring(scene) {
     blocks.forEach((b, i) => { if (b.getBoundingClientRect().top <= line) at = i; });
     if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = blocks.length - 1;   // the end; a page too short to scroll starts on its first group
     current = at;
+    const level = blocks[at]?.dataset.level;                // the level a walk goes on from
+    if (level !== seen) { seen = level; dispatchEvent(new CustomEvent("walk-seen", { detail: level })); }
     buttons.forEach((b, j) => b.setAttribute("aria-selected", String(j === current)));
   }
   addEventListener("scroll", () => { if (on) mark(); }, { passive: true });
@@ -120,6 +130,14 @@ export function initBoring(scene) {
     scene?.setShape?.(before === "boring" ? "wire" : before);
     scene?.setPaused?.(false);
   }
+
+  // the flip reorders the page: top down lists the trunk first, and the page starts over
+  addEventListener("walk-flip", () => { build(); seen = null; scrollTo(0, 0); mark(); });
+  // a walk step: the first group of that level
+  addEventListener("walk-to", (e) => {
+    const i = blocks.findIndex((b) => b.dataset.level === e.detail);
+    if (i >= 0) { show(i); buttons[i].focus({ preventScroll: true }); }
+  });
 
   addEventListener("boring-on", (e) => { before = e.detail ?? before; enter(); });
   addEventListener("boring-off", leave);
