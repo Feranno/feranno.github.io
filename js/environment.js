@@ -361,19 +361,19 @@ function worldlines(env, layout) {
       const inner = lines[lines.length - 1], outer = lines[0];
       const onWall = document.querySelector("main")?.hidden;           // the words only show on the wall, never behind the reading page
       if (onWall && outer && inner) {
-        ctx.font = "11px ui-monospace, Menlo, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+        ctx.font = "11px ui-monospace, Menlo, monospace"; ctx.textBaseline = "alphabetic";
         for (const y of [2010, 2015, 2020, 2025]) {
           const u = 0.06 + 0.88 * (y - YEAR_FROM) / (YEAR_TO - YEAR_FROM);
           const [x1, y1] = along(outer.pts, u), [x2, y2] = along(inner.pts, u);
           ctx.strokeStyle = env.ink(0.14); ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
           ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = env.ink(0.6); ctx.fillText(String(y), x1 + (x1 - x2) * 0.04, y1 + (y1 - y2) * 0.04 + (y1 < y2 ? -4 : 12));
+          ctx.fillStyle = env.ink(0.6); ctx.textAlign = "left"; ctx.fillText(String(y), x1 + 8, y1 + 4);   // outside the outermost ring, clear of the ring names
         }
       }
       ctx.textAlign = "left";
       if (onWall) for (const l of lines) {
         const [x, y] = along(l.pts, 0), tx = `${l.name} · ${l.recs.length}`;
-        ctx.fillStyle = env.rgba(colorOf(l), 1);
+        ctx.fillStyle = env.ink(0.85);                      // the page's ink: the palettes' pale outer rings would leave their names faint
         const lx = Math.max(8, Math.min(x - 4, env.W - 8 - ctx.measureText(tx).width));
         ctx.lineWidth = 4; ctx.strokeStyle = getComputedStyle(document.body).backgroundColor; ctx.strokeText(tx, lx, y - 12);   // a halo, so a year label under it stays readable
         ctx.fillText(tx, Math.max(8, Math.min(x - 4, env.W - 8 - ctx.measureText(tx).width)), y - 12);
