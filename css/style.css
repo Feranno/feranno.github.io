@@ -435,7 +435,7 @@ main h2:focus { outline: none; }
 .read-block { padding-top: 56px; scroll-margin-top: 64px; }
 .read-block:first-child { padding-top: 48px; }
 /* the back button of the wall (concentric arcs): top left, over the arcs */
-#wall-back { position: fixed; top: 20px; left: 24px; z-index: 6; margin: 0; }
+#wall-back { position: fixed; top: 34px; left: 140px; z-index: 6; margin: 0; }
 #wall-back[hidden] { display: none; }
 @media (max-width: 800px) {
   .names { flex-wrap: nowrap; overflow-x: auto; gap: 20px; padding: 44px 0 0; scrollbar-width: none; }   /* stops above the list button */
@@ -1990,13 +1990,11 @@ nav { display: none; }
 
 /* Things I like (js/panel.js, buildThings): group tabs, the wall button, the rows */
 .things-tabs { margin: 8px 0 14px; }
-.things-wall, .things-more {
-  margin: 0 0 18px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
-  background: none; color: var(--muted); font: 13px/1.2 var(--font-body); letter-spacing: 0.04em; cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
+.things-more {
+  margin: 16px 0 0; padding: 0; border: 0; background: none; color: var(--muted);
+  font: 15px/1.2 var(--font-body); cursor: pointer; transition: color 0.2s;
 }
-.things-more { margin: 16px 0 0; }
-.things-wall:hover, .things-more:hover { color: var(--text); border-color: var(--muted); }
+.things-more:hover { color: var(--text); text-decoration: underline; }
 
 /* ---------- Reading page type and layout (one scale, one left edge, one measure) ---------- */
 /* Scale: names 15px; section titles 56px; body 17px at 1.6; small print 13px. Everything
@@ -2010,7 +2008,6 @@ main h2 { font-size: 56px; line-height: 1.05; margin: 0 0 28px; letter-spacing: 
 main .section-blurb, main .prose { max-width: 38em; font-size: 17px; line-height: 1.6; }
 .prose p, .prose ul, .prose ol { margin: 0 0 1em; }
 .things-tabs { margin: 0 0 18px; }
-.things-wall { margin: 0 0 24px; }
 @media (max-width: 800px) {
   main { margin-left: 0; padding: 100px 20px 72px; }
   main h2 { font-size: 40px; margin-bottom: 20px; }
@@ -2018,3 +2015,8 @@ main .section-blurb, main .prose { max-width: 38em; font-size: 17px; line-height
   .read-block { padding-top: 48px; }
 }
 @media (max-width: 800px) { main .prose { padding: 12px 0; border-radius: 0; margin-top: 0; } }
+@media (max-width: 800px) {
+  header { z-index: 5; }                          /* the logo stays above the names row */
+  .names { padding-top: 96px; }                   /* the row starts under the logo and the list button */
+  main { padding-top: 124px; }
+}

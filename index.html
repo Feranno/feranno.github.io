@@ -72,6 +72,7 @@
       "./js/sap1.js": "./js/sap1.js?v=2026-12-26k",
       "./js/floorplan.js": "./js/floorplan.js?v=2026-12-26k",
       "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-26k",
+      "./js/logo.js": "./js/logo.js?v=2026-12-26k",
       "./js/looks.js": "./js/looks.js?v=2026-12-26k",
       "./js/walk.js": "./js/walk.js?v=2026-12-26k",
       "./js/boring.js": "./js/boring.js?v=2026-12-26k",
@@ -99,6 +100,15 @@
 
   <!-- Site title, top-left -->
   <header>
+    <!-- Signature mark, "Crossing": an upright F and L that draws itself on load and takes the
+         text color. Press it for Trace and Hairline (js/logo.js; styles: "Signature mark"). -->
+    <button type="button" class="mark-button" aria-label="Logo. Press for the next one.">
+      <svg class="mark" viewBox="0 0 96 48" aria-hidden="true">
+        <path pathLength="1" style="--i:0" d="M6 42V8H13"/>
+        <path pathLength="1" style="--i:1" d="M18 8V42H90"/>
+        <path pathLength="1" style="--i:2.2" d="M6 20H30"/>
+      </svg>
+    </button>
     <!-- The mark spells F and L, so the name is not shown again. It stays in
          the page as the main heading for screen readers and search engines. -->
     <h1 class="visually-hidden">Feranno Liu</h1>
@@ -124,7 +134,7 @@
     <div class="names" id="names" role="group" aria-label="Sections"></div>
     <div id="reading"></div>
   </main>
-  <button type="button" class="back" id="wall-back" hidden>back</button>
+  <button type="button" class="back" id="wall-back" hidden>home</button>
 
   <!-- Card detail view: full poster on the left, title and notes on the right.
        Covers the whole screen. Filled in by openPopup() -->

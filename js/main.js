@@ -23,6 +23,7 @@ import { initStillness } from "./stillness.js";
 import { initInput } from "./input.js";
 import { initTheme } from "./theme.js";
 import { ASKED } from "./config.js";
+import { initLogo } from "./logo.js";
 
 
 // 1. The menu, panel and popup. Plain HTML, works on every browser.
@@ -155,3 +156,4 @@ function lazyScene() {
   maybeLoad();                      // any address that opens on spheres loads at once
   return stand;
 }
+initLogo();   // press the logo for the next of three marks (js/logo.js)
