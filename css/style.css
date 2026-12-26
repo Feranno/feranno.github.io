@@ -435,7 +435,7 @@ main h2:focus { outline: none; }
 .read-block { padding-top: 56px; scroll-margin-top: 64px; }
 .read-block:first-child { padding-top: 48px; }
 /* the back button of the wall (concentric arcs): top left, over the arcs */
-#wall-back { position: fixed; top: 34px; left: 140px; z-index: 6; margin: 0; }
+#wall-back { position: fixed; top: 70px; left: 24px; font: 500 12px/1 var(--font-body); padding: 5px 0; z-index: 6; margin: 0; }
 #wall-back[hidden] { display: none; }
 @media (max-width: 800px) {
   .names { flex-wrap: nowrap; overflow-x: auto; gap: 20px; padding: 44px 0 0; scrollbar-width: none; }   /* stops above the list button */
@@ -2020,3 +2020,7 @@ main .section-blurb, main .prose { max-width: 38em; font-size: 17px; line-height
   .names { padding-top: 96px; }                   /* the row starts under the logo and the list button */
   main { padding-top: 124px; }
 }
+/* home sits under the logo, the list button under home */
+.vl-bar { top: 102px; }
+@media (max-width: 560px) { #wall-back { left: 12px; top: 62px; } .vl-bar { top: 90px; } }
+@media (max-width: 800px) { .names { padding-top: 120px; } main { padding-top: 148px; } }
