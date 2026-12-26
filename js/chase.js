@@ -24,7 +24,7 @@ export const SETTINGS = {
   ladders: 1, ropes: 1,                        // carried
   examine: 3,                                  // s she studies a light
   chase: 25,                                   // % of his decisions that hunt her (more while she studies)
-  dark: 25,                                    // % of lights dark at once, at most
+  dark: 10,                                    // % of lights dark at once, at most
   stomach: 5, nap: 6,                          // meals before he rests, and for how long (s)
 };
 export const LIVE_STEP = 0.05, AWAY_STEP = 0.25;   // s per step: on screen, and replaying an absence

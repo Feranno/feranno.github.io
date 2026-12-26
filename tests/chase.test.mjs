@@ -67,17 +67,18 @@ const key = (e) => [e.a, e.b, e.type].join();
 
 // ---- lights. Captain: "one that steals the light, and one that puts it back";
 // "it examines it for a while then puts it back"; "examining it and growing it,
-// and finding the best version of it". Approved: at most 25% of lights dark at
-// once, a relit light comes back one level lower, a studied one goes back one
-// level higher, 3 is the best, and a catch returns a held light unchanged.
-// The approved world, then the lowest ceiling offered (5%), where lights
-// reach their best and the top of the scale is reached.
+// and finding the best version of it". Approved: at most 10% of lights dark at
+// once (the captain's pick, so that growth shows), a relit light comes back one
+// level lower, a studied one goes back one level higher, 3 is the best, and a
+// catch returns a held light unchanged. The captain's ceiling, then the lowest
+// one offered (5%), where lights at their best are common enough that lifting
+// one would show.
 for (const dark of [C.SETTINGS.dark, 5]) {
-  const S = { ...C.SETTINGS, dark }, G5 = C.geometry(forks, S), w = C.make(G5, 99);
+  const Gd = C.geometry(forks, { ...C.SETTINGS, dark }), w = C.make(Gd, 99);
   const ceiling = Math.floor(cards.length * dark / 100);
   const seen = { up: 0, down: 0, best: 0, catchHolding: 0 };
   let looking = 0;
-  watch(G5, w, HOURS6, C.AWAY_STEP, (was, now) => {
+  watch(Gd, w, HOURS6, C.AWAY_STEP, (was, now) => {
     assert.ok(now.lights.filter((l) => l.state === "eaten").length <= ceiling, `more than ${ceiling} lights dark`);
     // a catch that interrupts her (she did not finish relighting or putting back in the same step)
     const caught = now.stats.caught > was.stats.caught && now.stats.relit === was.stats.relit && now.stats.grown === was.stats.grown;
@@ -99,7 +100,7 @@ for (const dark of [C.SETTINGS.dark, 5]) {
   });
   assert.ok(seen.up && seen.down, "lights grew and were relit");
   assert.ok(seen.catchHolding, "he caught her holding a light");
-  if (dark === 5) assert.ok(seen.best, "a light reached its best");
+  assert.ok(seen.best, "a light reached its best");
   console.log("lights ok at", dark + "%", seen, w.stats);
 }
 
