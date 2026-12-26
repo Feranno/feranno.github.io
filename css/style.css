@@ -1921,7 +1921,7 @@ nav { display: none; }
 
 /* Screens over the concentric arcs (js/screens.js): glyphs only, a thin frame in the ring's color */
 .yui-screens { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
-.yui-screens.paused { visibility: hidden; }
+.yui-screens.paused .yui-screen:not(.keep) { visibility: hidden; }
 .yui-screens.dragging iframe { pointer-events: none; }
 .yui-screen {
   --c: var(--muted);

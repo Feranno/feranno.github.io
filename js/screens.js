@@ -184,18 +184,20 @@ export function createScreens(host) {
     else { f.referrerPolicy = "no-referrer"; f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms"); }
     s.body.append(f); s.frame = f; s.kind = embed?.kind ?? "page"; s.live = true;
     s.el.querySelector(".ys-snd").hidden = !embed;
-    if (embed) f.addEventListener("load", () => { if (paused) hold(s, true); });
+    if (embed) f.addEventListener("load", () => { if (paused && sound !== s.i) hold(s, true); });
   }
 
   // ---- sound: one screen at a time
   function setSound(i) {
     sound = i;
+    queueMicrotask(() => { keepSound(); place(); });
     for (const s of screens) {
       const on = s.i === i, b = s.el.querySelector(".ys-snd");
       b.setAttribute("aria-pressed", on);
       if (s.frame && s.kind !== "page") {
         send(s.frame, s.kind, [on ? "unMute" : "mute"], { method: "setVolume", value: on ? 1 : 0 });
         if (on) send(s.frame, s.kind, ["setVolume", [100]], { method: "setVolume", value: 1 });
+        else if (paused) hold(s, true);               // the screen that had sound was the only one kept playing
       }
     }
   }
@@ -280,7 +282,10 @@ export function createScreens(host) {
       const slot = sl.docked ?? sl.get(s);
       if (s.user) s.user = fit(s.user);
       let r = s.user;
-      if (s.big) {
+      if (s.el.classList.contains("keep")) {
+        const w = Math.min(240, innerWidth - 32), h = w * 0.5625;
+        r = { x: 16, y: innerHeight - 16 - h, w, h };
+      } else if (s.big) {
         const w = Math.min(innerWidth * 0.56, (innerHeight - 140) / 0.5625), h = w * 0.5625;
         r = { x: (innerWidth - w) / 2, y: (innerHeight - h) / 2, w, h };
       } else if (!r) {
@@ -300,16 +305,19 @@ export function createScreens(host) {
   }
   addEventListener("resize", place);
 
-  // ---- pausing: a hidden tab, or a card open
+  // ---- pausing: a hidden tab, or a card open (the screen with sound is never paused; muted ones are, to save CPU)
   const stopped = () => document.hidden || host.sectionOpen();
   function applyPause() {
     const now = stopped();
     if (now === paused) return;
     paused = now;
     root.classList.toggle("paused", paused);
-    for (const s of screens) hold(s, paused);
+    keepSound(); place();
+    for (const s of screens) hold(s, paused && sound !== s.i);   // the screen with sound keeps playing, unseen, behind a reading page or a hidden tab
   }
   document.addEventListener("visibilitychange", applyPause);
+  // behind a reading page the screen with sound stays on, small at the bottom left where the page leaves room; the muted ones are hidden and paused
+  function keepSound() { for (const o of screens) o.el.classList.toggle("keep", paused && sound === o.i && !!o.rec && o.kind !== "page"); }
 
   // the pick: its frame is outlined and its list row is marked until the next pick
   function mark(s) {
