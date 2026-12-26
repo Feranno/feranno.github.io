@@ -1,0 +1,61 @@
+// ================================================================
+// VIEW LIST: the map's list panel and "list" button (css: .m-bar, .m-grp, .m-list)
+// on the sections and concentric arcs views. Sections: each section with its
+// cards. Concentric arcs: each ring, outermost first, with its cards and links.
+// Pressing the button sets body.vlist; js/environment.js then draws the arcs
+// to the right of the panel so every ring stays on screen.
+// ================================================================
+
+import { SECTIONS } from "./content.js";
+import { openItem, openSection } from "./panel.js";
+import { records, orderBy, rings } from "./views.js";
+
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  n.append(...kids);
+  return n;
+};
+
+export function initViewList() {
+  const btn = el("button", { type: "button", "aria-pressed": "false", "aria-controls": "view-list" }, "list");
+  const bar = el("div", { class: "m-bar vl-bar", hidden: "" }, el("div", { class: "m-grp" }, btn));
+  const list = el("div", { class: "m-list vl-list", id: "view-list", role: "navigation", "aria-label": "The view as a list" });
+  document.body.append(bar, list);
+  const all = records();
+  let now = "";
+
+  const open = (r) => {
+    if (r.item) openItem(r.item);
+    else if (r.url) window.open(r.url, "_blank", "noopener");
+  };
+  function fill() {
+    const ul = el("ul");
+    const groups = now === "concentric arcs"
+      ? rings(orderBy(all, "date"), "date").map(([name, recs]) => ({ name, recs }))
+      : SECTIONS.map((s) => ({ name: s.label ?? s.name, section: s, recs: all.filter((r) => r.section === s.name) }));
+    for (const g of groups) {
+      const hb = el("button", { type: "button", class: "m-list-hub" }, g.name);
+      if (g.section) hb.addEventListener("click", () => openSection(g.section));
+      const sub = el("ul");
+      for (const r of g.recs) {
+        const b = el("button", { type: "button" }, r.title);
+        b.addEventListener("click", () => open(r));
+        sub.append(el("li", {}, b));
+      }
+      ul.append(el("li", {}, hb, sub));
+    }
+    list.replaceChildren(ul);
+  }
+  const show = (on) => { list.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on)); document.body.classList.toggle("vlist", on && !bar.hidden); };
+  btn.addEventListener("click", () => show(!list.classList.contains("on")));
+
+  // the look the page is on: only sections and concentric arcs have the panel
+  return function set(look) {
+    const has = look === "sections" || look === "concentric arcs";
+    if (has && look !== now) { now = look; fill(); }
+    bar.hidden = !has;
+    if (!has) { now = ""; list.classList.remove("on"); btn.setAttribute("aria-pressed", "false"); }
+    document.body.classList.toggle("vlist", has && list.classList.contains("on"));
+  };
+}

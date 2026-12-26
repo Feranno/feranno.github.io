@@ -11,7 +11,7 @@
 //                 list          the plain index: no 3D scene (js/boring.js); a view or Esc leaves it
 //                 concentric arcs  rings by date
 //                 The line views are the cloud with the lines of js/environment.js behind it.
-// No view has a side panel: the picker is the only control.
+// Sections and concentric arcs have the map's list panel and "list" button (js/viewlist.js).
 // Each pick is kept in this browser (js/config.js, REMEMBERED), so a returning
 // visitor opens on their last look. An address that asks (?palette=,
 // ?shape=) still opens exactly as asked.
@@ -23,6 +23,7 @@ import { CHOICES, getTheme, choose, swatch } from "./theme.js";
 import { SECTIONS } from "./content.js";
 import { records } from "./views.js";
 import { view } from "./state.js";
+import { initViewList } from "./viewlist.js";
 
 // the views that draw lines (js/environment.js): the cloud with the lines behind it
 const LINE_LOOKS = { sections: "field", tone: "trunk", "concentric arcs": "arcs" };
@@ -75,6 +76,7 @@ export function initLooks(scene) {
   let lines = openingLook().lines || null;                        // a line shape on: wonder, with the lines for a background
   let tab = openingLook().name ?? "sections";                     // which of the three line views a visit is on, apart from the list and the map
   view.key = tab === "tone" ? "tone" : "section";
+  const viewList = initViewList();                                // the list panel on sections and concentric arcs
   const look = () => inMap() ? "map" : inPlain() || scene.shape() === "boring" ? "list" : tab;
 
   const paletteButtons = CHOICES.map((c) => {
@@ -138,6 +140,7 @@ export function initLooks(scene) {
     for (const b of paletteButtons) b.setAttribute("aria-pressed", String(b.dataset.palette === palette));
     for (const d of dots.children) d.classList.toggle("on", d.dataset.palette === palette);
     for (const b of shapeButtons) b.setAttribute("aria-pressed", String(b.dataset.look === now));
+    viewList(now);
     const name = CHOICES.find((c) => c.id === palette).label;
     toggle.setAttribute("aria-label", `Looks: ${name}, ${now}. Press to choose colors and view.`);
   }
