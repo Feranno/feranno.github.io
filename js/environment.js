@@ -287,7 +287,8 @@ function worldlines(env, layout) {
   };
   // a card opens in its section; a link opens its page
   const openRecord = (rec) => {
-    if (rec.item) { openSection(sectionOf(rec.section)); openItem(rec.item); }
+    if (rec.item && screens && layout === "forks") screens.show(rec);   // the sections: a node opens one box that stays until × or another node
+    else if (rec.item) { openSection(sectionOf(rec.section)); openItem(rec.item); }
     else if (screens) screens.show(rec);                   // the arcs: a link fills a screen (js/screens.js)
     else window.open(rec.url, "_blank", "noopener");
   };
@@ -297,7 +298,7 @@ function worldlines(env, layout) {
     const f = lightById.get(id);
     return f ? { x: f.x, y: f.y, color: colorOf(f.branch.line) } : null;
   };
-  const screens = layout === "arcs" ? createScreens({ env, recs: all, lightOf, sectionOpen: env.sectionOpen }) : null;
+  const screens = layout === "arcs" || layout === "forks" ? createScreens({ env, recs: all, lightOf, sectionOpen: env.sectionOpen, single: layout === "forks" }) : null;
   let drag = null, dragged = false;
   const onDown = (e) => {
     dragged = false; drag = null;
