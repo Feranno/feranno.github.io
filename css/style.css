@@ -1990,17 +1990,7 @@ nav { display: none; }
 .walk button:hover:not(:disabled) { border-color: var(--muted); }
 .walk button:disabled { color: var(--muted); opacity: .5; cursor: default; }
 .walk button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
-.walk button:focus-visible, .b-through:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
-.b-through {
-  margin-left: 10px;
-  padding: 0 6px;
-  border: none;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  cursor: pointer;
-}
-.b-through:hover { color: var(--text); }
+.walk button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
 /* ---------- Keys (js/keys.js): the palette, the item cursor and the g hint ---------- */
 .keys-palette {
   width: min(560px, calc(100vw - 32px)); max-height: min(70vh, 520px); margin: 12vh auto 0; padding: 0;
