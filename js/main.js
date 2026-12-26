@@ -13,7 +13,11 @@ import { placeLists } from "./lists.js";
 import { initLooks, openingLook } from "./looks.js";
 import { initBoring } from "./boring.js";
 import { initGrid } from "./grid.js";
-import { initScrollSections } from "./scroll-sections.js";
+import { initKeys } from "./keys.js";
+import * as panelApi from "./panel.js";
+import * as themeApi from "./theme.js";
+import { state } from "./state.js";
+import { records } from "./views.js";
 import { initLayers } from "./layers.js";
 import { initStillness } from "./stillness.js";
 import { initInput } from "./input.js";
@@ -35,24 +39,26 @@ const scene = lazyScene();
 // 4. The rest of the page. (The canvas, mouse and animation start in
 //    lazyScene's load(), once the real scene exists.)
 // The look picker, top-right: every palette and shape, the plain index (js/looks.js)
-initLooks(scene);
+const looks = initLooks(scene);
 
-// 4b. H peels the spheres a layer at a time (js/layers.js); holding still
+// 4b. Shift-H peels the spheres a layer at a time (js/layers.js); holding still
 //     quiets everything and shows a line of writing (js/stillness.js)
-initLayers(scene);
+const layers = initLayers(scene);
 initStillness(scene);
 // Boring mode: a plain index instead of spheres (js/boring.js)
 const boring = initBoring(scene);
 // The background: grid, world lines or mycelium, under the palette name (js/grid.js)
 initGrid(scene);
 
-// A deliberate scroll moves to the next section (js/scroll-sections.js)
-initScrollSections(boring);
+
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime
 const asked = new URLSearchParams(location.search).get("open") ?? "about";   // every load opens About, as a first visit does
 const opening = SECTIONS.find((section) => section.name === asked);
 if (opening) openSection(opening);
+
+// Every key (after the opening section shows, so the back stack starts on the page a visitor first sees), and the Cmd-K palette (js/keys.js)
+initKeys({ state, SECTIONS, panel: panelApi, looks, boring, layers, theme: themeApi, records });
 
 
 // ----------------------------------------------------------------

@@ -8,10 +8,9 @@
 // you are. Nothing animates.
 //   leaves     the cards Feranno built (levelOf, js/views.js), by section
 //   roots      the saved links, by kind, each row opening its link
-//   1–9        jump to a group
-//   ← →        the group before / after (stopping at the ends)
-//   Esc        back to the stop the picker marks
-//   Shift ↑ ↓  the level before / after down the page: leaves, trunk, roots; top down lists the trunk first (js/walk.js)
+// The level order down the page is leaves, trunk, roots (top down lists the trunk first); js/walk.js does the step.
+// The keys (1–9 to a group, h l or ← → to the group before / after, Shift ↑ ↓ to the level
+// before / after, Esc back to the stop the picker marks) are in js/keys.js.
 // A card row with a picture or a note opens the same detail view the cards do;
 // a row that links somewhere goes there. ?shape=leaves and ?shape=list open
 // straight into one.
@@ -142,20 +141,10 @@ export function initBoring(scene) {
   addEventListener("boring-on", (e) => { before = e.detail ?? before; enter(); });
   addEventListener("boring-off", leave);
 
-  addEventListener("keydown", (e) => {
-    if (!on || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    if (document.querySelector("dialog[open]")) return;   // the detail view handles its own keys
-    if (/^[1-9]$/.test(e.key) && +e.key <= blocks.length) { show(+e.key - 1); buttons[current].focus({ preventScroll: true }); }
-    // the arrows stop at the first and last section, like scrolling does
-    else if (e.key === "ArrowRight") { show(current + 1); buttons[current].focus({ preventScroll: true }); }
-    else if (e.key === "ArrowLeft") { show(current - 1); buttons[current].focus({ preventScroll: true }); }
-    else if (e.key === "Escape") dispatchEvent(new Event("boring-off"));
-    else return;
-    e.preventDefault();
-  });
-
   // ?shape=boring opens straight into it
   if (scene?.shape?.() === "boring") enter();
-  return { enter, leave, on: () => on };
+  // What js/keys.js drives: the groups stop at the first and last, like scrolling does
+  const focusTab = () => buttons[current]?.focus({ preventScroll: true });
+  const jump = (i) => { if (i < 0 || i >= blocks.length) return false; show(i); focusTab(); };
+  return { enter, leave, on: () => on, jump, step: (by) => { show(current + by); focusTab(); } };
 }

@@ -14,9 +14,10 @@ Static site on GitHub Pages; no build step. The general rules are in ../CLAUDE.m
 - Push once Feranno has picked one, not after each experiment.
 
 ## Structure
-- `index.html` + `js/`: the 3D sphere home (the look picker, grid modes, the h easter egg).
+- `index.html` + `js/`: the 3D sphere home (the look picker, grid modes, the Shift-H easter egg).
+- `js/keys.js`: every key and the Cmd-K palette, from one table (`keymap()`); `tests/keys.test.mjs` checks it. A new key goes in that table, never in a listener of its own.
 - `js/looks.js`: the look picker. Colors, with wire and fractal as skins beside them, and four stops bottom up by `levelOf` in `js/views.js`: leaves (plain index of the leaf cards), branches (sections), trunk (concentric arcs of the curated books, anime, films and series), roots (plain index of the 299 saved links, by kind). Every load opens on concentric arcs with the cell palette; only `?shape=` and `?palette=` open another.
-- `js/walk.js`: the walk buttons and Shift ↑ ↓ keys between the plain index's levels (leaves, trunk, roots), the bottom up / top down flip (it reorders the index: top down lists the trunk first), and the tone toggle on sections; the order helpers (`walkOrder`) are in `js/views.js`.
+- `js/walk.js`: the walk buttons between the plain index's levels (leaves, trunk, roots; the keymap in `js/keys.js` binds Shift ↑ ↓ and sends the `walk-step` event it takes), the bottom up / top down flip (it reorders the index: top down lists the trunk first), and the tone toggle on sections; the order helpers (`walkOrder`) are in `js/views.js`.
 - `js/logo.js`: clicking the logo switches between Crossing, Trace and Hairline.
 - Project pages: `build-a-gpu/` (Keep the ALUs Busy), `inference/`, `projects/`.
 - Lists, imagination, classes, thoughts, 2026: content sections.

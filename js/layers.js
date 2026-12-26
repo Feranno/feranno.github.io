@@ -1,5 +1,5 @@
 // ================================================================
-// LAYERS: H peels the spheres one shell at a time, outermost first.
+// LAYERS: Shift-H peels the spheres one shell at a time, outermost first.
 //
 // The first press draws the orbit rings away. Each press after that lifts
 // one shell away. A note at the bottom names the shell now on the outside,
@@ -7,11 +7,11 @@
 // blurb, or its first line of text). Six shells reach the center, and the
 // note goes; the next press brings every shell and the rings back.
 // In wonder's cloud (js/looks.js, "cloud") it lifts the clouds of sparks one per press, without notes.
-// H works from anywhere on the spheres: with a section open, it closes it,
+// Shift-H works from anywhere on the spheres: with a section open, it closes it,
 // the camera pulls back to the outermost shell, and the press counts as usual
 // (the first one draws the rings away). It waits while a card is open
 // (the popup), so reading isn't interrupted. Opening a section restores the shells.
-// The look picker names the key (js/looks.js, "key h peels the shells").
+// The key and its guards live in js/keys.js, which calls the peel this returns.
 // Styles: css/style.css, ".layer-note".
 // ================================================================
 
@@ -31,7 +31,7 @@ function wordsOf(section) {
 }
 
 export function initLayers(scene) {
-  if (!scene) return;
+  if (!scene) return null;
   const layers = scene.layers();
   const main = document.querySelector("main");
   // Cleared (js/main.js): every cloud already peeled, so the first H brings them back
@@ -67,13 +67,10 @@ export function initLayers(scene) {
   // Opening a section restores the shells (scene.js) and starts over here
   new MutationObserver(() => { if (!main.hidden) reset(); }).observe(main, { attributes: true, attributeFilter: ["hidden"] });
 
-  addEventListener("keydown", (e) => {
-    if (e.key !== "h" && e.key !== "H") return;
-    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-    if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    if (document.querySelector("#popup")?.open) return;   // reading a card: leave it be
+  // One press of the peel. js/keys.js calls it for Shift-H and the palette's command.
+  function peelOnce() {
     if (!main.hidden) goHome();                   // a section is open: back out to the whole sphere first
-    if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: no spheres
+    if (document.body.matches(".boring")) return;   // plain index: no spheres
 
     // The note always names the shell that's on the outside now, the one the
     // next press will lift away, so the last note leaves with the last shell.
@@ -99,5 +96,6 @@ export function initLayers(scene) {
       scene.restore();
       reset();
     }
-  });
+  }
+  return { peel: peelOnce };
 }

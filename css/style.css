@@ -1897,13 +1897,13 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 .profile-grid img { width: 100%; border-radius: 6px; display: block; cursor: pointer; }
 @media (max-width: 560px) { .profile-grid { grid-template-columns: 1fr; } }
 
-/* end-of-page pager: ← prev · 3/6 · next → (js/scroll-sections.js) */
+/* end-of-page pager: ← prev · 3/6 · next → (no script builds it now) */
 .pager { display: flex; justify-content: center; align-items: baseline; gap: 1.2rem; margin: 3rem 0 1rem; font-size: 0.95rem; }
 .pager button { background: none; border: 0; padding: 0.4rem 0.2rem; color: inherit; font: inherit; cursor: pointer; opacity: 0.75; }
 .pager button:hover, .pager button:focus-visible { opacity: 1; color: var(--accent); }
 .pager span { opacity: 0.55; font-variant-numeric: tabular-nums; }
 
-/* The side menu is hidden; its buttons stay in the page for the ← → and 1–6 keys (js/scroll-sections.js). */
+/* The side menu is hidden; its buttons stay in the page for the ← → and 1–6 keys (js/keys.js). */
 nav { display: none; }
 /* The list panel on sections and concentric arcs (js/viewlist.js), made of the map's list parts */
 .vl-bar { position: fixed; z-index: 5; }
@@ -2004,3 +2004,28 @@ nav { display: none; }
   cursor: pointer;
 }
 .b-through:hover { color: var(--text); }
+/* ---------- Keys (js/keys.js): the palette, the item cursor and the g hint ---------- */
+.keys-palette {
+  width: min(560px, calc(100vw - 32px)); max-height: min(70vh, 520px); margin: 12vh auto 0; padding: 0;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text);
+  overflow: hidden; flex-direction: column;
+}
+.keys-palette[open] { display: flex; }
+.keys-palette::backdrop { background: var(--overlay); backdrop-filter: blur(6px); }
+.kp-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.kp-mode { color: var(--muted); font: 500 14px/1 ui-monospace, monospace; }
+.kp-mode:empty { display: none; }
+.keys-palette input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: 16px/1.4 var(--font-body); }
+.keys-palette ul { list-style: none; margin: 0; padding: 6px; overflow: auto; }
+.keys-palette li { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.keys-palette li[aria-selected="true"] { background: color-mix(in srgb, var(--text) 12%, transparent); }
+.kp-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kp-tag { color: var(--muted); font-size: 12px; }
+.keys-palette kbd { color: var(--muted); font: 12px/1 ui-monospace, monospace; }
+.key-cursor:focus { outline: 1px solid var(--accent, var(--text)); outline-offset: 3px; }
+.keys-hint {
+  position: fixed; left: 50%; bottom: 20px; z-index: 30; transform: translateX(-50%); max-width: calc(100vw - 32px);
+  padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--text);
+  font: 12px/1.4 ui-monospace, monospace; pointer-events: none;
+}
+.keys-hint[hidden] { display: none; }
