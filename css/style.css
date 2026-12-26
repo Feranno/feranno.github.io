@@ -2024,3 +2024,9 @@ main .section-blurb, main .prose { max-width: 38em; font-size: 17px; line-height
 .vl-bar { top: 102px; }
 @media (max-width: 560px) { #wall-back { left: 12px; top: 62px; } .vl-bar { top: 90px; } }
 @media (max-width: 800px) { .names { padding-top: 120px; } main { padding-top: 148px; } }
+/* home and list: one size (14px), one left edge with the logo, an even 30px step down from it */
+#wall-back, .vl-bar .m-grp button { font: 500 14px/20px var(--font-body); padding: 5px 0; letter-spacing: 0.01em; }
+#wall-back { top: 76px; left: 24px; }
+.vl-bar { top: 106px; left: 24px; }
+@media (max-width: 560px) { #wall-back { top: 64px; left: 20px; } .vl-bar { top: 94px; left: 20px; } }
+@media (max-width: 800px) { .names { padding-top: 136px; } main { padding-top: 164px; } }
