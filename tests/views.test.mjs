@@ -19,9 +19,10 @@ assert.ok(listed.every(([, href]) => existsSync(new URL("../" + href, import.met
 const tagged = [{ id: "a", tone: "serious" }, { id: "b", tone: "comedic" }, { id: "c", tone: null }, { id: "d", tone: "serious" }];
 assert.deepEqual(groupBy(tagged, "tone").map(([g, rs]) => [g, rs.length]), [["serious", 2], ["comedic", 1]]);
 assert.deepEqual(TONES, ["comedic", "mixed", "serious"]);
-// Feranno tagged the 73 cards (47 serious, 11 comedic, 15 mixed); no link is tagged
-assert.deepEqual(groupBy(recs, "tone").map(([g, rs]) => [g, rs.length]).sort(), [["comedic", 11], ["mixed", 15], ["serious", 47]]);
-assert.ok(groupBy(recs, "tone").every(([, rs]) => rs.every((r) => r.item)), "no link is tagged");
+// Feranno tagged the 73 cards (47 serious, 11 comedic, 15 mixed) and the 299 saved links (189 serious, 60 comedic, 50 mixed), separately
+const toneCounts = (rs) => groupBy(rs, "tone").map(([g, x]) => [g, x.length]).sort();
+assert.deepEqual(toneCounts(cards), [["comedic", 11], ["mixed", 15], ["serious", 47]]);
+assert.deepEqual(toneCounts(recs.filter((r) => !cards.includes(r))), [["comedic", 60], ["mixed", 50], ["serious", 189]]);
 assert.throws(() => groupBy(recs, "when"));
 
 // orderBy + rings, with typed records
