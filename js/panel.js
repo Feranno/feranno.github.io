@@ -227,7 +227,6 @@ export function initNames(looks) {
   };
   const label = (look) => VIEW_NAMES[look] ?? look;
   view("concentric arcs", label("concentric arcs"), () => { if (looks.look() !== "concentric arcs") looks.go("concentric arcs"); goHome(); });
-  view("list", label("list"), () => looks.go("list"));
   markNames(state.current ?? inView());
 }
 
