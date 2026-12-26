@@ -2041,3 +2041,7 @@ main .section-blurb, main .prose { max-width: 38em; font-size: 17px; line-height
 body:not(:has(#wall-back:not([hidden]))) .vl-bar { top: 78px; }
 @media (max-width: 560px) { body:not(:has(#wall-back:not([hidden]))) .vl-bar { top: 66px; } }
 @media (max-width: 800px) { body:not(:has(#wall-back:not([hidden]))) .names { padding-top: 112px; } body:not(:has(#wall-back:not([hidden]))) main { padding-top: 140px; } }
+/* home and list a little closer: a 28px step */
+.vl-bar { top: 106px; }
+@media (max-width: 560px) { .vl-bar { top: 94px; } }
+@media (max-width: 800px) { .names { padding-top: 136px; } main { padding-top: 164px; } }
