@@ -5,7 +5,15 @@ import { records, cardsOf, groupBy, orderBy, rings, TONES } from "../js/views.js
 const recs = records();
 const cards = cardsOf(recs);
 console.log("cards", cards.length, "links", recs.length - cards.length);
-assert.equal(recs.length - cards.length, 299);                                  // the lists page's 299 links
+assert.equal(recs.length - cards.length, 299);
+// the pages 2026/inbox.html lists are leaf cards of thoughts, with the titles that page shows and a link to each page
+import { readFileSync, existsSync } from "node:fs";
+const inbox = readFileSync(new URL("../2026/inbox.html", import.meta.url), "utf8");
+const listed = [...inbox.matchAll(/<li><a href="([^"]+)">([^<]+)<\/a><\/li>/g)].map((m) => [m[2], "2026/" + m[1]]);
+assert.equal(listed.length, 2);
+const thoughts = cards.filter((r) => r.section === "thoughts").map((r) => [r.title, r.item.noteHref]);
+assert.deepEqual(thoughts, listed);
+assert.ok(listed.every(([, href]) => existsSync(new URL("../" + href, import.meta.url))));                                  // the lists page's 299 links
 
 // tone: only tagged records group, and only into the named steps
 const tagged = [{ id: "a", tone: "serious" }, { id: "b", tone: "comedic" }, { id: "c", tone: null }, { id: "d", tone: "serious" }];

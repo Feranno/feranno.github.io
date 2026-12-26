@@ -633,7 +633,7 @@ function buildCard(raw, index) {
     card.appendChild(tag);
   }
 
-  card.addEventListener("click", () => openPopup(item, frame));
+  card.addEventListener("click", () => item.noteHref && !item.note ? (location.href = item.noteHref) : openPopup(item, frame));
 
   animate(card, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
     { duration: 500, delay: cascade(index), easing: "ease-out", fill: "backwards" });

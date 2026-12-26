@@ -309,7 +309,11 @@ export const SECTIONS = [
     label: "Thoughts",               // the menu and the page title
     radius: 0.3,
     color: "#f87171",
-    items: [],
+    // The pages 2026/inbox.html lists. A card with noteHref and no note opens its page directly.
+    items: [
+      { title: "Leorio Is Truth",                     noteHref: "2026/leorio-is-truth.html" },
+      { title: "Rant on starting anime analysis",     noteHref: "2026/rant-on-starting-anime-analysis.html" },
+    ],
     body: [
       // "character analysis" opens its page directly, in a new tab
       { text: ["feranno is obsessed with ", { text: "character analysis", href: "2026/leorio-is-truth.html", blank: true }] },
