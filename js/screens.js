@@ -78,11 +78,12 @@ export function createScreens(host) {
     const el = document.createElement("div");
     el.className = "yui-screen";
     el.hidden = true;
-    el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-out" aria-label="screen: open in a new tab">↗</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-grip"></div>`;
+    el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-big" aria-label="screen: enlarge to the center" aria-pressed="false">⤢</button><button type="button" class="ys-out" aria-label="screen: open in a new tab">↗</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-grip"></div>`;
     el.addEventListener("pointerdown", (e) => e.stopPropagation());   // a press on a screen is not a press on the page
     root.append(el);
     const s = { i, el, body: el.querySelector(".ys-body"), rec: null, picked: false, closed: false, since: 0, frame: null, kind: null, user: null, live: false, shape: "video", rect: { x: 0, y: 0, w: 0, h: 0 } };
     el.querySelector(".ys-x").onclick = () => { clear(s); s.closed = true; if (sound === i) sound = -1; };
+    el.querySelector(".ys-big").onclick = () => enlarge(s.big ? null : s);
     el.querySelector(".ys-out").onclick = () => s.rec && window.open(s.rec.url, "_blank", "noopener");
     gesture(s, el.querySelector(".ys-bar"), "move");
     gesture(s, el.querySelector(".ys-grip"), "size");
@@ -124,11 +125,17 @@ export function createScreens(host) {
       handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", end);
     });
   }
+  // one screen at a time grows to the middle of the page; its stem follows s.rect. Click ⤢ again, press Esc or close it to send it back.
+  function enlarge(s) {
+    for (const o of screens) { o.big = o === s; o.el.classList.toggle("big", o.big); o.el.querySelector(".ys-big").setAttribute("aria-pressed", String(o.big)); }
+    place();
+  }
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && screens.some((o) => o.big)) enlarge(null); });
   function apply(s) { const st = s.el.style, r = s.rect; st.left = r.x + "px"; st.top = r.y + "px"; st.width = r.w + "px"; st.height = r.h + "px"; }
 
   // ---- what a screen holds
   function unload(s) { s.frame?.remove(); s.frame = null; s.body.textContent = ""; s.kind = null; s.live = false; }
-  function clear(s) { unload(s); s.rec = null; s.picked = false; s.user = null; s.el.hidden = true; }
+  function clear(s) { if (s.big) { s.big = false; s.el.classList.remove("big"); } unload(s); s.rec = null; s.picked = false; s.user = null; s.el.hidden = true; }
 
   // now: the visitor asked for this link (a light, a list row, a drag), so a docked screen plays it at once
   function fill(s, rec, picked, now = false) {
@@ -259,7 +266,10 @@ export function createScreens(host) {
       const slot = sl.docked ?? sl.get(s);
       if (s.user) s.user = fit(s.user);
       let r = s.user;
-      if (!r) {
+      if (s.big) {
+        const w = Math.min(innerWidth * 0.56, (innerHeight - 140) / 0.5625), h = w * 0.5625;
+        r = { x: (innerWidth - w) / 2, y: (innerHeight - h) / 2, w, h };
+      } else if (!r) {
         r = fit(slot);
         // keep clear of the screens already placed: slide down or up, else shrink
         const blocked = (q) => placed.some((o) => hits(q, o));
@@ -270,7 +280,7 @@ export function createScreens(host) {
         }
       }
       s.rect = r;
-      if (!s.user) placed.push(r);
+      if (!s.user && !s.big) placed.push(r);
       if (!s.el.classList.contains("moving")) apply(s);
     }
   }

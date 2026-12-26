@@ -1926,6 +1926,7 @@ nav { display: none; }
   transition: left .35s ease, top .35s ease, width .35s ease, height .35s ease, box-shadow .2s;
 }
 .yui-screen[hidden] { display: none; }
+.yui-screen.big { z-index: 2; }
 .yui-screen.moving { transition: none; z-index: 3; }
 .ys-bar { cursor: grab; }
 .yui-screen.moving .ys-bar { cursor: grabbing; }
