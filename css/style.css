@@ -402,27 +402,6 @@ nav button.active::before {         /* colored dot before the open section */
   font: italic 20px/1.4 var(--font-prose);
 }
 
-/* Stillness (js/stillness.js): a line that appears only when nothing moves */
-.still-line {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  z-index: 3;
-  width: min(560px, calc(100vw - 48px));
-  margin: 0;
-  transform: translate(-50%, -50%);
-  color: var(--text);
-  font: 400 30px/1.3 var(--font-display);
-  text-align: center;
-  text-shadow: 0 0 18px var(--bg), 0 0 6px var(--bg);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.6s;
-}
-.still-line.shown {
-  opacity: 1;
-  transition: opacity 3s 1s;
-}
 @media (prefers-reduced-motion: reduce) {
   .layer-note.in { animation: none; }
 }
@@ -1774,7 +1753,6 @@ body.boring canvas,
 body.boring > nav,
 body.boring main,
 body.boring .layer-note,
-body.boring .still-line { display: none !important; }
 #boring {
   position: relative;
   z-index: 1;
@@ -1927,7 +1905,13 @@ nav { display: none; }
   transition: left .35s ease, top .35s ease, width .35s ease, height .35s ease, box-shadow .2s;
 }
 .yui-screen[hidden] { display: none; }
-.yui-screen.big { z-index: 2; }
+.yui-screen.moving { transition: none; z-index: 3; }
+.ys-bar { cursor: grab; }
+.yui-screen.moving .ys-bar { cursor: grabbing; }
+.ys-grip { position: absolute; right: 0; bottom: 0; z-index: 4; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none;
+  background: linear-gradient(135deg, transparent 55%, color-mix(in srgb, var(--c) 80%, transparent) 55% 62%, transparent 62% 74%, color-mix(in srgb, var(--c) 80%, transparent) 74% 81%, transparent 81%); opacity: .5; }
+.yui-screen:hover .ys-grip { opacity: 1; }
+.ys-bar { touch-action: none; }
 .yui-screen.aim { box-shadow: 0 0 22px var(--c), inset 0 0 0 1px var(--c); }
 .ys-body, .ys-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
 .ys-body iframe { background: #fff; }
@@ -1939,7 +1923,7 @@ nav { display: none; }
   opacity: 0; transition: opacity .2s;
 }
 .ys-bar span { flex: 1; }
-.yui-screen:hover .ys-bar, .yui-screen:focus-within .ys-bar, .yui-screen.big .ys-bar { opacity: 1; }
+.yui-screen:hover .ys-bar, .yui-screen:focus-within .ys-bar { opacity: 1; }
 @media (hover: none) { .ys-bar { opacity: 1; } }
 .ys-bar button {
   all: unset; box-sizing: border-box; min-width: 22px; height: 22px; text-align: center; line-height: 22px;
