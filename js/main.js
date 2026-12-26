@@ -18,7 +18,7 @@ import { initLayers } from "./layers.js";
 import { initStillness } from "./stillness.js";
 import { initInput } from "./input.js";
 import { initTheme } from "./theme.js";
-import { ASKED } from "./config.js";
+import { ASKED, REMEMBERED } from "./config.js";
 
 
 // 1. The menu, panel and popup. Plain HTML, works on every browser.
@@ -51,7 +51,7 @@ initGrid(scene);
 initScrollSections(boring);
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime
-const asked = new URLSearchParams(location.search).get("open");
+const asked = new URLSearchParams(location.search).get("open") ?? (Object.keys(REMEMBERED).length ? null : "about");   // a first visit opens About
 const opening = SECTIONS.find((section) => section.name === asked);
 if (opening) openSection(opening);
 

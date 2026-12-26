@@ -31,7 +31,7 @@ export function openingLook() {
   if (look === "cloud") return { shape: "wire", wonder: true };
   if (look === "world lines") return { shape: "wire", wonder: true, lines: true };
   if (look === "plain") return { shape: "boring", wonder: false };
-  if (!look) return { shape: "wire", wonder: false };
+  if (!look) return { shape: "wire", wonder: true, lines: true };   // world lines, the default
   return { shape: SCENE_SHAPES.includes(look) ? look : "dust", wonder: false };
 }
 
