@@ -91,7 +91,7 @@ export function initBoring(scene) {
     const line = tabs.getBoundingClientRect().bottom + 24;
     let at = 0;
     blocks.forEach((b, i) => { if (b.getBoundingClientRect().top <= line) at = i; });
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = blocks.length - 1;   // the end
+    if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = blocks.length - 1;   // the end; a page too short to scroll starts on its first group
     current = at;
     buttons.forEach((b, j) => b.setAttribute("aria-selected", String(j === current)));
   }
