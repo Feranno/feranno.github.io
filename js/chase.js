@@ -26,6 +26,7 @@ export const SETTINGS = {
   dark: 10,                                    // % of lights dark at once, at most
   stomach: 5, nap: 6,                          // meals before he rests, and for how long (s)
 };
+export const ACTS = { lift: 0.5, put: 0.5, relight: 0.9, eat: 0.9 };   // s each timed act lasts
 export const LIVE_STEP = 0.05, AWAY_STEP = 0.25;   // s per step: on screen, and replaying an absence
 export const MOST_AWAY = 6 * 3600;                 // s of absence replayed at most
 export const VERSION = 1;
@@ -218,7 +219,7 @@ function arriveMaw(G, w) {
   const m = w.maw;
   if (m.tgt.startsWith("light:")) {
     const i = +m.tgt.slice(6), l = w.lights[i];
-    if (l.state === "lit" && !l.held && G.lights[i].node === m.node) { m.st = "eat"; m.t = 0.9; return; }
+    if (l.state === "lit" && !l.held && G.lights[i].node === m.node) { m.st = "eat"; m.t = ACTS.eat; return; }
   }
   m.st = "think"; m.t = 0.2;
 }
@@ -230,7 +231,7 @@ function thinkKeeper(G, w) {
     if (l.held || (l.state === "lit" && l.level >= 3)) return;
     const node = G.lights[i].node, tk = KD.d[node];
     if (!isFinite(tk)) return;
-    const work = l.state === "eaten" ? 0.9 : S.examine + 1.0;
+    const work = l.state === "eaten" ? ACTS.relight : ACTS.lift + S.examine + ACTS.put;
     let s = (l.state === "eaten" ? 5 : 3 + (3 - l.level) * 0.4) - tk * 0.3;   // dark sockets first, then unfinished growth, then nearness
     const lead = (m.st === "sleep" ? m.t + 3 : MD.d[node]) - (tk + work);      // would he get there before she is done?
     if (lead < 0) s -= 3 + -lead * 0.5;
@@ -257,8 +258,8 @@ function arriveKeeper(G, w) {
   if (k.tgt.startsWith("light:")) {
     const i = +k.tgt.slice(6), l = w.lights[i];
     if (G.lights[i].node === k.node && !l.held) {
-      if (l.state === "eaten") { k.st = "relight"; k.t = 0.9; k.hold = i; return; }
-      if (l.state === "lit" && l.level < 3) { k.st = "lift"; k.t = 0.5; k.hold = i; l.held = true; return; }
+      if (l.state === "eaten") { k.st = "relight"; k.t = ACTS.relight; k.hold = i; return; }
+      if (l.state === "lit" && l.level < 3) { k.st = "lift"; k.t = ACTS.lift; k.hold = i; l.held = true; return; }
     }
   }
   k.st = "think"; k.t = 0.3;
@@ -303,7 +304,7 @@ function finishTimed(G, w, a, who) {
     l.state = "lit"; l.level = Math.max(0, l.level - 1); l.at = w.time; a.hold = -1; w.stats.relit++;
     a.st = "think"; a.t = 0.3;
   } else if (a.st === "lift") { a.st = "look"; a.t = S.examine; }
-  else if (a.st === "look") { a.st = "put"; a.t = 0.5; }
+  else if (a.st === "look") { a.st = "put"; a.t = ACTS.put; }
   else if (a.st === "put") {
     const l = w.lights[a.hold];
     l.held = false; l.level = Math.min(3, l.level + 1); l.at = w.time; a.hold = -1; w.stats.grown++;

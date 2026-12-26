@@ -23,7 +23,6 @@ const SAVE_EVERY = 5;                             // s
 const STILL_EVERY = 2.4;                          // s between stills with reduced motion
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const WALK = C.KINDS.indexOf("walk"), ROPE = C.KINDS.indexOf("rope"), HOOK = C.KINDS.indexOf("hook");
-const TIMED = { lift: 0.5, put: 0.5, relight: 0.9, eat: 0.9, stun: 3, sleep: 4 };   // s, for each timed act's progress
 
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const write = (saved) => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
@@ -154,7 +153,7 @@ export function initCharacters(env, view) {
       const setup = C.SETUP[e.type];
       return { act: setup && act !== "hook" && a.et < setup ? "brace" : act, p: Math.max(0, Math.min(1, a.et / e.c)), e };
     }
-    const d = a.st === "look" ? C.SETTINGS.examine : TIMED[a.st];
+    const d = a.st === "look" ? C.SETTINGS.examine : C.ACTS[a.st];
     return { act: a.st, p: d ? Math.max(0, Math.min(1, 1 - a.t / d)) : 0, e: null };
   }
 
