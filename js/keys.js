@@ -315,6 +315,14 @@ export function initKeys(d) {
   const clearPending = () => { pending = []; clearTimeout(pendTimer); hint.hidden = true; clearTimeout(hintTimer); };
   const palette = buildPalette();
 
+  // Capture phase: panel.js's own Esc listener (goHome) is registered first and would otherwise run on the Esc that
+  // cancels a waiting g. Any other Esc may go home there, so the move is recorded for u after it has happened.
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || palette.dialog.open) return;
+    if (pending.length) { clearPending(); e.preventDefault(); e.stopPropagation(); return; }
+    noteSoon();
+  }, true);
+
   addEventListener("keydown", (e) => {
     if (e.isComposing || e.defaultPrevented) return;
     const mod = (e.metaKey || e.ctrlKey) && !e.altKey;
