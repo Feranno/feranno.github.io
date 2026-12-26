@@ -955,14 +955,6 @@ main h2 {
   transition: transform 0.3s, font-size 0.3s;
 }
 
-/* Hover with a mouse: a little zoom over the neighbours, caption grows */
-@media (hover: hover) {
-  .photo:hover { position: relative; z-index: 10; }
-  .photo:hover .photo-frame { transform: scale(1.25); }
-  .photo:hover img { filter: brightness(1.1); opacity: 0.95; }
-  .photo:hover span { transform: translateY(12px); font-size: 15px; }
-}
-
 /* The clicked photo keeps its spot, empty, while its large copy is open */
 .photo.is-open { visibility: hidden; }
 
