@@ -15,7 +15,7 @@ Static site on GitHub Pages; no build step. The general rules are in ../CLAUDE.m
 
 ## Structure
 - `index.html` + `js/`: the 3D sphere home (the look picker, grid modes, the h easter egg).
-- `js/looks.js`: the look picker. Colors, with wire and fractal as skins beside them, and four stops bottom up by `levelOf` in `js/views.js`: leaves (plain index of the leaf cards), branches (sections), trunk (concentric arcs of the curated books, anime, films and series), roots (plain index). Every load opens on concentric arcs with the cell palette; only `?shape=` and `?palette=` open another.
+- `js/looks.js`: the look picker. Colors, with wire and fractal as skins beside them, and four stops bottom up by `levelOf` in `js/views.js`: leaves (plain index of the leaf cards), branches (sections), trunk (concentric arcs of the curated books, anime, films and series), roots (plain index of the 299 saved links, by kind). Every load opens on concentric arcs with the cell palette; only `?shape=` and `?palette=` open another.
 - `js/logo.js`: clicking the logo switches between Crossing, Trace and Hairline.
 - Project pages: `build-a-gpu/` (Keep the ALUs Busy), `inference/`, `projects/`.
 - Lists, imagination, classes, thoughts, 2026: content sections.

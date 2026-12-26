@@ -6,7 +6,7 @@
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
 //                 then two skins that keep the palette: wire, fractal (the spheres' old shapes)
 //   view          the tree, bottom up (levelOf, js/views.js); every load opens on concentric arcs with the cell palette.
-//                 leaves           leaves: what Feranno builds; the plain index limited to the leaf cards (js/boring.js)
+//                 leaves           leaves: what Feranno builds; the plain index of the leaf cards (js/boring.js)
 //                 sections         branches: world lines, one line per section
 //                 concentric arcs  trunk: rings by date of the curated books, anime, films and series
 //                 list             roots: the plain index with the saved links, no 3D scene (js/boring.js)
@@ -50,7 +50,7 @@ const wanted = () => ASKED.get("shape");
 export function openingLook() {
   const name = nameOf(wanted());
   if (name === "leaves") return { shape: "boring", wonder: false, level: "leaf" };
-  if (name === "list") return { shape: "boring", wonder: false };
+  if (name === "list") return { shape: "boring", wonder: false, level: "root" };
   if (SKINS[name]) return { shape: SKINS[name], wonder: false, name };
   return { shape: "wire", wonder: true, lines: LINE_LOOKS[name], name };
 }
@@ -130,7 +130,7 @@ export function initLooks(scene) {
     if (!next) next = FIRST;
     if ((now === "list" || now === "leaves") && (next === "list" || next === "leaves")) {   // the plain index stays up: only its rows change
       leafIndex = next === "leaves";
-      dispatchEvent(new CustomEvent("boring-level", { detail: leafIndex ? "leaf" : null }));
+      dispatchEvent(new CustomEvent("boring-level", { detail: leafIndex ? "leaf" : "root" }));
       refresh();
       return;
     }
@@ -143,7 +143,7 @@ export function initLooks(scene) {
     if (next === "list" || next === "leaves") {
       const before = scene.shape();
       leafIndex = next === "leaves";
-      dispatchEvent(new CustomEvent("boring-level", { detail: leafIndex ? "leaf" : null }));
+      dispatchEvent(new CustomEvent("boring-level", { detail: leafIndex ? "leaf" : "root" }));
       scene.setShape("boring");
       dispatchEvent(new CustomEvent("boring-on", { detail: before }));
     } else if (SKINS[next]) {

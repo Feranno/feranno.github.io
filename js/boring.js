@@ -1,20 +1,19 @@
 // ================================================================
-// BORING MODE: "plain index" in the look picker switches to it (js/looks.js).
+// BORING MODE: the plain index. The leaves and roots stops of the look picker
+// switch to it (js/looks.js).
 //
-// Choosing it takes the spheres away entirely. The canvas stops drawing and
-// the homepage becomes a plain index: every section one after another as
-// plain rows, in one long page you scroll straight down through, under a
-// sticky row of their names that jumps to each and marks where you are.
-// Nothing animates.
-//   1–6        jump to a section
-//   ← →        the section before / after (stopping at the ends)
-//   Esc        back to the spheres (or any shape in the look picker)
-// A row with a picture or a note opens the same detail view the cards do;
-// a row that links somewhere goes there. The picker keeps it for the next
-// visit, like the palette; ?shape=boring opens straight into it.
-// The leaves stop of the look picker (js/looks.js) shows the same index limited to
-// the cards Feranno built (levelOf, js/views.js): no written blocks, and only the
-// sections that have such a card.
+// Choosing one takes the spheres away entirely. The canvas stops drawing and
+// the homepage becomes a plain index in one long page you scroll straight down
+// through, under a sticky row of group names that jumps to each and marks where
+// you are. Nothing animates.
+//   leaves     the cards Feranno built (levelOf, js/views.js), by section
+//   roots      the saved links, by kind, each row opening its link
+//   1–9        jump to a group
+//   ← →        the group before / after (stopping at the ends)
+//   Esc        back to the stop the picker marks
+// A card row with a picture or a note opens the same detail view the cards do;
+// a row that links somewhere goes there. ?shape=leaves and ?shape=list open
+// straight into one.
 // Styles: css/style.css, "Boring mode".
 // ================================================================
 
@@ -29,47 +28,6 @@ const el = (tag, attrs = {}, ...kids) => {
   e.append(...kids.filter((k) => k != null && k !== false));
   return e;
 };
-// content.js text: a string, or a list of strings, { text, href } links, { mark } words and "\n" breaks
-const rich = (t) => {
-  if (t == null) return [];
-  if (!Array.isArray(t)) return [String(t)];
-  return t.map((part) => typeof part === "string"
-    ? (part === "\n" ? el("br") : part)
-    : part.href ? link(part) : (part.mark ?? part.text ?? ""));
-};
-function link(part) {
-  const a = el("a", { href: part.href }, part.text);
-  if (part.blank) { a.target = "_blank"; a.rel = "noopener"; }
-  return a;
-}
-
-// A section's written blocks (About, Thoughts)
-function body(blocks) {
-  const out = [];
-  for (const b of blocks) {
-    if (b.heading) out.push(el("h3", {}, b.heading));
-    if (b.lead || b.text) {
-      const p = el("p");
-      if (b.lead) p.append(el("b", {}, b.lead), b.text ? el("br") : "");
-      p.append(...rich(b.text));
-      out.push(p);
-    }
-    if (b.label) out.push(el("p", { class: "b-sub" }, b.label));
-    const list = b.list ?? b.numbered ?? b.inline;
-    if (list) {
-      const ul = el(b.numbered ? "ol" : "ul", { class: "b-text-list" });
-      for (const item of list) ul.append(el("li", {}, ...rich(typeof item === "string" ? item : [item])));
-      out.push(ul);
-    }
-    if (b.collections) {
-      const ul = el("ul", { class: "b-rows" });
-      for (const c of b.collections) ul.append(el("li", {}, el("a", { href: c.href, class: "b-row" }, el("span", { class: "b-title" }, c.text), c.sub ? el("span", { class: "b-meta" }, c.sub) : null)));
-      out.push(ul);
-    }
-  }
-  return out;
-}
-
 // One item as a row: its title, what it is, and when (its tab)
 function row(item, section) {
   const title = item.title ?? item.caption ?? "untitled";
@@ -86,44 +44,43 @@ function row(item, section) {
 
 export function initBoring(scene) {
   const root = el("section", { id: "boring", "aria-label": "Plain index", hidden: "" });
-  const tabs = el("div", { class: "b-tabs", role: "tablist", "aria-label": "Sections" });
+  const tabs = el("div", { class: "b-tabs", role: "tablist", "aria-label": "Groups" });
   const panel = el("div", { class: "b-panel", role: "tabpanel" });
   root.append(tabs, panel);
   document.body.append(root);
 
   let current = 0, before = "dust", on = false;      // before: the shape to go back to; dust when the page opened here
   let buttons = [], blocks = [];
-  const leaves = new Set(records().filter((r) => levelOf(r) === "leaf").map((r) => r.item));
+  const all = records();
+  const leaves = new Set(all.filter((r) => levelOf(r) === "leaf").map((r) => r.item));
+  const links = all.filter((r) => levelOf(r) === "root");
 
-  // Every section, one after another, so you can scroll straight down
-  // through all of them; the names above jump to one and mark where you are.
-  // level "leaf": only the leaf cards, in the sections that have any.
+  // The groups one after another, so you can scroll straight down through all of them;
+  // the names above jump to one and mark where you are. Each is { name, id, rows }.
+  const groupsOf = (level) => {
+    if (level === "root") {
+      const kinds = [...new Set(links.map((r) => r.kind))];
+      return kinds.map((kind) => ({ name: kind, id: kind, rows: links.filter((r) => r.kind === kind).map((r) => {
+        const a = el("a", { class: "b-row", href: r.url, target: "_blank", rel: "noopener" }, el("span", { class: "b-title" }, r.title), r.by ? el("span", { class: "b-meta" }, r.by) : null);
+        return a;
+      }) }));
+    }
+    return SECTIONS.filter((s) => (s.items ?? []).some((it) => leaves.has(it))).map((s) => {
+      const items = s.items.filter((it) => leaves.has(it));
+      return { name: s.label ?? s.name, id: s.name, rows: (s.tabs ?? [null]).flatMap((tab) => items.filter((it) => !s.tabs || it.tab === tab)).map((it) => row(it, s)) };
+    });
+  };
   function build(level) {
-    const shown = SECTIONS.filter((s) => level !== "leaf" || (s.items ?? []).some((it) => leaves.has(it)));
+    const shown = groupsOf(level);
     current = 0;
-    buttons = shown.map((s, i) => {
-      const b = el("button", { type: "button", role: "tab", title: `${s.label ?? s.name} (${i + 1})` }, s.label ?? s.name);
+    buttons = shown.map((g, i) => {
+      const b = el("button", { type: "button", role: "tab", title: `${g.name} (${i + 1})` }, g.name);
       b.addEventListener("click", () => show(i));
       return b;
     });
     tabs.replaceChildren(...buttons);
-    blocks = shown.map((s) => {
-      const out = [el("h2", { class: "b-heading" }, s.label ?? s.name)];
-      if (level !== "leaf") {
-        if (typeof s.blurb === "string") out.push(el("p", { class: "b-blurb" }, s.blurb));
-        else if (s.blurb?.lines) out.push(el("p", { class: "b-blurb" }, ...s.blurb.lines.flatMap((l, k) => k ? [el("br"), ...rich(l)] : rich(l))));
-        out.push(...body(s.body ?? []));
-      }
-      const items = (s.items ?? []).filter((it) => level !== "leaf" || leaves.has(it));
-      if (items.length) {
-        const order = s.tabs ?? [null];      // in the tabs' own order: past, then 2026
-        const ul = el("ul", { class: "b-rows" });
-        for (const tab of order) for (const item of items.filter((it) => !s.tabs || it.tab === tab)) ul.append(el("li", {}, row(item, s)));
-        out.push(ul);
-      }
-      if (out.length === 1) out.push(el("p", { class: "b-blurb" }, "nothing here yet"));
-      return el("section", { class: "b-section", id: `b-${s.name}`, "aria-label": s.label ?? s.name }, ...out);
-    });
+    blocks = shown.map((g) => el("section", { class: "b-section", id: `b-${g.id}`, "aria-label": g.name },
+      el("h2", { class: "b-heading" }, g.name), el("ul", { class: "b-rows" }, ...g.rows.map((r) => el("li", {}, r)))));
     panel.replaceChildren(...blocks);
   }
   build(openingLook().level);
