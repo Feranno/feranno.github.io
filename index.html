@@ -86,7 +86,8 @@
       "./js/lists.js": "./js/lists.js?v=2026-12-26o",
       "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-26o",
       "./js/percolate.js": "./js/percolate.js?v=2026-12-26o",
-      "./js/riddle.js": "./js/riddle.js?v=2026-12-26o"
+      "./js/riddle.js": "./js/riddle.js?v=2026-12-26o",
+      "./js/map.js": "./js/map.js?v=2026-12-26o"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
@@ -116,7 +117,10 @@
       <p class="looks-label" id="looks-shape-label">shape</p>
       <div class="looks-shapes" role="group" aria-labelledby="looks-shape-label"></div>
       <div class="looks-foot">
-        <button type="button" class="looks-plain" aria-pressed="false">plain index</button>
+        <span class="looks-modes">
+          <button type="button" class="looks-plain looks-map" aria-pressed="false">map</button>
+          <button type="button" class="looks-plain" aria-pressed="false">plain index</button>
+        </span>
         <span class="looks-key">key h peels the shells · ← → sections · 1–6</span>
       </div>
     </div>

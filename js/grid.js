@@ -24,8 +24,10 @@ export function initGrid(scene) {
   }
   addEventListener("boring-on", () => apply("flat"));
   addEventListener("boring-off", () => apply(BACKGROUND));
+  addEventListener("map-on", () => apply("flat"));              // the map draws its own grid (js/map.js)
+  addEventListener("map-off", () => apply(BACKGROUND));
   // "world lines" in the look picker (js/looks.js) swaps mycelium for the lines
   addEventListener("worldlines-on", (e) => apply(kindOf(e.detail)));
   addEventListener("worldlines-off", () => apply(BACKGROUND));
-  apply(scene?.shape?.() === "boring" ? "flat" : openingLook().lines ? kindOf(openingLook().lines) : BACKGROUND);
+  apply(scene?.shape?.() === "boring" || openingLook().map ? "flat" : openingLook().lines ? kindOf(openingLook().lines) : BACKGROUND);
 }

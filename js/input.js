@@ -20,7 +20,7 @@ export function initInput(scene) {
 
   // Which sphere (if any) is under this pointer, and light it up
   function updateHover(e) {
-    if (document.body.classList.contains("boring")) return;   // boring mode: no spheres to point at
+    if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: no spheres to point at
     state.pointerSeen = true;
     state.mouse.x = (e.clientX / innerWidth) * 2 - 1;
     state.mouse.y = -(e.clientY / innerHeight) * 2 + 1;
@@ -61,7 +61,7 @@ export function initInput(scene) {
     if (e.pointerType !== "mouse") state.hovered = null;  // no hover left behind after a tap
 
     if (!wasTap || onUI(e)) return;                    // a drag, or released over the menu/panel
-    if (document.body.classList.contains("boring")) return;   // boring mode: the index handles its own clicks
+    if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: they handle their own clicks
     const tapped = scene.sectionAt(e.clientX, e.clientY);
     // not a sphere: maybe a world line or its tip (js/environment.js), which knows where it leads
     const island = tapped ? null : islandAt(e.clientX, e.clientY);
