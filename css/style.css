@@ -1897,7 +1897,7 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 .profile-grid img { width: 100%; border-radius: 6px; display: block; cursor: pointer; }
 @media (max-width: 560px) { .profile-grid { grid-template-columns: 1fr; } }
 
-/* end-of-page pager: ← prev · 3/6 · next → (js/keys.js) */
+/* end-of-page pager: ← prev · 3/6 · next → (no script builds it now) */
 .pager { display: flex; justify-content: center; align-items: baseline; gap: 1.2rem; margin: 3rem 0 1rem; font-size: 0.95rem; }
 .pager button { background: none; border: 0; padding: 0.4rem 0.2rem; color: inherit; font: inherit; cursor: pointer; opacity: 0.75; }
 .pager button:hover, .pager button:focus-visible { opacity: 1; color: var(--accent); }

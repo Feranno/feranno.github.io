@@ -122,8 +122,9 @@ export function initKeys(d) {
   // ---------- Where you are, and the back stack ----------
   const hist = [];
   let at = 0, replaying = false;
-  const snap = () => ({ look: looks.look(), section: state.current?.name ?? null });
-  const same = (a, b) => a.look === b.look && a.section === b.section;
+  const popupEl = document.querySelector("#popup");
+  const snap = () => ({ look: looks.look(), section: state.current?.name ?? null, card: popupEl.open ? document.querySelector("#popup-title").textContent : null });
+  const same = (a, b) => a.look === b.look && a.section === b.section && a.card === b.card;
   hist.push(snap());
   function note() {
     if (replaying) return;
@@ -141,6 +142,8 @@ export function initKeys(d) {
     if (looks.look() !== s.look) { if (looks.skins.includes(s.look)) looks.setSkin(s.look); else looks.go(s.look); }
     const section = s.section && d.SECTIONS.find((x) => x.name === s.section);
     if (section) { if (state.current !== section) panel.openSection(section); } else if (state.current) panel.goHome();
+    if (s.card) { const r = recs.find((x) => x.item && x.title === s.card); if (r && snap().card !== s.card) panel.openItem(r.item); }
+    else if (popupEl.open) panel.cardView.close();
     setTimeout(() => { replaying = false; }, 400);
   }
 
@@ -163,11 +166,12 @@ export function initKeys(d) {
     scrollTo({ top: 0, behavior: "instant" });
   }
   // Each group is a list of elements; the cursor is the focused one
+  const vis = (n) => n.offsetParent !== null || n === document.activeElement;
+  const sectionCards = () => { const m = document.querySelector("main"); return m.hidden ? [] : [...m.querySelectorAll("#cards > button, #cards .card, #cards .photo")].filter(vis); };
   function groups() {
-    const vis = (n) => n.offsetParent !== null || n === document.activeElement;
     if (boring.on()) return [...document.querySelectorAll("#boring .b-section")].map((s) => [...s.querySelectorAll(".b-row")]);
     const main = document.querySelector("main");
-    const cards = main.hidden ? [] : [...main.querySelectorAll("#cards > button, #cards .card, #cards .photo")].filter(vis);
+    const cards = sectionCards();
     if (cards.length) return [cards];                      // (a section with no cards, like about, falls through to the list)
     const list = document.querySelector(".vl-list");
     if (list?.classList.contains("on")) return [...list.querySelectorAll(":scope > ul > li")].map((li) => [...li.querySelectorAll("button")].filter(vis));
@@ -204,6 +208,13 @@ export function initKeys(d) {
     if (flat.length) place(where === "first" ? flat[0] : flat[flat.length - 1]); else return false;
   }
   function group(by) {
+    if (!boring.on() && sectionCards().length) {            // a section's cards are one group: { } step to the section before / after
+      const list = sections(), to = list[list.indexOf(state.current) + by];
+      if (!to) return false;
+      toSection(to);
+      requestAnimationFrame(() => { const first = sectionCards()[0]; if (first) place(first); });
+      return;
+    }
     const gs = groups().filter((g) => g.length);
     if (!gs.length) return false;
     const { flat, i } = current(gs);
@@ -265,13 +276,13 @@ export function initKeys(d) {
     open() { const f = focused(); if (!f) return false; f.click(); },
     openTab() {
       const f = focused(), href = f && linkOf(f);
-      if (!href) { say("no link"); return false; }
+      if (!href) return false;
       window.open(href, "_blank", "noopener");
     },
     async copy() {
       const f = focused(), href = f && linkOf(f);
       if (!href) return false;
-      try { await navigator.clipboard.writeText(href); say("copied"); } catch { say(href, 4000); }
+      try { await navigator.clipboard.writeText(href); say(href, 3000); } catch { say(href, 4000); }
     },
     history,
     escape() { if (!boring.on()) return false; dispatchEvent(new Event("boring-off")); },
@@ -303,6 +314,8 @@ export function initKeys(d) {
   addEventListener("keydown", (e) => {
     if (e.isComposing || e.defaultPrevented) return;
     const mod = (e.metaKey || e.ctrlKey) && !e.altKey;
+    // A held key repeats only for moving (h j k l and the arrows); a held H would peel and restore the shells in a loop
+    if (e.repeat && !/^[hjkl]$/.test(e.key) && !e.key.startsWith("Arrow")) return;
     if (mod && !e.shiftKey && e.key.toLowerCase() === "k") {        // ⌘K / Ctrl K opens, and closes, from anywhere
       e.preventDefault();
       if (palette.dialog.open) palette.close(); else if (!document.querySelector("#lightbox[open]")) c.palette("");
@@ -328,10 +341,11 @@ export function initKeys(d) {
     hintTimer = setTimeout(() => {
       const next = table.flatMap((en) => en.keys.filter((s) => !(off && isPlain(s[0])) && s.length > pending.length && pending.every((t, i) => s[i] === t))
         .map((s) => `${s.slice(pending.length).join(" ")} ${en.label.replace(/^stop /, "")}`));
-      hint.textContent = `${pending.join(" ")} · ${next.join("   ")}`; hint.hidden = false;
+      hint.textContent = `${pending.join(" ")} · ${next.join(" · ")}`; hint.hidden = false;
     }, HINT_MS);
   }
   addEventListener("click", noteSoon, true);
+  popupEl.addEventListener("close", noteSoon);                    // Esc closes a card without a key of ours
   addEventListener("boring-on", noteSoon);
   addEventListener("boring-off", noteSoon);
 
@@ -356,12 +370,18 @@ export function initKeys(d) {
       for (const s of sections()) rows.push({ text: `section ${s.label ?? s.name}`, tag: "Sections", run: () => toSection(s) });
       return rows;
     };
+    // The ? list: every entry that has keys, shown from the same table. Rows that need the page's own context (arrows, digits, Esc, ⌘K) only show.
+    const keyRows = () => table.filter((en) => en.keys.length || en.label === "single keys").map((en) => ({
+      text: en.label, tag: en.group, keys: shown(en).join(" · "),
+      state: en.label === "single keys" ? (off ? "off" : "on") : null,
+      run: en.inPalette === false || en.mod ? () => {} : () => en.run(),
+    }));
     const itemRows = () => recs.map((r) => ({
       text: r.title, tag: r.section === "lists" ? r.kind : r.section, run: () => openRecord(r), tab: () => openRecord(r, true),
     }));
     function build() {
       const q = input.value.trim();
-      let pool = kind === "items" ? itemRows() : kind === "commands" ? commandRows() : kind === "keys" ? commandRows().filter((r) => r.plain || r.state) : [...commandRows(), ...itemRows()];
+      let pool = kind === "items" ? itemRows() : kind === "commands" ? commandRows() : kind === "keys" ? keyRows() : [...commandRows(), ...itemRows()];
       const scored = [];
       pool.forEach((r, i) => { const s = q ? score(q, r.text) : 0; if (s !== null) scored.push([s, i, r]); });
       if (q) scored.sort((a, b) => b[0] - a[0] || a[1] - b[1]);

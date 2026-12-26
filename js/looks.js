@@ -190,8 +190,8 @@ export function initLooks(scene) {
     open(false);
     toggle.focus();
   });
-  // Esc in the plain index leaves it without the picker (js/boring.js): keep the
-  // marks true. A microtask, so boring.js has handled the
+  // Esc in the plain index leaves it without the picker (js/keys.js): keep the
+  // marks true. A microtask, so keys.js has handled the
   // event first, whichever listener was added first.
   addEventListener("boring-on", () => queueMicrotask(refresh));
   // Esc leaves to the shape from before, which is the dust orb on a visit that opened here, and

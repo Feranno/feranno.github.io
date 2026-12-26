@@ -70,7 +70,7 @@ export function initLayers(scene) {
   // One press of the peel. js/keys.js calls it for Shift-H and the palette's command.
   function peelOnce() {
     if (!main.hidden) goHome();                   // a section is open: back out to the whole sphere first
-    if (document.body.matches(".boring")) return;   // plain index and map: no spheres
+    if (document.body.matches(".boring")) return;   // plain index: no spheres
 
     // The note always names the shell that's on the outside now, the one the
     // next press will lift away, so the last note leaves with the last shell.

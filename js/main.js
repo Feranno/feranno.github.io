@@ -50,13 +50,15 @@ const boring = initBoring(scene);
 // The background: grid, world lines or mycelium, under the palette name (js/grid.js)
 initGrid(scene);
 
-// Every key, and the Cmd-K palette (js/keys.js)
-initKeys({ state, SECTIONS, panel: panelApi, looks, boring, layers, theme: themeApi, records, scene });
+
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime
 const asked = new URLSearchParams(location.search).get("open") ?? "about";   // every load opens About, as a first visit does
 const opening = SECTIONS.find((section) => section.name === asked);
 if (opening) openSection(opening);
+
+// Every key (after the opening section shows, so the back stack starts on the page a visitor first sees), and the Cmd-K palette (js/keys.js)
+initKeys({ state, SECTIONS, panel: panelApi, looks, boring, layers, theme: themeApi, records, scene });
 
 
 // ----------------------------------------------------------------
