@@ -1812,12 +1812,7 @@ body.boring .still-line { display: none !important; }
 .b-panel { padding-top: 20px; }
 .b-section + .b-section { margin-top: 56px; }
 .b-heading { margin: 0 0 10px; font: 400 26px/1.2 var(--font-display); color: var(--text); }
-.b-panel p { margin: 0 0 12px; }
-.b-panel h3 { margin: 24px 0 6px; color: var(--muted); font: 500 13px/1.4 var(--font-body); }
 .b-panel a { color: var(--text); text-underline-offset: 3px; }
-.b-blurb { color: var(--muted); }
-.b-sub { color: var(--muted); }
-.b-text-list { margin: 0 0 12px; padding-left: 1.2em; }
 .b-rows { list-style: none; margin: 8px 0 0; padding: 0; }
 .b-row {
   display: flex;

@@ -6,7 +6,7 @@
 //   keys   ← → previous / next section (→ from home opens the first, ← from
 //          the first goes home), 1–6 jump
 //
-// Boring mode (js/boring.js) is one long page of every section, so this
+// Boring mode (js/boring.js) is one long page of leaf cards or saved links, so this
 // stays out of its way. Off while a card's detail view is open.
 // ================================================================
 
