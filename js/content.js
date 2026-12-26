@@ -311,8 +311,8 @@ export const SECTIONS = [
     color: "#f87171",
     // The pages 2026/inbox.html lists. A card with noteHref and no note opens its page directly.
     items: [
-      { title: "Leorio Is Truth",                     noteHref: "2026/leorio-is-truth.html" },
-      { title: "Rant on starting anime analysis",     noteHref: "2026/rant-on-starting-anime-analysis.html" },
+      { title: "Leorio Is Truth",                     noteHref: "2026/leorio-is-truth.html", image: "images/leorio-is-truth.png" },
+      { title: "Rant on starting anime analysis",     noteHref: "2026/rant-on-starting-anime-analysis.html", image: "images/rant-on-starting-anime-analysis.png" },
     ],
     body: [
       // "character analysis" opens its page directly, in a new tab
