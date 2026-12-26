@@ -9,7 +9,6 @@ import { state } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
-import { VIEW_NAMES } from "./keys.js";
 import { groupsOf, records } from "./views.js";
 import { LINKS, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
@@ -78,12 +77,11 @@ function buildThings(section) {
   h2.tabIndex = -1;
   h2.textContent = section.label;
   el.setAttribute("aria-labelledby", h2.id);
-  const blurb = document.createElement("div"); blurb.className = "section-blurb"; blurb.textContent = "[write the blurb for this section]";
   const tabsDiv = document.createElement("div"); tabsDiv.className = "sec-tabs things-tabs"; tabsDiv.setAttribute("role", "group"); tabsDiv.setAttribute("aria-label", "Group");
   const wall = document.createElement("button"); wall.type = "button"; wall.className = "things-wall"; wall.textContent = "[open the wall]";
   wall.addEventListener("click", () => openWall());
   const list = document.createElement("div");
-  el.append(h2, blurb, tabsDiv, wall, list);
+  el.append(h2, tabsDiv, wall, list);
   const groups = groupsOf(records()).map(([g, recs]) => [g, [...recs].sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")))]);
   let at = 0, shown = ROWS;
   const show = () => {
@@ -271,15 +269,6 @@ export function initNames(looks) {
     names.append(button);
     return { section, button };
   });
-  const view = (look, text, run) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = text;
-    button.addEventListener("click", run);
-    names.append(button);
-  };
-  const label = (look) => VIEW_NAMES[look] ?? look;
-  view("concentric arcs", label("concentric arcs"), () => { if (looks.look() !== "concentric arcs") looks.go("concentric arcs"); goHome(); });
   markNames(state.current ?? inView());
 }
 

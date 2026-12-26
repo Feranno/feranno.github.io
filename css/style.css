@@ -116,22 +116,8 @@ html[data-grid="dotted"] body::before { display: none; }
 canvas.environment { pointer-events: none; }
 html[data-grid="worldlines"] body::before { display: none; }
 html.over-island, html.over-island body { cursor: pointer; }
-.env-readout {
-  position: fixed;
-  right: 24px;
-  bottom: 20px;
-  z-index: 1;
-  margin: 0;
-  font: 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  pointer-events: none;
-}
-@media (max-width: 640px) { .env-readout { right: 16px; bottom: 16px; } }
-
 /* ---------- Shape tools ---------- */
 
-body.boring .env-readout,
 body.boring canvas.environment { display: none; }
 
 
@@ -446,7 +432,6 @@ main h2:focus { outline: none; }
 .names button:hover { color: var(--text); }
 .names button[aria-current="true"] { color: var(--text); text-decoration-color: var(--accent, currentColor); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 .names button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
-.names button:nth-last-child(2) { margin-left: 12px; }   /* the views, after the sections */
 .read-block { padding-top: 56px; scroll-margin-top: 64px; }
 .read-block:first-child { padding-top: 48px; }
 /* the back button of the wall (concentric arcs): top left, over the arcs */
@@ -2012,3 +1997,24 @@ nav { display: none; }
 }
 .things-more { margin: 16px 0 0; }
 .things-wall:hover, .things-more:hover { color: var(--text); border-color: var(--muted); }
+
+/* ---------- Reading page type and layout (one scale, one left edge, one measure) ---------- */
+/* Scale: names 15px; section titles 56px; body 17px at 1.6; small print 13px. Everything
+   starts at the column's left edge and text holds to a 38em measure. */
+main { padding: 120px 48px 96px 0; }
+.names { gap: 4px 28px; padding: 48px 0 14px; font-size: 15px; letter-spacing: 0.01em; }
+.names button { padding: 6px 0; }
+.read-block { padding-top: 72px; }
+.read-block:first-child { padding-top: 64px; }
+main h2 { font-size: 56px; line-height: 1.05; margin: 0 0 28px; letter-spacing: -0.01em; }
+main .section-blurb, main .prose { max-width: 38em; font-size: 17px; line-height: 1.6; }
+.prose p, .prose ul, .prose ol { margin: 0 0 1em; }
+.things-tabs { margin: 0 0 18px; }
+.things-wall { margin: 0 0 24px; }
+@media (max-width: 800px) {
+  main { margin-left: 0; padding: 100px 20px 72px; }
+  main h2 { font-size: 40px; margin-bottom: 20px; }
+  main .section-blurb, main .prose { font-size: 16px; }
+  .read-block { padding-top: 48px; }
+}
+@media (max-width: 800px) { main .prose { padding: 12px 0; border-radius: 0; margin-top: 0; } }

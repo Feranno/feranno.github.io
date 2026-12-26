@@ -75,7 +75,6 @@ export function initLooks(scene) {
   const colorGroup = root.querySelector(".looks-colors");
   const skinGroup = el("div", { class: "looks-skins", role: "group", "aria-label": "skins" });
   colorGroup.after(skinGroup);
-  const shapeGroup = root.querySelector(".looks-shapes");
 
   const inPlain = () => document.body.classList.contains("boring");
   // (the shape is "boring" before js/boring.js has opened the plain index on a visit that starts there)
@@ -107,13 +106,6 @@ export function initLooks(scene) {
     b.dataset.look = s;
     b.addEventListener("click", () => open_(s));
     skinGroup.append(b);
-    return b;
-  });
-  const shapeButtons = STOPS.map(({ look: s, level }) => {
-    const b = el("button", { type: "button", "aria-pressed": "false" }, level, el("small", {}, s));
-    b.dataset.look = s;
-    b.addEventListener("click", () => open_(s));
-    shapeGroup.append(b);
     return b;
   });
   initWalk({ look });
@@ -157,7 +149,7 @@ export function initLooks(scene) {
     if (!SKINS[now]) lastStop = now;
     for (const b of paletteButtons) b.setAttribute("aria-pressed", String(b.dataset.palette === palette));
     for (const d of dots.children) d.classList.toggle("on", d.dataset.palette === palette);
-    for (const b of skinButtons.concat(shapeButtons)) b.setAttribute("aria-pressed", String(b.dataset.look === now));
+    for (const b of skinButtons) b.setAttribute("aria-pressed", String(b.dataset.look === now));
     viewList(now);
     const name = CHOICES.find((c) => c.id === palette).label;
     toggle.setAttribute("aria-label", `Looks: ${name}, ${now}. Press to choose colors and view.`);
