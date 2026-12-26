@@ -17,7 +17,6 @@
 
 import { SECTIONS } from "./content.js";
 import { openItem } from "./panel.js";
-import { toggleRiddle } from "./riddle.js";
 
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -35,10 +34,7 @@ const rich = (t) => {
 };
 function link(part) {
   const a = el("a", { href: part.href }, part.text);
-  if (part.riddle) {                         // opens the riddle right under it (js/riddle.js)
-    a.setAttribute("aria-expanded", "false");
-    a.addEventListener("click", (e) => { e.preventDefault(); toggleRiddle(a); });
-  }
+  if (part.blank) { a.target = "_blank"; a.rel = "noopener"; }
   return a;
 }
 
