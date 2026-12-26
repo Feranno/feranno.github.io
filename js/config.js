@@ -32,5 +32,5 @@ export const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").mat
 // cell palette and the concentric arcs view, whatever the visitor picked before
 // (js/theme.js, js/looks.js). ?clear=1 opens with the clouds already peeled and
 // the 3D scene not loaded (js/main.js, lazyScene: "cleared"); H brings it in.
-// ?palette=, ?grid=, ?shape= and ?wonder= open exactly as asked, over any pick.
+// ?palette=, ?grid=, ?shape= and ?wonder= open exactly as asked, over the defaults.
 export const ASKED = new URLSearchParams(location.search);

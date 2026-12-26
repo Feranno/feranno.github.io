@@ -21,6 +21,7 @@ import { SECTIONS } from "./content.js";
 import { openItem } from "./panel.js";
 import { records, levelOf } from "./views.js";
 import { openingLook } from "./looks.js";
+import { KINDS } from "./lists.js";
 
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -59,11 +60,10 @@ export function initBoring(scene) {
   // the names above jump to one and mark where you are. Each is { name, id, rows }.
   const groupsOf = (level) => {
     if (level === "root") {
-      const kinds = [...new Set(links.map((r) => r.kind))];
-      return kinds.map((kind) => ({ name: kind, id: kind, rows: links.filter((r) => r.kind === kind).map((r) => {
-        const a = el("a", { class: "b-row", href: r.url, target: "_blank", rel: "noopener" }, el("span", { class: "b-title" }, r.title), r.by ? el("span", { class: "b-meta" }, r.by) : null);
-        return a;
-      }) }));
+      // the lists page's own kinds and labels, in its tab order
+      return KINDS.map((k) => ({ name: k.label, id: k.id, rows: links.filter((r) => r.kind === k.id).map((r) =>
+        el("a", { class: "b-row", href: r.url, target: "_blank", rel: "noopener" }, el("span", { class: "b-title" }, r.title), r.by ? el("span", { class: "b-meta" }, r.by) : null)) }))
+        .filter((g) => g.rows.length);
     }
     return SECTIONS.filter((s) => (s.items ?? []).some((it) => leaves.has(it))).map((s) => {
       const items = s.items.filter((it) => leaves.has(it));
