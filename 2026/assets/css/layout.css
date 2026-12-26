@@ -181,3 +181,8 @@
     padding: 0 15px;
   }
 }
+
+/* Inbox links stay on one line (they may extend left into the margin). */
+.site-nav li li a {
+  white-space: nowrap;
+}
