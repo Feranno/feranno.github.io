@@ -17,7 +17,7 @@
 // Styles: css/style.css, "Keys".
 // ================================================================
 
-const SEQ_MS = 1500;      // how long g waits for its second key
+const SEQ_MS = 3000;      // how long g waits for its second key; the hint (HINT_MS) stays up for the rest of it
 const HINT_MS = 1000;     // after this long a waiting g lists its follow-ups (like which-key)
 const OFF_STORE = "keys-off";
 
