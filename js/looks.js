@@ -6,10 +6,9 @@
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
 //                 then two skins that keep the palette: wire, fractal (the spheres' old shapes)
 //   view          the tree, bottom up (levelOf, js/views.js); every load opens on concentric arcs with the cell palette.
-//                 leaves           leaves: what Feranno builds; the plain index of the leaf cards (js/boring.js)
-//                 sections         branches: world lines, one line per section
-//                 concentric arcs  trunk: rings by date of the curated books, anime, films and series
-//                 list             roots: the plain index with the saved links, no 3D scene (js/boring.js)
+//                 sections         world lines, one line per section
+//                 concentric arcs  rings by year holding all 299 saved links
+//                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
 //                 The line views are the cloud with the lines of js/environment.js behind it.
 // Sections and concentric arcs have a list panel and "list" button (js/viewlist.js).
 // Nothing picked here is kept: every load opens on concentric arcs with the cell
@@ -27,17 +26,16 @@ import { initViewList } from "./viewlist.js";
 const LINE_LOOKS = { sections: "field", "concentric arcs": "arcs" };
 // The four stops, bottom up. The level names are placeholders for Feranno to write.
 const STOPS = [
-  { look: "leaves", level: "leaves" },
-  { look: "sections", level: "branches" },
-  { look: "concentric arcs", level: "trunk" },
-  { look: "list", level: "roots" },
+  { look: "sections", level: "sections" },
+  { look: "concentric arcs", level: "arcs" },
+  { look: "list", level: "plain index" },
 ];
 const VIEWS = STOPS.map((s) => s.look);
 const FIRST = "concentric arcs";                                  // the default, and where an unknown name opens
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", fractal: "fractal" };
 // A look asked for under an earlier name opens on the nearest of today's
-const OLD = { "world lines": "sections", "trunk and forks": "sections", tone: "sections", "mirrored lens": "sections", plain: "list", boring: "list", cloud: "wire" };
+const OLD = { "world lines": "sections", "trunk and forks": "sections", tone: "sections", "mirrored lens": "sections", plain: "list", leaves: "list", boring: "list", cloud: "wire" };
 const nameOf = (look) => {
   const n = OLD[look] ?? look;
   return VIEWS.includes(n) || SKINS[n] ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
@@ -49,8 +47,7 @@ const wanted = () => ASKED.get("shape");
 // else concentric arcs
 export function openingLook() {
   const name = nameOf(wanted());
-  if (name === "leaves") return { shape: "boring", wonder: false, level: "leaf" };
-  if (name === "list") return { shape: "boring", wonder: false, level: "root" };
+  if (name === "list") return { shape: "boring", wonder: false };
   if (SKINS[name]) return { shape: SKINS[name], wonder: false, name };
   return { shape: "wire", wonder: true, lines: LINE_LOOKS[name], name };
 }
@@ -82,13 +79,12 @@ export function initLooks(scene) {
   const shapeGroup = root.querySelector(".looks-shapes");
 
   const inPlain = () => document.body.classList.contains("boring");
-  let leafIndex = openingLook().level === "leaf";                 // the plain index shows only the leaves (js/boring.js)
   // (the shape is "boring" before js/boring.js has opened the plain index on a visit that starts there)
   let lines = openingLook().lines || null;                        // a line shape on: wonder, with the lines for a background
-  let tab = openingLook().name ?? FIRST;                     // the line stop or skin a visit is on, apart from the leaves and the list
+  let tab = openingLook().name ?? FIRST;                     // the line stop or skin a visit is on, apart from the list
   view.key = "section";
   const viewList = initViewList();                                // the list panel on sections and concentric arcs
-  const look = () => inPlain() || scene.shape() === "boring" ? (leafIndex ? "leaves" : "list") : tab;
+  const look = () => inPlain() || scene.shape() === "boring" ? "list" : tab;
 
   const paletteButtons = CHOICES.map((c) => {
     const { bg, colors } = swatch(c.id, SECTIONS);
@@ -121,29 +117,21 @@ export function initLooks(scene) {
     return b;
   });
   // The plain index fills the page under the panel, so going to it closes the picker
-  const open_ = (name) => { go(name); if (name === "list" || name === "leaves") open(false); };
+  const open_ = (name) => { go(name); if (name === "list") open(false); };
 
   // Move to look `next` from wherever the page is.
   function go(next) {
     const now = look();
     if (next === now) return;
     if (!next) next = FIRST;
-    if ((now === "list" || now === "leaves") && (next === "list" || next === "leaves")) {   // the plain index stays up: only its rows change
-      leafIndex = next === "leaves";
-      dispatchEvent(new CustomEvent("boring-level", { detail: leafIndex ? "leaf" : "root" }));
-      refresh();
-      return;
-    }
     if (lines) { lines = null; dispatchEvent(new Event("worldlines-off")); }   // js/grid.js puts the mycelium back
-    if (now === "list" || now === "leaves") dispatchEvent(new Event("boring-off"));   // unpauses the scene and puts back the shape from before
+    if (now === "list") dispatchEvent(new Event("boring-off"));   // unpauses the scene and puts back the shape from before
     if (scene.wonder()) {
       scene.setWonder(false);
       dispatchEvent(new Event("wonder-closed"));                    // js/layers.js starts its count over
     }
-    if (next === "list" || next === "leaves") {
+    if (next === "list") {
       const before = scene.shape();
-      leafIndex = next === "leaves";
-      dispatchEvent(new CustomEvent("boring-level", { detail: leafIndex ? "leaf" : "root" }));
       scene.setShape("boring");
       dispatchEvent(new CustomEvent("boring-on", { detail: before }));
     } else if (SKINS[next]) {

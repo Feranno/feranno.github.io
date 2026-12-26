@@ -32,7 +32,7 @@ export function initViewList() {
   function fill() {
     const ul = el("ul");
     const groups = now === "concentric arcs"
-      ? rings(orderBy(all.filter((r) => levelOf(r) === "trunk"), "date"), "date").map(([name, recs]) => ({ name, recs }))
+      ? rings(orderBy(all.filter((r) => levelOf(r) === "root"), "date"), "date").map(([name, recs]) => ({ name, recs }))
       : SECTIONS.map((s) => ({ name: s.label ?? s.name, section: s, recs: all.filter((r) => r.section === s.name) }));
     for (const g of groups) {
       const hb = el("button", { type: "button", class: "m-list-hub" }, g.name);

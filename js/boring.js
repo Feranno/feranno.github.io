@@ -19,9 +19,7 @@
 
 import { SECTIONS } from "./content.js";
 import { openItem } from "./panel.js";
-import { records, levelOf } from "./views.js";
-import { openingLook } from "./looks.js";
-import { KINDS } from "./lists.js";
+import { records, levelOf, byTone } from "./views.js";
 
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -58,20 +56,22 @@ export function initBoring(scene) {
 
   // The groups one after another, so you can scroll straight down through all of them;
   // the names above jump to one and mark where you are. Each is { name, id, rows }.
-  const groupsOf = (level) => {
-    if (level === "root") {
-      // the lists page's own kinds and labels, in its tab order
-      return KINDS.map((k) => ({ name: k.label, id: k.id, rows: links.filter((r) => r.kind === k.id).map((r) =>
-        el("a", { class: "b-row", href: r.url, target: "_blank", rel: "noopener" }, el("span", { class: "b-title" }, r.title), r.by ? el("span", { class: "b-meta" }, r.by) : null)) }))
-        .filter((g) => g.rows.length);
-    }
-    return SECTIONS.filter((s) => (s.items ?? []).some((it) => leaves.has(it))).map((s) => {
+  // One index for the whole tree: the leaf cards by section (the branches), the trunk cards by kind,
+  // then the roots, every saved link in one list, most comedic first (Feranno's tone tags)
+  const groupsOf = () => {
+    const sections = SECTIONS.filter((s) => (s.items ?? []).some((it) => leaves.has(it))).map((s) => {
       const items = s.items.filter((it) => leaves.has(it));
       return { name: s.label ?? s.name, id: s.name, rows: (s.tabs ?? [null]).flatMap((tab) => items.filter((it) => !s.tabs || it.tab === tab)).map((it) => row(it, s)) };
     });
+    const trunk = all.filter((r) => levelOf(r) === "trunk");
+    const sectionOf = (name) => SECTIONS.find((s) => s.name === name);
+    const trunkGroup = { name: "Trunk", id: "trunk", rows: trunk.map((r) => row(r.item, sectionOf(r.section))) };
+    const rootGroup = { name: "Roots", id: "roots", rows: byTone(links).map((r) =>
+      el("a", { class: "b-row", href: r.url, target: "_blank", rel: "noopener" }, el("span", { class: "b-title" }, r.title), r.by ? el("span", { class: "b-meta" }, r.by) : null)) };
+    return [...sections, trunkGroup, rootGroup].filter((g) => g.rows.length);
   };
-  function build(level) {
-    const shown = groupsOf(level);
+  function build() {
+    const shown = groupsOf();
     current = 0;
     buttons = shown.map((g, i) => {
       const b = el("button", { type: "button", role: "tab", title: `${g.name} (${i + 1})` }, g.name);
@@ -83,8 +83,7 @@ export function initBoring(scene) {
       el("h2", { class: "b-heading" }, g.name), el("ul", { class: "b-rows" }, ...g.rows.map((r) => el("li", {}, r)))));
     panel.replaceChildren(...blocks);
   }
-  build(openingLook().level);
-  addEventListener("boring-level", (e) => { build(e.detail); if (on) mark(); });
+  build();
 
   // mark the section you're reading: the last one whose top has passed the tabs
   function mark() {
