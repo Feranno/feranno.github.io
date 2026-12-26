@@ -72,7 +72,7 @@ function rings(colors) {
 
 export function initLooks(scene) {
   const root = document.querySelector("#looks");
-  if (!root) return;
+  if (!root) return null;
   const toggle = root.querySelector("#looks-toggle");
   const panel = root.querySelector("#looks-panel");
   const dots = root.querySelector(".looks-dots");
@@ -163,8 +163,10 @@ export function initLooks(scene) {
     refresh();
   }
 
+  let lastStop = FIRST;                                           // the stop a skin sits over, for "none"
   function refresh() {
     const palette = getTheme(), now = look();
+    if (!SKINS[now]) lastStop = now;
     for (const b of paletteButtons) b.setAttribute("aria-pressed", String(b.dataset.palette === palette));
     for (const d of dots.children) d.classList.toggle("on", d.dataset.palette === palette);
     for (const b of skinButtons.concat(shapeButtons)) b.setAttribute("aria-pressed", String(b.dataset.look === now));
@@ -203,4 +205,14 @@ export function initLooks(scene) {
   if (openingLook().wonder) scene.setWonder(true);
 
   refresh();
+
+  // What js/keys.js drives: the stops bottom up, and the skins
+  return {
+    stops: STOPS.map((s) => ({ look: s.look, level: s.level })),
+    look,
+    go: open_,
+    skins: ["none", ...Object.keys(SKINS)],
+    skin: () => SKINS[look()] ? look() : "none",
+    setSkin: (name) => open_(name === "none" ? lastStop : name),
+  };
 }

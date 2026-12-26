@@ -1055,6 +1055,14 @@ popupImg.addEventListener("dragstart", (e) => { if (slides) e.preventDefault(); 
 // The detail view on its own, for boring mode's rows (js/boring.js)
 export function openItem(item) { return openPopup(item); }
 
+// The open card, for the keys (js/keys.js): slides and scrolling
+export const cardView = {
+  isOpen: () => popup.open,
+  slide: (by) => { if (popup.open && slides) goSlide(slideAt + by, by); },
+  scroll: (by) => { if (popup.open) popupText.scrollBy({ top: by }); },
+  close: () => closePopup(),
+};
+
 // `scroll: 2` in content.js: the mouse wheel or trackpad moves the detail view
 // that many times as far, easing there so that wheel notches don't jump.
 let scrollTimes = 1, glide = null;                // glide: { el, at, to, last } while moving
