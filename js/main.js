@@ -58,7 +58,7 @@ const opening = SECTIONS.find((section) => section.name === asked);
 if (opening) openSection(opening);
 
 // Every key (after the opening section shows, so the back stack starts on the page a visitor first sees), and the Cmd-K palette (js/keys.js)
-initKeys({ state, SECTIONS, panel: panelApi, looks, boring, layers, theme: themeApi, records, scene });
+initKeys({ state, SECTIONS, panel: panelApi, looks, boring, layers, theme: themeApi, records });
 
 
 // ----------------------------------------------------------------

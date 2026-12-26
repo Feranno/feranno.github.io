@@ -4,7 +4,7 @@
 // keymap() is the table: { keys, label, group, run }. The listener, the palette
 // rows and the ? list all read it, so they cannot drift apart. Keys are Neovim's:
 //   ⌘K / Ctrl K   palette        /  items only     :  commands only     ?  the key list
-//   [ ]   previous / next stop   g l  g b  g t  g r   leaves, branches, trunk, roots
+//   [ ]   previous / next stop   g w  g a  g i   sections, arcs, plain index
 //   h l   previous / next section (1–9 jump, g h home)    j k  item    g g  G  first / last    { }  group
 //   o  open    g x  open in a new tab    y  copy the link    u  U  back / forward
 //   g p  next palette    g s  next skin    H  peel the clouds    Esc  leave the plain index
@@ -26,6 +26,10 @@ const seqs = (strings) => strings.map((s) => s.split(" "));
 // Letters and symbols; arrows, digits and Escape are not "single keys"
 export const isPlain = (token) => token.length === 1 && !/[0-9]/.test(token);
 
+// A key per view, by the look's own name in js/looks.js, so a renamed level never moves a key.
+// g p and g s are the palette and the skin, so no view may take p or s.
+export const STOP_KEYS = { sections: "w", "concentric arcs": "a", list: "i" };
+
 // c: what a key does. Every value is a function, so the table builds without a page.
 export function keymap(c) {
   const e = (group, label, keys, run, more = {}) => ({ group, label, keys: seqs(keys), run, ...more });
@@ -37,7 +41,10 @@ export function keymap(c) {
 
     e("Stops", "previous stop", ["["], () => c.stop(-1)),
     e("Stops", "next stop", ["]"], () => c.stop(1)),
-    ...c.stops().map((s) => e("Stops", `stop ${s.level}`, [`g ${s.level[0]}`], () => c.goStop(s.look))),
+    ...c.stops().map((s) => {
+      if (!STOP_KEYS[s.look]) throw new Error(`keys.js: no key for the view "${s.look}"; add it to STOP_KEYS`);
+      return e("Stops", `stop ${s.level}`, [`g ${STOP_KEYS[s.look]}`], () => c.goStop(s.look));
+    }),
 
     e("Sections", "left", ["h", "ArrowLeft"], () => c.side(-1), { inPalette: false }),
     e("Sections", "right", ["l", "ArrowRight"], () => c.side(1), { inPalette: false }),
@@ -110,12 +117,10 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 const inField = (t) => Boolean(t?.closest?.("input, textarea, select, [contenteditable]"));
 
-// d: { state, SECTIONS, panel, looks, boring, layers, theme, records, scene }
+// d: { state, SECTIONS, panel, looks, boring, layers, theme, records }
 export function initKeys(d) {
   const { state, panel, looks, boring, theme } = d;
   const recs = d.records();
-  const byTitle = new Map();
-  for (const r of recs) if (!byTitle.has(r.title)) byTitle.set(r.title, r);
   let off = false;
   try { off = localStorage.getItem(OFF_STORE) === "1"; } catch { /* storage blocked: keys stay on */ }
 
@@ -226,7 +231,7 @@ export function initKeys(d) {
   function recordOf(node) {
     const title = (node.querySelector(".b-title, span") ?? node).textContent.trim();
     const all = recs.filter((r) => r.title === title);
-    return all.find((r) => r.section === state.current?.name) ?? all[0] ?? byTitle.get(title) ?? null;
+    return all.find((r) => r.section === state.current?.name) ?? all[0] ?? null;
   }
   const page = (section) => `${location.origin}${location.pathname}?open=${encodeURIComponent(section)}`;
   const absolute = (href) => new URL(href, location.href).href;
@@ -241,9 +246,8 @@ export function initKeys(d) {
   }
   function openRecord(r, tab) {
     const href = r.url ?? (r.item?.noteHref && absolute(r.item.noteHref));
-    if (tab) { window.open(href ?? page(r.section), "_blank", "noopener"); return; }
-    if (href && !r.item?.note) { if (r.url) window.open(href, "_blank", "noopener"); else location.href = href; return; }
-    if (r.item && (r.item.image || r.item.note || r.item.video)) panel.openItem(r.item);
+    if (r.url || tab) { window.open(href ?? page(r.section), "_blank", "noopener"); return; }
+    if (r.item && (r.item.image || r.item.note || r.item.video || r.item.noteHref)) panel.openItem(r.item);   // (a card that only links to a page goes there)
     else if (r.item) { const s = d.SECTIONS.find((x) => x.name === r.section); if (s) panel.openSection(s); }
   }
 
@@ -429,7 +433,7 @@ export function initKeys(d) {
       if (e.key === "Escape") { e.stopPropagation(); return; }      // the dialog closes itself; without this Esc would also go home
       const ctrl = e.ctrlKey && !e.metaKey && !e.altKey;
       if (e.key === "ArrowDown" || (ctrl && (e.key === "n" || e.key === "j"))) { e.preventDefault(); mark(active + 1); }
-      else if (e.key === "ArrowUp" || (ctrl && (e.key === "p" || e.key === "k"))) { e.preventDefault(); mark(active - 1); }
+      else if (e.key === "ArrowUp" || (ctrl && e.key === "p")) { e.preventDefault(); mark(active - 1); }
       else if (e.key === "Enter") { e.preventDefault(); run(active, e.metaKey || e.ctrlKey); }
       else if (e.key === "Backspace" && !input.value && kind !== "all") { kind = "all"; build(); }
     });

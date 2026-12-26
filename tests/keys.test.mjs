@@ -2,9 +2,10 @@
 // Intent: the captain asked for Neovim-style keys on Cmd-K; the approved plan (FEGI-90) names the keys,
 // the avoided set and the single-keys switch.
 import assert from "node:assert/strict";
-import { keymap, resolve, isPlain, score, shown } from "../js/keys.js";
+import { keymap, resolve, isPlain, score, shown, STOP_KEYS } from "../js/keys.js";
 
-const stops = [{ look: "leaves", level: "leaves" }, { look: "sections", level: "branches" }, { look: "concentric arcs", level: "trunk" }, { look: "list", level: "roots" }];
+// the three views of js/looks.js STOPS, under their look names
+const stops = [{ look: "sections", level: "sections" }, { look: "concentric arcs", level: "arcs" }, { look: "list", level: "plain index" }];
 const calls = [];
 const ctx = new Proxy({ stops: () => stops }, { get: (t, k) => t[k] ?? ((...a) => { calls.push([k, ...a]); }) });
 const table = keymap(ctx);
@@ -20,13 +21,17 @@ assert.deepEqual(bound.filter(({ s }) => s.some(avoided)).map(({ s }) => s.join(
 assert.deepEqual(table.filter((en) => en.mod).map((en) => en.keys[0][0]), ["k"]);
 
 // the plan's keys are all there
-for (const k of ["[", "]", "g l", "g b", "g t", "g r", "h", "l", "j", "k", "g g", "G", "{", "}", "o", "g x", "y", "u", "U", "g p", "g s", "H", "?", "/", ":", "Escape", "1", "9"]) assert.ok(names.includes(k), k);
+for (const k of ["[", "]", "g w", "g a", "g i", "h", "l", "j", "k", "g g", "G", "{", "}", "o", "g x", "y", "u", "U", "g p", "g s", "H", "?", "/", ":", "Escape", "1", "9"]) assert.ok(names.includes(k), k);
 assert.equal(resolve(table, [], "h").entry.label, "left", "h moves left");
 assert.equal(table.find((en) => en.label === "peel the clouds").keys[0][0], "H", "the clouds are Shift-H");
 
-// g waits for its second key; the stop keys use each level's first letter
+// g waits for its second key; each view has its own key
 assert.equal(resolve(table, [], "g"), "wait");
-assert.equal(resolve(table, ["g"], "r").entry.label, "stop roots");
+assert.equal(resolve(table, ["g"], "i").entry.label, "stop plain index");
+assert.equal(resolve(table, ["g"], "p").entry.label, "next palette");   // a view never takes the palette's key
+assert.equal(resolve(table, ["g"], "s").entry.label, "next skin");
+assert.deepEqual(Object.keys(STOP_KEYS).sort(), stops.map((s) => s.look).sort());
+assert.throws(() => keymap(new Proxy({ stops: () => [{ look: "tone", level: "tone" }] }, { get: (t, k) => t[k] ?? (() => {}) })), /no key for the view "tone"/);
 assert.equal(resolve(table, ["g"], "g").entry.label, "first item");
 assert.equal(resolve(table, ["g"], "q"), null);
 assert.equal(resolve(table, [], "z"), null);
