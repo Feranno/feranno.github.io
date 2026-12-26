@@ -3,7 +3,8 @@
 // Each hangs from its link's light by a stem in the ring's color. A video plays
 // muted (one screen at a time may have sound); a page scrolls inside; a page
 // that refuses frames (js/refused.js, written by tools/frame-check.sh) shows its
-// title, byline, year and length with ↗. Press a light to fill the oldest
+// title, byline, year and length with ↗. Drag a screen's bar to move it and its
+// corner to resize it; screens keep clear of each other, stems follow. Press a light to fill the oldest
 // screen nobody picked; drag a light onto a screen to set that one. Unpicked
 // screens change one at a time. Only glyphs here: the words are the links' own.
 // Created when the arcs view opens, destroyed (every iframe removed) when it ends.
@@ -63,22 +64,59 @@ export function createScreens(host) {
     const el = document.createElement("div");
     el.className = "yui-screen";
     el.hidden = true;
-    el.innerHTML = `<div class="ys-bar"><button type="button" class="ys-pick" aria-label="screen: choose">⌄</button><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-out" aria-label="screen: open in a new tab">↗</button><button type="button" class="ys-big" aria-label="screen: grow" aria-pressed="false">⤢</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-list" hidden></div>`;
+    el.innerHTML = `<div class="ys-bar"><button type="button" class="ys-pick" aria-label="screen: choose">⌄</button><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-out" aria-label="screen: open in a new tab">↗</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-list" hidden></div><div class="ys-grip"></div>`;
     el.addEventListener("pointerdown", (e) => e.stopPropagation());   // a press on a screen is not a press on the page
     root.append(el);
-    const s = { i, el, body: el.querySelector(".ys-body"), list: el.querySelector(".ys-list"), rec: null, picked: false, closed: false, since: 0, frame: null, kind: null, big: false, live: false, shape: "video", rect: { x: 0, y: 0, w: 0, h: 0 } };
+    const s = { i, el, body: el.querySelector(".ys-body"), list: el.querySelector(".ys-list"), rec: null, picked: false, closed: false, since: 0, frame: null, kind: null, user: null, live: false, shape: "video", rect: { x: 0, y: 0, w: 0, h: 0 } };
     el.querySelector(".ys-pick").onclick = () => toggleList(s);
     el.querySelector(".ys-x").onclick = () => { clear(s); s.closed = true; if (sound === i) sound = -1; };
     el.querySelector(".ys-out").onclick = () => s.rec && window.open(s.rec.url, "_blank", "noopener");
-    el.querySelector(".ys-big").onclick = () => { s.big = !s.big; el.querySelector(".ys-big").setAttribute("aria-pressed", s.big); el.classList.toggle("big", s.big); };
+    gesture(s, el.querySelector(".ys-bar"), "move");
+    gesture(s, el.querySelector(".ys-grip"), "size");
     el.querySelector(".ys-snd").onclick = () => setSound(sound === i ? -1 : i);
     el.addEventListener("keydown", (e) => { if (e.key === "Escape" && !s.list.hidden) { s.list.hidden = true; e.stopPropagation(); } });
     return s;
   }
 
+  // ---- moving and sizing: drag the bar, drag the corner; screens never overlap
+  const MIN_W = 140, MIN_H = 90, GAP = 8;
+  const hits = (a, b) => a.x < b.x + b.w + GAP && b.x < a.x + a.w + GAP && a.y < b.y + b.h + GAP && b.y < a.y + a.h + GAP;
+  const clash = (r, self) => screens.some((o) => o !== self && o.rec && !o.el.hidden && hits(r, o.rect));
+  const fit = (r) => {
+    const w = Math.min(r.w, innerWidth - 8), h = Math.min(r.h, innerHeight - 8);
+    return { x: Math.max(4, Math.min(innerWidth - 4 - w, r.x)), y: Math.max(4, Math.min(innerHeight - 4 - h, r.y)), w, h };
+  };
+  function gesture(s, handle, mode) {
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest("button")) return;
+      e.preventDefault(); e.stopPropagation();
+      handle.setPointerCapture(e.pointerId);
+      const start = { ...s.rect }, px = e.clientX, py = e.clientY;
+      s.el.classList.add("moving"); root.classList.add("dragging");
+      const move = (ev) => {
+        const dx = ev.clientX - px, dy = ev.clientY - py;
+        const want = mode === "move"
+          ? fit({ ...start, x: start.x + dx, y: start.y + dy })
+          : fit({ ...start, w: Math.max(MIN_W, start.w + dx), h: Math.max(MIN_H, start.h + dy) });
+        // a blocked move slides along one axis, else stays where it was
+        const tries = mode === "move"
+          ? [want, { ...want, x: s.rect.x }, { ...want, y: s.rect.y }]
+          : [want, { ...want, w: s.rect.w }, { ...want, h: s.rect.h }];
+        const ok = tries.find((r) => !clash(r, s));
+        if (ok) { s.user = ok; s.rect = ok; apply(s); }
+      };
+      const end = () => {
+        handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", end); handle.removeEventListener("pointercancel", end);
+        s.el.classList.remove("moving"); root.classList.remove("dragging");
+      };
+      handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", end);
+    });
+  }
+  function apply(s) { const st = s.el.style, r = s.rect; st.left = r.x + "px"; st.top = r.y + "px"; st.width = r.w + "px"; st.height = r.h + "px"; }
+
   // ---- what a screen holds
   function unload(s) { s.frame?.remove(); s.frame = null; s.body.textContent = ""; s.kind = null; s.live = false; }
-  function clear(s) { unload(s); s.rec = null; s.picked = false; s.el.hidden = true; s.list.hidden = true; }
+  function clear(s) { unload(s); s.rec = null; s.picked = false; s.user = null; s.el.hidden = true; s.list.hidden = true; }
 
   function fill(s, rec, picked) {
     const docked = isDocked();
@@ -198,19 +236,27 @@ export function createScreens(host) {
   }
   function place() {
     const sl = slots();
+    const placed = screens.filter((o) => o.user && o.rec && !o.el.hidden).map((o) => o.user);
     screens.forEach((s, i) => {
       const slot = sl[i];
       if (!slot) { if (s.rec) clear(s); return; }
-      let w = slot.w, h = s.shape === "page" ? slot.h : slot.w * 0.5625;
-      if (isDocked()) h = slot.h;
-      let x = slot.x, y = slot.y + (slot.h - h) / 2;
-      if (s.big) {
-        const k = 1.7, nw = Math.min(innerWidth - 24, w * k), nh = Math.min(innerHeight - 24, h * k);
-        x = Math.max(12, Math.min(innerWidth - 12 - nw, x + w / 2 - nw / 2)); y = Math.max(12, Math.min(innerHeight - 12 - nh, y + h / 2 - nh / 2)); w = nw; h = nh;
+      if (!s.rec || s.el.hidden) return;
+      if (s.user) s.user = fit(s.user);
+      let r = s.user;
+      if (!r) {
+        const w = slot.w, h = s.shape === "page" || isDocked() ? slot.h : slot.w * 0.5625;
+        r = fit({ x: slot.x, y: slot.y + (slot.h - h) / 2, w, h });
+        // keep clear of the screens already placed: slide down or up, else shrink
+        const blocked = (q) => placed.some((o) => hits(q, o));
+        if (blocked(r)) {
+          const found = [-1, 1].flatMap((d) => Array.from({ length: 40 }, (_, k) => fit({ ...r, y: r.y + d * (k + 1) * 12 }))).find((q) => !blocked(q));
+          if (found) r = found;
+          else { let q = r; while (blocked(q) && q.h > MIN_H) q = { ...q, w: q.w * 0.9, h: q.h * 0.9 }; r = q; }
+        }
       }
-      s.rect = { x, y, w, h };
-      const st = s.el.style;
-      st.left = x + "px"; st.top = y + "px"; st.width = w + "px"; st.height = h + "px";
+      s.rect = r;
+      if (!s.user) placed.push(r);
+      if (!s.el.classList.contains("moving")) apply(s);
     });
   }
   addEventListener("resize", place);
