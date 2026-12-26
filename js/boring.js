@@ -8,9 +8,9 @@
 // you are. Nothing animates.
 //   leaves     the cards Feranno built (levelOf, js/views.js), by section
 //   roots      the saved links, by kind, each row opening its link
-//   Shift ↑ ↓  the level before / after down the page: leaves, trunk, roots; top down lists the trunk first (js/walk.js)
-// The keys (1–9 to a group, h l or ← → to the group before / after, Esc back to the
-// stop the picker marks) are in js/keys.js.
+// The level order down the page is leaves, trunk, roots (top down lists the trunk first); js/walk.js does the step.
+// The keys (1–9 to a group, h l or ← → to the group before / after, Shift ↑ ↓ to the level
+// before / after, Esc back to the stop the picker marks) are in js/keys.js.
 // A card row with a picture or a note opens the same detail view the cards do;
 // a row that links somewhere goes there. ?shape=leaves and ?shape=list open
 // straight into one.

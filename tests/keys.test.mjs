@@ -25,7 +25,7 @@ assert.deepEqual(table.filter((en) => en.mod).map((en) => en.keys[0][0]), ["k"])
 // the plan's keys are all there
 for (const k of ["[", "]", "g w", "g a", "g i", "h", "l", "j", "k", "g g", "G", "{", "}", "o", "g x", "y", "u", "U", "g p", "g s", "H", "?", "/", ":", "Escape", "1", "9"]) assert.ok(names.includes(k), k);
 assert.equal(resolve(table, [], "h").entry.label, "left", "h moves left");
-// main's walk between plain-index levels (js/walk.js) is in the table, so ? lists it
+// Shift ↑ ↓ (the plain-index walk) are table entries, so the listener binds them and ? lists them
 assert.equal(resolve(table, [], "Shift+ArrowDown").entry.label, "next level");
 assert.equal(resolve(table, [], "Shift+ArrowUp").entry.label, "previous level");
 assert.equal(table.find((en) => en.label === "peel the clouds").keys[0][0], "H", "the clouds are Shift-H");
