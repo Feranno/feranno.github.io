@@ -1,29 +1,9 @@
 // ================================================================
-// FORKS: the trunk-and-forks shape, shared by its drawing (js/environment.js)
-// and by the chase that runs on it (js/chase.js), so a figure standing on
-// fork k at u is on the drawn line there and a card's light hangs where the
-// chase thinks it does. Pure: no page, no clock; node can import it.
+// LINES: sampling a drawn line through control points, and where a stem hangs
+// off it (used by js/environment.js). Pure: no page, no clock.
 // ================================================================
 
 export const N = 140;                                    // points along each drawn line
-
-export const smooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-
-// Control points for fork k of K at time t on a W by H page whose left x0
-// pixels are covered (the list panel). One shared trunk from the left splits
-// into one fork per group; two groups split up and down, mirrored. Shaped to
-// leave the right of the page, where cards open (45% across, 120px down),
-// readable. u = j / 8 runs from the trunk's start to past the right edge.
-export function trunkControls(k, t, W, H, K, x0 = 0) {
-  const w = W - x0, mid = (K - 1) / 2, o = [x0 + w * 0.04, H * 0.5], pts = [];
-  const end = K === 2 ? H * (k ? 0.74 : 0.26) : H * (K > 1 ? 0.26 + 0.5 * k / (K - 1) : 0.5);
-  const spread = 0.2 + 0.08 * Math.abs(k - mid);
-  for (let j = 0; j <= 8; j++) {
-    const u = j / 8, b = smooth((u - spread) / 0.38);
-    pts.push([o[0] + (x0 + w * 1.04 - o[0]) * u, (o[1] + (k - mid) * 2.2 * (1 - b)) * (1 - b) + end * b + Math.sin(t * 0.3 + k) * H * 0.008 * b]);
-  }
-  return pts;
-}
 
 // A smooth curve through control points (Catmull-Rom), sampled N times into
 // out (N x, y pairs). Sample s sits at control index s / (N - 1) * (m - 1), so

@@ -63,8 +63,7 @@ export function createScreens(host) {
   const ringRecs = ringList.flatMap(([, rs]) => rs);
   const ringLabel = (n) => (n === "earlier" ? "≤2014" : n);
 
-  const single = !!host.single;                    // the sections view: one box, opened by a node, closed by × or moved by another node
-  const count = single ? 1 : Math.max(1, Math.min(MAX_SCREENS, SETTINGS.screens));
+  const count = Math.max(1, Math.min(MAX_SCREENS, SETTINGS.screens));
   const screens = Array.from({ length: MAX_SCREENS }, (_, i) => make(i));
   // even indexes sit in the right column, odd in the left: the right fills first
   const sideOf = (s) => (s.i % 2 === 0 ? "right" : "left");
@@ -146,7 +145,6 @@ export function createScreens(host) {
     s.el.hidden = false;
     s.el.style.setProperty("--c", host.lightOf(rec.id)?.color ?? "#8a8fa8");
     s.el.querySelector(".ys-out").hidden = false;
-    if (rec.item) { cardMedia(s, rec); return; }
     const embed = embedOf(rec.url);
     s.shape = embed ? "video" : "page";
     s.el.dataset.shape = s.shape;
@@ -154,17 +152,6 @@ export function createScreens(host) {
     if (!embed || REFUSED.has(rec.url)) { card(s); s.shape = "page"; s.el.dataset.shape = "page"; return; }
     if (docked ? !now : REDUCED) { poster(s, embed); return; }
     play(s, embed);
-  }
-  // a section's card: its video if it has one, else its picture
-  function cardMedia(s, rec) {
-    const it = rec.item;
-    s.shape = "video"; s.el.dataset.shape = "video";
-    s.el.querySelector(".ys-snd").hidden = true;
-    s.el.querySelector(".ys-out").hidden = true;
-    let m;
-    if (it.video) { m = document.createElement("video"); m.src = it.video; if (it.poster) m.poster = it.poster; m.muted = true; m.loop = true; m.controls = true; m.autoplay = true; m.playsInline = true; }
-    else { m = document.createElement("img"); m.src = it.image; m.alt = rec.title; m.style.objectFit = "contain"; }
-    s.body.append(m);
   }
   function card(s) {
     const r = s.rec, bits = [r.by, r.year, r.minutes ? formatMinutes(Math.round(r.minutes * 60)) : ""].filter(Boolean);
@@ -321,7 +308,6 @@ export function createScreens(host) {
       clock += dt;
       const n = live();
       // starting by themselves, one at a time
-      if (single) return;
       const empty = screens.slice(0, n).find((s) => !s.rec && !s.closed);
       if (empty && clock > startAt) {
         startAt = clock + SETTINGS.start_gap_s;

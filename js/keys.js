@@ -4,7 +4,7 @@
 // keymap() is the table: { keys, label, group, run }. The listener, the palette
 // rows and the ? list all read it, so they cannot drift apart. Keys are Neovim's:
 //   ⌘K / Ctrl K   palette        /  items only     :  commands only     ?  the key list
-//   [ ]   previous / next stop   g w  g a  g i   sections, arcs, plain index
+//   [ ]   previous / next stop   g a  g i   arcs, plain index
 //   h l   previous / next section (1–9 jump, g h home)    j k  item    g g  G  first / last    { }  group
 //   o  open    g x  open in a new tab    y  copy the link    u  U  back / forward
 //   Shift ↑ ↓  the level before / after in the plain index (js/walk.js)
@@ -29,7 +29,7 @@ export const isPlain = (token) => token.length === 1 && !/[0-9]/.test(token);
 
 // A key per view, by the look's own name in js/looks.js, so a renamed level never moves a key.
 // g p and g s are the palette and the skin, so no view may take p or s.
-export const STOP_KEYS = { sections: "w", "concentric arcs": "a", list: "i" };
+export const STOP_KEYS = { "concentric arcs": "a", list: "i" };
 
 // c: what a key does. Every value is a function, so the table builds without a page.
 export function keymap(c) {

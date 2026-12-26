@@ -3,8 +3,6 @@
 //
 // After STILL seconds with no mouse, touch, scroll or key, the spheres and
 // rings slow to a stop (js/scene.js, setCalm). Any movement and the spheres turn again.
-// "stillness-on" and "stillness-off" tell the rest of the page (the figures
-// on the sections view's forks, js/characters.js).
 // The reward goes to attention, not to clicking.
 // ================================================================
 

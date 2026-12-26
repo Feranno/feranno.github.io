@@ -23,7 +23,7 @@ assert.deepEqual(bound.filter(({ s }) => s.some(avoided)).map(({ s }) => s.join(
 assert.deepEqual(table.filter((en) => en.mod).map((en) => en.keys[0][0]), ["k"]);
 
 // the plan's keys are all there
-for (const k of ["[", "]", "g w", "g a", "g i", "h", "l", "j", "k", "g g", "G", "{", "}", "o", "g x", "y", "u", "U", "g p", "g s", "H", "?", "/", ":", "Escape", "1", "9"]) assert.ok(names.includes(k), k);
+for (const k of ["[", "]", "g a", "g i", "h", "l", "j", "k", "g g", "G", "{", "}", "o", "g x", "y", "u", "U", "g p", "g s", "H", "?", "/", ":", "Escape", "1", "9"]) assert.ok(names.includes(k), k);
 assert.equal(resolve(table, [], "h").entry.label, "left", "h moves left");
 // Shift ↑ ↓ (the plain-index walk) are table entries, so the listener binds them and ? lists them
 assert.equal(resolve(table, [], "Shift+ArrowDown").entry.label, "next level");
