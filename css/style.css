@@ -114,7 +114,7 @@ html[data-grid="dotted"] body::before { display: none; }
 
 /* Mycelium (js/environment.js): a 2D canvas on the grid that never takes the pointer */
 canvas.environment { pointer-events: none; }
-html[data-grid="worldlines"] body::before { display: none; }
+html[data-grid="worldlines"] body::before, html[data-grid="none"] body::before { display: none; }
 html.over-island, html.over-island body { cursor: pointer; }
 /* ---------- Shape tools ---------- */
 
