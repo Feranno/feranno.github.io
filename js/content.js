@@ -72,6 +72,15 @@ export const SECTIONS = [
     tabTags: false,                  // and don't print "( 3D )" under every card
     items: [
       {
+        tone: "serious", title: "fictional worlds",
+        text: "fictional-worlds",                             // projects/text/fictional-worlds.txt: Feranno writes it
+        tab: "3D",
+        sortDate: "2026-12-26",
+        subtitle: "in defense of wasting time",
+        image: "projects/fictional-worlds/cover.jpg",
+        embed: "projects/fictional-worlds/",
+      },
+      {
         tone: "serious", title: "building a computer, carefully",
         text: "computer",                                     // the projects page text: projects/text/computer.txt
         tab: "3D",
