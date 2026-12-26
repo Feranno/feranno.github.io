@@ -5,7 +5,7 @@
 // of them with one press.
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
 //                 then two skins that keep the palette: wire, fractal (the spheres' old shapes)
-//   view          the tree, bottom up (levelOf, js/views.js); a first visit opens on concentric arcs with the cell palette.
+//   view          the tree, bottom up (levelOf, js/views.js); every load opens on concentric arcs with the cell palette.
 //                 leaves           leaves: what Feranno builds; the plain index limited to the leaf cards (js/boring.js)
 //                 sections         branches: world lines, one line per section
 //                 concentric arcs  trunk: rings by date of the curated books, anime, films and series
@@ -13,12 +13,11 @@
 //                 The line views are the cloud with the lines of js/environment.js behind it.
 // Sections and concentric arcs have a list panel and "list" button (js/viewlist.js).
 // Nothing picked here is kept: every load opens on concentric arcs with the cell
-// palette, and only an address (?shape=, ?palette=) opens on another. A pick only
-// marks the visitor as having been here, so the first-visit About stays shut.
+// palette, and only an address (?shape=, ?palette=) opens on another.
 // Styles: css/style.css, "Look picker".
 // ================================================================
 
-import { ASKED, remember } from "./config.js";
+import { ASKED } from "./config.js";
 import { CHOICES, getTheme, choose, swatch } from "./theme.js";
 import { SECTIONS } from "./content.js";
 import { view } from "./state.js";
@@ -34,10 +33,10 @@ const STOPS = [
   { look: "list", level: "roots" },
 ];
 const VIEWS = STOPS.map((s) => s.look);
-const FIRST = "concentric arcs";                                  // a first visit, or an unknown name, opens on the trunk
+const FIRST = "concentric arcs";                                  // the default, and where an unknown name opens
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", fractal: "fractal" };
-// A look kept (or asked for) under an earlier name opens on the nearest of today's
+// A look asked for under an earlier name opens on the nearest of today's
 const OLD = { "world lines": "sections", "trunk and forks": "sections", tone: "sections", "mirrored lens": "sections", plain: "list", boring: "list", cloud: "wire" };
 const nameOf = (look) => {
   const n = OLD[look] ?? look;
@@ -102,7 +101,7 @@ export function initLooks(scene) {
     chip.style.setProperty("--swatch-rings", rings(colors));
     const b = el("button", { type: "button", "aria-pressed": "false" }, chip, c.label);
     b.dataset.palette = c.id;
-    b.addEventListener("click", () => { choose(c.id); remember({ visited: true }); refresh(); });
+    b.addEventListener("click", () => { choose(c.id); refresh(); });
     colorGroup.append(b);
     return b;
   });
@@ -159,7 +158,6 @@ export function initLooks(scene) {
       dispatchEvent(new Event("wonder-opened"));
       lines = LINE_LOOKS[next]; dispatchEvent(new CustomEvent("worldlines-on", { detail: lines }));
     }
-    remember({ visited: true });
     refresh();
   }
 
@@ -188,7 +186,7 @@ export function initLooks(scene) {
     toggle.focus();
   });
   // Esc in the plain index leaves it without the picker (js/boring.js): keep the
-  // marks and the kept look true. A microtask, so boring.js has handled the
+  // marks true. A microtask, so boring.js has handled the
   // event first, whichever listener was added first.
   addEventListener("boring-on", () => queueMicrotask(refresh));
   // Esc leaves to the shape from before, which is the dust orb on a visit that opened here, and
@@ -198,7 +196,7 @@ export function initLooks(scene) {
     refresh();
   }));
 
-  // ?wonder=1, or a kept cloud, opens on the clouds
+  // ?wonder=1 opens on the clouds
   if (openingLook().wonder) scene.setWonder(true);
 
   refresh();

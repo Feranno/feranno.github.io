@@ -34,13 +34,3 @@ export const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").mat
 // the 3D scene not loaded (js/main.js, lazyScene: "cleared"); H brings it in.
 // ?palette=, ?grid=, ?shape= and ?wonder= open exactly as asked, over any pick.
 export const ASKED = new URLSearchParams(location.search);
-
-// What is kept in this browser: { visited }, set by any pick in the look picker
-// (js/looks.js) so js/main.js opens About only on a first visit. Old keys
-// ({ palette, look }) from earlier visits are ignored.
-const KEPT = "spheres-look";
-export const REMEMBERED = (() => { try { const kept = JSON.parse(localStorage.getItem(KEPT)); return kept && typeof kept === "object" ? kept : {}; } catch { return {}; } })();
-export function remember(pick) {
-  Object.assign(REMEMBERED, pick);
-  try { localStorage.setItem(KEPT, JSON.stringify(REMEMBERED)); } catch {}   // storage off (private windows): the pick lasts for the visit
-}
