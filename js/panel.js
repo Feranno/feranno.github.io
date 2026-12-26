@@ -1292,7 +1292,8 @@ async function openPopup(item, card) {
   if (hasEmbed) {
     popupEmbedOpen.href = item.embed;
     popupEmbed.title = item.title;
-    popupEmbed.src = item.embed;
+    // replace, never assign src: a new src adds a history entry of its own, and Back would step inside the card
+    try { popupEmbed.contentWindow.location.replace(new URL(item.embed, location.href).href); } catch { popupEmbed.src = item.embed; }
     popupEmbed.onload = () => {                    // Escape inside it still closes the card
       try { popupEmbed.contentWindow.addEventListener("keydown", (e) => { if (e.key === "Escape") closePopup(); }); } catch {}
       popupEmbed.focus();                          // so its arrow keys work straight away
