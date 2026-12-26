@@ -1036,11 +1036,6 @@ addEventListener("resize", fitSlideVideo);
 
 slidePrev.addEventListener("click", () => goSlide(slideAt - 1, -1));
 slideNext.addEventListener("click", () => goSlide(slideAt + 1, 1));
-document.addEventListener("keydown", (e) => {
-  if (!popup.open || !slides) return;
-  if (e.key === "ArrowLeft") { e.preventDefault(); goSlide(slideAt - 1, -1); }
-  if (e.key === "ArrowRight") { e.preventDefault(); goSlide(slideAt + 1, 1); }
-});
 // Swipe on the picture (touch, pen or mouse drag)
 let swipeX = null;
 popupImg.addEventListener("pointerdown", (e) => { if (slides) swipeX = e.clientX; });

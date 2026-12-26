@@ -719,8 +719,6 @@ function makeLightbox(pieces, { connections = false, onThread = null } = {}) {
   document.addEventListener("keydown", (e) => {
     if (box.hidden) return;
     if (e.key === "Escape") close();
-    else if (e.key === "ArrowLeft") show(at - 1);
-    else if (e.key === "ArrowRight") show(at + 1);
     else if (e.key === "Tab") {                    // keep focus inside
       const stops = [...box.querySelectorAll("button:not([hidden]):not([disabled])")].filter((b) => b.offsetParent);
       const i = stops.indexOf(document.activeElement);
