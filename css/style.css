@@ -2013,3 +2013,9 @@ nav { display: none; }
   font: 12px/1.4 ui-monospace, monospace; pointer-events: none;
 }
 .keys-hint[hidden] { display: none; }
+.ys-count { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 2px; pointer-events: auto; opacity: .55; transition: opacity .2s; }
+.ys-count:hover, .ys-count:focus-within { opacity: 1; }
+.ys-count button { background: none; border: 0; padding: 2px 3px; font-size: 15px; line-height: 1; color: var(--muted); cursor: pointer; }
+.ys-count button { opacity: .4; } .ys-count button.on { color: #fff; opacity: 1; }
+.ys-count button[aria-pressed="true"] { text-shadow: 0 0 6px currentColor; }
+@media (max-width: 759px), (hover: none) { .ys-count { display: none; } }

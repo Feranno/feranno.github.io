@@ -16,7 +16,7 @@ import { orderBy, rings, levelOf } from "./views.js";
 
 // the settings approved on the plan's preview
 const SETTINGS = {
-  screens: 5,
+  screens: 5,               // the starting count; the visitor sets 1–6 (MAX_SCREENS)
   rotate_s: 60,
   rotate_kinds: ["essays", "craft", "scenes", "music", "voices", "learning", "life"],
   glow: 0.3,                // soft
@@ -24,6 +24,7 @@ const SETTINGS = {
   start_gap_s: 2,           // screens start by themselves, one at a time
 };
 
+const MAX_SCREENS = 6, KEY = "yui-screens-count";
 const YT = /(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/)([\w-]{11})/;
 const PL = /youtube\.com\/playlist\?(?:[^#]*&)?list=([\w-]+)/;
 const VM = /vimeo\.com\/(\d+)/;
@@ -55,9 +56,31 @@ export function createScreens(host) {
   root.className = "yui-screens";
   document.body.append(root);
   const ringList = rings(orderBy(recs.filter((r) => levelOf(r) === "root"), "date"), "date");
+  const ringRecs = ringList.flatMap(([, rs]) => rs);
   const ringLabel = (n) => (n === "earlier" ? "≤2014" : n);
 
-  const screens = Array.from({ length: SETTINGS.screens }, (_, i) => make(i));
+  let count = SETTINGS.screens;
+  try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 1 && v <= MAX_SCREENS) count = v; } catch { /* private mode */ }
+  const screens = Array.from({ length: MAX_SCREENS }, (_, i) => make(i));
+  // the count control: one square per screen, press the nth to show n
+  const pick = document.createElement("div");
+  pick.className = "ys-count"; pick.setAttribute("role", "group"); pick.setAttribute("aria-label", "screens: how many");
+  for (let n = 1; n <= MAX_SCREENS; n++) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "▢"; b.dataset.n = n; b.setAttribute("aria-label", `screens: ${n}`);
+    b.onclick = () => setCount(n); pick.append(b);
+  }
+  pick.addEventListener("pointerdown", (e) => e.stopPropagation());
+  root.append(pick);
+  function setCount(n) {
+    count = n;
+    try { localStorage.setItem(KEY, String(n)); } catch { /* private mode */ }
+    syncCount();
+    for (const s of screens) if (s.i >= n && s.rec) { clear(s); if (sound === s.i) sound = -1; }
+    for (const s of screens) if (s.i < n) s.closed = false;
+    place();
+  }
+  function syncCount() { for (const b of pick.children) { const on = +b.dataset.n <= count; b.classList.toggle("on", on); b.setAttribute("aria-pressed", +b.dataset.n === count); } }
+  syncCount();
   let sound = -1, paused = false, stamp = 0, rotateAt = 0, rotateNext = 0, startAt = 1.5, clock = 0;
 
   function make(i) {
@@ -204,7 +227,7 @@ export function createScreens(host) {
   }
 
   // ---- choosing
-  const live = () => (isDocked() ? 1 : SETTINGS.screens);
+  const live = () => (isDocked() ? 1 : count);
   const oldest = (list) => list.reduce((a, b) => (b.since < a.since ? b : a));
   function target() {
     const open = screens.slice(0, live());
@@ -223,16 +246,22 @@ export function createScreens(host) {
   function slots() {
     const W = innerWidth, H = innerHeight;
     if (isDocked()) { const w = Math.min(240, W - 32); return [{ x: 16, y: H - 16 - w * 0.5625, w, h: w * 0.5625, cx: 16 + w / 2, cy: H - 16 - w * 0.28 }]; }
-    const S = Math.max(190, Math.min(300, W * 0.17)), hS = S * 1.25, m = 24;
-    const top = 92, bottom = H - 56 - hS;
-    const xr = W - m - S;
-    return [
-      { x: m, y: top, w: S, h: hS },
-      { x: m, y: Math.max(top + hS * 0.5, bottom), w: S, h: hS },
-      { x: xr, y: top + 36, w: S, h: hS },
-      { x: xr, y: Math.max(top + hS * 0.5, bottom), w: S, h: hS },
-      { x: xr - S - m, y: (H - hS) / 2, w: S, h: hS },
-    ];
+    // columns down both edges, the arcs between: screens fill left and right in turn,
+    // each column spaced evenly over the free height
+    const n = count, m = 24, top = 92, avail = H - 56 - top;
+    // the room the arcs leave on each side, from their lights (plus a margin for the lines)
+    let lo = W / 2, hi = W / 2;
+    for (const r of ringRecs) { const f = host.lightOf(r.id); if (f) { lo = Math.min(lo, f.x); hi = Math.max(hi, f.x); } }
+    const room = [lo - 16 - m, W - m - (hi + 16)];
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const side = i % 2, row = Math.floor(i / 2), k = n <= 2 ? 1 : side === 0 ? Math.ceil(n / 2) : Math.floor(n / 2);
+      const cell = avail / k, cw = Math.max(MIN_W, Math.min(300, W * 0.17, room[n === 1 ? 1 : side]));
+      const h = Math.min(cw * 1.25, cell - GAP * 2), w = Math.min(cw, h / 0.5625);
+      const x = n === 1 || side === 1 ? W - m - w : m;
+      out.push({ x, y: top + row * cell + (cell - h) / 2, w, h });
+    }
+    return out;
   }
   function place() {
     const sl = slots();
