@@ -73,10 +73,9 @@ export const SECTIONS = [
     items: [
       {
         title: "fictional worlds",
-        text: "fictional-worlds",                             // projects/text/fictional-worlds.txt: Feranno writes it
+        text: "fictional-worlds",
         tab: "3D",
         sortDate: "2026-12-26",
-        subtitle: "in defense of wasting time",
         image: "projects/fictional-worlds/cover.jpg",
         embed: "projects/fictional-worlds/",
       },
