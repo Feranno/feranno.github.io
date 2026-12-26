@@ -1088,6 +1088,7 @@ async function openPopup(item, card) {
   scrollTimes = item.scroll ?? 1;
   glide = null;
   dispatchEvent(new CustomEvent("thing-opened", { detail: item }));
+  if (item.noteHref && !item.note) { location.href = item.noteHref; return; }   // a card that is only a link to a page I wrote
   popupTitle.textContent = item.title;
   popupNote.replaceChildren(...noteBlocks(item.note)); // empty if there's no note
   if (item.note && item.noteHref) {               // a note can link to something I wrote
