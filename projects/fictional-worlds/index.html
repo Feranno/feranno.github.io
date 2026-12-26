@@ -21,8 +21,10 @@
   figure img { width: 150px; height: 84px; object-fit: cover; border-radius: 4px; display: block; }
   figcaption { font-size: 11px; color: #9aa7b8; margin-top: 3px; }
   figcaption a { color: #a78bfa; }
-  .ref { margin: 30px 0 0; font-size: 13px; }
-  .ref a { color: #a78bfa; }
+  .refh { margin-top: 36px; font-size: 18px; }
+  .ref { font-size: 14px; margin-top: 8px; }
+  .ref a { color: #dbe3ee; text-decoration: underline; }
+  .ref .url { color: #7f8da1; font-size: 12px; margin-left: 6px; word-break: break-all; }
 </style>
 </head>
 <body>
@@ -30,7 +32,8 @@
 <p class="sub">In Defense of Wasting Time</p>
 <div id="grid"></div>
 <div id="floors"></div>
-<p class="ref"><a href="https://objectionable.net/games-agency-as-art/" target="_blank" rel="noopener">Games: Agency as Art</a></p>
+<h2 class="refh">References</h2>
+<p class="ref">[1] Nguyen, C. Thi. <a href="https://objectionable.net/games-agency-as-art/" target="_blank" rel="noopener"><i>Games: Agency as Art</i></a>. Oxford University Press, 2020. <span class="url">https://objectionable.net/games-agency-as-art/</span></p>
 <script>
 fetch("atlas.json").then(r => r.json()).then(data => {
   const grid = document.getElementById("grid"), box = document.getElementById("floors");
