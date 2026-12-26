@@ -9,7 +9,6 @@ import { state } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
-import { toggleRiddle } from "./riddle.js";
 import { newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
 // Page elements, looked up once
@@ -289,6 +288,7 @@ function showBlurb(blurb = "") {
       const el = document.createElement(part.href ? "a" : "mark");
       el.textContent = part.mark ?? part.text;      // textContent, never innerHTML
       if (part.href) el.href = part.href;
+      if (part.blank) { el.target = "_blank"; el.rel = "noopener"; }
       blurbEl.appendChild(el);
     }
     return;
@@ -331,10 +331,7 @@ function buildBlock(block, index) {
         const a = document.createElement("a");
         a.href = part.href;
         a.textContent = part.text;                 // textContent, never innerHTML
-        if (part.riddle) {                         // opens the riddle right under it (js/riddle.js)
-          a.setAttribute("aria-expanded", "false");
-          a.addEventListener("click", (e) => { e.preventDefault(); toggleRiddle(a); });
-        }
+        if (part.blank) { a.target = "_blank"; a.rel = "noopener"; }
         parent.appendChild(a);
       }
     }
