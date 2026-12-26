@@ -28,12 +28,6 @@ const el = (tag, attrs = {}, ...kids) => {
   e.append(...kids.filter((k) => k != null && k !== false));
   return e;
 };
-// The press on a heading that walks on from its level (js/walk.js)
-function through(level, name) {
-  const b = el("button", { type: "button", class: "b-through", "data-level": level, "aria-label": `↓ ${name}` }, "↓");
-  b.addEventListener("click", () => dispatchEvent(new CustomEvent("walk-on", { detail: level })));
-  return b;
-}
 // One item as a row: its title, what it is, and when (its tab)
 function row(item, section) {
   const title = item.title ?? item.caption ?? "untitled";
@@ -87,7 +81,7 @@ export function initBoring(scene) {
     });
     tabs.replaceChildren(...buttons);
     blocks = shown.map((g) => el("section", { class: "b-section", id: `b-${g.id}`, "data-level": g.level, "aria-label": g.name },
-      el("h2", { class: "b-heading" }, g.name, through(g.level, g.name)), el("ul", { class: "b-rows" }, ...g.rows.map((r) => el("li", {}, r)))));
+      el("h2", { class: "b-heading" }, g.name), el("ul", { class: "b-rows" }, ...g.rows.map((r) => el("li", {}, r)))));
     panel.replaceChildren(...blocks);
   }
   build();

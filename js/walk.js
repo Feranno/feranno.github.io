@@ -30,7 +30,7 @@ export function initWalk({ look, tone }) {
   const flip = el("button", { type: "button", "aria-pressed": "false" });
   const toneBtn = el("button", { type: "button", "aria-pressed": "false" }, NAMES.tone);
   let seen = null;                                                    // the level on screen (js/boring.js tells us)
-  const bar = el("div", { class: "walk", role: "group", "aria-label": NAMES.walk }, prev, next, flip, toneBtn);
+  const bar = el("div", { class: "walk", role: "group", "aria-label": NAMES.walk }, toneBtn);   // the level buttons and the flip are not shown; Shift ↑ ↓ still walk
   document.body.append(bar);
 
   // from `level` (the one on screen, unless a heading's ↓ names its own) by one step
@@ -40,7 +40,6 @@ export function initWalk({ look, tone }) {
   }
   prev.addEventListener("click", () => step(-1));
   next.addEventListener("click", () => step(1));
-  addEventListener("walk-on", (e) => step(1, e.detail));
   flip.addEventListener("click", () => { view.topDown = !view.topDown; dispatchEvent(new Event("walk-flip")); refresh(); });
   toneBtn.addEventListener("click", () => { tone.set(!tone.get()); refresh(); });
   addEventListener("walk-seen", (e) => { seen = e.detail; refresh(); });
@@ -57,13 +56,11 @@ export function initWalk({ look, tone }) {
       b.textContent = to ? `${arrow} ${NAMES[to]}` : arrow;
       if (to) b.setAttribute("aria-label", NAMES[to]); else b.removeAttribute("aria-label");
     }
-    // a heading's ↓ shows only where the walk has a level after it
-    for (const b of document.querySelectorAll(".b-through")) b.hidden = !stepFrom(order, b.dataset.level, 1);
     flip.textContent = view.topDown ? NAMES.topDown : NAMES.bottomUp;
     flip.setAttribute("aria-pressed", String(view.topDown));
     toneBtn.hidden = now !== "sections";
     toneBtn.setAttribute("aria-pressed", String(tone.get()));
-    bar.hidden = now !== "list" && now !== "sections";
+    bar.hidden = now !== "sections";
   }
   return refresh;
 }
