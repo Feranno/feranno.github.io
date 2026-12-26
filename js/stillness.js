@@ -3,6 +3,8 @@
 //
 // After STILL seconds with no mouse, touch, scroll or key, the spheres and
 // rings slow to a stop (js/scene.js, setCalm). Any movement and the spheres turn again.
+// "stillness-on" and "stillness-off" tell the rest of the page (the figures
+// on the sections view's forks, js/characters.js).
 // The reward goes to attention, not to clicking.
 // ================================================================
 
@@ -17,6 +19,7 @@ export function initStillness(scene) {
     if (still) {
       still = false;
       scene?.setCalm(false);
+      dispatchEvent(new Event("stillness-off"));
     }
     clearTimeout(timer);
     timer = setTimeout(settle, STILL * 1000);
@@ -25,6 +28,7 @@ export function initStillness(scene) {
     if (!main.hidden || document.hidden || document.body.matches(".boring, .mapmode")) { timer = setTimeout(settle, STILL * 1000); return; }   // only on the home view
     still = true;
     scene?.setCalm(true);
+    dispatchEvent(new Event("stillness-on"));
   }
 
   for (const type of ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"]) {

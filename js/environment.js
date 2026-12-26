@@ -1,16 +1,21 @@
 // ================================================================
 // ENVIRONMENTS: living backgrounds in place of the grid (js/grid.js).
-//   worldlines  field lines between two slowly drifting poles, one per
-//               section in its color, with a stem and a light for every
-//               thing in it (dim until opened, then full, kept between
-//               visits). Point at a line for its name and how much of it
-//               you've opened (bottom-right); press it to open the section,
-//               press a tip to open that thing. "world lines" in the look
-//               picker (js/looks.js) opens it in wonder, without dust.
+//   worldlines  lines with a stem and a light for every thing on them
+//               (dim until opened, then full, kept between visits), in the
+//               layouts of the look picker's line views (js/looks.js), each
+//               opened in wonder, without dust:
+//                 forks   sections: one trunk, one fork per section, in its
+//                         color, with the two figures of js/characters.js
+//                 trunk   the same shape, one fork per tone step: the sections
+//                         regrouped by the tone button (js/walk.js)
+//                 arcs    concentric arcs: one arc per ring of years
+//               Point at a line for its name and how much of it you've
+//               opened (bottom-right); press it to open the section, press a
+//               tip to open that thing.
 //   mycelium    rest the pointer and threads grow along the grid lines from
 //               there, branching toward the spheres and flowering on them;
 //               old threads die back.
-// One 2D canvas behind the spheres and one in front (for world lines' lights),
+// One 2D canvas behind the spheres and one in front (for the lights and figures),
 // neither taking the pointer; input.js asks islandAt() whether a press landed
 // on something here. Styles: css/style.css, "Environments".
 // ================================================================
@@ -22,6 +27,8 @@ import { state, view } from "./state.js";
 import { opened } from "./trail.js";
 import { createScreens } from "./screens.js";
 import { records, cardsOf, levelOf, groupBy, orderBy, rings, TONES } from "./views.js";
+import { N, trunkControls, through, pointAt as along, stemFor } from "./forks.js";
+import { initCharacters } from "./characters.js";
 
 // what pressing this point does (a world line or a tip), for js/input.js; null if nothing
 let islandHit = null;
@@ -119,34 +126,23 @@ export function initEnvironment(scene) {
 
 // the world lines' layouts, by the look that picks them (js/looks.js)
 const DRAFTS = {
-  worldlines,
+  "worldlines-forks": (env) => worldlines(env, "forks"),
   "worldlines-trunk": (env) => worldlines(env, "trunk"),
   "worldlines-arcs": (env) => worldlines(env, "arcs"),
   mycelium: (env) => mycelium(env, flatSpace(env)),
 };
 
-// Control points for line k at time t on a W by H page, for the layouts besides
-// the default field lines. Each is shaped to leave the right of the page, where
-// cards open (45% across, 120px down), readable.
-const smooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-// k of K lines (K varies: one per group the shape's function made)
+// Control points for line k of K at time t on a W by H page (K varies: one per
+// group the shape's function made). Each is shaped to leave the right of the
+// page, where cards open (45% across, 120px down), readable. With the list
+// panel open (body.vlist, 284px), they fit in the page to its right.
+const listWidth = (W) => document.body.classList.contains("vlist") ? Math.min(284, W * 0.4) : 0;
 const LAYOUTS = {
-  // all lines leave one point beside the top-left and fan out, one lane each
-  // one shared trunk from the left that splits into one fork per group; two groups split up and down, mirrored
-  trunk(k, t, W, H, K) {
-    const mid = (K - 1) / 2, o = [W * 0.04, H * 0.5], pts = [];
-    const end = K === 2 ? H * (k ? 0.74 : 0.26) : H * (K > 1 ? 0.26 + 0.5 * k / (K - 1) : 0.5);
-    const spread = 0.2 + 0.08 * Math.abs(k - mid);
-    for (let j = 0; j <= 8; j++) {
-      const u = j / 8, b = smooth((u - spread) / 0.38);
-      pts.push([o[0] + (W * 1.04 - o[0]) * u, (o[1] + (k - mid) * 2.2 * (1 - b)) * (1 - b) + end * b + Math.sin(t * 0.3 + k) * H * 0.008 * b]);
-    }
-    return pts;
-  },
+  // one shared trunk from the left that splits into one fork per group (js/forks.js)
+  trunk: (k, t, W, H, K) => trunkControls(k, t, W, H, K, listWidth(W)),
   // concentric arcs about a point at the left, earliest outermost
   arcs(k, t, W, H, K) {
-    // with the list panel open (body.vlist, 284px), the arcs fit in the page to its right
-    const x0 = document.body.classList.contains("vlist") ? Math.min(284, W * 0.4) : 0, w = W - x0;
+    const x0 = listWidth(W), w = W - x0;
     const u = K > 1 ? k / (K - 1) : 0, c = [x0 + w * 0.08, H * 0.5];
     // one gentle sweep for every ring, so each arc's ends (r·sin(sweep) above and below the center) stay on the page
     // with room for the stems, and the radii step evenly from the outermost to the innermost, however many rings there are
@@ -163,23 +159,14 @@ const LAYOUTS = {
 
 
 // ---------------------------------------------------------------- world lines
-function worldlines(env, layout = "field") {
-  // One line per section, in its color. Each line puts out a stem for every
-  // thing in its section, with a small ball of light at its tip: dim until
-  // you've opened that thing, then full, and it stays lit on later visits
-  // (kept in this browser), so the lines light up as you explore. Point at a
-  // line and the bottom-right names it and counts what you've opened of it;
-  // press it to open the section. Point at a tip to see what it is; press it
-  // to open that thing. An open section's line comes forward.
-  //
-  //
-  // The lines are field lines between two poles, lower left and upper right,
-  // each slowly circling its own spot: every line leaves one pole, bows out by
-  // its own amount (three one way, three the other), and comes home to the
-  // other, curling a little past each. The bulges lean toward one pole and
-  // then the other.
+function worldlines(env, layout) {
+  // Each line puts out a stem for every thing on it, with a small ball of
+  // light at its tip: dim until you've opened that thing, then full, and it
+  // stays lit on later visits (kept in this browser), so the lines light up as
+  // you explore. Point at a line and the bottom-right names it and counts what
+  // you've opened of it; press it to open the section. Point at a tip to see
+  // what it is; press it to open that thing. An open section's line comes forward.
   const { ctx } = env;
-  const N = 140;                                           // points along each line
 
   // Which lines there are depends on the view (js/looks.js): sections, one per
   // section; tone, one per tone step; arcs, one per ring. Each line carries the
@@ -205,51 +192,12 @@ function worldlines(env, layout = "field") {
   document.body.append(readout);
   let shown = "", rolling = 0;
 
-  // ---- shapes. Each fills l.pts with N points, start to end.
-  // a smooth curve through control points (Catmull-Rom), sampled N times
-  function through(l, ctrl) {
-    const m = ctrl.length - 1;
-    for (let s = 0; s < N; s++) {
-      const u = (s / (N - 1)) * m, i = Math.min(m - 1, Math.floor(u)), f = u - i;
-      const p0 = ctrl[Math.max(0, i - 1)], p1 = ctrl[i], p2 = ctrl[i + 1], p3 = ctrl[Math.min(m, i + 2)];
-      for (let c = 0; c < 2; c++) {
-        const a = p0[c], b = p1[c], d = p2[c], e = p3[c];
-        l.pts[s * 2 + c] = 0.5 * (2 * b + (-a + d) * f + (2 * a - 5 * b + 4 * d - e) * f * f + (-a + 3 * b - 3 * d + e) * f * f * f);
-      }
-    }
-  }
-  function field(l, t, W, H) {
-      if (layout !== "field") return through(l, LAYOUTS[layout](l.k, t, W, H, lines.length));
-      // two poles, slowly circling their own spots; each line bows out by
-      // its own amount (some one way, some the other) and curls past the poles
-      const a = [W * (0.2 + 0.03 * Math.sin(t * 0.11)), H * (0.66 + 0.05 * Math.cos(t * 0.09))];
-      const b = [W * (0.8 + 0.03 * Math.cos(t * 0.1)), H * (0.36 + 0.05 * Math.sin(t * 0.12))];
-      const dx = b[0] - a[0], dy = b[1] - a[1], D = Math.hypot(dx, dy), nx = -dy / D, ny = dx / D;
-      // (scaled to the page's height so the widest stays on the page)
-      const bows = [-0.45, -0.27, -0.1, 0.1, 0.27, 0.45];
-      const bow = Math.min(D, H * 0.85) * (bows[l.k % 6] ?? 0) * (1 + 0.08 * Math.sin(t * 0.3 + l.k));
-      const lean = 0.15 * Math.sin(t * 0.17 + l.k * 1.3);            // each bulge leans toward one pole or the other
-      const tail = 70 + 18 * l.k;
-      through(l, [
-        [a[0] - nx * bow * 0.25 - dx / D * tail, a[1] - ny * bow * 0.25 - dy / D * tail],
-        a,
-        [a[0] + dx * (0.25 + lean) + nx * bow * 0.85, a[1] + dy * (0.25 + lean) + ny * bow * 0.85],
-        [a[0] + dx * (0.5 + lean) + nx * bow, a[1] + dy * (0.5 + lean) + ny * bow],
-        [a[0] + dx * (0.75 + lean) + nx * bow * 0.85, a[1] + dy * (0.75 + lean) + ny * bow * 0.85],
-        b,
-        [b[0] - nx * bow * 0.25 + dx / D * tail, b[1] - ny * bow * 0.25 + dy / D * tail],
-      ]);
-  }
-
-  const reshape = (t) => { for (const l of lines) field(l, t, env.W, env.H); };
+  // ---- shapes: each line's l.pts holds N points, start to end, through its layout's control points
+  const shape = LAYOUTS[layout === "forks" ? "trunk" : layout];
+  const reshape = (t) => { for (const l of lines) through(l.pts, shape(l.k, t, env.W, env.H, lines.length)); };
 
   // a point along a line (s from 0 to 1), and the way the line runs there
-  const pointAt = (l, s) => {
-    const u = Math.max(0, Math.min(1, s)) * (N - 1), i = Math.min(N - 2, Math.floor(u)), f = u - i, p = l.pts;
-    const x = p[i * 2] + (p[i * 2 + 2] - p[i * 2]) * f, y = p[i * 2 + 1] + (p[i * 2 + 3] - p[i * 2 + 1]) * f;
-    const tx = p[i * 2 + 2] - p[i * 2], ty = p[i * 2 + 3] - p[i * 2 + 1], tl = Math.hypot(tx, ty) || 1;
-    return [x, y, tx / tl, ty / tl];
-  };
+  const pointAt = (l, s) => along(l.pts, s);
 
   // a stem leaves its line going forward and curls off to one side
   const stemOf = (b) => {
@@ -269,9 +217,7 @@ function worldlines(env, layout = "field") {
     lines = gs.map((g, i) => ({ ...g, k: i, pts: new Float32Array(N * 2), lit: 0 }));
     branches = lines.flatMap((l) => l.recs.map((rec, k) => ({
       line: l, rec, id: rec.id, sec: sectionOf(rec.section) ?? null,
-      s: 0.1 + 0.85 * ((k + 0.5 + l.k * 0.37) % l.recs.length) / l.recs.length,
-      dir: k % 2 ? 1 : -1,
-      len: (l.recs.length > 20 ? 16 : 24) + ((k * 13 + l.k * 7) % 14),
+      ...stemFor(k, l.recs.length, l.k),
     })));
     reshape(0);
     lights = branches.map((b) => {
@@ -280,7 +226,13 @@ function worldlines(env, layout = "field") {
     });
     overBranch = overLine = null;
     lightById = new Map(lights.map((f) => [f.id, f]));
+    // on the sections' forks, the two figures and the lights they take and tend
+    chase?.end();
+    if (layout === "forks") {
+      chase = initCharacters(env, { lines, colorOf, lightAt: (id) => { const f = lightById.get(id); return f && f.wait <= 0 ? [f.x, f.y] : null; } });
+    }
   }
+  let chase = null;
   addEventListener("view-changed", build);
   addEventListener("trail-changed", () => { shown = ""; });
   // a soft glow, drawn once per color
@@ -372,8 +324,10 @@ function worldlines(env, layout = "field") {
     hit,
     lineAt: (x, y) => near(x, y)[1]?.section?.name ?? null,   // for checking from the console
     usesTop: true,
+    get chase() { return chase; },                         // for checking from the console
     resize() {},
     end() {
+      chase?.end();
       scene?.holdDust?.(false);
       readout.remove();
       removeEventListener("view-changed", build);
@@ -388,6 +342,7 @@ function worldlines(env, layout = "field") {
     step(dt, t) {
       reshape(t);
       screens?.step(dt);
+      chase?.step();
       // each light settles on its tip (a spring with no bounce)
       for (const f of lights) {
         if (f.wait > 0) { f.wait -= dt; continue; }
@@ -410,7 +365,7 @@ function worldlines(env, layout = "field") {
         readout.textContent = rolling > 0 ? shown.replace(/\d/g, () => Math.floor(Math.random() * 10)) : shown;
       }
     },
-    draw() {
+    draw(t) {
       const open = state.current;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
@@ -433,22 +388,52 @@ function worldlines(env, layout = "field") {
       // the lights, in front of the spheres: dim until opened, then full
       screens?.draw(top);
       const hung = screens?.hung();
+      // On the forks, as the chase has them (js/characters.js): an eaten light is
+      // an empty ring, a grown one is larger with a ring (a star at its best), and
+      // one in a figure's hands is drawn there instead.
+      const eaten = [], grown = [];
       top.globalCompositeOperation = "lighter";
       for (const f of lights) {
         if (f.wait > 0) continue;
-        const l = f.branch.line, seen = opened.has(f.id);
+        const l = f.branch.line, seen = opened.has(f.id), c = chase?.light(f.id);
+        if (c?.away) continue;
         const quiet = (open && open !== f.branch.sec ? 0.3 : 1);
+        if (c?.eaten) { eaten.push([f, quiet]); continue; }
         const a = Math.min(1, (seen ? 1 : 0.6) + 0.3 * f.glow) * quiet;
-        const r = (seen ? 10 : 7) + 2.5 * f.glow;
+        const r = (seen ? 10 : 7) + 2.5 * f.glow + (c ? c.level * 5.4 + c.pulse * 10 : 0);
         top.globalAlpha = a;
         top.drawImage(sprite(colorOf(l)), f.x - r, f.y - r, r * 2, r * 2);
         if (hung?.has(f.id)) { top.globalAlpha = 0.9; top.strokeStyle = env.rgba(colorOf(l), 1); top.lineWidth = 1; top.beginPath(); top.arc(f.x, f.y, 8, 0, Math.PI * 2); top.stroke(); }
         top.globalAlpha = Math.min(1, a * 1.3);
         top.fillStyle = env.ink(1);
         top.beginPath(); top.arc(f.x, f.y, seen ? 1.8 : 1.1, 0, Math.PI * 2); top.fill();
+        if (c?.level) grown.push([f, c.level, quiet]);
       }
       top.globalAlpha = 1;
       top.globalCompositeOperation = "source-over";
+      for (const [f, quiet] of eaten) {
+        top.globalAlpha = quiet;
+        top.strokeStyle = "#9a96a3"; top.lineWidth = 1.4; top.setLineDash([2, 2.5]);
+        top.beginPath(); top.arc(f.x, f.y, 6, 0, Math.PI * 2); top.stroke();
+        top.setLineDash([]);
+        top.fillStyle = "#d8d4de";
+        top.beginPath(); top.arc(f.x, f.y, 2, 0, Math.PI * 2); top.fill();
+      }
+      for (const [f, level, quiet] of grown) {
+        const color = colorOf(f.branch.line);
+        top.globalAlpha = quiet;
+        top.strokeStyle = color; top.lineWidth = 1.3;
+        top.beginPath(); top.arc(f.x, f.y, 7.4 + 1.8 * level, 0, Math.PI * 2); top.stroke();
+        if (level < 3) continue;
+        top.fillStyle = color;
+        top.beginPath();
+        for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4, rr = i % 2 ? 5 : 13; top.lineTo(f.x + Math.cos(an) * rr, f.y + Math.sin(an) * rr); }
+        top.closePath(); top.fill();
+        top.fillStyle = "#fff";
+        top.beginPath(); top.arc(f.x, f.y, 2.4, 0, Math.PI * 2); top.fill();
+      }
+      top.globalAlpha = 1;
+      chase?.draw(t);
 
       // what a pointed-at tip is
       if (overBranch) {
