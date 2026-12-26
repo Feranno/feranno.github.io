@@ -29,7 +29,7 @@
   <!-- A returning visitor's palette (js/config.js, REMEMBERED): paint its
        background before anything else loads, so sea glass doesn't flash first.
        The colors are the palettes' page backgrounds in js/theme.js. -->
-  <script>try { const p = new URLSearchParams(location.search).get("palette") ? null : JSON.parse(localStorage.getItem("spheres-look"))?.palette; const bg = { cell: "#0b0d17", light: "#ffffff", titanium: "#1d1d1f", forest: "#121a14" }[p]; if (bg) { document.documentElement.style.cssText = `--bg: ${bg}; background: ${bg}`; if (p === "light") document.documentElement.dataset.theme = "light"; } } catch {}</script>
+  <script>try { const p = new URLSearchParams(location.search).get("palette") ? null : (JSON.parse(localStorage.getItem("spheres-look"))?.palette || "light"); const bg = { cell: "#0b0d17", light: "#ffffff", titanium: "#1d1d1f", forest: "#121a14" }[p]; if (bg) { document.documentElement.style.cssText = `--bg: ${bg}; background: ${bg}`; if (p === "light") document.documentElement.dataset.theme = "light"; } } catch {}</script>
   <!-- Background: mycelium (js/grid.js, js/environment.js), set before the first paint. ?shape=boring has none. -->
   <script>if (new URLSearchParams(location.search).get("shape") !== "boring") document.documentElement.dataset.grid = "mycelium";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -51,7 +51,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,500;1,400&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-26j">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-26k">
 
   <!-- The site opens on sea glass and the dust orb, or on a returning
        visitor's last pick; the look picker in the top-right changes both
@@ -64,33 +64,33 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-26j",
-      "./js/main.js": "./js/main.js?v=2026-12-26j",
-      "./js/panel.js": "./js/panel.js?v=2026-12-26j",
-      "./js/scene.js": "./js/scene.js?v=2026-12-26j",
-      "./js/input.js": "./js/input.js?v=2026-12-26j",
-      "./js/config.js": "./js/config.js?v=2026-12-26j",
-      "./js/content.js": "./js/content.js?v=2026-12-26j",
-      "./js/state.js": "./js/state.js?v=2026-12-26j",
-      "./js/theme.js": "./js/theme.js?v=2026-12-26j",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-26j",
-      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-26j",
-      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-26j",
-      "./js/looks.js": "./js/looks.js?v=2026-12-26j",
-      "./js/boring.js": "./js/boring.js?v=2026-12-26j",
-      "./js/grid.js": "./js/grid.js?v=2026-12-26j",
-      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-26j",
-      "./js/environment.js": "./js/environment.js?v=2026-12-26j",
-      "./js/layers.js": "./js/layers.js?v=2026-12-26j",
-      "./js/stillness.js": "./js/stillness.js?v=2026-12-26j",
-      "./js/lists.js": "./js/lists.js?v=2026-12-26j",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-26j",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-26j",
-      "./js/riddle.js": "./js/riddle.js?v=2026-12-26j"
+      "three": "./js/vendor/three.js?v=2026-12-26k",
+      "./js/main.js": "./js/main.js?v=2026-12-26k",
+      "./js/panel.js": "./js/panel.js?v=2026-12-26k",
+      "./js/scene.js": "./js/scene.js?v=2026-12-26k",
+      "./js/input.js": "./js/input.js?v=2026-12-26k",
+      "./js/config.js": "./js/config.js?v=2026-12-26k",
+      "./js/content.js": "./js/content.js?v=2026-12-26k",
+      "./js/state.js": "./js/state.js?v=2026-12-26k",
+      "./js/theme.js": "./js/theme.js?v=2026-12-26k",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-26k",
+      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-26k",
+      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-26k",
+      "./js/looks.js": "./js/looks.js?v=2026-12-26k",
+      "./js/boring.js": "./js/boring.js?v=2026-12-26k",
+      "./js/grid.js": "./js/grid.js?v=2026-12-26k",
+      "./js/scroll-sections.js": "./js/scroll-sections.js?v=2026-12-26k",
+      "./js/environment.js": "./js/environment.js?v=2026-12-26k",
+      "./js/layers.js": "./js/layers.js?v=2026-12-26k",
+      "./js/stillness.js": "./js/stillness.js?v=2026-12-26k",
+      "./js/lists.js": "./js/lists.js?v=2026-12-26k",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-26k",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-26k",
+      "./js/riddle.js": "./js/riddle.js?v=2026-12-26k"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-26j"></script>
+  <script type="module" src="js/main.js?v=2026-12-26k"></script>
 </head>
 
 <body>
