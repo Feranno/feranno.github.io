@@ -128,7 +128,7 @@ export function onThemeChange(fn) {
 export function sectionColor(section, sections) {
   const shades = palette().shades;
   if (!shades) return section.color;
-  const rank = [...sections].sort((a, b) => b.radius - a.radius).indexOf(section);
+  const rank = section.shade ?? [...sections].sort((a, b) => b.radius - a.radius).indexOf(section);
   return shades[Math.min(rank, shades.length - 1)];
 }
 
@@ -177,7 +177,7 @@ export function choose(id) {
 // each section's own color)
 export function swatch(id, sections) {
   const p = paletteOf(id);
-  const colors = p.shades ?? [...sections].sort((a, b) => b.radius - a.radius).map((s) => s.color);
+  const colors = p.shades ?? [...sections].sort((a, b) => (a.shade ?? 0) - (b.shade ?? 0)).map((s) => s.color);
   return { bg: p.pageBackground, colors };
 }
 
