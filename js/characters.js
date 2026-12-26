@@ -46,8 +46,7 @@ function windowEl() {
   return frame;
 }
 
-// One canvas for the figures, above the stillness line: they only come out
-// while it shows, and it sits on the trunk's split, where they walk most
+// One canvas for the figures, over the page's canvases and shown only while they are out
 let layer = null;
 function layerEl() {
   if (layer) return layer;
