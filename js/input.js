@@ -9,6 +9,7 @@
 import { DRAG_SPEED, CLICK_TOLERANCE, UI_ELEMENTS } from "./config.js";
 import { state } from "./state.js";
 import { openSection, goHome, sectionFromMenu } from "./panel.js";
+import { islandAt } from "./environment.js";
 
 // `scene` is what createScene() returned. We need its sectionAt() and canvas.
 export function initInput(scene) {
@@ -62,6 +63,9 @@ export function initInput(scene) {
     if (!wasTap || onUI(e)) return;                    // a drag, or released over the menu/panel
     if (document.body.classList.contains("boring")) return;   // boring mode: the index handles its own clicks
     const tapped = scene.sectionAt(e.clientX, e.clientY);
+    // not a sphere: maybe a world line or its tip (js/environment.js), which knows where it leads
+    const island = tapped ? null : islandAt(e.clientX, e.clientY);
+    if (island) { island(); return; }
     if (!tapped || tapped === state.current) goHome();   // empty space or the open sphere → home
     else openSection(tapped);
   });

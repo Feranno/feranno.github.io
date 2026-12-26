@@ -7,6 +7,7 @@
 // ================================================================
 
 import { initEnvironment } from "./environment.js";
+import { openingLook } from "./looks.js";
 
 const BACKGROUND = "mycelium";
 
@@ -20,5 +21,8 @@ export function initGrid(scene) {
   }
   addEventListener("boring-on", () => apply("flat"));
   addEventListener("boring-off", () => apply(BACKGROUND));
-  apply(scene?.shape?.() === "boring" ? "flat" : BACKGROUND);
+  // "world lines" in the look picker (js/looks.js) swaps mycelium for the lines
+  addEventListener("worldlines-on", () => apply("worldlines"));
+  addEventListener("worldlines-off", () => apply(BACKGROUND));
+  apply(scene?.shape?.() === "boring" ? "flat" : openingLook().lines ? "worldlines" : BACKGROUND);
 }
