@@ -12,7 +12,7 @@
 //   3D colors     PALETTES below, read by scene.js
 // ================================================================
 
-import { ASKED, REMEMBERED } from "./config.js";
+import { ASKED } from "./config.js";
 
 // The 3D colors of each theme.
 //   shades   light mode's sphere colors, outermost sphere first, from pale
@@ -108,7 +108,7 @@ const DEFAULT = "cell";
 let asked = ASKED.get("palette");
 if (asked === "home") asked = "cell";                  // old links
 const known = (id) => CHOICES.some((c) => c.id === id);
-let current = known(asked) ? asked : known(REMEMBERED.palette) ? REMEMBERED.palette : DEFAULT;
+let current = known(asked) ? asked : DEFAULT;
 const listeners = new Set();
 
 export function getTheme() {

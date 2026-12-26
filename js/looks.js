@@ -12,16 +12,15 @@
 //                 list             roots: the plain index with the saved links, no 3D scene (js/boring.js)
 //                 The line views are the cloud with the lines of js/environment.js behind it.
 // Sections and concentric arcs have a list panel and "list" button (js/viewlist.js).
-// A palette pick is kept in this browser (js/config.js, REMEMBERED); a view or skin
-// is not: every load opens on concentric arcs, and only an address that asks
-// (?shape=, ?palette=) opens on another.
+// Nothing picked here is kept: every load opens on concentric arcs with the cell
+// palette, and only an address (?shape=, ?palette=) opens on another. A pick only
+// marks the visitor as having been here, so the first-visit About stays shut.
 // Styles: css/style.css, "Look picker".
 // ================================================================
 
 import { ASKED, remember } from "./config.js";
 import { CHOICES, getTheme, choose, swatch } from "./theme.js";
 import { SECTIONS } from "./content.js";
-import { records } from "./views.js";
 import { view } from "./state.js";
 import { initViewList } from "./viewlist.js";
 
@@ -36,8 +35,8 @@ const STOPS = [
 ];
 const VIEWS = STOPS.map((s) => s.look);
 const FIRST = "concentric arcs";                                  // a first visit, or an unknown name, opens on the trunk
-// the spheres' old shapes, now skins beside the colors: [scene shape, wonder's clouds on]
-const SKINS = { wire: ["wire", false], fractal: ["fractal", false] };
+// the spheres' old shapes, now skins beside the colors: the scene shape each one draws
+const SKINS = { wire: "wire", fractal: "fractal" };
 // A look kept (or asked for) under an earlier name opens on the nearest of today's
 const OLD = { "world lines": "sections", "trunk and forks": "sections", tone: "sections", "mirrored lens": "sections", plain: "list", boring: "list", cloud: "wire" };
 const nameOf = (look) => {
@@ -53,7 +52,7 @@ export function openingLook() {
   const name = nameOf(wanted());
   if (name === "leaves") return { shape: "boring", wonder: false, level: "leaf" };
   if (name === "list") return { shape: "boring", wonder: false };
-  if (SKINS[name]) return { shape: SKINS[name][0], wonder: false, name };
+  if (SKINS[name]) return { shape: SKINS[name], wonder: false, name };
   return { shape: "wire", wonder: true, lines: LINE_LOOKS[name], name };
 }
 
@@ -87,7 +86,7 @@ export function initLooks(scene) {
   let leafIndex = openingLook().level === "leaf";                 // the plain index shows only the leaves (js/boring.js)
   // (the shape is "boring" before js/boring.js has opened the plain index on a visit that starts there)
   let lines = openingLook().lines || null;                        // a line shape on: wonder, with the lines for a background
-  let tab = openingLook().name ?? "sections";                     // the line stop or skin a visit is on, apart from the leaves and the list
+  let tab = openingLook().name ?? FIRST;                     // the line stop or skin a visit is on, apart from the leaves and the list
   view.key = "section";
   const viewList = initViewList();                                // the list panel on sections and concentric arcs
   const look = () => inPlain() || scene.shape() === "boring" ? (leafIndex ? "leaves" : "list") : tab;
@@ -103,7 +102,7 @@ export function initLooks(scene) {
     chip.style.setProperty("--swatch-rings", rings(colors));
     const b = el("button", { type: "button", "aria-pressed": "false" }, chip, c.label);
     b.dataset.palette = c.id;
-    b.addEventListener("click", () => { choose(c.id); remember({ palette: c.id }); refresh(); });
+    b.addEventListener("click", () => { choose(c.id); remember({ visited: true }); refresh(); });
     colorGroup.append(b);
     return b;
   });
@@ -118,7 +117,6 @@ export function initLooks(scene) {
   const shapeButtons = STOPS.map(({ look: s, level }) => {
     const b = el("button", { type: "button", "aria-pressed": "false" }, level, el("small", {}, s === level ? "list" : s));
     b.dataset.look = s;
-    b.dataset.level = level;
     b.addEventListener("click", () => open_(s));
     shapeGroup.append(b);
     return b;
@@ -131,6 +129,12 @@ export function initLooks(scene) {
     const now = look();
     if (next === now) return;
     if (!next) next = FIRST;
+    if ((now === "list" || now === "leaves") && (next === "list" || next === "leaves")) {   // the plain index stays up: only its rows change
+      leafIndex = next === "leaves";
+      dispatchEvent(new CustomEvent("boring-level", { detail: leafIndex ? "leaf" : null }));
+      refresh();
+      return;
+    }
     if (lines) { lines = null; dispatchEvent(new Event("worldlines-off")); }   // js/grid.js puts the mycelium back
     if (now === "list" || now === "leaves") dispatchEvent(new Event("boring-off"));   // unpauses the scene and puts back the shape from before
     if (scene.wonder()) {
@@ -146,7 +150,7 @@ export function initLooks(scene) {
     } else if (SKINS[next]) {
       tab = next;
       view.key = "section";
-      scene.setShape(SKINS[next][0]);
+      scene.setShape(SKINS[next]);
     } else if (next) {
       tab = next;
       view.key = "section";
@@ -155,6 +159,7 @@ export function initLooks(scene) {
       dispatchEvent(new Event("wonder-opened"));
       lines = LINE_LOOKS[next]; dispatchEvent(new CustomEvent("worldlines-on", { detail: lines }));
     }
+    remember({ visited: true });
     refresh();
   }
 
@@ -186,7 +191,12 @@ export function initLooks(scene) {
   // marks and the kept look true. A microtask, so boring.js has handled the
   // event first, whichever listener was added first.
   addEventListener("boring-on", () => queueMicrotask(refresh));
-  addEventListener("boring-off", () => queueMicrotask(refresh));
+  // Esc leaves to the shape from before, which is the dust orb on a visit that opened here, and
+  // the lines are off either way: put the picker's stop back (the one before, else the first)
+  addEventListener("boring-off", () => queueMicrotask(() => {
+    if (!inPlain() && !lines && !SKINS[tab]) { const back = LINE_LOOKS[tab] ? tab : FIRST; tab = ""; go(back); }
+    refresh();
+  }));
 
   // ?wonder=1, or a kept cloud, opens on the clouds
   if (openingLook().wonder) scene.setWonder(true);
