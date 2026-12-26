@@ -341,18 +341,20 @@ nav button.active::before {         /* colored dot before the open section */
 }
 .looks-skins button,
 .looks-shapes button {
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  padding: 4px 0;
+  margin-right: 10px;
+  border: 0;
+  border-radius: 0;
   background: none;
-  color: var(--text);
+  color: var(--muted);
   font: 12.5px/1 var(--font-body);
   cursor: pointer;
 }
 .looks-skins button:hover,
-.looks-shapes button:hover { border-color: var(--muted); }
+.looks-shapes button:hover { color: var(--text); }
 .looks-skins button[aria-pressed="true"],
-.looks-shapes button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
+.looks-shapes button[aria-pressed="true"] { color: var(--text); }
+.looks-skins button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .looks-foot {
   display: flex;
   justify-content: space-between;
@@ -430,10 +432,7 @@ main h2:focus { outline: none; }
   gap: 4px 20px;
   margin-top: -66px;                     /* sits above the first block, which has its own top room */
   padding: 48px 0 12px;                  /* the top band is the look picker's, which stays above the row */
-  background: color-mix(in srgb, var(--bg) 40%, transparent);   /* no solid fill: the blur keeps the names readable over the scrolling content */
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  background: linear-gradient(var(--bg) 92%, transparent);   /* fades into the page color: no band, no rule, in every palette */
 }
 .names button {
   padding: 4px 0;
@@ -445,7 +444,7 @@ main h2:focus { outline: none; }
   white-space: nowrap;
 }
 .names button:hover { color: var(--text); }
-.names button[aria-current="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.names button[aria-current="true"] { color: var(--text); text-decoration-color: var(--accent, currentColor); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 .names button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
 .names button:nth-last-child(2) { margin-left: 12px; }   /* the views, after the sections */
 .read-block { padding-top: 56px; scroll-margin-top: 64px; }
@@ -1810,9 +1809,7 @@ body.boring .layer-note { display: none !important; }
   position: sticky;                    /* stays on top while the sections scroll under it */
   top: 0;
   z-index: 2;
-  background: color-mix(in srgb, var(--bg) 40%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: linear-gradient(var(--bg) 92%, transparent);
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
@@ -1862,15 +1859,15 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 
 /* ---------- List panel (js/viewlist.js): the "list" button and panel on the sections and concentric arcs views ---------- */
 .m-bar { position: absolute; top: 76px; left: 24px; right: 24px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
-.m-grp { display: flex; gap: 2px; pointer-events: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.m-grp { display: flex; gap: 2px; pointer-events: auto; }
 .m-grp:last-child { margin-left: auto; }
-.m-grp button { padding: 5px 11px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 12px/1 var(--font-body); cursor: pointer; }
+.m-grp button { padding: 5px 0; border: 0; border-radius: 0; background: none; color: var(--muted); font: 500 12px/1 var(--font-body); cursor: pointer; }
 .m-grp button:hover { color: var(--text); }
-.m-grp button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.m-grp button[aria-pressed="true"] { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .m-grp button:focus-visible, .m-card button:focus-visible, .m-list button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 2px; }
 /* The list mirror: in the page for keyboards and screen readers; it shows as a panel when it has focus or the "list" button is on */
 .m-list:not(.on):not(:focus-within) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.m-list.on, .m-list:focus-within { position: absolute; top: 120px; left: 24px; bottom: 56px; width: min(260px, calc(100% - 48px)); overflow: auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.m-list.on, .m-list:focus-within { position: absolute; top: 120px; left: 24px; bottom: 56px; width: min(260px, calc(100% - 48px)); overflow: auto; padding: 8px 10px; border: 0; background: transparent; }
 .m-list ul { list-style: none; margin: 0; padding: 0; }
 .m-list li ul { padding-left: 14px; margin-bottom: 8px; }
 .m-list button { display: block; width: 100%; padding: 4px 0; border: 0; background: none; color: var(--muted); font: 13px/1.3 var(--font-body); text-align: left; cursor: pointer; }

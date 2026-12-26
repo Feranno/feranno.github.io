@@ -11,7 +11,7 @@
 // ================================================================
 
 // The view a stop opens, by its name in js/looks.js (the same names the look picker shows)
-export const VIEW_NAMES = { "concentric arcs": "concentric arcs", list: "plain index" };
+export const VIEW_NAMES = { "concentric arcs": "concentric arcs" };
 
 // Is this keydown the palette's key: ⌘K or Ctrl K, with no Shift or Alt
 export const isPaletteKey = (e) => (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === "k";

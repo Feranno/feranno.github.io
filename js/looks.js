@@ -28,14 +28,14 @@ const LINE_LOOKS = { "concentric arcs": "arcs" };
 // The four stops, bottom up. The level names are placeholders for Feranno to write.
 const STOPS = [
   { look: "concentric arcs", level: "arcs" },
-  { look: "list", level: "plain index" },
 ];
 const VIEWS = STOPS.map((s) => s.look);
 const FIRST = "concentric arcs";                                  // the default, and where an unknown name opens
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
-const SKINS = { wire: "wire", fractal: "fractal" };
+const SKINS = { wire: "wire", cloud: "wire", fractal: "fractal" };
+const CLOUD = new Set(["cloud"]);                                // wonder's clouds of sparks, with no lines behind them
 // A look asked for under an earlier name opens on the nearest of today's
-const OLD = { sections: "concentric arcs", "world lines": "concentric arcs", "trunk and forks": "concentric arcs", tone: "concentric arcs", "mirrored lens": "concentric arcs", plain: "list", leaves: "list", boring: "list", cloud: "wire" };
+const OLD = { sections: "concentric arcs", "world lines": "concentric arcs", "trunk and forks": "concentric arcs", tone: "concentric arcs", "mirrored lens": "concentric arcs", plain: "concentric arcs", leaves: "concentric arcs", boring: "concentric arcs", list: "concentric arcs" };
 const nameOf = (look) => {
   const n = OLD[look] ?? look;
   return VIEWS.includes(n) || SKINS[n] ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
@@ -47,8 +47,7 @@ const wanted = () => ASKED.get("shape");
 // else concentric arcs
 export function openingLook() {
   const name = nameOf(wanted());
-  if (name === "list") return { shape: "boring", wonder: false };
-  if (SKINS[name]) return { shape: SKINS[name], wonder: false, name };
+  if (SKINS[name]) return { shape: SKINS[name], wonder: CLOUD.has(name), name };
   return { shape: "wire", wonder: true, lines: LINE_LOOKS[name], name };
 }
 
@@ -111,7 +110,7 @@ export function initLooks(scene) {
     return b;
   });
   const shapeButtons = STOPS.map(({ look: s, level }) => {
-    const b = el("button", { type: "button", "aria-pressed": "false" }, level, el("small", {}, s === level ? "list" : s));
+    const b = el("button", { type: "button", "aria-pressed": "false" }, level, el("small", {}, s));
     b.dataset.look = s;
     b.addEventListener("click", () => open_(s));
     shapeGroup.append(b);
@@ -140,6 +139,7 @@ export function initLooks(scene) {
       tab = next;
       view.key = "section";
       scene.setShape(SKINS[next]);
+      if (CLOUD.has(next)) { scene.setWonder(true); dispatchEvent(new Event("wonder-opened")); }
     } else if (next) {
       tab = next;
       view.key = "section";

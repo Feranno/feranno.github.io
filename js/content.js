@@ -39,7 +39,7 @@
 //           then each click on the large copy seeps the next picture through
 //           it (js/percolate.js), and once back on the photo, a click closes it.
 
-export const SECTIONS = [
+const SECTION_LIST = [
   {
     name: "about",
     label: "About",                  // the menu and the page title
@@ -336,3 +336,9 @@ export const SECTIONS = [
     ],
   },
 ];
+
+// The spheres nest in the reading order of the page (About, Projects, Photos, Thoughts, Books, Fiction),
+// outermost first, so the rings and the names row agree.
+const NEST = ["about", "projects", "photos", "thoughts", "books", "anime"];
+const RADII = SECTION_LIST.map((s) => s.radius).sort((a, b) => b - a);
+export const SECTIONS = NEST.map((n, i) => ({ ...SECTION_LIST.find((s) => s.name === n), radius: RADII[i] }));
