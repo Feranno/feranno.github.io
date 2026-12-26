@@ -1,7 +1,7 @@
 // ================================================================
 // CHARACTERS: the chase (js/chase.js) on the sections view's trunk and
-// forks, drawn with the two cutout figures (js/rig.js) on the front canvas
-// of js/environment.js.
+// forks, drawn with the two cutout figures (js/rig.js) on a canvas of their
+// own, laid over js/environment.js's.
 //   The world runs on the wall clock, one per browser, saved here every 5 s
 //   and when the page is hidden; a return replays the time away, 6 h at most,
 //   a few milliseconds per frame so the page stays responsive.
@@ -10,7 +10,7 @@
 //   them away within half a second. While the keeper studies a light, a small
 //   window beside her shows that card's own picture.
 //   With reduced motion the figures are stills, redrawn every 2.4 s.
-// Styles: css/style.css, ".chase-window".
+// Styles: css/style.css, ".chase-window" and ".chase-figures".
 // ================================================================
 
 import * as C from "./chase.js";
@@ -46,9 +46,33 @@ function windowEl() {
   return frame;
 }
 
+// One canvas for the figures, above the stillness line: they only come out
+// while it shows, and it sits on the trunk's split, where they walk most
+let layer = null;
+function layerEl() {
+  if (layer) return layer;
+  layer = document.createElement("canvas");
+  layer.className = "chase-figures";
+  layer.setAttribute("aria-hidden", "true");
+  layer.hidden = true;
+  document.body.append(layer);
+  return layer;
+}
+
 // view: { lines: [{ k, pts, recs }], lightAt(id) → [x, y] | null, colorOf(line) }
 export function initCharacters(env, view) {
-  const { top } = env;
+  const canvas = layerEl(), front = canvas.getContext("2d");
+  let fitted = "";
+  function fit() {                                // to the size js/environment.js gives its canvases
+    const size = env.W + "x" + env.H + "@" + env.dpr;
+    if (size !== fitted) {
+      fitted = size;
+      canvas.width = env.W * env.dpr; canvas.height = env.H * env.dpr;
+      canvas.style.width = env.W + "px"; canvas.style.height = env.H + "px";
+    }
+    front.setTransform(env.dpr, 0, 0, env.dpr, 0, 0);
+    front.clearRect(0, 0, env.W, env.H);
+  }
   const G = C.geometry(view.lines.map((l) => ({ ids: l.recs.map((r) => r.id) })));
   const recOf = new Map(view.lines.flatMap((l) => l.recs.map((r) => [r.id, r])));
   const indexOf = new Map(G.lights.map((l, i) => [l.id, i]));
@@ -161,31 +185,31 @@ export function initCharacters(env, view) {
   function carried(i, from, to, q, rad) {
     const x = from[0] + (to[0] - from[0]) * q, y = from[1] + (to[1] - from[1]) * q - Math.sin(q * Math.PI) * 4;
     const color = view.colorOf(view.lines[G.lights[i].k]);
-    top.save();
-    top.shadowColor = color; top.shadowBlur = 9;
-    top.fillStyle = color;
-    top.beginPath(); top.arc(x, y, rad + 1, 0, Math.PI * 2); top.fill();
-    top.shadowBlur = 0;
-    top.fillStyle = "#fff6d3";
-    top.beginPath(); top.arc(x, y, rad * 0.58, 0, Math.PI * 2); top.fill();
-    top.restore();
+    front.save();
+    front.shadowColor = color; front.shadowBlur = 9;
+    front.fillStyle = color;
+    front.beginPath(); front.arc(x, y, rad + 1, 0, Math.PI * 2); front.fill();
+    front.shadowBlur = 0;
+    front.fillStyle = "#fff6d3";
+    front.beginPath(); front.arc(x, y, rad * 0.58, 0, Math.PI * 2); front.fill();
+    front.restore();
   }
 
   function figure(snap, who, tm) {
     const a = snap[who], [x, y] = placeOf(a, REDUCED), sc = scale(), { act, p, e } = actOf(a);
     const speed = who === "maw" ? C.SETTINGS.mawSpeed : C.SETTINGS.keepSpeed, stride = who === "maw" ? 72 : 60;
     const freq = act === "walk" ? speed * (env.W / C.W) / (sc * stride) : 0;
-    const pins = rig(top, who, x, y, sc, a.face, act, tm, p, a.belly, freq);
+    const pins = rig(front, who, x, y, sc, a.face, act, tm, p, a.belly, freq);
     const k = sc / 0.48;                          // the gear was drawn for figures at 0.48
     if (e && a.began && e.type === ROPE && !REDUCED) {
       const [ax, ay] = nodeAt(e.a);
-      top.strokeStyle = "#9e794a"; top.lineWidth = 1.2;
-      top.beginPath(); top.moveTo(ax, ay); top.lineTo(...pins.grip); top.lineTo(x - 3 * k * a.face, y - 19 * k); top.stroke();
+      front.strokeStyle = "#9e794a"; front.lineWidth = 1.2;
+      front.beginPath(); front.moveTo(ax, ay); front.lineTo(...pins.grip); front.lineTo(x - 3 * k * a.face, y - 19 * k); front.stroke();
     }
     if (e && e.type === HOOK && !REDUCED) {
       const [bx, by] = nodeAt(e.b), q = Math.max(0, Math.min(1, a.et / 0.24));
-      top.strokeStyle = "#756b64"; top.lineWidth = 1.25;
-      top.beginPath(); top.moveTo(...pins.barrel); top.lineTo(pins.barrel[0] + (bx - pins.barrel[0]) * q, pins.barrel[1] + (by - pins.barrel[1]) * q); top.stroke();
+      front.strokeStyle = "#756b64"; front.lineWidth = 1.25;
+      front.beginPath(); front.moveTo(...pins.barrel); front.lineTo(pins.barrel[0] + (bx - pins.barrel[0]) * q, pins.barrel[1] + (by - pins.barrel[1]) * q); front.stroke();
     }
     if (who === "maw" && act === "eat") {
       const i = +a.tgt.slice(6), from = view.lightAt(G.lights[i]?.id);
@@ -199,19 +223,19 @@ export function initCharacters(env, view) {
   }
   function tool(t) {
     const [ax, ay] = nodeAt(t.a), [bx, by] = nodeAt(t.b), k = scale() / 0.48;
-    top.strokeStyle = "#8a5a2b";
+    front.strokeStyle = "#8a5a2b";
     if (t.type === ROPE) {
-      top.lineWidth = 1.8;
-      top.beginPath(); top.moveTo(ax, ay); top.quadraticCurveTo(ax + 10 * k, (ay + by) / 2, bx, by); top.stroke();
+      front.lineWidth = 1.8;
+      front.beginPath(); front.moveTo(ax, ay); front.quadraticCurveTo(ax + 10 * k, (ay + by) / 2, bx, by); front.stroke();
       return;
     }
-    top.lineWidth = 2;
+    front.lineWidth = 2;
     const len = Math.hypot(bx - ax, by - ay), nx = len ? -(by - ay) / len * 3 * k : 3 * k, ny = len ? (bx - ax) / len * 3 * k : 0;
-    for (const o of [-1, 1]) { top.beginPath(); top.moveTo(ax + nx * o, ay + ny * o); top.lineTo(bx + nx * o, by + ny * o); top.stroke(); }
-    top.lineWidth = 1.4;
+    for (const o of [-1, 1]) { front.beginPath(); front.moveTo(ax + nx * o, ay + ny * o); front.lineTo(bx + nx * o, by + ny * o); front.stroke(); }
+    front.lineWidth = 1.4;
     for (let s = 8 * k; s < len; s += 9 * k) {
       const f = s / len, cx = ax + (bx - ax) * f, cy = ay + (by - ay) * f;
-      top.beginPath(); top.moveTo(cx - nx, cy - ny); top.lineTo(cx + nx, cy + ny); top.stroke();
+      front.beginPath(); front.moveTo(cx - nx, cy - ny); front.lineTo(cx + nx, cy + ny); front.stroke();
     }
   }
 
@@ -256,16 +280,18 @@ export function initCharacters(env, view) {
     },
     // the figures and their gear, over the lights
     draw(t) {
-      if (alpha <= 0.015) { if (!win.hidden) closeWindow(); return; }
+      if (alpha <= 0.015) { canvas.hidden = true; if (!win.hidden) closeWindow(); return; }
       const snap = frozen ?? w, tm = frozen ? frozen.tm : t;
-      top.save();
-      top.globalCompositeOperation = "source-over";
-      top.globalAlpha = alpha;
-      top.lineCap = "round"; top.lineJoin = "round";
+      fit();
+      canvas.hidden = false;
+      front.save();
+      front.globalCompositeOperation = "source-over";
+      front.globalAlpha = alpha;
+      front.lineCap = "round"; front.lineJoin = "round";
       for (const tl of snap.tools) tool(tl);
       figure(snap, "maw", tm);
       const keeper = figure(snap, "keeper", tm);
-      top.restore();
+      front.restore();
       const k = snap.keeper;
       if (still && alpha > 0.45 && k.hold >= 0 && (k.st === "lift" || k.st === "look")) {
         openWindow(k.hold, keeper.pins.lens[0], keeper.pins.lens[1], view.colorOf(view.lines[G.lights[k.hold].k]), k.st === "look");
@@ -274,6 +300,7 @@ export function initCharacters(env, view) {
     end() {
       save();
       closeWindow();
+      canvas.hidden = true;
       removeEventListener("stillness-on", onStill);
       removeEventListener("stillness-off", onWake);
       document.removeEventListener("visibilitychange", onVisible);

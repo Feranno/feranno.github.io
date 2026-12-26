@@ -423,7 +423,9 @@ nav button.active::before {         /* colored dot before the open section */
 .chase-window[hidden], .chase-window img:not([src]) { display: none; }
 .chase-window img { display: block; width: 100%; height: 100%; object-fit: contain; }
 @media (max-width: 560px) { .chase-window { width: 76px; } }
-body.boring .chase-window { display: none !important; }
+/* The figures' canvas (js/characters.js), above the stillness line (.still-line, z-index 3) */
+canvas.chase-figures { z-index: 4; pointer-events: none; }
+body.boring .chase-window, body.boring .chase-figures { display: none !important; }
 
 /* ---------- 5. Content panel: the right side of the screen ---------- */
 main {

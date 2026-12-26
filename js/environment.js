@@ -15,7 +15,8 @@
 //   mycelium    rest the pointer and threads grow along the grid lines from
 //               there, branching toward the spheres and flowering on them;
 //               old threads die back.
-// One 2D canvas behind the spheres and one in front (for the lights and figures),
+// One 2D canvas behind the spheres and one in front (for the lights; the
+// figures draw on their own, js/characters.js),
 // neither taking the pointer; input.js asks islandAt() whether a press landed
 // on something here. Styles: css/style.css, "Environments".
 // ================================================================
@@ -55,9 +56,9 @@ export function initEnvironment(scene) {
   over.setAttribute("aria-hidden", "true");
   over.hidden = true;
   const top = over.getContext("2d");
-  let W = 0, H = 0;
+  let W = 0, H = 0, dpr = 1;
   function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
     for (const [c, g] of [[canvas, ctx], [over, top]]) {
       c.width = W * dpr; c.height = H * dpr;
@@ -80,7 +81,7 @@ export function initEnvironment(scene) {
 
   const env = {
     ctx, top, pointer, scene,
-    get W() { return W; }, get H() { return H; },
+    get W() { return W; }, get H() { return H; }, get dpr() { return dpr; },
     ink: (a) => rgba(ink, a),
     rgba,
     bg: (a) => rgba(bg, a),
