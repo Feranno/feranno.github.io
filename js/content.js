@@ -280,6 +280,7 @@ export const SECTIONS = [
       { tab: "past", tone: "mixed", title: "The Tatami Galaxy",           image: "images/the-tatami-galaxy.jpg" },
       { tab: "past", tone: "mixed", title: "Your Lie in April",           image: "images/your-lie-in-april.jpg" },
       { tab: "2026", tone: "serious", title: "Re:Zero Season 4",            image: "images/re-zero-s4.jpg" },
+      { tab: "2026", tone: "serious", title: "Banana Fish",                 image: "images/banana-fish.jpg" },
 
       // films (brought back from the old movies section)
       { tab: "past", kind: "film", tone: "serious", title: "2001: A Space Odyssey", image: "images/2001-a-space-odyssey.png" },
