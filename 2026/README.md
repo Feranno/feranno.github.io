@@ -8,6 +8,7 @@ A plain HTML and CSS site with no build step. Served at `feranno.github.io/2026/
 2026/
 ├── index.html                    Home
 ├── about.html                    About
+├── inbox.html                    Inbox: links to the two pieces under it
 ├── letters.html                  Letter to Yvonne
 ├── article.html                  Essays, grouped by creator. Off the menu since 2026-12-12; add its <li> back to restore
 ├── rant-on-starting-anime-analysis.html   Rant, linked under Pause and Select in article.html
