@@ -167,7 +167,8 @@ export function initKeys(d) {
     const vis = (n) => n.offsetParent !== null || n === document.activeElement;
     if (boring.on()) return [...document.querySelectorAll("#boring .b-section")].map((s) => [...s.querySelectorAll(".b-row")]);
     const main = document.querySelector("main");
-    if (!main.hidden) return [[...main.querySelectorAll("#cards > button, #cards .card, #cards .photo")].filter(vis)];
+    const cards = main.hidden ? [] : [...main.querySelectorAll("#cards > button, #cards .card, #cards .photo")].filter(vis);
+    if (cards.length) return [cards];                      // (a section with no cards, like about, falls through to the list)
     const list = document.querySelector(".vl-list");
     if (list?.classList.contains("on")) return [...list.querySelectorAll(":scope > ul > li")].map((li) => [...li.querySelectorAll("button")].filter(vis));
     return [];
