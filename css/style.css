@@ -1958,17 +1958,9 @@ nav { display: none; }
 .ys-card .b { margin: 0; font: 11px/1.4 ui-monospace, Menlo, monospace; color: var(--muted); letter-spacing: .06em; }
 .ys-card .go { all: unset; margin-top: auto; align-self: flex-start; font: 22px/1 ui-monospace, Menlo, monospace; color: var(--c); cursor: pointer; padding: 2px 6px; border: 1px solid var(--c); border-radius: 2px; }
 .ys-poster { all: unset; position: absolute; inset: 0; background: var(--bg); color: var(--text); cursor: pointer; padding: 28px 12px 12px; box-sizing: border-box; font: italic 13px/1.3 Spectral, Times, serif; }
+.ys-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.ys-poster span { position: relative; }
 .ys-poster i { position: absolute; right: 12px; bottom: 10px; font-style: normal; font-size: 20px; color: var(--c); }
-.ys-list { position: absolute; inset: 24px 0 0; z-index: 3; display: flex; flex-direction: column; background: color-mix(in srgb, var(--bg) 96%, transparent); }
-.ys-list[hidden] { display: none; }
-.ys-chips { display: flex; flex-wrap: wrap; gap: 2px 8px; padding: 4px 8px; border-bottom: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
-.ys-chips button, .ys-rows button { all: unset; cursor: pointer; color: var(--muted); }
-.ys-chips button { font: 11px/18px ui-monospace, Menlo, monospace; }
-.ys-chips button[aria-pressed="true"] { color: var(--c); text-decoration: underline; }
-.ys-rows { flex: 1; overflow-y: auto; padding: 4px 8px 8px; }
-.ys-rows button { display: block; width: 100%; box-sizing: border-box; padding: 3px 0; font: italic 12.5px/1.3 Spectral, Times, serif; }
-.ys-rows button:hover, .ys-rows button[aria-current] { color: var(--text); }
-.ys-rows button[aria-current] { color: var(--c); }
 @media (prefers-reduced-motion: reduce) { .yui-screen { transition: none; } }
 /* Walk (js/walk.js): the buttons that go level to level, bottom-center, over the plain index and sections */
 .walk {
@@ -2034,10 +2026,4 @@ nav { display: none; }
   font: 12px/1.4 ui-monospace, monospace; pointer-events: none;
 }
 .keys-hint[hidden] { display: none; }
-.ys-count { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 2px; pointer-events: auto; opacity: .55; transition: opacity .2s; }
-.ys-count:hover, .ys-count:focus-within { opacity: 1; }
-.ys-count button { background: none; border: 0; padding: 2px 3px; font-size: 15px; line-height: 1; color: var(--muted); cursor: pointer; }
-.ys-count button { opacity: .4; } .ys-count button.on { color: #fff; opacity: 1; }
-.ys-count button[aria-pressed="true"] { text-shadow: 0 0 6px currentColor; }
-@media (max-width: 759px), (hover: none) { .ys-count { display: none; } }
 .ys-body > img, .ys-body > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
