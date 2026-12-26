@@ -1,12 +1,17 @@
 // ================================================================
-// SCREENS: up to five floating screens over the concentric arcs (js/environment.js).
-// Each hangs from its link's light by a stem in the ring's color. A video plays
-// muted (one screen at a time may have sound); a page scrolls inside; a page
-// that refuses frames (js/refused.js, written by tools/frame-check.sh) shows its
+// SCREENS: up to six floating screens over the concentric arcs (js/environment.js).
+// Each hangs from its link's light by a stem in the ring's color. Inner-ring links
+// go to the left column, outer-ring links to the right (the right fills first, so an
+// odd count puts the extra screen there); each column is ordered by its lights' height.
+// A video plays muted (one screen at a time may have sound); every page, and a video
+// that refuses frames (js/refused.js, written by tools/frame-check.sh), shows its
 // title, byline, year and length with ↗. Drag a screen's bar to move it and its
-// corner to resize it; screens keep clear of each other, stems follow. Press a light to fill the oldest
-// screen nobody picked; drag a light onto a screen to set that one. Unpicked
-// screens change one at a time. Only glyphs here: the words are the links' own.
+// corner to resize it; screens keep clear of each other, stems follow. Press a light
+// (or a row of the list panel) to fill the oldest unpicked screen on its side; a light
+// already on a screen only glows that screen. Drag a light onto a screen to set that
+// one. A screen is picked by its sound button, a drag or a resize, and then stops
+// rotating. Unpicked screens change one at a time, every rotate_s seconds.
+// Only glyphs here: the words are the links' own.
 // Created when the arcs view opens, destroyed (every iframe removed) when it ends.
 // ================================================================
 
@@ -16,16 +21,15 @@ import { orderBy, rings, levelOf } from "./views.js";
 
 // the settings approved on the plan's preview
 const SETTINGS = {
-  screens: 5,               // the starting count; the visitor sets 1–6 (MAX_SCREENS)
+  screens: 5,               // the count, 1–6 (MAX_SCREENS); changed here, in code
   rotate_s: 60,
-  rotate_kinds: ["essays", "craft", "scenes", "music", "voices", "learning", "life"],
   glow: 0.3,                // soft
-  keep_picks: true,
   start_gap_s: 2,           // screens start by themselves, one at a time
 };
 
-const MAX_SCREENS = 6, KEY = "yui-screens-count";
+const MAX_SCREENS = 6;
 const YT = /(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/)([\w-]{11})/;
+const YTID = /(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/)([\w-]{11})/;
 const PL = /youtube\.com\/playlist\?(?:[^#]*&)?list=([\w-]+)/;
 const VM = /vimeo\.com\/(\d+)/;
 
@@ -60,45 +64,29 @@ export function createScreens(host) {
   const ringLabel = (n) => (n === "earlier" ? "≤2014" : n);
 
   const single = !!host.single;                    // the sections view: one box, opened by a node, closed by × or moved by another node
-  let count = single ? 1 : SETTINGS.screens;
-  try { if (single) throw 0; const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 1 && v <= MAX_SCREENS) count = v; } catch { /* private mode */ }
+  const count = single ? 1 : Math.max(1, Math.min(MAX_SCREENS, SETTINGS.screens));
   const screens = Array.from({ length: MAX_SCREENS }, (_, i) => make(i));
-  // the count control: one square per screen, press the nth to show n
-  const pick = document.createElement("div");
-  pick.className = "ys-count"; pick.setAttribute("role", "group"); pick.setAttribute("aria-label", "screens: how many");
-  for (let n = 1; n <= MAX_SCREENS; n++) {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = "▢"; b.dataset.n = n; b.setAttribute("aria-label", `screens: ${n}`);
-    b.onclick = () => setCount(n); pick.append(b);
-  }
-  pick.addEventListener("pointerdown", (e) => e.stopPropagation());
-  if (!single) root.append(pick);
-  function setCount(n) {
-    count = n;
-    try { localStorage.setItem(KEY, String(n)); } catch { /* private mode */ }
-    syncCount();
-    for (const s of screens) if (s.i >= n && s.rec) { clear(s); if (sound === s.i) sound = -1; }
-    for (const s of screens) if (s.i < n) s.closed = false;
-    place();
-  }
-  function syncCount() { for (const b of pick.children) { const on = +b.dataset.n <= count; b.classList.toggle("on", on); b.setAttribute("aria-pressed", +b.dataset.n === count); } }
-  syncCount();
-  let sound = -1, paused = false, stamp = 0, rotateAt = 0, rotateNext = 0, startAt = 1.5, clock = 0;
+  // even indexes sit in the right column, odd in the left: the right fills first
+  const sideOf = (s) => (s.i % 2 === 0 ? "right" : "left");
+  // outer rings (the earliest years) are the right side, inner rings the left; split where half the links are passed
+  const outer = new Set();
+  { let n = 0; for (const [, rs] of ringList) { if (n < ringRecs.length / 2) rs.forEach((r) => outer.add(r)); n += rs.length; } }
+  const recSide = (r) => (outer.has(r) ? "right" : "left");
+  let sound = -1, paused = false, stamp = 0, rotateAt = 0, startAt = 1.5, clock = 0;
 
   function make(i) {
     const el = document.createElement("div");
     el.className = "yui-screen";
     el.hidden = true;
-    el.innerHTML = `<div class="ys-bar"><button type="button" class="ys-pick" aria-label="screen: choose">⌄</button><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-out" aria-label="screen: open in a new tab">↗</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-list" hidden></div><div class="ys-grip"></div>`;
+    el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-out" aria-label="screen: open in a new tab">↗</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-grip"></div>`;
     el.addEventListener("pointerdown", (e) => e.stopPropagation());   // a press on a screen is not a press on the page
     root.append(el);
-    const s = { i, el, body: el.querySelector(".ys-body"), list: el.querySelector(".ys-list"), rec: null, picked: false, closed: false, since: 0, frame: null, kind: null, user: null, live: false, shape: "video", rect: { x: 0, y: 0, w: 0, h: 0 } };
-    el.querySelector(".ys-pick").onclick = () => toggleList(s);
+    const s = { i, el, body: el.querySelector(".ys-body"), rec: null, picked: false, closed: false, since: 0, frame: null, kind: null, user: null, live: false, shape: "video", rect: { x: 0, y: 0, w: 0, h: 0 } };
     el.querySelector(".ys-x").onclick = () => { clear(s); s.closed = true; if (sound === i) sound = -1; };
     el.querySelector(".ys-out").onclick = () => s.rec && window.open(s.rec.url, "_blank", "noopener");
     gesture(s, el.querySelector(".ys-bar"), "move");
     gesture(s, el.querySelector(".ys-grip"), "size");
-    el.querySelector(".ys-snd").onclick = () => setSound(sound === i ? -1 : i);
-    el.addEventListener("keydown", (e) => { if (e.key === "Escape" && !s.list.hidden) { s.list.hidden = true; e.stopPropagation(); } });
+    el.querySelector(".ys-snd").onclick = () => { s.picked = true; setSound(sound === i ? -1 : i); };
     return s;
   }
 
@@ -127,7 +115,7 @@ export function createScreens(host) {
           ? [want, { ...want, x: s.rect.x }, { ...want, y: s.rect.y }]
           : [want, { ...want, w: s.rect.w }, { ...want, h: s.rect.h }];
         const ok = tries.find((r) => !clash(r, s));
-        if (ok) { s.user = ok; s.rect = ok; apply(s); }
+        if (ok) { s.user = ok; s.rect = ok; s.picked = true; apply(s); }
       };
       const end = () => {
         handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", end); handle.removeEventListener("pointercancel", end);
@@ -140,22 +128,24 @@ export function createScreens(host) {
 
   // ---- what a screen holds
   function unload(s) { s.frame?.remove(); s.frame = null; s.body.textContent = ""; s.kind = null; s.live = false; }
-  function clear(s) { unload(s); s.rec = null; s.picked = false; s.user = null; s.el.hidden = true; s.list.hidden = true; }
+  function clear(s) { unload(s); s.rec = null; s.picked = false; s.user = null; s.el.hidden = true; }
 
-  function fill(s, rec, picked) {
+  // now: the visitor asked for this link (a light, a list row, a drag), so a docked screen plays it at once
+  function fill(s, rec, picked, now = false) {
     const docked = isDocked();
     unload(s);
+    if (sound === s.i) setSound(-1);
     s.rec = rec; s.closed = false; s.picked = picked; s.since = ++stamp;
-    s.el.hidden = false; s.list.hidden = true;
+    s.el.hidden = false;
     s.el.style.setProperty("--c", host.lightOf(rec.id)?.color ?? "#8a8fa8");
+    s.el.querySelector(".ys-out").hidden = false;
     if (rec.item) { cardMedia(s, rec); return; }
     const embed = embedOf(rec.url);
     s.shape = embed ? "video" : "page";
     s.el.dataset.shape = s.shape;
-    s.el.querySelector(".ys-snd").hidden = !embed;
-    if (sound === s.i) sound = -1;
-    if (REFUSED.has(rec.url)) { card(s); s.shape = "page"; s.el.dataset.shape = "page"; return; }
-    if (docked) { poster(s, embed); return; }
+    s.el.querySelector(".ys-snd").hidden = true;      // shown once a frame exists
+    if (!embed || REFUSED.has(rec.url)) { card(s); s.shape = "page"; s.el.dataset.shape = "page"; return; }
+    if (docked ? !now : REDUCED) { poster(s, embed); return; }
     play(s, embed);
   }
   // a section's card: its video if it has one, else its picture
@@ -177,11 +167,14 @@ export function createScreens(host) {
     const go = document.createElement("button"); go.type = "button"; go.className = "go"; go.textContent = "↗"; go.setAttribute("aria-label", "screen: open in a new tab");
     go.onclick = () => window.open(r.url, "_blank", "noopener");
     c.append(t, b, go); s.body.append(c);
+    s.el.querySelector(".ys-out").hidden = true;
   }
   function poster(s, embed) {
     const b = document.createElement("button"); b.type = "button"; b.className = "ys-poster";
     b.setAttribute("aria-label", "screen: play");
     b.innerHTML = "<span></span><i>▶</i>"; b.firstChild.textContent = s.rec.title;
+    const id = (YTID.exec(s.rec.url) || [])[1];
+    if (id) { const im = document.createElement("img"); im.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; im.alt = ""; im.loading = "lazy"; b.prepend(im); }
     b.onclick = () => { s.body.textContent = ""; play(s, embed); };
     s.body.append(b);
   }
@@ -193,6 +186,7 @@ export function createScreens(host) {
     if (embed) { f.allow = "autoplay; encrypted-media"; f.setAttribute("allowfullscreen", ""); }
     else { f.referrerPolicy = "no-referrer"; f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms"); }
     s.body.append(f); s.frame = f; s.kind = embed?.kind ?? "page"; s.live = true;
+    s.el.querySelector(".ys-snd").hidden = !embed;
     if (embed) f.addEventListener("load", () => { if (paused) hold(s, true); });
   }
 
@@ -212,82 +206,61 @@ export function createScreens(host) {
     if (s.frame && s.kind !== "page") send(s.frame, s.kind, [stop ? "pauseVideo" : "playVideo"], { method: stop ? "pause" : "play" });
   }
 
-  // ---- the list of every link, by ring year
-  function toggleList(s) {
-    if (!s.list.hidden) { s.list.hidden = true; return; }
-    for (const o of screens) o.list.hidden = true;
-    s.list.textContent = "";
-    const chips = document.createElement("div"); chips.className = "ys-chips";
-    const rows = document.createElement("div"); rows.className = "ys-rows";
-    const ring0 = s.rec ? ringList.find(([, rs]) => rs.includes(s.rec))?.[0] : ringList[ringList.length - 1]?.[0];
-    const show = (name) => {
-      for (const c of chips.children) c.setAttribute("aria-pressed", c.dataset.ring === name);
-      rows.textContent = "";
-      for (const rec of ringList.find(([n]) => n === name)?.[1] ?? []) {
-        const b = document.createElement("button"); b.type = "button"; b.textContent = rec.title;
-        if (rec === s.rec) b.setAttribute("aria-current", "true");
-        b.onclick = () => { fill(s, rec, true); };
-        rows.append(b);
-      }
-      rows.scrollTop = 0;
-    };
-    for (const [name] of ringList) {
-      const c = document.createElement("button"); c.type = "button"; c.dataset.ring = name; c.textContent = ringLabel(name);
-      c.onclick = () => show(name); chips.append(c);
-    }
-    s.list.append(chips, rows); s.list.hidden = false; show(ring0);
-    rows.querySelector("[aria-current]")?.scrollIntoView({ block: "center" });
-  }
-
   // ---- choosing
   const live = () => (isDocked() ? 1 : count);
   const oldest = (list) => list.reduce((a, b) => (b.since < a.since ? b : a));
-  function target() {
+  // the screen a link would fill: on its side (the one docked screen when docked), a free one, else the oldest unpicked
+  function target(rec) {
     const open = screens.slice(0, live());
-    const free = open.filter((s) => !s.rec);
-    if (free.length) return free[0];
-    const unpicked = open.filter((s) => !s.picked);
-    return oldest(unpicked.length ? unpicked : open);
+    const side = isDocked() ? open : open.filter((s) => sideOf(s) === recSide(rec));
+    const mine = side.length ? side : open;
+    const free = mine.find((s) => !s.rec);
+    if (free) return free;
+    const unpicked = mine.filter((s) => !s.picked);
+    return oldest(unpicked.length ? unpicked : mine);
   }
   const shown = (rec) => screens.some((s) => s.rec === rec);
-  function pool() {
-    return recs.filter((r) => levelOf(r) === "root" && isVideo(r) && !REFUSED.has(r.url) && !shown(r) && SETTINGS.rotate_kinds.includes(r.kind));
+  // videos that no screen shows, from the rings on the screen's side
+  function pool(s) {
+    return recs.filter((r) => levelOf(r) === "root" && isVideo(r) && !REFUSED.has(r.url) && !shown(r) && (isDocked() || recSide(r) === sideOf(s)));
   }
   const random = (a) => a[Math.floor(Math.random() * a.length)];
 
-  // ---- layout: five slots in the room the arcs leave (both left corners, the right side)
+  // ---- layout: two columns down the edges, the arcs between
+  const colOf = (s) => (count === 1 ? "right" : sideOf(s));
   function slots() {
     const W = innerWidth, H = innerHeight;
-    if (isDocked()) { const w = Math.min(240, W - 32); return [{ x: 16, y: H - 16 - w * 0.5625, w, h: w * 0.5625, cx: 16 + w / 2, cy: H - 16 - w * 0.28 }]; }
-    // columns down both edges, the arcs between: screens fill left and right in turn,
-    // each column spaced evenly over the free height
-    const n = count, m = 24, top = 92, avail = H - 56 - top;
+    if (isDocked()) { const w = Math.min(240, W - 32); return { docked: { x: 16, y: H - 16 - w * 0.5625, w, h: w * 0.5625 } }; }
+    const m = 24, top = 92, avail = H - 56 - top;
     // the room the arcs leave on each side, from their lights (plus a margin for the lines)
     let lo = W / 2, hi = W / 2;
     for (const r of ringRecs) { const f = host.lightOf(r.id); if (f) { lo = Math.min(lo, f.x); hi = Math.max(hi, f.x); } }
-    const room = [lo - 16 - m, W - m - (hi + 16)];
-    const out = [];
-    for (let i = 0; i < n; i++) {
-      const side = i % 2, row = Math.floor(i / 2), k = n <= 2 ? 1 : side === 0 ? Math.ceil(n / 2) : Math.floor(n / 2);
-      const cell = avail / k, cw = Math.max(MIN_W, Math.min(300, W * 0.17, room[n === 1 ? 1 : side]));
-      const h = Math.min(cw * 1.25, cell - GAP * 2), w = Math.min(cw, h / 0.5625);
-      const x = n === 1 || side === 1 ? W - m - w : m;
-      out.push({ x, y: top + row * cell + (cell - h) / 2, w, h });
+    const room = { left: lo - 16 - m, right: W - m - (hi + 16) };
+    const out = new Map();
+    for (const side of ["left", "right"]) {
+      // each column, ordered by its lights' height; empty screens go last
+      const col = screens.slice(0, count).filter((s) => colOf(s) === side);
+      const yOf = (s) => (s.rec ? host.lightOf(s.rec.id)?.y ?? 0 : Infinity);
+      col.sort((a, b) => yOf(a) - yOf(b) || a.i - b.i);
+      const k = col.length, cell = avail / Math.max(1, k), cw = Math.max(MIN_W, Math.min(300, W * 0.17, room[side]));
+      col.forEach((s, row) => {
+        const h = Math.min(cw * 0.5625, cell - GAP * 2), w = h / 0.5625;
+        out.set(s, { x: side === "right" ? W - m - w : m, y: top + row * cell + (cell - h) / 2, w, h });
+      });
     }
     return out;
   }
   function place() {
     const sl = slots();
     const placed = screens.filter((o) => o.user && o.rec && !o.el.hidden).map((o) => o.user);
-    screens.forEach((s, i) => {
-      const slot = sl[i];
-      if (!slot) { if (s.rec) clear(s); return; }
-      if (!s.rec || s.el.hidden) return;
+    for (const s of screens) {
+      if (s.i >= live()) { if (s.rec) clear(s); continue; }
+      if (!s.rec || s.el.hidden) continue;
+      const slot = sl.docked ?? sl.get(s);
       if (s.user) s.user = fit(s.user);
       let r = s.user;
       if (!r) {
-        const w = slot.w, h = s.shape === "page" || isDocked() ? slot.h : slot.w * 0.5625;
-        r = fit({ x: slot.x, y: slot.y + (slot.h - h) / 2, w, h });
+        r = fit(slot);
         // keep clear of the screens already placed: slide down or up, else shrink
         const blocked = (q) => placed.some((o) => hits(q, o));
         if (blocked(r)) {
@@ -299,7 +272,7 @@ export function createScreens(host) {
       s.rect = r;
       if (!s.user) placed.push(r);
       if (!s.el.classList.contains("moving")) apply(s);
-    });
+    }
   }
   addEventListener("resize", place);
 
@@ -314,9 +287,19 @@ export function createScreens(host) {
   }
   document.addEventListener("visibilitychange", applyPause);
 
+  const glowAt = new Map();
+  function glow(s) {
+    s.el.classList.add("aim"); clearTimeout(glowAt.get(s));
+    glowAt.set(s, setTimeout(() => s.el.classList.remove("aim"), 900));
+  }
   const api = {
-    show(rec) { const s = target(); fill(s, rec, true); place(); },
-    set(i, rec) { const s = screens[i]; if (!s || i >= live()) return; fill(s, rec, true); place(); },
+    // a light or list row: a link already on a screen only glows it
+    show(rec) {
+      const on = screens.find((s) => s.rec === rec && !s.el.hidden);
+      if (on) { glow(on); return; }
+      fill(target(rec), rec, false, true); place();
+    },
+    set(i, rec) { const s = screens[i]; if (!s || i >= live()) return; fill(s, rec, true, true); place(); },
     // the screen under a point, or -1
     at(x, y) { return screens.findIndex((s) => s.rec && !s.el.hidden && x >= s.rect.x && x <= s.rect.x + s.rect.w && y >= s.rect.y && y <= s.rect.y + s.rect.h); },
     aim(i) { screens.forEach((s) => s.el.classList.toggle("aim", s.i === i)); },
@@ -324,7 +307,6 @@ export function createScreens(host) {
     hung: () => new Set(screens.filter((s) => s.rec).map((s) => s.rec.id)),
     step(dt) {
       applyPause();
-      place();
       if (paused) return;
       clock += dt;
       const n = live();
@@ -333,17 +315,17 @@ export function createScreens(host) {
       const empty = screens.slice(0, n).find((s) => !s.rec && !s.closed);
       if (empty && clock > startAt) {
         startAt = clock + SETTINGS.start_gap_s;
-        const rec = random(pool());
+        const rec = random(pool(empty));
         if (rec) { fill(empty, rec, false); place(); }
       }
-      // then one unpicked screen changes every rotate_s / (screens on show)
+      // then one unpicked screen changes every rotate_s
       if (REDUCED || isDocked()) return;
-      const swappable = screens.slice(0, n).filter((s) => s.rec && (!s.picked || !SETTINGS.keep_picks));
+      const swappable = screens.slice(0, n).filter((s) => s.rec && !s.picked);
       if (!swappable.length || screens.slice(0, n).some((s) => !s.rec && !s.closed)) return;
       rotateAt += dt;
       if (rotateAt >= SETTINGS.rotate_s) {
         rotateAt = 0;
-        const s = oldest(swappable), rec = random(pool());
+        const s = oldest(swappable), rec = random(pool(s));
         if (rec) { fill(s, rec, false); place(); }
       }
     },
@@ -371,6 +353,7 @@ export function createScreens(host) {
     destroy() {
       removeEventListener("resize", place);
       document.removeEventListener("visibilitychange", applyPause);
+      for (const t of glowAt.values()) clearTimeout(t);
       for (const s of screens) unload(s);
       root.remove();
     },

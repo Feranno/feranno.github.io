@@ -299,6 +299,8 @@ function worldlines(env, layout) {
     return f ? { x: f.x, y: f.y, color: colorOf(f.branch.line) } : null;
   };
   const screens = layout === "arcs" || layout === "forks" ? createScreens({ env, recs: all, lightOf, sectionOpen: env.sectionOpen, single: layout === "forks" }) : null;
+  const onArcLink = (e) => { const rec = all.find((r) => r.id === e.detail); if (rec && screens) screens.show(rec); };
+  addEventListener("arc-link", onArcLink);
   let drag = null, dragged = false;
   const onDown = (e) => {
     dragged = false; drag = null;
@@ -338,6 +340,7 @@ function worldlines(env, layout) {
       removeEventListener("pointermove", onDrag);
       removeEventListener("pointerup", onUp, true);
       removeEventListener("pointercancel", onUp, true);
+      removeEventListener("arc-link", onArcLink);
       screens?.destroy();
       document.documentElement.classList.remove("over-island");
     },

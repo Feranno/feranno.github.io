@@ -26,7 +26,8 @@ export function initViewList() {
   let now = "", tone = false;
 
   const open = (r) => {
-    if (r.item) openItem(r.item);
+    if (now === "concentric arcs" && r.url) window.dispatchEvent(new CustomEvent("arc-link", { detail: r.id }));   // fills a screen like a light press (js/screens.js)
+    else if (r.item) openItem(r.item);
     else if (r.url) window.open(r.url, "_blank", "noopener");
   };
   function fill() {

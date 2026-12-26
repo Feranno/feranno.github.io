@@ -3,6 +3,7 @@
 # (js/screens.js). A page refuses when it answers with X-Frame-Options
 # DENY/SAMEORIGIN or a CSP frame-ancestors that leaves this site out; a YouTube
 # video refuses when its oEmbed answer is not 200 (embedding switched off).
+# Only videos are checked: every other page shows the title card.
 #
 #   tools/frame-check.sh        run against the live sites (about a minute)
 set -uo pipefail
@@ -22,14 +23,7 @@ check() {
       local code
       code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://www.youtube.com/oembed?format=json&url=$(node -e 'console.log(encodeURIComponent(process.argv[1]))' "$u")")
       [ "$code" = 200 ] || echo "$u" ;;
-    *youtube.com/playlist*|*vimeo.com/*) ;;
-    *)
-      local h
-      h=$(curl -sIL -m 20 -A 'Mozilla/5.0' -H "Origin: $SITE" "$u" | tr -d '\r' | tr 'A-Z' 'a-z')
-      if [ -z "$h" ]; then echo "$u"; return; fi
-      if echo "$h" | grep -Eq '^x-frame-options: *(deny|sameorigin)'; then echo "$u"; return; fi
-      local fa; fa=$(echo "$h" | grep -E '^content-security-policy:' | grep -o "frame-ancestors[^;]*" | tail -1)
-      if [ -n "$fa" ] && ! echo "$fa" | grep -Eq "\*|feranno\.github\.io"; then echo "$u"; fi ;;
+    *) ;;
   esac
 }
 export -f check; export SITE
