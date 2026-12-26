@@ -178,44 +178,6 @@ export const SECTIONS = [
       },
       // Dec 9: "making shader kernels go brrr" card removed at Feranno's ask; full card in git history and gpu-card-drafts.md
       // Dec 10: "llm inference performance" card removed at Feranno's ask; the page inference/ is kept, full card in git history
-      {
-        title: "beyond tinygpu",
-        text: "beyond-tinygpu",                               // projects/text/beyond-tinygpu.txt
-        tab: "3D",
-        // Cover: the two-warps layout rendered from its GDS (metal 2 pink, metal 3 cyan, metal 4 power straps gold),
-        // tapeout-tour/render_vivid.py. Unpicked drafts: projects/beyond-tinygpu/cover-drafts/ (b-race, c-cell).
-        image: "projects/beyond-tinygpu/cover.jpg",
-        subtitle: "experimenting with how to make gpus go brrr with claude",
-        sortDate: "2026-12-11",
-        date: "December 11, 2026",                  // shown under the subtitle as "Date: …"
-        // Plays in the card: the step-through, v2 from tapeout-tour/versions/step-v2, with the die image split in two
-        // halves (texture size limit). js/panel.js shows `embed` across the card's full width.
-        embed: "projects/beyond-tinygpu/step/",
-        note: [
-          "## References",
-          "[1] Adam Majmudar. [Deep dives](https://adammaj.com/deep-dives). adammaj.com.",
-          "[2] Chris Miller. [Chip War: The Fight for the World's Most Critical Technology](https://www.christophermiller.net/books). Scribner, 2022.",
-        ].join("\n\n"),
-        link: { text: "github.com/Feranno/beyond-tinygpu", href: "https://github.com/Feranno/beyond-tinygpu" },
-      },
-      {
-        title: "classes",
-        text: "classes",                                      // projects/text/classes.txt
-        tab: "1D",
-        sortDate: "2026-11-30",
-        image: "projects/classes/cover-quad.jpg",  // McCarthy Quad at night (images/imagination/mccarthy-quad-at-night-1.jpg, cropped)
-        subtitle: "ordered my classes based on how interesting they were + notes",
-        note: "list of classes",
-        noteHref: "classes/",       // the page: classes/index.html
-      },
-      {
-        title: "hog",
-        text: "hog",                                  // projects/text/hog.txt
-        tab: "2D",
-        sortDate: "2026-12-22",
-        image: "projects/hog/cover.jpg",   // screenshot of the live game, mid-round
-        noteHref: "hog/",   // the game: hog/index.html
-      },
     ],
   },
   {

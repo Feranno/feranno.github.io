@@ -10,7 +10,6 @@ import { placeLists } from "./lists.js";
 //    its own sphere), before the menu and spheres are built from SECTIONS.
 // Hidden 2026-12-10 with Collections in content.js: no lists in thoughts for now.
 // placeLists(SECTIONS);
-import { initLogo } from "./logo.js";
 import { initLooks, openingLook } from "./looks.js";
 import { initBoring } from "./boring.js";
 import { initGrid } from "./grid.js";
@@ -36,8 +35,6 @@ const scene = lazyScene();
 
 // 4. The rest of the page. (The canvas, mouse and animation start in
 //    lazyScene's load(), once the real scene exists.)
-// The logo: press it for the next of the three marks (js/logo.js)
-initLogo();
 // The look picker, top-right: every palette and shape, and the plain index (js/looks.js)
 initLooks(scene);
 

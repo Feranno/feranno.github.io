@@ -24,32 +24,6 @@ export function initScrollSections(boring) {
     scrollTo({ top: 0, behavior: "instant" });
   }
 
-  // the pager, at the end of the open page
-  const main = document.querySelector("main");
-  const pager = document.createElement("div");
-  pager.className = "pager";
-  pager.setAttribute("role", "navigation");
-  pager.setAttribute("aria-label", "Pages");
-  const prev = document.createElement("button"), next = document.createElement("button");
-  const count = document.createElement("span");
-  prev.type = next.type = "button";
-  pager.append(prev, count, next);
-  main.append(pager);
-  const label = (s) => s.label ?? s.name;
-  function update() {
-    const list = order(), i = list.indexOf(state.current);
-    if (i < 0) return;
-    const before = i === 0 ? "home" : list[i - 1], after = list[i + 1];
-    prev.textContent = "← " + (before === "home" ? "home" : label(before));
-    prev.onclick = () => step(before);
-    count.textContent = `${i + 1}/${list.length}`;
-    next.hidden = !after;
-    next.textContent = after ? label(after) + " →" : "";
-    next.onclick = () => step(after);
-    main.append(pager);                              // keep it last, after any rebuilt content
-  }
-  new MutationObserver(update).observe(document.getElementById("section-title"), { childList: true, characterData: true, subtree: true });
-
   // keys: ← → step through the sections, 1–6 jump
   addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;

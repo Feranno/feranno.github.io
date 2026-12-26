@@ -1875,3 +1875,6 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 .pager button { background: none; border: 0; padding: 0.4rem 0.2rem; color: inherit; font: inherit; cursor: pointer; opacity: 0.75; }
 .pager button:hover, .pager button:focus-visible { opacity: 1; color: var(--accent); }
 .pager span { opacity: 0.55; font-variant-numeric: tabular-nums; }
+
+/* The side menu is hidden; its buttons stay in the page for the ← → and 1–6 keys (js/scroll-sections.js). */
+nav { display: none; }
