@@ -115,7 +115,7 @@ fetch("atlas.json").then(r => r.json()).then(data => {
     desc.textContent = "";
     const d = data[f]; if (!d) return;
     const h = document.createElement("strong"); h.textContent = "Floor " + f + " · " + d.place; desc.append(h);
-    if (d.quote) { const q = document.createElement("q"); q.textContent = d.quote; desc.append(q, CITE(d.cite).trim()); }
+    if (d.quote) { const q = document.createElement("q"); q.textContent = d.quote; desc.append(q, CITE(d.cite)); }
   }
   function curFloor() { const m = /^#f(\d+)$/.exec(location.hash); return m ? +m[1] : null; }
   function off() { if (out) out.remove(); out = null; layers.forEach(l => l.a.classList.remove("on")); const c = curFloor(); if (c) showDesc(c); else desc.textContent = ""; }
