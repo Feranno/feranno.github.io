@@ -42,7 +42,11 @@
 <div id="floors"></div>
 <h2 class="refh">References</h2>
 <p class="ref">[1] Nguyen, C. Thi. <a href="https://objectionable.net/games-agency-as-art/" target="_blank" rel="noopener"><i>Games: Agency as Art</i></a>. Oxford University Press, 2020. <span class="url">https://objectionable.net/games-agency-as-art/</span></p>
-<p class="ref" id="photos">[2] Photo sources. </p>
+<p class="ref">[2] Kawahara, R. <a href="https://www.swordart-online.net/sp/aincrad/story/story01.html" target="_blank" rel="noopener">ソードアート・オンライン (Sword Art Online) official site, Aincrad and Mother’s Rosario story pages</a>. Aniplex Inc., 2014–2020. <span class="url">https://www.swordart-online.net/sp/aincrad/story/story01.html</span></p>
+<p class="ref">[3] Kawahara, R. <a href="https://yenpress.com/titles/9780316259361-sword-art-online-progressive-1-light-novel" target="_blank" rel="noopener"><i>Sword Art Online Progressive, volumes 1–8 (light novels)</i></a>. Yen Press, 2014–2022. <span class="url">https://yenpress.com/titles/9780316259361-sword-art-online-progressive-1-light-novel</span></p>
+<p class="ref">[4] Kawahara, R. <a href="https://sao-p.net/intro-character/story/" target="_blank" rel="noopener">劇場版 ソードアート・オンライン -プログレッシブ- 冥き夕闇のスケルツォ (Sword Art Online Progressive: Scherzo of Deep Night) official site, Story</a>. KADOKAWA/SAO-P Project, 2022. <span class="url">https://sao-p.net/intro-character/story/</span></p>
+<p class="ref">[5] Kawahara, R. <a href="https://sao-movie.net/story/" target="_blank" rel="noopener">劇場版 ソードアート・オンライン -オーディナル・スケール- (Sword Art Online: Ordinal Scale) official site, Story</a>. Aniplex Inc., 2017. <span class="url">https://sao-movie.net/story/</span></p>
+<p class="ref">[6] NamuWiki contributors. <a href="https://en.namu.wiki/w/%EC%95%84%EC%9D%B8%ED%81%AC%EB%9D%BC%EB%93%9C" target="_blank" rel="noopener">Aincrad</a>. NamuWiki, 2026. <span class="url">https://en.namu.wiki/w/%EC%95%84%EC%9D%B8%ED%81%AC%EB%9D%BC%EB%93%9C</span></p>
 <script>
 fetch("atlas.json").then(r => r.json()).then(data => {
   const grid = document.getElementById("grid"), box = document.getElementById("floors");
@@ -111,11 +115,6 @@ fetch("atlas.json").then(r => r.json()).then(data => {
   addEventListener("keydown", e => { if (e.key === "Escape" && cur) { const pic = cur.fg.querySelector(".pic"); close(); pic.focus(); } });
   addEventListener("resize", () => { if (cur) place(cur.fg, cur.big); });
   addEventListener("hashchange", close);
-  const photos = document.getElementById("photos");
-  for (const u of new Set(Object.values(data).flatMap(d => d.pics.map(p => p.u)).filter(Boolean))) {
-    const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = u;
-    const sp = document.createElement("div"); sp.className = "url"; sp.style.marginLeft = "0"; sp.append(a); photos.append(sp);
-  }
   const mark = () => { box.querySelectorAll('section').forEach(x => x.classList.toggle('cur', '#' + x.id === location.hash)); grid.querySelectorAll('a').forEach(a => a.classList.toggle('cur', a.hash === location.hash && !!location.hash)); };
   addEventListener('hashchange', mark); mark();
 });
