@@ -146,10 +146,12 @@ const LAYOUTS = {
   arcs(k, t, W, H, K) {
     // with the list panel open (body.vlist, 284px), the arcs fit in the page to its right
     const x0 = document.body.classList.contains("vlist") ? Math.min(284, W * 0.4) : 0, w = W - x0;
-    const u = K > 1 ? k / (K - 1) : 0, c = [x0 + w * 0.2, H * 0.5];
-    const sweep = (1.12 - 0.3 * u) * (1 + 0.04 * Math.sin(t * 0.2)), pts = [];
-    // each arc's ends (r·sin(sweep) above and below the center) stay on the page, with room for the stems
-    const r = Math.min(w * (0.68 - 0.55 * u), H * (1.2 - 0.85 * u), H * 0.42 / Math.sin(sweep)) * (1 + 0.015 * Math.sin(t * 0.3 + k));
+    const u = K > 1 ? k / (K - 1) : 0, c = [x0 + w * 0.08, H * 0.5];
+    // one gentle sweep for every ring, so each arc's ends (r·sin(sweep) above and below the center) stay on the page
+    // with room for the stems, and the radii step evenly from the outermost to the innermost, however many rings there are
+    const sweep = 0.55 * (1 + 0.04 * Math.sin(t * 0.2)), pts = [];
+    const rMax = Math.min(w * 0.8, H * 0.42 / Math.sin(0.55 * 1.04));
+    const r = rMax * (1 - 0.8 * u) * (1 + 0.015 * Math.sin(t * 0.3 + k));
     for (let j = 0; j <= 10; j++) {
       const a = -sweep + 2 * sweep * j / 10;
       pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]);
@@ -189,7 +191,7 @@ function worldlines(env, layout = "field") {
       const tagged = groupBy(all.filter((r) => r.tone), "tone");
       return TONES.map((name) => ({ name, section: null, recs: tagged.find(([g]) => g === name)?.[1] ?? [] }));
     }
-    if (layout === "arcs") return rings(orderBy(all.filter((r) => levelOf(r) === "trunk"), "date"), "date").map(([name, recs]) => ({ name, section: null, recs }));   // the trunk: what Feranno consumes
+    if (layout === "arcs") return rings(orderBy(all.filter((r) => levelOf(r) === "root"), "date"), "date").map(([name, recs]) => ({ name, section: null, recs }));   // the roots: all the saved links
     return bySection();
   }
   let lines = [], branches = [], lights = [];

@@ -53,6 +53,8 @@ export function records(sections = SECTIONS, links = LINKS) {
 // Branches are the sections that group the leaves, so a record is never one.
 const TRUNK_KINDS = ["books", "anime", "film", "series"];
 export const levelOf = (r) => !r.item ? "root" : TRUNK_KINDS.includes(r.kind) ? "trunk" : "leaf";
+// most comedic first: comedic, mixed, serious, then what has no tone yet; ties keep their order
+export const byTone = (recs) => [...recs].sort((a, b) => (a.tone ? TONES.indexOf(a.tone) : TONES.length) - (b.tone ? TONES.indexOf(b.tone) : TONES.length));
 export const cardsOf = (recs) => recs.filter((r) => r.item);
 
 // tone: [[group, records], …] in first-seen order; records with no value in the key are left out

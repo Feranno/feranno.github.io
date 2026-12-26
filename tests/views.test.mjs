@@ -1,6 +1,6 @@
 // Run: node tests/views.test.mjs   (the pure functions of js/views.js on the real content)
 import assert from "node:assert/strict";
-import { records, cardsOf, levelOf, groupBy, orderBy, rings, TONES } from "../js/views.js";
+import { records, cardsOf, levelOf, groupBy, orderBy, rings, byTone, TONES } from "../js/views.js";
 
 const recs = records();
 const cards = cardsOf(recs);
@@ -35,4 +35,6 @@ assert.equal(count("trunk"), 71);                                               
 assert.equal(count("root"), 299);
 assert.ok(recs.filter((r) => levelOf(r) === "leaf").every((r) => r.item && ["projects", "photos", "thoughts"].includes(r.section)));
 assert.ok(recs.filter((r) => levelOf(r) === "trunk").every((r) => r.item), "a link is never the trunk");
+// the roots list runs most comedic first (the captain's ask); untagged last, ties keep their order
+assert.deepEqual(byTone([{ id: "x" }, { id: "s", tone: "serious" }, { id: "c", tone: "comedic" }, { id: "m", tone: "mixed" }, { id: "y" }]).map((r) => r.id), ["c", "m", "s", "x", "y"]);
 console.log("ok");
