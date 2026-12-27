@@ -528,7 +528,7 @@ function showTabs(section) {
   sectionTabs = section.tabs ?? [];
   const asked = new URLSearchParams(location.search).get("tabs");
   tabStyle = TAB_STYLES.includes(asked) ? asked : (section.tabStyle ?? "marks");
-  kind = null;
+  kind = section.defaultKind ?? null;
   // index shows one tab at a time, starting with the first that has cards
   tab = tabStyle === "index" ? (sectionTabs.find(countIn) ?? sectionTabs[0] ?? null) : null;
 

@@ -228,6 +228,7 @@ const SECTION_LIST = [
     blurb: "feranno discovered anime in 6th grade",
     // Tabs by when I watched it. Move a show by changing its `tab`.
     tabs: ["past", "2026"],
+    defaultKind: "anime",           // the kind chosen when the page opens (null for all)
     tabStyle: "index",              // "marks" (like projects), "index" or "shelves"; see showTabs in js/panel.js
     tabTags: false,                 // don't print "( past )" under every poster
     // Anime, films and TV series share the tabs; anything that isn't anime
