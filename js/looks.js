@@ -5,14 +5,14 @@
 // of them with one press.
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
 //                 then two skins that keep the palette: wire, fractal (the spheres' old shapes)
-//   view          the tree, bottom up (levelOf, js/views.js); every load opens on concentric arcs with the light palette.
+//   view          the tree, bottom up (levelOf, js/views.js); a load with no address opens on the cloud with the sea glass palette and the grid.
 //                 concentric arcs  rings by year holding all 299 saved links
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
 //                 The line views are the cloud with the lines of js/environment.js behind it.
 // The plain index has a walk (js/walk.js): Shift ↑ ↓ go level to level.
 // Concentric arcs have a list panel and "list" button (js/viewlist.js).
-// Nothing picked here is kept: every load opens on concentric arcs with the light
-// palette, and only an address (?shape=, ?palette=) opens on another.
+// Nothing picked here is kept: every load with no address opens on the cloud with the
+// sea glass palette and the grid, and only an address (?shape=, ?palette=, ?overlays=) opens on another.
 // Styles: css/style.css, "Look picker".
 // ================================================================
 
@@ -30,7 +30,7 @@ const STOPS = [
 ];
 const VIEWS = STOPS.map((s) => s.look);
 const ARCS = "concentric arcs";
-const FIRST = ARCS;                                             // the default, and where an unknown name opens
+const FIRST = ARCS;                                             // where an unknown name opens (the default visit is the cloud, wanted() below)
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", cloud: "wire", fractal: "fractal" };
 const CLOUD = new Set(["cloud"]);                                // wonder's clouds of sparks, with no lines behind them
@@ -49,7 +49,7 @@ const nameOf = (look) => {
 const wanted = () => "cloud";            // a visit with no address opens on the cloud
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
-// else concentric arcs
+// else the cloud
 export function openingLook() {
   const name = nameOf(wanted());
   if (SKINS[name]) return { shape: SKINS[name], wonder: CLOUD.has(name), name };
