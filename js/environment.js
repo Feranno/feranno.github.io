@@ -286,10 +286,6 @@ function worldlines(env, layout) {
       scene?.holdDust?.(false);
       removeEventListener("view-changed", build);
       removeEventListener("pointermove", onMove);
-      removeEventListener("pointerdown", onDown);
-      removeEventListener("pointermove", onDrag);
-      removeEventListener("pointerup", onUp, true);
-      removeEventListener("pointercancel", onUp, true);
       removeEventListener("arc-link", onArcLink);
       removeEventListener("arc-link-list", onListLink);
       screens?.destroy();

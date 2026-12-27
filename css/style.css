@@ -2081,3 +2081,4 @@ body.boring .year-tip { display: none; }
 .peel-h .peel-word:empty { display: none; }
 .peel-h:focus-visible kbd { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.looks-skins button:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }   /* overlays while arcs is on */
