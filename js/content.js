@@ -72,14 +72,6 @@ const SECTION_LIST = [
     tabTags: false,                  // and don't print "( 3D )" under every card
     items: [
       {
-        title: "fictional worlds",
-        text: "fictional-worlds",
-        tab: "3D",
-        sortDate: "2026-12-26",
-        image: "projects/fictional-worlds/cover.jpg",
-        embed: "projects/fictional-worlds/",
-      },
-      {
         tone: "serious", title: "building a computer, carefully",
         text: "computer",                                     // the projects page text: projects/text/computer.txt
         tab: "3D",
@@ -243,6 +235,14 @@ const SECTION_LIST = [
     // says its kind: `kind: "film"` or `kind: "series"`
     kinds: [{ name: "anime", label: "anime" }, { name: "film", label: "films" }, { name: "series", label: "series" }],
     items: [
+      {
+        title: "fictional worlds",
+        text: "fictional-worlds",
+        tab: "2026",
+        sortDate: "2026-12-26",
+        image: "projects/fictional-worlds/cover.jpg",
+        embed: "projects/fictional-worlds/",
+      },
       { tab: "past", tone: "comedic", title: "Frieren",                     image: "images/frieren.jpg", note: "beyond journey's end" },
       { tab: "past", tone: "comedic", title: "Mob Psycho 100",              image: "images/mob-psycho-100.jpg" },
       { tab: "past", tone: "mixed", title: "Cowboy Bebop",                image: "images/cowboy-bebop.jpg" },

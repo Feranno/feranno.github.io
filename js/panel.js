@@ -47,10 +47,25 @@ const lightboxCaption = document.querySelector("#lightbox-caption");
 // A jump pushes ?open=<section>; scrolling only replaces it. The back button belongs to the
 // wall (concentric arcs) and returns to the reading position it left.
 
-export const ORDER = ["about", "projects", "photos", "books", "anime", "links", "thoughts"];
+export const ORDER = ["about", "projects", "photos", "thoughts", "books", "anime", "links", "resume"];
+// Three tabs, each with its sections as a second row (the old section names keep their addresses)
+export const TABS = [
+  { name: "home", label: "Home", sections: ["about", "projects", "photos", "thoughts"] },
+  { name: "inspiration", label: "Inspiration", sections: ["books", "anime", "links"] },
+  { name: "resume", label: "Resume", sections: ["resume"] },
+];
+const tabOf = (section) => TABS.find((t) => t.sections.includes(section?.name)) ?? TABS[0];
+// The resume: the A.B. in mathematics course list from the old Letter to Yvonne courses page (2026/courses.html), word for word
+const RESUME = { ...SECTIONS.find((s) => s.name === "about"), name: "resume", label: "Resume", items: [], blurb: undefined, body: [
+  { text: ["These are the classes I took as an undergrad. Formally, these comprise my AB in mathematics. Personal favorites are ", { mark: "highlighted" }, "."] },
+  { heading: "Technical" },
+  { label: "Math", list: ["Math 225: Linear Algebra and Differential Equations", "Math 226: Multivariable Calculus", [{ mark: "MATH 395: Seminar in Problem Solving" }]] },
+  { heading: "Nontechnical" },
+  { list: [[{ mark: "THTR 197: Comedy and Performance" }], "THTR 122: Improv and Theatre Games", "WRIT-340: Advanced Writing for Engineers"] },
+] };
 // The links section after Fiction: its own reading block, not a sphere (it borrows Fiction's color)
 const THINGS = { ...SECTIONS.find((s) => s.name === "anime"), name: "links", label: "Links", thing: true, items: [], tabs: [] };
-export const readingSections = () => [...ORDER.map((n) => (n === "links" ? THINGS : SECTIONS.find((s) => s.name === n))).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name))];
+export const readingSections = () => [...ORDER.map((n) => (n === "links" ? THINGS : n === "resume" ? RESUME : SECTIONS.find((s) => s.name === n))).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name))];
 
 const blocks = [];                                 // one per section: its elements and its own state
 let cx = null;                                     // the block the module variables below belong to
@@ -215,29 +230,34 @@ function setAccent() {
 onThemeChange(setAccent);
 
 const names = document.querySelector("#names");
-let nameButtons = [];                              // { section, button } for the sections
+let nameButtons = [], tabButtons = [];                              // { section, button } for the sections
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The section in view: the last block whose top has passed the names row (the plain index's rule, js/boring.js)
 function inView() {
-  if (page.single) return blocks.find((c) => !c.el.hidden)?.section ?? null;
+  const shown = blocks.filter((c) => !c.el.hidden);
+  if (page.single) return shown[0]?.section ?? null;
   const line = names.getBoundingClientRect().bottom + 24;
   let at = 0;
-  blocks.forEach((c, i) => { if (c.el.getBoundingClientRect().top <= line) at = i; });
-  if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = blocks.length - 1;
-  return blocks[at]?.section ?? null;
+  shown.forEach((c, i) => { if (c.el.getBoundingClientRect().top <= line) at = i; });
+  if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = shown.length - 1;
+  return shown[at]?.section ?? null;
 }
 function markNames(section) {
+  const tab = section ? tabOf(section) : null;
   for (const n of nameButtons) {
     if (n.section === section) n.button.setAttribute("aria-current", "true"); else n.button.removeAttribute("aria-current");
+    if (tab) n.button.hidden = tabOf(n.section) !== tab || tab.sections.length < 2;      // the second row shows the open tab's sections
   }
+  for (const t of tabButtons) { if (t.tab === tab) t.button.setAttribute("aria-current", "true"); else t.button.removeAttribute("aria-current"); }
   if (section) { state.current = section; setAccent(); }
 }
 const urlFor = (section) => { const u = new URL(location.href); u.searchParams.set("open", section.name); u.hash = section.name; return u; };
-const OLD_NAMES = { things: "links" };               // the old address of Links still lands there
+// the old address of Links still lands there; a tab's name lands on its first section
+const OLD_NAMES = { things: "links", ...Object.fromEntries(TABS.map((t) => [t.name, t.sections[0]])) };
 const open_ = () => { const v = location.hash.slice(1) || new URLSearchParams(location.search).get("open"); return OLD_NAMES[v] ?? v; };
 // Page mode (the looks panel, js/looks.js): "single" shows one tab at a time, the others hidden; otherwise every block is in one scrolling page
-function layout(c) { for (const b of blocks) b.el.hidden = page.single && b !== c; }
+function layout(c) { for (const b of blocks) b.el.hidden = page.single ? b !== c : tabOf(b.section) !== tabOf(c.section); }
 addEventListener("pagemode", () => {
   const c = blocks.find((b) => b.section === state.current);
   if (!c) return;
@@ -259,7 +279,7 @@ function onScroll() {
 }
 addEventListener("scroll", onScroll, { passive: true });
 
-const topOf = (c) => page.single ? 0 : blocks[0] === c ? 0 : Math.max(0, Math.round(c.el.getBoundingClientRect().top + scrollY - names.offsetHeight - 16));
+const topOf = (c) => page.single ? 0 : blocks.find((b) => !b.el.hidden) === c ? 0 : Math.max(0, Math.round(c.el.getBoundingClientRect().top + scrollY - names.offsetHeight - 16));
 // Move to a section: `push` adds a history entry (a jump); `write: false` leaves the address alone (the first landing)
 function jump(section, { push = true, write = true } = {}) {
   const c = blocks.find((b) => b.section === section);
@@ -322,7 +342,7 @@ addEventListener("boring-off", () => requestAnimationFrame(() => { if (!main.hid
 addEventListener("popstate", (e) => {
   if (filtering) dropFilter();
   if (popup.open) { if (!e.state?.card) closePopup(); return; }   // Back closes an open card
-  const section = SECTIONS.find((s) => s.name === open_()) ?? SECTIONS.find((s) => s.name === "about");
+  const section = blocks.map((b) => b.section).find((s) => s.name === open_()) ?? SECTIONS.find((s) => s.name === "about");
   if (!section) return;
   main.hidden = false;
   still = true;
@@ -360,13 +380,27 @@ export function sectionFromMenu(element) {
 // The names row: the section labels, then the two views of the look picker (main.js passes the picker)
 export function initNames(looks) {
   names.replaceChildren();
-  nameButtons = readingSections().map((section, i) => {
+  const top = document.createElement("div"), sub = document.createElement("div");
+  top.className = "names-tabs"; sub.className = "names-sub";
+  names.append(top, sub);
+  tabButtons = TABS.map((tab, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = tab.label;
+    button.style.setProperty("--dot", DOTS[i % DOTS.length]);
+    button.addEventListener("click", () => jump(readingSections().find((s) => s.name === tab.sections[0])));
+    top.append(button);
+    return { tab, button };
+  });
+  const was = ["about", "projects", "photos", "books", "anime", "links", "thoughts", "resume"];   // each section keeps the dot color it had
+  nameButtons = readingSections().map((section) => {
+    const i = was.indexOf(section.name);
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = section.label ?? section.name;
     button.style.setProperty("--dot", DOTS[i % DOTS.length]);   // the colored dot before each name, as on anniehu.com
     button.addEventListener("click", () => jump(section));
-    names.append(button);
+    sub.append(button);
     return { section, button };
   });
   markNames(state.current ?? inView());
@@ -600,6 +634,8 @@ function buildBlock(block, index) {
     for (const part of [].concat(text)) {
       if (typeof part === "string") {
         parent.append(part);
+      } else if (part.mark) {
+        const m = document.createElement("mark"); m.className = "fav"; m.textContent = part.mark; parent.appendChild(m);
       } else {
         const a = document.createElement("a");
         a.href = part.href;

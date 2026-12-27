@@ -30,9 +30,9 @@ const t = [{ id: "a", date: "2020-01-01", year: 2020 }, { id: "b", date: "2026-0
 assert.deepEqual(orderBy(t, "date").map((r) => r.id), ["b", "a", "d", "c"]);
 assert.deepEqual(rings(t, "date").map(([n]) => n), ["earlier", "2020", "2026"]);
 
-// levels: Feranno builds the leaves; the 72 curated books, anime, films and series are the trunk; the 299 saved links are the roots
+// levels: Feranno builds the leaves; the 73 curated books, anime, films and series are the trunk; the 299 saved links are the roots
 const count = (lvl) => recs.filter((r) => levelOf(r) === lvl).length;
-assert.equal(count("trunk"), 72);                                               // books 7 + anime 45 + films 16 + series 4
+assert.equal(count("trunk"), 73);                                               // books 7 + anime 46 (fictional worlds moved here from projects) + films 16 + series 4
 assert.equal(count("root"), 299);
 assert.ok(recs.filter((r) => levelOf(r) === "leaf").every((r) => r.item && ["projects", "photos", "thoughts"].includes(r.section)));
 assert.ok(recs.filter((r) => levelOf(r) === "trunk").every((r) => r.item), "a link is never the trunk");
