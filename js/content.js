@@ -337,9 +337,9 @@ const SECTION_LIST = [
   },
 ];
 
-// The spheres nest in the reading order of the page (About, Projects, Photos, Thoughts, Books, Fiction),
+// The spheres nest in the reading order of the page (About, Projects, Photos, Books, Fiction, Thoughts),
 // outermost first, so the rings and the names row agree.
-const NEST = ["about", "projects", "photos", "thoughts", "books", "anime"];
+const NEST = ["about", "projects", "photos", "books", "anime", "thoughts"];
 const RADII = SECTION_LIST.map((s) => s.radius).sort((a, b) => b - a);
 // Each section keeps the palette shade its original radius gave it, so the reorder leaves every sphere's color and dot as they were.
 const SHADE = Object.fromEntries([...SECTION_LIST].sort((a, b) => b.radius - a.radius).map((s, i) => [s.name, i]));

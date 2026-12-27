@@ -39,15 +39,15 @@ const lightboxCaption = document.querySelector("#lightbox-caption");
 
 
 // ---------- The reading page ----------
-// One page, one block per section in the reading column (About, Projects, Photos, Thoughts,
-// then Books and Fiction), scrolled the native way: no snapping, no wheel capture, no timers.
+// One page, one block per section in the reading column (About, Projects, Photos, Books,
+// Fiction, Links and Thoughts), scrolled the native way: no snapping, no wheel capture, no timers.
 // Each block keeps its own cards, filter tabs and enlarged photo; the functions below work on
 // the block loaded by use(). The names row above the page (initNames) jumps between blocks and
 // marks the one in view, by the rule js/boring.js uses for the plain index.
 // A jump pushes ?open=<section>; scrolling only replaces it. The back button belongs to the
 // wall (concentric arcs) and returns to the reading position it left.
 
-export const ORDER = ["about", "projects", "books", "photos", "anime", "links", "thoughts"];
+export const ORDER = ["about", "projects", "photos", "books", "anime", "links", "thoughts"];
 // The links section after Fiction: its own reading block, not a sphere (it borrows Fiction's color)
 const THINGS = { ...SECTIONS.find((s) => s.name === "anime"), name: "links", label: "Links", thing: true, items: [], tabs: [] };
 export const readingSections = () => [...ORDER.map((n) => (n === "links" ? THINGS : SECTIONS.find((s) => s.name === n))).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name))];
