@@ -270,33 +270,12 @@ function worldlines(env, layout) {
     const f = lightById.get(id);
     return f ? { x: f.x, y: f.y, color: colorOf(f.branch.line) } : null;
   };
-  const screens = createScreens({ env, recs: all, lightOf, sectionOpen: env.sectionOpen });
+  const screens = createScreens({ env, recs: all, auto: false, lightOf, sectionOpen: env.sectionOpen });
   const onArcLink = (e) => { const rec = all.find((r) => r.id === e.detail); if (rec && screens) screens.show(rec); };
   const onListLink = (e) => { const rec = all.find((r) => r.id === e.detail); if (rec && screens?.docked()) { screens.show(rec); e.preventDefault(); } };   // Things I like where the left boxes cannot show: the docked screen (a phone)
   addEventListener("arc-link", onArcLink);
   addEventListener("arc-link-list", onListLink);
-  let drag = null, dragged = false;
-  const onDown = (e) => {
-    dragged = false; drag = null;
-    if (!screens || !e.isPrimary || e.target.closest?.("header, nav, main, dialog, button, a, .looks, .yui-screen")) return;
-    const [b] = near(e.clientX, e.clientY);
-    if (b?.rec.url) drag = { rec: b.rec, x: e.clientX, y: e.clientY, over: -1 };
-  };
-  const onDrag = (e) => {
-    if (!drag) return;
-    if (!dragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) { dragged = true; screens.dragging(true); }
-    if (dragged) { drag.over = screens.at(e.clientX, e.clientY); screens.aim(drag.over); drag.px = e.clientX; drag.py = e.clientY; }
-  };
-  const onUp = () => {
-    if (drag && dragged && drag.over >= 0) screens.set(drag.over, drag.rec);
-    screens?.aim(-1); screens?.dragging(false);
-    drag = null;                                           // `dragged` stays set until the next press: input.js asks hit() right after this
-  };
-  addEventListener("pointerdown", onDown);
-  addEventListener("pointermove", onDrag);
-  addEventListener("pointerup", onUp, true);
-  addEventListener("pointercancel", onUp, true);
-
+  let dragged = false;                                    // no light drag onto a screen; input.js asks hit() after a drag of the spheres
   build();
   return {
     hit,

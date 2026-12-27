@@ -14,7 +14,8 @@
 // Styles: css/style.css, "Year shapes".
 // ================================================================
 
-import { createScreens } from "./screens.js";
+import { createScreens, embedOf } from "./screens.js";
+import { REFUSED } from "./refused.js";
 import { records } from "./views.js";
 import { goHome } from "./panel.js";
 import { state } from "./state.js";
@@ -71,13 +72,10 @@ export function initYearShapes(scene) {
   addEventListener("year-press", (e) => {
     if (!mode) return;
     const { rec, name } = e.detail;
-    if (!rec) {
-      if (mode === "wire" && picked !== name) dispatchEvent(new Event("list-open"));   // before the pick, so the list can scroll to the year
-      toggle(name);
-      return;
-    }
-    if (mode === "cloud" && picked !== name) { pick(name); return; }    // the first press on a point lifts its year
-    show(rec);
+    if (!rec) { if (mode === "fractal") toggle(name); return; }   // wire strands take no press; a fractal child opens its ring
+    if (!rec.url) return;
+    if (!embedOf(rec.url) || REFUSED.has(rec.url)) { window.open(rec.url, "_blank", "noopener"); return; }   // a text link opens in a new tab on the first press
+    show(rec);                                                      // a video fills a screen on the first press
   });
   addEventListener("year-pick", (e) => { if (mode) toggle(e.detail); });
   addEventListener("year-clear", () => { if (mode && picked) pick(null); });
