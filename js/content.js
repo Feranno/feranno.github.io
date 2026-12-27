@@ -325,7 +325,7 @@ const SECTION_LIST = [
     ],
     body: [
       // "character analysis" opens its page directly, in a new tab
-      { text: ["feranno is obsessed with ", { text: "character analysis", href: "2026/leorio-is-truth.html", blank: true }] },
+      { text: ["feranno is obsessed with ", { text: "character analysis", href: "2026/inbox.html", blank: true }] },
       // Hidden 2026-12-10 ("remove for now"). The pages still exist at lists/ and
       // imagination/; to bring them back, restore this block and placeLists in main.js.
       // { heading: "Collections" },
