@@ -247,7 +247,7 @@ function markNames(section) {
   const tab = section ? tabOf(section) : null;
   for (const n of nameButtons) {
     if (n.section === section) n.button.setAttribute("aria-current", "true"); else n.button.removeAttribute("aria-current");
-    if (tab) n.button.hidden = tabOf(n.section) !== tab;      // the second row shows the open tab's sections
+    if (tab) n.button.hidden = tabOf(n.section) !== tab || tab.sections.length < 2;      // the second row shows the open tab's sections
   }
   for (const t of tabButtons) { if (t.tab === tab) t.button.setAttribute("aria-current", "true"); else t.button.removeAttribute("aria-current"); }
   if (section) { state.current = section; setAccent(); }
