@@ -7,7 +7,7 @@
 // Separate from the look picker (js/looks.js).
 const SONGS = [
   { id: "rHKCWKZA6RI", title: "Những Bản Piano Cover Cảm Xúc Nhất Của An Coong || An Coong 2023" },
-  { id: "Bw-5Lka7gPE", start: 79, title: "Mob Psycho 100 Opening | 99" },
+  { id: "Bw-5Lka7gPE", title: "Mob Psycho 100 Opening | 99" },
   { id: "HegSBovl24I", title: "利比《跳楼机》(官方歌词MV)｜LBI - Jumping Machine (Official Lyric Video)" },
   { id: "6glHD1iMR_w", title: "Frieren: Beyond Journey's End - Soundtrack Medley [Piano] / Evan Call" },
   { id: "WPDpgSBEWaI", title: "Royal & the Serpent - “Wasteland” (from Arcane Season 2) [Official Music Video]" },
