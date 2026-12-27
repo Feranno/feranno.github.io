@@ -349,12 +349,19 @@ export function createScreens(host) {
     s.el.classList.add("aim"); clearTimeout(glowAt.get(s));
     glowAt.set(s, setTimeout(() => s.el.classList.remove("aim"), 900));
   }
+  // a Things I like link: a left box nobody uses (empty first, else the least recently touched one;
+  // never the box with sound, an enlarged one or one the visitor dragged); none free, the usual choice
+  function leftFree() {
+    if (isDocked()) return null;
+    const left = screens.slice(0, live()).filter((s) => colOf(s) === "left" && !(sound === s.i || s.big || s.user));
+    return left.find((s) => !s.rec) ?? (left.length ? oldest(left) : null);
+  }
   const api = {
     // a light or list row: a link already on a screen only glows it
-    show(rec) {
+    show(rec, left = false) {
       const on = screens.find((s) => s.rec === rec && !s.el.hidden);
       if (on) { glow(on); mark(on); return; }
-      const s = slotFor(rec);
+      const s = (left && leftFree()) || slotFor(rec);
       fill(s, rec, true, true); mark(s); if (paused) setSound(s.i); place();   // read beside an open section, the pick keeps playing
     },
     set(i, rec) { const s = screens[i]; if (!s || i >= live()) return; fill(s, rec, true, true); mark(s); place(); },

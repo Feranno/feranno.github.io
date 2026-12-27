@@ -272,7 +272,9 @@ function worldlines(env, layout) {
   };
   const screens = createScreens({ env, recs: all, lightOf, sectionOpen: env.sectionOpen });
   const onArcLink = (e) => { const rec = all.find((r) => r.id === e.detail); if (rec && screens) screens.show(rec); };
+  const onListLink = (e) => { const rec = all.find((r) => r.id === e.detail); if (rec && screens) screens.show(rec, true); };   // Things I like: an unused left box
   addEventListener("arc-link", onArcLink);
+  addEventListener("arc-link-list", onListLink);
   let drag = null, dragged = false;
   const onDown = (e) => {
     dragged = false; drag = null;
@@ -310,6 +312,7 @@ function worldlines(env, layout) {
       removeEventListener("pointerup", onUp, true);
       removeEventListener("pointercancel", onUp, true);
       removeEventListener("arc-link", onArcLink);
+      removeEventListener("arc-link-list", onListLink);
       screens?.destroy();
       document.documentElement.classList.remove("over-island");
     },
