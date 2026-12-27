@@ -68,6 +68,19 @@
   .ref a { color: #dbe3ee; text-decoration: underline; }
   .ref .url a { color: inherit; text-decoration: none; }
   .ref .url { color: #7f8da1; font-size: 12px; margin-left: 6px; word-break: break-all; }
+  .st { margin-top: 12px; max-width: 34em; }
+  .st[hidden] { display: none; }
+  .st .row1 { display: flex; align-items: center; gap: 8px; height: 24px; }
+  .st .d { font: 11px ui-monospace, monospace; color: #00e1ff; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st .n { font: 11px ui-monospace, monospace; color: #8fa3bd; }
+  .st button { width: 24px; height: 24px; border: 1px solid #2f6fc7; border-radius: 4px; background: #0a1220; color: #dbeaff; cursor: pointer; font: 11px/1 ui-monospace, monospace; padding: 0; }
+  .st button[aria-pressed="true"] { background: #00e1ff; color: #05080d; }
+  .st button:focus-visible { outline: 2px solid #9fd0ff; outline-offset: 1px; }
+  .st .body { font-size: 14px; line-height: 21px; color: #c4d4ea; min-height: 42px; margin-top: 4px; }
+  .st .body a { color: #00e1ff; }
+  #tower a.seen .plate { stroke: #00e1ff; }
+  #tower .spr { pointer-events: none; }
+  #tower .beam { stroke: #00e1ff; stroke-width: 2; opacity: .5; vector-effect: non-scaling-stroke; }
 </style>
 </head>
 <body>
@@ -80,6 +93,7 @@
     <div class="bar"><i id="bar"></i></div>
     <div class="meta"><div class="cap" id="cap"></div><div class="ctl" id="ctl"></div></div>
     <div class="text" id="text" aria-live="polite"></div>
+    <div class="st" id="st" hidden><div class="row1"><span class="d" id="sd"></span><span class="n" id="sn"></span><button type="button" id="sb" aria-label="Back">◀</button><button type="button" id="sa" aria-label="Auto" aria-pressed="false">A</button><button type="button" id="sx" aria-label="Next">▶</button></div><div class="body" id="sbody" aria-live="polite"></div></div>
   </div>
 </div>
 <div id="floors"></div>
@@ -90,8 +104,9 @@
 <p class="ref">[4] Kawahara, R. <a href="https://sao-p.net/intro-character/story/" target="_blank" rel="noopener">劇場版 ソードアート・オンライン -プログレッシブ- 冥き夕闇のスケルツォ (Sword Art Online Progressive: Scherzo of Deep Night) official site, Story</a>. KADOKAWA/SAO-P Project, 2022. <span class="url">https://sao-p.net/intro-character/story/</span></p>
 <p class="ref">[5] Kawahara, R. <a href="https://sao-movie.net/story/" target="_blank" rel="noopener">劇場版 ソードアート・オンライン -オーディナル・スケール- (Sword Art Online: Ordinal Scale) official site, Story</a>. Aniplex Inc., 2017. <span class="url">https://sao-movie.net/story/</span></p>
 <p class="ref">[6] NamuWiki contributors. <a href="https://en.namu.wiki/w/%EC%95%84%EC%9D%B8%ED%81%AC%EB%9D%BC%EB%93%9C" target="_blank" rel="noopener">Aincrad</a>. NamuWiki, last modified 2026-12-01. <span class="url">https://en.namu.wiki/w/%EC%95%84%EC%9D%B8%ED%81%AC%EB%9D%BC%EB%93%9C</span></p>
+<p class="ref">[7] Kawahara, R. <a href="https://www.swordart-onlineusa.com/chronology/" target="_blank" rel="noopener">Sword Art Online THE CHRONOLOGY</a>. Aniplex of America, 2024. <span class="url">https://www.swordart-onlineusa.com/chronology/</span></p>
 <script>
-fetch("atlas.json").then(r => r.json()).then(async data => {
+Promise.all([fetch("atlas.json").then(r => r.json()), fetch("story.json").then(r => r.json()).catch(() => [])]).then(async ([data, STORY]) => {
   const box = document.getElementById("floors");
   const P = new URLSearchParams(location.search);
   const CITE = n => " [" + n + "]";
@@ -215,6 +230,62 @@ fetch("atlas.json").then(r => r.json()).then(async data => {
     else return; e.preventDefault();
   });
   floor((/^#f(\d+)$/.exec(location.hash) || [])[1] || floors[0], "cut");
+
+
+  // ---- story: original pixel climbers walk the tower along the entries' floors ----
+  if (STORY.length) {
+    const st = document.getElementById("st"), sd = document.getElementById("sd"), sn = document.getElementById("sn"), sbody = document.getElementById("sbody"), sa = document.getElementById("sa");
+    const LOOK = { Wren: ["#ffb347", "#3a2a1a"], Moss: ["#7bd88f", "#16301c"], Ember: ["#ff6b6b", "#3a1414"], Pike: ["#b79cff", "#201638"] };
+    const ART = ["....XXXXXX....", "...XXXXXXXX...", "...XXXXXXXX...", "...XSSSSSSX...", "...XSKSSKSX...", "...XSSSSSSX...", "....SSSSSS....", "..CCCCCCCCCC..", ".CCCCCCCCCCCC.", ".CCCCCCCCCCCC.", "SSCCCCCCCCCCSS", "..CCCCCCCCCC..", "..CCC....CCC..", "..CCC....CCC..", "..KKK....KKK..", ".KKKK....KKKK."];
+    const sprites = {}, sg = el("g", { class: "spr", "aria-hidden": "true" });
+    const beam = el("line", { class: "beam", x1: CX, y1: TOP, x2: CX, y2: TOP, opacity: 0 }, sg);
+    Object.keys(LOOK).forEach(nm => {
+      const g = el("g", { opacity: 0 }, sg), [c, k2] = LOOK[nm];
+      ART.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === ".") return; el("rect", { x, y, width: 1.02, height: 1.02, fill: ch === "X" ? k2 : ch === "S" ? "#f3d9bd" : ch === "K" ? "#0a1220" : c }, g); }));
+      sprites[nm] = { g, f: null };
+    });
+    const posOf = (nm, f, slot) => { const l = layers.find(x => x.f === f); return [CX - l.w + (6 + slot * 15) / k, l.y - 16 / k]; };
+    const put = (nm, x, y) => sprites[nm].g.setAttribute("transform", `translate(${x},${y}) scale(${1 / k})`);
+    let si = 0, typing = null, auto = false, running = false, autoT = null, partyF = null;
+    const mv = (nm, f, slot, how) => new Promise(done => {
+      const s = sprites[nm], [x1, y1] = posOf(nm, f, slot), from = s.f ? posOf(nm, s.f, slot) : null;
+      s.g.setAttribute("opacity", 1); s.f = f;
+      if (!from || REDUCED || how === "cut") { put(nm, x1, y1); return done(); }
+      const t0 = performance.now(), D = 700;
+      (function step(t) { const u = Math.min(1, (t - t0) / D), e = u * u * (3 - 2 * u); put(nm, from[0] + (x1 - from[0]) * e, from[1] + (y1 - from[1]) * e); u < 1 ? requestAnimationFrame(step) : done(); })(t0);
+    });
+    function light(f) {
+      const l = layers.find(x => x.f === f); beam.setAttribute("opacity", REDUCED ? 0 : .5);
+      beam.setAttribute("y1", l.y - 30 / k); beam.setAttribute("y2", l.y);
+    }
+    function show(i, how) {
+      clearTimeout(autoT); if (typing) { clearInterval(typing); typing = null; }
+      si = Math.max(0, Math.min(STORY.length - 1, i)); const e = STORY[si];
+      sd.textContent = e.date; sn.textContent = (si + 1) + " / " + STORY.length;
+      running = true; paused = true; held = true; run(true);
+      floor(e.floor, "cut"); layers.find(x => x.f === e.floor).a.classList.add("seen");
+      Object.keys(sprites).forEach(nm => { if (!e.cast.includes(nm)) { sprites[nm].g.setAttribute("opacity", 0); sprites[nm].f = null; } });
+      light(e.floor);
+      e.cast.forEach((nm, j) => mv(nm, e.floor, j, how));
+      const q = document.createElement("q"), a = document.createElement("a"), full = e.title;
+      a.href = e.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "[7]";
+      sbody.replaceChildren(); sbody.append(q, " ", a);
+      let c = 0; const done = () => { q.textContent = full; if (auto) autoT = setTimeout(() => show(si + 1), 2500); };
+      if (REDUCED) return done();
+      typing = setInterval(() => { c++; q.textContent = full.slice(0, c); if (c >= full.length) { clearInterval(typing); typing = null; done(); } }, 1000 / 34);
+    }
+    const nextPage = () => { if (typing) { clearInterval(typing); typing = null; clearTimeout(autoT); show(si); return; } show(si + 1); };
+    document.getElementById("sx").onclick = () => nextPage();
+    document.getElementById("sb").onclick = () => show(si - 1);
+    if (REDUCED) sa.hidden = true;
+    sa.onclick = () => { auto = !auto; sa.setAttribute("aria-pressed", auto); if (auto) show(si); else clearTimeout(autoT); };
+    st.hidden = false;
+    addEventListener("keydown", e => { if (e.key === " " && !/^(BUTTON|A|INPUT)$/.test(document.activeElement.tagName)) { e.preventDefault(); nextPage(); } });
+    // a reader's own floor pick pauses the story; Next resumes it
+    layers.forEach(l => l.a.addEventListener("click", () => { auto = false; sa.setAttribute("aria-pressed", false); clearTimeout(autoT); }));
+    addEventListener("resize", () => Object.values(sprites).forEach(s => { if (s.f) { const nm = Object.keys(sprites).find(n => sprites[n] === s); put(nm, ...posOf(nm, s.f, STORY[si].cast.indexOf(nm))); } }));
+    show(0, "cut");
+  }
 
   for (const f of Object.keys(data).sort((a, b) => a - b)) {
     const d = data[f], s = document.createElement("section"); s.id = "f" + f;
