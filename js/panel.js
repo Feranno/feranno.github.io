@@ -148,7 +148,7 @@ function buildThings(section) {
   };
   // the toggle: year view (the default) or the function view (five groups)
   const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "things-toggle";
-  toggle.textContent = "function view"; toggle.setAttribute("aria-pressed", "false");
+  toggle.textContent = "function view"; toggle.setAttribute("aria-pressed", String(thingsView.by === "function"));
   toggle.addEventListener("click", (e) => {
     if (e.detail > 0) toggle.blur();
     thingsView.by = thingsView.by === "year" ? "function" : "year";
