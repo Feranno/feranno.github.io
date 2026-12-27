@@ -293,7 +293,7 @@ fetch("atlas.json").then(r => r.json()).then(atlas => {
   window.flipAt = (dir, p) => { if (live) { live.drop(); live = null; show(cur); } if (!dir) return; live = sheet(dir); live.set(p); };
 
   // a drag: the sheet follows the finger or mouse; let go past a third of the way, or flick, and it lands
-  const writing = t => t.closest && t.closest("textarea, input, button, a, label, .pad, .log");
+  const writing = t => t.closest && t.closest("textarea, input, button, a, label, .log li");
   let down = null, dragged = false;
   diary.addEventListener("pointerdown", e => { if (busy || writing(e.target) || e.button) return; down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; dragged = false; });
   diary.addEventListener("pointermove", e => {
@@ -318,8 +318,11 @@ fetch("atlas.json").then(r => r.json()).then(atlas => {
     run(p0, go ? 1 : 0, (go ? 1 - p0 : p0) * 900 + 150, go ? land : () => { live.drop(); back(); });
   };
   diary.addEventListener("pointerup", release); diary.addEventListener("pointercancel", release);
+  let from = null;   // where the last press began, so a press that slid away is not also a tap
+  diary.addEventListener("pointerdown", e => { from = { x: e.clientX, y: e.clientY }; }, true);
   diary.addEventListener("click", e => {
     if (dragged) { dragged = false; return; }
+    if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 10) return;
     if (writing(e.target)) return;
     const r = diary.getBoundingClientRect(); turn(e.clientX < r.left + r.width / 2 ? -1 : 1);
   });
