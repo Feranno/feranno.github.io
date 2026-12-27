@@ -1,16 +1,13 @@
 // ================================================================
-// TIME FILTER: H peels the home sphere's shells one at a time (bands in js/timebands.js; styles in css/style.css, "Time filter").
+// TIME FILTER: H peels the plain wire and fractal spheres' shells one at a time (bands in js/timebands.js; styles in css/style.css, "Time filter").
 // The control and the key are one action; the key is bound here, beside the control.
 // ================================================================
 import { keptAfter, PEELS } from "./timebands.js";
 import { state } from "./state.js";
 import { records } from "./views.js";
-import { LINKS, lengthOf } from "./lists.js";
-import { filterLinks } from "./panel.js";
 
 export function initTimeFilter(scene) {
   const recs = records().filter((r) => r.url);
-  const linkOf = new Map(LINKS.map((l) => [l.title, l]));
   let n = 0;                                          // shells lifted so far
 
   const button = document.createElement("button");
@@ -28,8 +25,6 @@ export function initTimeFilter(scene) {
   function apply() {
     const kept = keptAfter(recs, n);
     scene.peelShells(n);
-    scene.setLinkFilter(n ? kept.map((r) => r.id) : null);
-    filterLinks(n ? kept.map((r) => linkOf.get(r.title)).filter(Boolean).sort((a, b) => lengthOf(b) - lengthOf(a)) : null);
     live.textContent = String(kept.length);
   }
   function press() {
