@@ -46,8 +46,6 @@ const looks = initLooks(scene);
 //     quiets everything and shows a line of writing (js/stillness.js)
 const layers = initLayers(scene);
 initStillness(scene);
-import { initPeelAway } from "./peelaway.js";
-initPeelAway(scene);   // h peels the circle and the text away
 // Boring mode: a plain index instead of spheres (js/boring.js)
 const boring = initBoring(scene);
 // The background: grid, world lines or mycelium, under the palette name (js/grid.js)

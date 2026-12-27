@@ -9,6 +9,7 @@ import { state, page } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
+import { openYearScreens, closeYearScreens } from "./yearscreens.js";
 import { thingsGroups, thingsView, records } from "./views.js";
 import { LINKS, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
@@ -125,7 +126,8 @@ function buildThings(section) {
     buttons = groups.map(([g], i) => {
       const b = document.createElement("button"); b.type = "button";
       b.textContent = g.label; b.style.setProperty("--dot", DOTS[i % DOTS.length]);
-      b.addEventListener("click", (e) => { if (e.detail > 0) b.blur(); at = i; page = 0; mark(); show(); });
+      b.addEventListener("click", (e) => { if (e.detail > 0) b.blur(); at = i; page = 0; mark(); show();
+        if (thingsView.by === "year") openYearScreens(groups[at][1], { block: el, color: DOTS[i % DOTS.length], leftEdge: () => row.firstElementChild.getBoundingClientRect().left }); else closeYearScreens(); });
       return b;
     });
     row.replaceChildren(...buttons, toggle);
@@ -137,7 +139,7 @@ function buildThings(section) {
     if (e.detail > 0) toggle.blur();
     thingsView.by = thingsView.by === "year" ? "function" : "year";
     toggle.setAttribute("aria-pressed", String(thingsView.by === "function"));
-    groups = newest(thingsGroups(all)); at = 0; page = 0; tabs(); mark(); show();
+    closeYearScreens(); groups = newest(thingsGroups(all)); at = 0; page = 0; tabs(); mark(); show();
     dispatchEvent(new CustomEvent("things-view"));
   });
   tabsDiv.append(row);
