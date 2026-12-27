@@ -22,13 +22,13 @@ import { orderBy, rings, levelOf } from "./views.js";
 
 // the settings approved on the plan's preview
 const SETTINGS = {
-  screens: 5,               // the starting count; the visitor sets 1–6 (MAX_SCREENS) with the squares
+  screens: 5,               // the starting count; the visitor sets 1–9 (MAX_SCREENS), a 3×3 grid at most with the squares
   rotate_s: 60,
   glow: 0.3,                // soft
   start_gap_s: 2,           // screens start by themselves, one at a time
 };
 
-const MAX_SCREENS = 6, KEY = "yui-screens-count";
+const MAX_SCREENS = 9, KEY = "yui-screens-count";
 const YT = /(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/)([\w-]{11})/;
 const YTID = /(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/)([\w-]{11})/;
 const PL = /youtube\.com\/playlist\?(?:[^#]*&)?list=([\w-]+)/;
@@ -84,16 +84,18 @@ export function createScreens(host) {
     syncCount();
     for (const s of screens) if (s.i >= n && s.rec) { clear(s); if (sound === s.i) sound = -1; }
     for (const s of screens) if (s.i < n) s.closed = false;
+    // a pick fills every empty screen at once with a random embeddable video, none twice, sound off (the year shapes never fill by themselves)
+    for (const s of screens.slice(0, live())) if (!s.rec) { const rec = random(pool(s)) ?? random(pool(s, true)); if (rec) fill(s, rec, false); }
     place();
   }
   function syncCount() { for (const b of pick.children) { const on = +b.dataset.n <= count; b.classList.toggle("on", on); b.setAttribute("aria-pressed", +b.dataset.n === count); } }
   syncCount();
   // even indexes sit in the right column, odd in the left: the right fills first
-  const sideOf = (s) => (s.i % 2 === 0 ? "right" : "left");
+  const sideOf = () => "all";   // no sides: any link may fill any screen
   // outer rings (the earliest years) are the right side, inner rings the left; split where half the links are passed
   const outer = new Set();
   { let n = 0; for (const [, rs] of ringList) { if (n < ringRecs.length / 2) rs.forEach((r) => outer.add(r)); n += rs.length; } }
-  const recSide = (r) => (outer.has(r) ? "right" : "left");
+  const recSide = () => "all";
   let lastList = listW(), sound = -1, paused = false, stamp = 0, rotateAt = 0, startAt = 1.5, clock = 0;
 
   function make(i) {
@@ -286,13 +288,13 @@ export function createScreens(host) {
   const yOf = (s) => (s.rec ? host.lightOf(s.rec.id)?.y ?? 0 : Infinity);
   const shown = (rec) => screens.some((s) => s.rec === rec);
   // videos that no screen shows, from the rings on the screen's side
-  function pool(s) {
-    return recs.filter((r) => levelOf(r) === "root" && isVideo(r) && !REFUSED.has(r.url) && !shown(r) && (isDocked() || recSide(r) === sideOf(s)));
+  function pool(s, anySide = false) {
+    return recs.filter((r) => levelOf(r) === "root" && isVideo(r) && !REFUSED.has(r.url) && embedOf(r.url) && !shown(r) && (anySide || isDocked() || recSide(r) === sideOf(s)));
   }
   const random = (a) => a[Math.floor(Math.random() * a.length)];
 
   // ---- layout: two columns down the edges, the arcs between
-  const colOf = (s) => (count === 1 ? "right" : sideOf(s));
+  const colOf = () => "all";
   function slots() {
     const W = innerWidth, H = innerHeight;
     // the one docked screen sits at the bottom left, right of the list panel while it is open (its box, padding included, is wider than listW on a phone)
@@ -301,22 +303,18 @@ export function createScreens(host) {
       const x = panel ? panel.right + 8 : 16, w = Math.min(240, W - x - 16);
       return { docked: { x, y: H - 16 - w * 0.5625, w, h: w * 0.5625 } };
     }
+    // columns of up to three from the right edge, screens ordered by their lights' height; a box is about a quarter of the width,
+    // narrower when more columns share the page (at most 70% of the width in all), rows spaced evenly
     const m = 24, left = m + listW(), top = 92, avail = H - 56 - top;
-    // the room the arcs leave on each side, from their lights (plus a margin for the lines)
-    let lo = W / 2, hi = W / 2;
-    for (const r of ringRecs) { const f = host.lightOf(r.id); if (f) { lo = Math.min(lo, f.x); hi = Math.max(hi, f.x); } }
-    const room = { left: lo - 16 - left, right: W - m - (hi + 16) };
+    const live_ = screens.slice(0, count).sort((a, b) => yOf(a) - yOf(b) || a.i - b.i);
+    const cols = Math.ceil(live_.length / 3), gapX = 16;
+    const bw = Math.min(W * 0.26, (Math.max(W * 0.7, 256) - gapX * (cols - 1)) / cols);
     const out = new Map();
-    for (const side of ["left", "right"]) {
-      // each column, ordered by its lights' height; empty screens go last
-      const col = screens.slice(0, count).filter((s) => colOf(s) === side);
-      col.sort((a, b) => yOf(a) - yOf(b) || a.i - b.i);
-      const k = col.length, cell = avail / Math.max(1, k), cw = Math.max(MIN_W, Math.min(300, W * 0.17, room[side]));
-      col.forEach((s, row) => {
-        const h = Math.min(cw * 0.5625, cell - GAP * 2), w = h / 0.5625;
-        out.set(s, { x: side === "right" ? W - m - w : left, y: top + row * cell + (cell - h) / 2, w, h });
-      });
-    }
+    live_.forEach((s, r) => {
+      const c = Math.floor(r / 3), row = r % 3, n = Math.min(3, live_.length - c * 3), cell = avail / n;
+      const h = Math.min(bw * 0.5625, cell - GAP * 2), w = h / 0.5625;
+      out.set(s, { x: Math.max(left, W - m - (c + 1) * bw - c * gapX + (bw - w)), y: top + row * cell + (cell - h) / 2, w, h });
+    });
     return out;
   }
   function place() {
