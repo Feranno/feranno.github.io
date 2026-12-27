@@ -1,6 +1,5 @@
-// Music button, top-right (index.html #music, #music-pick, #music-list). The note
-// plays or pauses a tucked-away YouTube embed; the small arrow beside it opens a
-// text list to choose from. The first song always plays first; when a song ends
+// Music button, top-right (index.html #music). The note plays or pauses a
+// tucked-away YouTube embed. The first song always plays first; when a song ends
 // a random one from the list follows. To add a song, add a line to SONGS (an
 // optional start is in seconds). Titles are YouTube's own.
 // The page is one document, so the music keeps playing between sections.
@@ -77,9 +76,7 @@ const SONGS = [
 ];
 
 const btn = document.getElementById("music");
-const pick = document.getElementById("music-pick");
-const menu = document.getElementById("music-list");
-if (btn && pick && menu) {
+if (btn) {
   let frame = null;
   let playing = false;
   let current = 0;
@@ -92,7 +89,6 @@ if (btn && pick && menu) {
   const paint = () => {
     btn.setAttribute("aria-pressed", String(playing));
     btn.setAttribute("aria-label", playing ? "Pause the music" : "Play music in the background");
-    menu.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-current", String(i === current)));
   };
   const load = (i) => {
     current = i;
@@ -121,22 +117,6 @@ if (btn && pick && menu) {
     const state = d.event === "onStateChange" ? d.info : d.info && d.info.playerState;
     if (state === 0) randomNext();
   });
-  SONGS.forEach((s, i) => {
-    const li = document.createElement("li");
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = s.title;
-    b.addEventListener("click", () => { load(i); setOpen(false); });
-    li.appendChild(b);
-    menu.appendChild(li);
-  });
-  const setOpen = (open) => {
-    menu.hidden = !open;
-    pick.setAttribute("aria-expanded", String(open));
-  };
-  pick.addEventListener("click", (e) => { e.stopPropagation(); setOpen(menu.hidden); });
-  document.addEventListener("click", (e) => { if (!menu.contains(e.target)) setOpen(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
   btn.addEventListener("click", () => {
     if (!frame) load(0);
     else { playing = !playing; post({ event: "command", func: playing ? "playVideo" : "pauseVideo", args: "" }); paint(); }

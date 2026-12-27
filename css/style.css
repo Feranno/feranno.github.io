@@ -2044,24 +2044,8 @@ body.boring .year-tip { display: none; }
   cursor: pointer;
 }
 .music:hover, .music[aria-pressed="true"] { opacity: 1; color: var(--accent, var(--text)); }
-.music-pick {
-  position: fixed; top: 20px; right: 406px; z-index: 30;
-  width: 18px; height: 32px; padding: 0; background: none; border: none;
-  color: var(--muted, var(--text)); opacity: .9; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-}
-.music-pick:hover, .music-pick[aria-expanded="true"] { opacity: 1; color: var(--accent, var(--text)); }
-.music-list {
-  position: fixed; top: 54px; right: 406px; z-index: 30; margin: 0; padding: 6px 0;
-  list-style: none; width: 300px; max-width: calc(100vw - 24px); max-height: 60vh; overflow-y: auto; background: var(--bg, #111); border: 1px solid var(--muted, #888);
-}
-.music-list button {
-  display: block; width: 100%; padding: 6px 12px; background: none; border: none;
-  color: var(--muted, var(--text)); font: inherit; font-size: 13px; line-height: 1.35; text-align: left; cursor: pointer;
-}
-.music-list button:hover, .music-list button[aria-current="true"] { color: var(--accent, var(--text)); }
 .music-embed { position: fixed; left: -300px; bottom: 0; width: 200px; height: 200px; border: 0; pointer-events: none; }
-@media (max-width: 640px) { .music { top: 14px; right: 130px; } .music-pick { top: 14px; right: 110px; } .music-list { top: 48px; right: 110px; } }
+@media (max-width: 640px) { .music { top: 14px; right: 130px; } }
 
 /* ---------- Time filter (js/timefilter.js) ----------
    The H control rides the rim of the shell the next press lifts: a keycap and a slot for a word, no box around it. */
