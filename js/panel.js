@@ -392,10 +392,11 @@ export function initNames(looks) {
     top.append(button);
     return { tab, button };
   });
-  nameButtons = readingSections().map((section) => {
+  nameButtons = readingSections().map((section, i) => {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = section.label ?? section.name;
+    button.style.setProperty("--dot", DOTS[3 + (i % 3)]);   // sub-tab dots: three colors the top tabs do not use
     button.addEventListener("click", () => jump(section));
     sub.append(button);
     return { section, button };
