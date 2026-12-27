@@ -8,7 +8,7 @@ import { records } from "./views.js";
 
 export function initTimeFilter(scene) {
   const recs = records().filter((r) => r.url);
-  let n = 0;                                          // presses so far: the first lifts the outer ring, each later one a shell
+  let n = 0;                                          // presses so far: the first draws the orbit rings in, each later one lifts a shell, the last one before the restore leaves nothing
 
   const button = document.createElement("button");
   button.type = "button";
@@ -25,13 +25,13 @@ export function initTimeFilter(scene) {
   function apply() {
     const shells = Math.max(0, n - 1);
     const kept = keptAfter(recs, shells);
-    scene.setOuterRing(n > 0);
-    scene.peelShells(shells);
+    scene.setRings(n === 0);                          // press 1 draws every orbit ring in; the restore spreads them back
+    scene.peelShells(n > PEELS + 1 ? 99 : shells);    // the press after the innermost shell clears every shell
     live.textContent = String(kept.length);
   }
   function press() {
     if (!wire()) return;
-    n = n > PEELS ? 0 : n + 1;   // the ring, then PEELS shells, then one more press restores
+    n = n > PEELS + 1 ? 0 : n + 1;   // the rings, then PEELS shells, then an empty sphere, then one more press restores
     apply();
   }
   const cancel = () => { if (!n) return; n = 0; apply(); };
@@ -52,7 +52,7 @@ export function initTimeFilter(scene) {
     const at = wire() && scene.canvas ? scene.shellRim(i) : null;
     button.hidden = !at || at.behind;
     if (!button.hidden) button.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
-    button.dataset.last = String(n === PEELS + 1);
+    button.dataset.last = String(n >= PEELS + 1);
   }
   requestAnimationFrame(place);
 }
