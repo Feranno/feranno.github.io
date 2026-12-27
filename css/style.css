@@ -2047,3 +2047,13 @@ body:not(:has(#wall-back:not([hidden]))) .vl-bar { top: 78px; }
 @media (max-width: 800px) { .names { padding-top: 136px; } main { padding-top: 164px; } }
 /* the year / function toggle sits at the end of the tab row, set apart by a gap */
 .things-toggle { margin-left: 18px; font-style: italic; }
+
+/* h peels the text away line by line (js/peelaway.js) */
+main .pw { display: inline-block; transition: opacity var(--pw-dur, 500ms) cubic-bezier(.3,.0,.2,1), transform var(--pw-dur, 500ms) cubic-bezier(.3,.0,.2,1), filter var(--pw-dur, 500ms) ease; }
+main img.pw, main video.pw, main iframe.pw { display: revert; }
+main.peeled .pw { opacity: 0; transform: translateY(calc(var(--pw-rise, 14px) * -1)); filter: blur(var(--pw-blur, 0px)); }
+main.peeled { pointer-events: none; }
+main.peeled .names { background: none; }
+main.peeled-done { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { main .pw { transition: none; } }
+main.peeled .prose { background: transparent; }
