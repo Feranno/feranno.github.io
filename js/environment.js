@@ -272,7 +272,7 @@ function worldlines(env, layout) {
   };
   const screens = createScreens({ env, recs: all, auto: false, lightOf, sectionOpen: env.sectionOpen });
   const onArcLink = (e) => { const rec = all.find((r) => r.id === e.detail); if (rec && screens) screens.show(rec); };
-  const onListLink = (e) => { const rec = all.find((r) => r.id === e.detail); if (rec && screens?.docked()) { screens.show(rec); e.preventDefault(); } };   // Things I like where the left boxes cannot show: the docked screen (a phone)
+  const onListLink = (e) => { const rec = all.find((r) => r.id === e.detail); if (rec && screens) { screens.show(rec); e.preventDefault(); } };   // Things I like where the left boxes cannot show: the docked screen (a phone)
   addEventListener("arc-link", onArcLink);
   addEventListener("arc-link-list", onListLink);
   let dragged = false;                                    // no light drag onto a screen; input.js asks hit() after a drag of the spheres
@@ -324,7 +324,7 @@ function worldlines(env, layout) {
       }
       // the ruler: one set of year ticks across all the rings (a link sits at the same angle whichever ring it is on), and each ring named at its top end
       const inner = lines[lines.length - 1], outer = lines[0];
-      const onWall = document.querySelector("main")?.hidden;           // the words only show on the wall, never behind the reading page
+      const onWall = true;           // the words only show on the wall, never behind the reading page
       if (onWall && outer && inner) {
         ctx.font = "11px ui-monospace, Menlo, monospace"; ctx.textBaseline = "alphabetic";
         for (const y of [2010, 2015, 2020, 2025]) {

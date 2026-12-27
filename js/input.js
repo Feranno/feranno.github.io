@@ -75,7 +75,7 @@ export function initInput(scene) {
     const island = tapped ? null : islandAt(e.clientX, e.clientY);
     if (island) { island(); return; }
     if (!tapped) dispatchEvent(new Event("year-clear"));
-    if (!tapped || tapped === state.current) goHome();   // empty space or the open sphere → home
+    if (!tapped || tapped === state.current) return;   // empty space or the open sphere: the section stays
     else openSection(tapped);
   });
 

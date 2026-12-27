@@ -110,8 +110,9 @@ function buildThings(section) {
   // a video row fills one of the boxes on the left. With no room for them the arcs wall (js/environment.js) or a year shape (js/yearshapes.js)
   // takes it where it docks a screen (a phone); they cancel the event when they do, and otherwise the video opens in a new tab.
   const openLink = (link) => {
+    if (!dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + link.title, cancelable: true }))) return;   // the one left box took it
     if (loadYearScreen(link, { block: el, color: dot(), leftEdge })) return;
-    if (dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + link.title, cancelable: true }))) window.open(link.url, "_blank", "noopener");
+    window.open(link.url, "_blank", "noopener");
   };
   const show = () => {
     const [, recs] = groups[at];
@@ -139,7 +140,7 @@ function buildThings(section) {
       const b = document.createElement("button"); b.type = "button";
       b.textContent = g.label; b.style.setProperty("--dot", DOTS[i % DOTS.length]);
       b.addEventListener("click", (e) => { if (e.detail > 0) b.blur(); at = i; page = 0; mark(); show();
-        if (thingsView.by === "year") openYearScreens(groups[at][1], { block: el, color: dot(), leftEdge }); });
+        });
       return b;
     });
     row.replaceChildren(...buttons, toggle);
@@ -266,11 +267,7 @@ function jump(section, { push = true, write = true } = {}) {
 
 // The wall: the concentric arcs with no reading page over them
 let wall = null;                                   // where the reading page was left: { y, focus }
-export function goHome() {
-  if (main.hidden) return;
-  wall = { y: scrollY, focus: document.activeElement };
-  main.hidden = true;
-}
+export function goHome() {}                        // a section never closes: nothing hides the reading page
 function backToReading() {
   if (!main.hidden) return;
   main.hidden = false;
@@ -329,7 +326,7 @@ export function initNames(looks) {
     button.type = "button";
     button.textContent = section.label ?? section.name;
     button.style.setProperty("--dot", DOTS[i % DOTS.length]);   // the colored dot before each name, as on anniehu.com
-    button.addEventListener("click", () => (main.hidden && section === state.current ? backToReading() : jump(section)));
+    button.addEventListener("click", () => jump(section));
     names.append(button);
     return { section, button };
   });
