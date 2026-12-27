@@ -5,13 +5,13 @@
 // of them with one press.
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
 //                 then two skins that keep the palette: wire, fractal (the spheres' old shapes)
-//   view          the tree, bottom up (levelOf, js/views.js); a load with no address opens on arcs with the sea glass palette and no overlay, one tab at a time.
+//   view          the tree, bottom up (levelOf, js/views.js); a load with no address opens on the original cloud with the sea glass palette and no overlay, one tab at a time.
 //                 concentric arcs  rings by year holding all 299 saved links
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
 //                 The line views are the cloud with the lines of js/environment.js behind it.
 // The plain index has a walk (js/walk.js): Shift ↑ ↓ go level to level.
 // The three shapes hold the year rings (js/yearshapes.js).
-// Nothing picked here is kept: every load with no address opens on arcs with the
+// Nothing picked here is kept: every load with no address opens on the original cloud with the
 // sea glass palette and no overlay (one tab at a time), and only an address (?shape=, ?palette=, ?overlays=) opens on another.
 // Styles: css/style.css, "Look picker".
 // ================================================================
@@ -46,7 +46,7 @@ const nameOf = (look) => {
   return VIEWS.includes(n) || SKINS[n] ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
 };
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
-const wanted = () => ARCS;             // a visit with no address opens on arcs
+const wanted = () => "original cloud";   // a visit with no address opens on the original cloud
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
 // else wire
