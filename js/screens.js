@@ -355,7 +355,7 @@ export function createScreens(host) {
       const on = screens.find((s) => s.rec === rec && !s.el.hidden);
       if (on) { glow(on); mark(on); return; }
       const s = slotFor(rec);
-      fill(s, rec, true, true); mark(s); place();
+      fill(s, rec, true, true); mark(s); if (paused) setSound(s.i); place();   // read beside an open section, the pick keeps playing
     },
     set(i, rec) { const s = screens[i]; if (!s || i >= live()) return; fill(s, rec, true, true); mark(s); place(); },
     // the screen under a point, or -1
