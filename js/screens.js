@@ -46,7 +46,7 @@ export function embedOf(url) {
 }
 
 const ORIGIN = { yt: "https://www.youtube-nocookie.com", vm: "https://player.vimeo.com" };
-const send = (frame, kind, yt, vm) => {
+export const send = (frame, kind, yt, vm) => {
   try { frame.contentWindow.postMessage(kind === "yt" ? JSON.stringify({ event: "command", func: yt[0], args: yt[1] ?? [] }) : JSON.stringify(vm), ORIGIN[kind]); } catch { /* not ready */ }
 };
 

@@ -1990,11 +1990,15 @@ nav { display: none; }
 
 /* Things I like (js/panel.js, buildThings): group tabs, the wall button, the rows */
 .things-tabs { margin: 8px 0 14px; }
-.things-more {
-  margin: 16px 0 0; padding: 0; border: 0; background: none; color: var(--muted);
-  font: 15px/1.2 var(--font-body); cursor: pointer; transition: color 0.2s;
-}
-.things-more:hover { color: var(--text); text-decoration: underline; }
+.things-tabs .tab-row button::before { border: 0; background: color-mix(in srgb, var(--dot) 80%, var(--text)); box-shadow: none; width: 9px; height: 9px; }
+.things-tabs .tab-row button[aria-pressed="false"]::before { opacity: .45; }
+.link-rows { list-style: none; margin: 0; padding: 0; max-width: 40em; }
+.link-row { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--text); }
+.link-row:hover .link-title { text-decoration: underline; }
+.link-date { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.things-pages { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.things-pages button { min-width: 30px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--muted); font: 14px/1 var(--font-body); cursor: pointer; }
+.things-pages button:hover, .things-pages button[aria-pressed="true"] { color: var(--text); border-color: var(--text); }
 
 /* ---------- Reading page type and layout (one scale, one left edge, one measure) ---------- */
 /* Scale: names 15px; section titles 56px; body 17px at 1.6; small print 13px. Everything
@@ -2048,18 +2052,14 @@ body:not(:has(#wall-back:not([hidden]))) .vl-bar { top: 78px; }
 /* the year / function toggle sits at the end of the tab row, set apart by a gap */
 .things-toggle { margin-left: 18px; font-style: italic; }
 
-/* h peels the text away line by line (js/peelaway.js) */
-main .pw { display: inline-block; transition: opacity var(--pw-dur, 500ms) cubic-bezier(.3,.0,.2,1), transform var(--pw-dur, 500ms) cubic-bezier(.3,.0,.2,1), filter var(--pw-dur, 500ms) ease; }
-main img.pw, main video.pw, main iframe.pw { display: revert; }
-main.peeled .pw { opacity: 0; transform: translateY(calc(var(--pw-rise, 14px) * -1)); filter: blur(var(--pw-blur, 0px)); }
-main.peeled { pointer-events: none; }
-main.peeled .names { background: none; }
-main.peeled-done { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { main .pw { transition: none; } }
-main.peeled .prose { background: transparent; }
 .ys-count { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 2px; pointer-events: auto; opacity: .55; transition: opacity .2s; }
 .ys-count:hover, .ys-count:focus-within { opacity: 1; }
 .ys-count button { background: none; border: 0; padding: 2px 3px; font-size: 15px; line-height: 1; color: var(--muted); cursor: pointer; }
 .ys-count button { opacity: .4; } .ys-count button.on { color: #fff; opacity: 1; }
 .ys-count button[aria-pressed="true"] { text-shadow: 0 0 6px currentColor; }
 @media (max-width: 759px), (hover: none) { .ys-count { display: none; } }
+/* Year screens (js/yearscreens.js): the wall's screens on the left of Links; a press on one enlarges it */
+.ys-year[hidden] { display: none; }
+.ys-cover { position: absolute; inset: 0; z-index: 2; cursor: zoom-in; }
+.yui-screen.big .ys-cover { display: none; }
+.ys-year .ys-bar { z-index: 3; }

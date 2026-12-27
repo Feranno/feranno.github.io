@@ -46,8 +46,6 @@ const looks = initLooks(scene);
 //     quiets everything and shows a line of writing (js/stillness.js)
 const layers = initLayers(scene);
 initStillness(scene);
-import { initPeelAway } from "./peelaway.js";
-initPeelAway(scene);   // h peels the circle and the text away
 // Boring mode: a plain index instead of spheres (js/boring.js)
 const boring = initBoring(scene);
 // The background: grid, world lines or mycelium, under the palette name (js/grid.js)
@@ -56,7 +54,7 @@ initGrid(scene);
 
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime
-const asked = location.hash.slice(1) || new URLSearchParams(location.search).get("open") || "about";   // every load opens About, as a first visit does
+const asked = ({ things: "links" })[location.hash.slice(1) || new URLSearchParams(location.search).get("open")] ?? (location.hash.slice(1) || new URLSearchParams(location.search).get("open") || "about");   // every load opens About, as a first visit does
 const opening = panelApi.readingSections().find((section) => section.name === asked);   // (the reading page's sections, Things I like included)
 panelApi.initNames(looks);                                       // the names row: sections, then the two views
 if (opening) panelApi.land(opening, Boolean(location.hash.slice(1) || new URLSearchParams(location.search).get("open")));
