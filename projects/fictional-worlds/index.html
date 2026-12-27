@@ -10,7 +10,7 @@
   h1 { font-size: 22px; font-weight: 600; margin: 0 0 18px; }
 
   /* the diary: one spread per row, two paper pages with a gutter between them */
-  .diary { max-width: 1120px; position: relative; cursor: pointer; touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent; perspective: 2200px; }
+  .diary { max-width: min(1120px, calc((100svh - 170px) * 16 / 10.4)); position: relative; cursor: pointer; touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent; perspective: 2200px; }
   .diary .spread { margin: 0; }
   /* the turning sheet: a row of narrow strips, each tilted a little more than the one before, so the page bends */
   .flap { position: absolute; top: 0; width: 50%; height: 100%; transform-style: preserve-3d; z-index: 5; pointer-events: none; }
