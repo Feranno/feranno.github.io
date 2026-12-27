@@ -38,9 +38,9 @@ export function embedOf(url) {
   let m;
   if ((m = YT.exec(url))) {
     const t = (/[?&]t=(\d+)/.exec(url) || [])[1] || 0;
-    return { kind: "yt", src: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&mute=1&controls=0&start=${t}&playsinline=1&loop=1&playlist=${m[1]}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}` };
+    return { kind: "yt", src: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&mute=1&controls=0&start=${t}&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}` };
   }
-  if ((m = PL.exec(url))) return { kind: "yt", src: `https://www.youtube-nocookie.com/embed/videoseries?list=${m[1]}&autoplay=1&mute=1&controls=0&playsinline=1&loop=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}` };
+  if ((m = PL.exec(url))) return { kind: "yt", src: `https://www.youtube-nocookie.com/embed/videoseries?list=${m[1]}&autoplay=1&mute=1&controls=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}` };
   if ((m = VM.exec(url))) return { kind: "vm", src: `https://player.vimeo.com/video/${m[1]}?background=1&autoplay=1&loop=1&muted=1` };
   return null;
 }
@@ -204,7 +204,27 @@ export function createScreens(host) {
     else { f.referrerPolicy = "no-referrer"; f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms"); }
     s.body.append(f); s.frame = f; s.kind = embed?.kind ?? "page"; s.live = true;
     s.el.querySelector(".ys-snd").hidden = !embed;
+    if (embed?.kind === "yt") f.addEventListener("load", () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: s.i }), ORIGIN.yt); } catch { /* not ready */ } });
     if (embed) f.addEventListener("load", () => { if (paused && sound !== s.i) hold(s, true); });
+  }
+
+  // ---- a video that ends: another from the Things I like links, never one on a screen or the one that ended
+  addEventListener("message", (e) => {
+    if (e.origin !== ORIGIN.yt) return;
+    let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch { return; }
+    const state = d?.event === "onStateChange" ? d.info : d?.event === "infoDelivery" ? d.info?.playerState : undefined;
+    if (state !== 0) return;
+    const s = screens.find((o) => o.frame && o.frame.contentWindow === e.source);
+    if (s) next(s);
+  });
+  function next(s) {
+    const done = s.rec, had = sound === s.i;
+    const rec = random(recs.filter((r) => levelOf(r) === "root" && isVideo(r) && YT.test(r.url) && r !== done && !REFUSED.has(r.url) && !shown(r)));
+    if (!rec) { unload(s); card(s); s.shape = "page"; s.el.dataset.shape = "page"; return; }   // the list ran out: the ended video's card, no replay
+    const had_picked = s.picked;
+    fill(s, rec, had_picked, true);
+    if (had && s.frame) s.frame.addEventListener("load", () => setSound(s.i), { once: true });   // a screen with sound keeps its sound
+    place();
   }
 
   // ---- sound: one screen at a time
