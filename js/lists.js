@@ -632,6 +632,8 @@ export const LINKS = [
     url: "https://www.youtube.com/watch?v=5Boh9IOZO7E", published: "2006-07-02", seconds: 160 },
   { tone: "serious", title: "'An Actor Prepares' by Constantin Stanislavski", by: "Phil Gyford",
     url: "https://www.gyford.com/phil/writing/2005/05/27/an-actor-prepare/", words: 2571, published: "2005-05-27" },
+  { tone: "serious", title: "Physical Principles for Scalable Neural Recording", by: "Adam H. Marblestone et al.",
+    url: "https://arxiv.org/pdf/1306.5709", words: 8184, published: "2013-06-24" },
 ];
 
 
