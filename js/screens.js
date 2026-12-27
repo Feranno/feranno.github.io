@@ -130,6 +130,7 @@ export function createScreens(host) {
   function enlarge(s) {
     for (const o of screens) { o.big = o === s; o.el.classList.toggle("big", o.big); o.el.querySelector(".ys-big").setAttribute("aria-pressed", String(o.big)); }
     place();
+    const w = s ?? screens.find((o) => o.i === sound); if (w && sound === w.i && w.frame) soundOn(w);   // enlarging or returning keeps the sound on
   }
   addEventListener("keydown", (e) => { if (e.key === "Escape" && screens.some((o) => o.big)) enlarge(null); });
   function apply(s) { const st = s.el.style, r = s.rect; st.left = r.x + "px"; st.top = r.y + "px"; st.width = r.w + "px"; st.height = r.h + "px"; }
@@ -171,7 +172,7 @@ export function createScreens(host) {
     b.innerHTML = "<span></span><i>▶</i>"; b.firstChild.textContent = s.rec.title;
     const id = (YTID.exec(s.rec.url) || [])[1];
     if (id) { const im = document.createElement("img"); im.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; im.alt = ""; im.loading = "lazy"; b.prepend(im); }
-    b.onclick = () => { s.body.textContent = ""; play(s, embed); };
+    b.onclick = () => { s.body.textContent = ""; play(s, embed); s.picked = true; setSound(s.i); };   // the press is the gesture that lets the video sound
     s.body.append(b);
   }
   function play(s, embed) {
@@ -184,7 +185,7 @@ export function createScreens(host) {
     s.body.append(f); s.frame = f; s.kind = embed?.kind ?? "page"; s.live = true;
     s.el.querySelector(".ys-snd").hidden = !embed;
     if (embed?.kind === "yt") f.addEventListener("load", () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: s.i }), ORIGIN.yt); } catch { /* not ready */ } });
-    if (embed) f.addEventListener("load", () => { if (paused && sound !== s.i) hold(s, true); });
+    if (embed) f.addEventListener("load", () => { if (paused && sound !== s.i) hold(s, true); if (sound === s.i) soundOn(s); });
   }
 
   // ---- a video that ends: another from the Things I like links, never one on a screen or the one that ended
@@ -214,11 +215,15 @@ export function createScreens(host) {
       const on = s.i === i, b = s.el.querySelector(".ys-snd");
       b.setAttribute("aria-pressed", on);
       if (s.frame && s.kind !== "page") {
-        send(s.frame, s.kind, [on ? "unMute" : "mute"], { method: "setVolume", value: on ? 1 : 0 });
-        if (on) send(s.frame, s.kind, ["setVolume", [100]], { method: "setVolume", value: 1 });
-        else if (paused) hold(s, true);               // the screen that had sound was the only one kept playing
+        if (on) soundOn(s);
+        else { send(s.frame, s.kind, ["mute"], { method: "setVolume", value: 0 }); if (paused) hold(s, true); }               // the screen that had sound was the only one kept playing
       }
     }
+  }
+  // a player ignores commands until it is ready, so a press right after the frame appears is sent again a few times
+  function soundOn(s) {
+    const go = () => { if (sound !== s.i || !s.frame) return; send(s.frame, s.kind, ["unMute"], { method: "setVolume", value: 1 }); send(s.frame, s.kind, ["setVolume", [100]], { method: "setVolume", value: 1 }); send(s.frame, s.kind, ["playVideo"], { method: "play" }); };
+    go(); [400, 1200, 2500].forEach((ms) => setTimeout(go, ms));
   }
   function hold(s, stop) {
     if (s.frame && s.kind !== "page") send(s.frame, s.kind, [stop ? "pauseVideo" : "playVideo"], { method: stop ? "pause" : "play" });
