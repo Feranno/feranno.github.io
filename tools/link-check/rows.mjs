@@ -36,7 +36,27 @@ try {
   assert.equal(now[2].title, keep, "the box with sound kept its video through six row presses");
   assert.equal(now.length, 6);
   assert.ok(now.some((b) => b.title.startsWith("Yunchan Lim")) && now.some((b) => b.title.startsWith("I Don't Understand")), "the pressed rows are shown");
-  assert.equal(now.filter((b) => b.big).length, 0);
+
+  // 2b. a video already in a box only glows that box
+  step = "glow";
+  await tab(page, "2022");
+  await page.waitForFunction(() => document.querySelectorAll(".ys-year .yui-screen").length === 6);
+  const shown = await titles();
+  await page.locator(".link-row", { hasText: shown[3].slice(0, 25) }).first().click();
+  assert.equal(await page.locator(".ys-year .yui-screen.aim").count(), 1, "the box that holds the video glows");
+  assert.deepEqual(await titles(), shown, "no box changed");
+
+  // 2c. only the box with sound is left and it is resized over every empty slot: a press still shows its video
+  step = "covered";
+  for (let n = 5; n >= 1; n--) await box(n).locator(".ys-x").click();
+  await box(0).locator(".ys-cover").click();
+  const grip = await box(0).locator(".ys-grip").boundingBox();
+  await page.mouse.move(grip.x + 5, grip.y + 5); await page.mouse.down(); await page.mouse.move(grip.x + 400, grip.y + 600, { steps: 8 }); await page.mouse.up();
+  const sized = (await boxes(page))[0];
+  await clickRow(page, "Matsuoka Yoshitsugu Turns");
+  now = await boxes(page);
+  assert.equal(now.length, 2, "a second box opened although the first covers the slots (box was " + Math.round(sized.w) + "x" + Math.round(sized.h) + ")");
+  assert.ok(now.some((b) => b.title.startsWith("Matsuoka Yoshitsugu Turns")));
 
   // 3. a text link opens in a new tab (noopener) and adds no box
   step = "text";
@@ -50,6 +70,18 @@ try {
   assert.match(tabOpened.url(), /^https:\/\/web\.mit\.edu\/chosetec\//);
   await tabOpened.close();
   assert.deepEqual((await boxes(page)).map((b) => b.title), before, "a text link adds no box");
+  // 4. where the boxes have no room (a narrow window) on the cloud view every visit opens on, a video row opens a new tab
+  step = "narrow";
+  const narrow = await visit({ width: 700, height: 900, arcs: false });
+  try {
+    await openLinks(narrow.page); await tab(narrow.page, "2022");
+    const row = narrow.page.locator(".link-row").first();   // the first 2022 row is a video
+    const [pop] = await Promise.all([narrow.page.waitForEvent("popup", { timeout: 8000 }), row.first().click()]);
+    assert.equal(await narrow.page.locator(".yui-screen:visible").count(), 0, "no box opened");
+    await pop.waitForLoadState("commit").catch(() => {});
+    assert.match(pop.url(), /youtube\.com\/watch\?v=/);
+    await pop.close();
+  } finally { await narrow.browser.close(); }
   console.log("rows.mjs: all checks passed; console errors:", JSON.stringify([...new Set(page.problems)], null, 1));
 } catch (e) {
   console.error("FAILED at", step, e.message);

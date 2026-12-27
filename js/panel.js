@@ -107,8 +107,12 @@ function buildThings(section) {
   const row = document.createElement("div"); row.className = "tab-row";
   const leftEdge = () => row.firstElementChild.getBoundingClientRect().left;
   const dot = () => DOTS[at % DOTS.length];
-  // a row fills one of the boxes on the left; with no room for them (a phone) the wall's screens take it
-  const openLink = (link) => { if (!loadYearScreen(link, { block: el, color: dot(), leftEdge })) dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + link.title })); };
+  // a video row fills one of the boxes on the left. With no room for them the arcs wall takes it where it docks
+  // a screen (a phone); the wall cancels the event when it does, and otherwise the video opens in a new tab.
+  const openLink = (link) => {
+    if (loadYearScreen(link, { block: el, color: dot(), leftEdge })) return;
+    if (dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + link.title, cancelable: true }))) window.open(link.url, "_blank", "noopener");
+  };
   const show = () => {
     const [, recs] = groups[at];
     const pages = Math.max(1, Math.ceil(recs.length / ROWS));

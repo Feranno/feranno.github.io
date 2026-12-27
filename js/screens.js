@@ -377,6 +377,7 @@ export function createScreens(host) {
     return left.find((s) => !s.rec) ?? (left.length ? oldest(left) : null);
   }
   const api = {
+    docked: isDocked,
     // a light or list row: a link already on a screen only glows it
     show(rec, left = false) {
       const on = screens.find((s) => s.rec === rec && !s.el.hidden);

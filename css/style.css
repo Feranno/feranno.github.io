@@ -2050,8 +2050,7 @@ body:not(:has(#wall-back:not([hidden]))) .vl-bar { top: 78px; }
 .ys-count button { opacity: .4; } .ys-count button.on { color: #fff; opacity: 1; }
 .ys-count button[aria-pressed="true"] { text-shadow: 0 0 6px currentColor; }
 @media (max-width: 759px), (hover: none) { .ys-count { display: none; } }
-/* Year screens (js/yearscreens.js): the wall's screens on the left of Links; a press on one enlarges it */
+/* Year screens (js/yearscreens.js): the wall's screens on the left of Links; a press on one gives it the sound */
 .ys-year[hidden] { display: none; }
-.ys-cover { position: absolute; inset: 0; z-index: 2; cursor: zoom-in; }
-.yui-screen.big .ys-cover { display: none; }
+.ys-cover { position: absolute; inset: 0; z-index: 2; cursor: pointer; }
 .ys-year .ys-bar { z-index: 3; }

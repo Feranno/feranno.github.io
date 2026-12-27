@@ -3,7 +3,7 @@
 // reading page. They are the wall's screens (js/screens.js: same embeds, same look in css/style.css):
 // drag a bar to move, the corner to resize, screens never overlap. A box cannot be enlarged: pressing
 // a box turns its sound on (one box has sound at a time). Pressing a video row of Things I like fills a box
-// too (loadYearScreen). Not shown on a phone (no room left): the wall's screens take the row there.
+// too (loadYearScreen). Not shown on a phone or a narrow window (no room left): panel.js opens the video in a new tab there, or the wall's docked screen takes it in the arcs view.
 // ================================================================
 import { isVideo } from "./lists.js";
 import { REFUSED } from "./refused.js";
@@ -42,7 +42,8 @@ export function openYearScreens(recs, opts) {
 
 // A Things I like row was pressed: it fills a left box, opening the boxes if the year did not.
 // The box with sound is never replaced; else the oldest box is, so a press always shows its link.
-// false when this page has no room for boxes (a phone): the wall's screens take the link then.
+// A video already in a box only glows that box (the wall's rule for a light already on a screen).
+// false when this page has no room for boxes (a phone, a narrow window): the caller opens the link elsewhere.
 export function loadYearScreen(rec, opts) {
   host = opts ?? host;
   if (!host) return false;
@@ -50,13 +51,15 @@ export function loadYearScreen(rec, opts) {
   if (!root && !canShow()) return false;
   ensureRoot();
   const on = shots.find((o) => o.rec.url === rec.url);
-  if (on) { on.since = ++stamp; return true; }
+  if (on) { on.since = ++stamp; on.el.classList.add("aim"); setTimeout(() => on.el.classList.remove("aim"), 900); return true; }
   const used = new Set(shots.map((o) => o.i));
-  const free = Array.from({ length: MAX }, (_, i) => i).find((i) => !used.has(i) && !shots.some((o) => hits(slotRect(i), o.rect)));
+  const slots = Array.from({ length: MAX }, (_, i) => i).filter((i) => !used.has(i));
+  const free = slots.find((i) => !shots.some((o) => hits(slotRect(i), o.rect)));
   if (free !== undefined) { make(free, rec); return true; }
   const loose = shots.filter((o) => o.i !== sound);
-  const s = loose.reduce((a, b) => (b.since < a.since ? b : a));
-  fill(s, rec);
+  // only the box with sound is left and moved boxes cover every empty slot: the first empty slot takes it anyway
+  if (!loose.length) { make(slots[0], rec); return true; }
+  fill(loose.reduce((a, b) => (b.since < a.since ? b : a)), rec);
   return true;
 }
 

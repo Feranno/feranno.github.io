@@ -7,8 +7,8 @@ const { chromium } = req("playwright-core");
 export const SITE = process.env.SITE ?? "http://localhost:8787/";
 const CHROME = process.env.CHROME ?? process.env.HOME + "/Library/Caches/ms-playwright/chromium-1223/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
 
-// A visit as a person makes it: open the look picker, choose arcs, open the list.
-export async function visit({ width = 2000, height = 1100 } = {}) {
+// A visit as a person makes it: open the look picker and choose arcs (arcs: false stays on the cloud every visit opens on).
+export async function visit({ width = 2000, height = 1100, arcs = true } = {}) {
   const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ["--autoplay-policy=no-user-gesture-required"] });
   const page = await browser.newPage({ viewport: { width, height } });
   page.problems = [];
@@ -16,9 +16,11 @@ export async function visit({ width = 2000, height = 1100 } = {}) {
   page.on("pageerror", (e) => page.problems.push("pageerror: " + e.message));
   await page.goto(SITE, { waitUntil: "load" });
   await page.waitForTimeout(2500);
-  await page.locator("[aria-label^='Looks:']").first().click();
-  await page.getByRole("button", { name: "arcs", exact: true }).click();
-  await page.waitForTimeout(2500);
+  if (arcs) {
+    await page.locator("[aria-label^='Looks:']").first().click();
+    await page.getByRole("button", { name: "arcs", exact: true }).click();
+    await page.waitForTimeout(2500);
+  }
   return { browser, page };
 }
 
@@ -38,8 +40,8 @@ export async function clickRow(page, title) {
   await page.waitForTimeout(1500);
 }
 
-// the year view's boxes: [{ i, title, shape, big, sound, x, y, w, h }]
+// the year view's boxes: [{ title, shape, frame, x, y, w, h }]
 export const boxes = (page) => page.evaluate(() => [...document.querySelectorAll(".ys-year .yui-screen")].map((s) => {
   const r = s.getBoundingClientRect();
-  return { title: s.querySelector("iframe")?.title ?? s.querySelector(".ys-card .t")?.textContent ?? "", shape: s.dataset.shape, frame: s.querySelector("iframe")?.src ?? null, big: s.classList.contains("big"), sound: s.querySelector(".ys-snd").getAttribute("aria-pressed") === "true", x: r.x, y: r.y, w: r.width, h: r.height };
+  return { title: s.querySelector("iframe")?.title ?? s.querySelector(".ys-card .t")?.textContent ?? "", shape: s.dataset.shape, frame: s.querySelector("iframe")?.src ?? null, sound: s.querySelector(".ys-snd").getAttribute("aria-pressed") === "true", x: r.x, y: r.y, w: r.width, h: r.height };
 }));
