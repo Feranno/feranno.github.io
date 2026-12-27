@@ -18,6 +18,7 @@
 import { createScreens } from "./screens.js";
 import { records } from "./views.js";
 import { goHome } from "./panel.js";
+import { state } from "./state.js";
 import { yearRings, ringNameOf, labelOf } from "./yearlayout.js";
 
 const MODES = new Set(["wire", "cloud", "fractal"]);
@@ -92,11 +93,27 @@ export function initYearShapes(scene) {
   tip.hidden = true;
   document.body.append(tip);
   const readingOpen = () => !document.querySelector("main")?.hidden;
+  // every node names itself: a link by its title, a year strand or child by its year, a sphere by its section (never under the cursor, inside the window)
+  const place = (x, y) => {
+    const w = tip.offsetWidth || 120, h = tip.offsetHeight || 20;
+    const left = x + 14 + w > innerWidth - 4 ? x - 14 - w : x + 14;
+    const top = y + 14 + h > innerHeight - 4 ? y - 14 - h : y + 14;
+    tip.style.transform = `translate(${Math.max(4, left)}px, ${Math.max(4, top)}px)`;
+  };
+  const say = (text, x, y) => { tip.hidden = !text; if (text) { tip.textContent = text; place(x, y); } };
   addEventListener("pointermove", (e) => {
-    const hit = mode === "cloud" && e.pointerType === "mouse" && !readingOpen() && !e.target.closest?.("button, a, .looks, .yui-screen, .vl-list") ? scene.yearAt(e.clientX, e.clientY) : null;
-    tip.hidden = !hit?.rec;
-    if (hit?.rec) { tip.textContent = hit.rec.title; tip.style.transform = `translate(${Math.min(e.clientX + 14, innerWidth - 240)}px, ${e.clientY + 14}px)`; }
+    if (e.pointerType !== "mouse" || e.target.closest?.("main, button, a, .looks, .yui-screen, .vl-list")) return say("", 0, 0);
+    const hit = mode ? scene.yearAt(e.clientX, e.clientY) : null;
+    say(hit ? hit.rec?.title ?? labelOf(hit.name) : state.hovered?.name ?? "", e.clientX, e.clientY);
   });
+  // keyboard focus on a year button names it beside the button
+  addEventListener("focusin", (e) => {
+    const b = e.target;
+    if (!(b instanceof HTMLElement) || !b.matches?.(".year-labels button")) return;
+    const r = b.getBoundingClientRect();
+    say(b.textContent, r.left, r.bottom - 14);
+  });
+  addEventListener("focusout", () => { tip.hidden = true; });
 
   function resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
