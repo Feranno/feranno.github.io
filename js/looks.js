@@ -19,7 +19,7 @@
 import { ASKED } from "./config.js";
 import { CHOICES, getTheme, choose, swatch } from "./theme.js";
 import { SECTIONS } from "./content.js";
-import { view } from "./state.js";
+import { view, page, setPageMode } from "./state.js";
 import { initViewList } from "./viewlist.js";
 import { initWalk } from "./walk.js";
 
@@ -90,6 +90,16 @@ export function initLooks(scene) {
     b.addEventListener("click", () => { overlays[o] = !overlays[o]; b.setAttribute("aria-pressed", String(overlays[o])); dispatchEvent(new CustomEvent("overlays", { detail: { ...overlays } })); });
     overlayGroup.append(b);
     return b;
+  });
+
+  // The reading page: one tab at a time, or one scrolling page. The labels are placeholders for Feranno to write.
+  const pageGroup = el("div", { class: "looks-skins", role: "group", "aria-label": "page" });
+  overlayGroup.after(pageGroup);
+  const pageButtons = [["one tab", true], ["scroll", false]].map(([label, single]) => {
+    const b = el("button", { type: "button", "aria-pressed": String(page.single === single) }, label);
+    b.addEventListener("click", () => { setPageMode(single); pageButtons.forEach(([x, v]) => x.setAttribute("aria-pressed", String(page.single === v))); });
+    pageGroup.append(b);
+    return [b, single];
   });
 
   const inPlain = () => document.body.classList.contains("boring");
