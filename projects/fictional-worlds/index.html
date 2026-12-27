@@ -303,12 +303,7 @@ fetch("atlas.json").then(r => r.json()).then(atlas => {
   const back = () => { const j0 = cur; live = null; busy = false; show(j0); };
   const turn = dir => {
     const j = cur + dir; if (busy || j < 0 || j >= N) return;
-    if (reduce.matches || narrow.matches) return show(j);
-    busy = true; live = sheet(dir);
-    // a tap turns the page in one even sweep: eased in and out over 1.05 s
-    const t0 = performance.now(), ms = 1050;
-    const step = now => { const k = Math.min(1, (now - t0) / ms); live.set(ease(k)); if (k < 1) raf = requestAnimationFrame(step); else land(); };
-    raf = requestAnimationFrame(step);
+    show(j);   // a tap turns the page at once
   };
   window.turnPage = turn; window.bookState = () => ({ cur, N });
   // for proof screenshots: hold a turn still at progress p (0 to 1); flipAt(0, 0) puts the spread back
