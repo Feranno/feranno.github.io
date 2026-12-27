@@ -19,9 +19,9 @@ assert.ok(listed.every(([, href]) => existsSync(new URL("../" + href, import.met
 const tagged = [{ id: "a", tone: "serious" }, { id: "b", tone: "comedic" }, { id: "c", tone: null }, { id: "d", tone: "serious" }];
 assert.deepEqual(groupBy(tagged, "tone").map(([g, rs]) => [g, rs.length]), [["serious", 2], ["comedic", 1]]);
 assert.deepEqual(TONES, ["comedic", "mixed", "serious"]);
-// Feranno tagged the 73 cards (47 serious, 11 comedic, 15 mixed) and the 299 saved links (189 serious, 60 comedic, 50 mixed), separately
+// Feranno tagged the 74 cards (48 serious, 11 comedic, 15 mixed) and the 299 saved links (189 serious, 60 comedic, 50 mixed), separately
 const toneCounts = (rs) => groupBy(rs, "tone").map(([g, x]) => [g, x.length]).sort();
-assert.deepEqual(toneCounts(cards), [["comedic", 11], ["mixed", 15], ["serious", 47]]);
+assert.deepEqual(toneCounts(cards), [["comedic", 11], ["mixed", 15], ["serious", 48]]);
 assert.deepEqual(toneCounts(recs.filter((r) => !cards.includes(r))), [["comedic", 60], ["mixed", 50], ["serious", 189]]);
 assert.throws(() => groupBy(recs, "when"));
 
@@ -30,9 +30,9 @@ const t = [{ id: "a", date: "2020-01-01", year: 2020 }, { id: "b", date: "2026-0
 assert.deepEqual(orderBy(t, "date").map((r) => r.id), ["b", "a", "d", "c"]);
 assert.deepEqual(rings(t, "date").map(([n]) => n), ["earlier", "2020", "2026"]);
 
-// levels: Feranno builds the leaves; the 71 curated books, anime, films and series are the trunk; the 299 saved links are the roots
+// levels: Feranno builds the leaves; the 72 curated books, anime, films and series are the trunk; the 299 saved links are the roots
 const count = (lvl) => recs.filter((r) => levelOf(r) === lvl).length;
-assert.equal(count("trunk"), 71);                                               // books 7 + anime 44 + films 16 + series 4
+assert.equal(count("trunk"), 72);                                               // books 7 + anime 45 + films 16 + series 4
 assert.equal(count("root"), 299);
 assert.ok(recs.filter((r) => levelOf(r) === "leaf").every((r) => r.item && ["projects", "photos", "thoughts"].includes(r.section)));
 assert.ok(recs.filter((r) => levelOf(r) === "trunk").every((r) => r.item), "a link is never the trunk");
