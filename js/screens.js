@@ -22,13 +22,13 @@ import { orderBy, rings, levelOf } from "./views.js";
 
 // the settings approved on the plan's preview
 const SETTINGS = {
-  screens: 5,               // the starting count; the visitor sets 1–9 (MAX_SCREENS), a 3×3 grid at most with the squares
+  screens: 5,               // the starting count; at most MAX_SCREENS; there is no count control, screens open only on a press
   rotate_s: 60,
   glow: 0.3,                // soft
   start_gap_s: 2,           // screens start by themselves, one at a time
 };
 
-const MAX_SCREENS = 9, KEY = "yui-screens-count";
+const MAX_SCREENS = 9;
 const YT = /(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/)([\w-]{11})/;
 const YTID = /(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/)([\w-]{11})/;
 const PL = /youtube\.com\/playlist\?(?:[^#]*&)?list=([\w-]+)/;
@@ -64,30 +64,8 @@ export function createScreens(host) {
   const ringRecs = ringList.flatMap(([, rs]) => rs);
   const ringLabel = (n) => (n === "earlier" ? "≤2014" : n);
 
-  let count = Math.max(1, Math.min(MAX_SCREENS, SETTINGS.screens));
-  try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 1 && v <= MAX_SCREENS) count = v; } catch { /* private mode */ }
+  const count = Math.max(1, Math.min(MAX_SCREENS, SETTINGS.screens));
   const screens = Array.from({ length: MAX_SCREENS }, (_, i) => make(i));
-  // the count control: one square per screen, press the nth to show n
-  const pick = document.createElement("div");
-  pick.className = "ys-count"; pick.setAttribute("role", "group"); pick.setAttribute("aria-label", "screens: how many");
-  for (let n = 1; n <= MAX_SCREENS; n++) {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = "▢"; b.dataset.n = n; b.setAttribute("aria-label", `screens: ${n}`);
-    b.onclick = () => setCount(n); pick.append(b);
-  }
-  pick.addEventListener("pointerdown", (e) => e.stopPropagation());
-  root.append(pick);
-  function setCount(n) {
-    count = n;
-    try { localStorage.setItem(KEY, String(n)); } catch { /* private mode */ }
-    syncCount();
-    for (const s of screens) if (s.i >= n && s.rec) { clear(s); if (sound === s.i) sound = -1; }
-    for (const s of screens) if (s.i < n) s.closed = false;
-    // a pick fills every empty screen at once with a random embeddable video, none twice, sound off (the year shapes never fill by themselves)
-    for (const s of screens.slice(0, live())) if (!s.rec) { const rec = random(pool(s)) ?? random(pool(s, true)); if (rec) fill(s, rec, false); }
-    place();
-  }
-  function syncCount() { for (const b of pick.children) { const on = +b.dataset.n <= count; b.classList.toggle("on", on); b.setAttribute("aria-pressed", +b.dataset.n === count); } }
-  syncCount();
   // even indexes sit in the right column, odd in the left: the right fills first
   const sideOf = () => "all";   // no sides: any link may fill any screen
   // outer rings (the earliest years) are the right side, inner rings the left; split where half the links are passed

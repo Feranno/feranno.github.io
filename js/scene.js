@@ -815,6 +815,7 @@ export function createScene() {
     restore,
     setCalm,
     setWonder,
+    yearModeNow: () => yearMode,
     setYearMode: (m) => { yearMode = m; years.mode(m); },
     pickYear: (name) => years.pick(name),
     hoverYear: (name) => years.hover(name),
