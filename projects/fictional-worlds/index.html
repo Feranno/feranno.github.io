@@ -205,5 +205,115 @@ fetch("atlas.json").then(r => r.json()).then(data => {
   addEventListener('hashchange', mark); mark();
 });
 </script>
+<script>
+// Hover an Aincrad floor: its photos float big at the side. Three looks, toggled by the A / B / C buttons:
+// A card row slide, B wipe-up cascade, C angled manga page (default: slanted gutters, slide-blur along the slant,
+// punch-in from 1.3x, hard black shadow). All over a dimmed blurred backdrop.
+(async () => {
+  const data = await (await fetch("atlas.json")).json();
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const css = document.createElement("style");
+  css.textContent = `
+  #grid { position: relative; z-index: 20; }
+  #fx-bd { position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: 0; background: rgba(4,8,16,.58); backdrop-filter: blur(7px) saturate(.7); -webkit-backdrop-filter: blur(7px) saturate(.7); }
+  #fx-stage { position: fixed; z-index: 30; pointer-events: none; right: 28px; top: 50%; width: min(600px, calc(100vw - 840px)); min-width: 360px; height: 560px; margin-top: -280px; }
+  #fx-stage .cap { position: absolute; left: 0; top: -34px; background: #fff; color: #111; border: 2px solid #111; padding: 3px 10px; font: 700 13px/1.3 -apple-system, sans-serif; box-shadow: 4px 4px 0 #111; z-index: 9; }
+  #fx-stage .pn { padding: 0; }
+  #fx-stage.a .pn, #fx-stage.b .pn { padding: 6px; border-radius: 3px; box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 4px 10px rgba(0,0,0,.4); }
+  #fx-tog { position: relative; z-index: 20; display: flex; gap: 6px; align-items: center; margin: 0 0 8px; max-width: 750px; font-size: 12px; color: #9aa7b8; }
+  #fx-tog button { font: inherit; color: #dbeaff; background: #0a1220; border: 1px solid #2f6fc7; border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+  #fx-tog button[aria-pressed="true"] { background: #2f6fc7; color: #fff; }
+  #fx-stage .pw { position: absolute; inset: 0; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(7px 9px 0 rgba(0,0,0,.65)); }
+  #fx-stage .pn { position: absolute; background: #fff; }
+  #fx-stage.c .pn { overflow: hidden; }
+  #fx-stage .pn img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: center; }`;
+  document.head.append(css);
+  const bd = Object.assign(document.createElement("div"), { id: "fx-bd" });
+  const stage = Object.assign(document.createElement("div"), { id: "fx-stage", className: "c" });
+  stage.setAttribute("aria-hidden", "true");
+  document.body.append(bd, stage);
+  const svg = document.querySelector("#grid svg");
+  const EASE = "cubic-bezier(.16,.84,.24,1)";
+  const an = (e, kf, o) => REDUCED ? null : e.animate(kf, Object.assign({ easing: EASE, fill: "backwards" }, o));
+  let cur = null, timer = null, gen = 0;
+  const POLY = {   // slanted gutters, in a 600 x 520 page
+    1: [[[0,0],[600,0],[600,500],[0,520]]],
+    2: [[[0,0],[600,0],[600,215],[0,270]], [[0,285],[600,230],[600,520],[0,520]]],
+    3: [[[0,0],[600,0],[600,215],[0,270]], [[0,285],[335,251],[300,520],[0,520]], [[350,249],[600,227],[600,520],[315,520]]],
+    4: [[[0,0],[600,0],[600,215],[0,270]], [[0,285],[335,251],[300,520],[0,520]], [[350,249],[600,227],[600,365],[333,380]], [[331,396],[600,381],[600,520],[315,520]]]
+  };
+  const FROM = [[-1, -.4], [-1, .5], [1, .3], [1, .9]];   // slide-in side and slant per panel
+  function panel(p, w, x, y, rot) {
+    const d = document.createElement("div"); d.className = "pn";
+    d.style.cssText = `width:${w}px;height:${Math.round(w * 9 / 16) + 12}px;left:${x}px;top:${y}px;transform:rotate(${rot}deg)`;
+    const i = new Image(); i.alt = p.c; i.src = "m/" + p.t + ".jpg"; d.append(i); return d;
+  }
+  function A(pics) {   // card row: white-bordered cards slide in from the right at an angle, staggered
+    const W = stage.clientWidth, L = Math.min(W - 20, 560);
+    const spec = [[L, 0, 10, -2.2], [L * .62, W - L * .62 - 6, L * .5625 + 40, 3], [L * .55, 0, L * .5625 + 70, -4]];
+    return pics.slice(0, 3).map((p, k) => {
+      const [w, x, y, r] = spec[k], d = panel(p, w, x, y, r);
+      an(d, [{ transform: `translateX(${W + 200}px) rotate(${r + 14}deg)`, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: `rotate(${r}deg)`, opacity: 1 }], { duration: 620, delay: k * 95 });
+      return d; });
+  }
+  function B(pics) {   // wipe-up cascade: each card wipes in bottom to top while a blur resolves
+    const W = stage.clientWidth, w = Math.min(W - 150, 440), n = Math.min(pics.length, 4), rots = [-1.5, 2.2, -2.6, 1.6];
+    return pics.slice(0, n).map((p, k) => {
+      const d = panel(p, w, k * Math.min(48, (W - w) / 3), k * 112 + 6, rots[k]);
+      d.style.zIndex = 9 - k;
+      an(d, [{ clipPath: "inset(100% 0 0 0)", transform: `translateY(4px) rotate(${rots[k]}deg)`, filter: "blur(10px)", opacity: 0 },
+             { clipPath: "inset(10% 0 0 0)", opacity: 1, filter: "blur(4px)", offset: .36 },
+             { clipPath: "inset(0 0 0 0)", transform: `rotate(${rots[k]}deg)`, filter: "blur(0)", opacity: 1 }], { duration: 560, delay: k * 140, easing: "cubic-bezier(.2,.7,.2,1)" });
+      return d; });
+  }
+  let look = "c";
+  function C(pics) {
+    const n = Math.min(pics.length, 4), S = stage.clientWidth / 600, out = [];
+    POLY[n].forEach((poly, k) => {
+      const wrap = document.createElement("div"); wrap.className = "pw";
+      const d = document.createElement("div"); d.className = "pn";
+      const xs = poly.map(p => p[0] * S), ys = poly.map(p => p[1] * 560 / 520), x0 = Math.min(...xs), y0 = Math.min(...ys);
+      d.style.cssText = `left:${x0}px;top:${y0}px;width:${Math.max(...xs) - x0}px;height:${Math.max(...ys) - y0}px;clip-path:polygon(${poly.map((p, j) => `${xs[j] - x0}px ${ys[j] - y0}px`).join(",")})`;
+      const i = new Image(); i.alt = pics[k].c; i.src = "m/" + pics[k].t + ".jpg"; d.append(i); wrap.append(d);
+      const [fx, fy] = FROM[k], sh = "drop-shadow(0 0 1.5px #fff) drop-shadow(7px 9px 0 rgba(0,0,0,.65))";
+      an(wrap, [{ transform: `translate(${fx * 130}%, ${fy * 40}%)`, filter: "blur(14px) " + sh, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: "none", filter: "blur(0) " + sh, opacity: 1 }], { duration: 480, delay: k * 110 });
+      an(i, [{ transform: "scale(1.3)" }, { transform: "scale(1)" }], { duration: 760, delay: k * 110, easing: "cubic-bezier(.2,.8,.2,1)" });
+      out.push(wrap);
+    });
+    return out;
+  }
+  function hide() {
+    clearTimeout(timer); gen++;
+    if (!cur) return; cur = null;
+    const g = gen;
+    an(bd, [{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }); bd.style.opacity = 0;
+    [...stage.children].forEach(c => an(c, [{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" }));
+    setTimeout(() => { if (gen === g) stage.replaceChildren(); }, REDUCED ? 0 : 150);
+  }
+  function show(f) {
+    const d = data[f]; if (!d || !d.pics.length) { hide(); return; }
+    if (cur === f) return;
+    const had = cur !== null; cur = f; gen++;
+    stage.replaceChildren();
+    const cap = document.createElement("div"); cap.className = "cap"; cap.textContent = "Floor " + f + " · " + d.place + " · " + d.pics.length + " photo" + (d.pics.length > 1 ? "s" : "");
+    stage.className = look; stage.append(cap, ...({ a: A, b: B, c: C }[look])(d.pics));
+    an(cap, [{ opacity: 0, transform: "translateX(-14px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: 120 });
+    if (!had) an(bd, [{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
+    bd.style.opacity = 1;
+  }
+  const floorOf = e => { const a = e.target.closest && e.target.closest("a"); const m = a && /^Floor (\d+)/.exec(a.getAttribute("aria-label") || ""); return m ? m[1] : null; };
+  const tog = document.createElement("div"); tog.id = "fx-tog"; tog.append("Hover look:");
+  [["a", "A · card row"], ["b", "B · wipe-up"], ["c", "C · manga page"]].forEach(([k, t]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-pressed", k === look);
+    b.addEventListener("click", () => { look = k; tog.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+    tog.append(b);
+  });
+  document.getElementById("grid").before(tog);
+  svg.addEventListener("mouseover", e => { const f = floorOf(e); if (f) { clearTimeout(timer); timer = setTimeout(() => show(f), 40); } });
+  svg.addEventListener("focusin", e => { const f = floorOf(e); if (f) show(f); });
+  svg.addEventListener("mouseleave", hide);
+  svg.addEventListener("focusout", hide);
+})();
+</script>
 </body>
 </html>
