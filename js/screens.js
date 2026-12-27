@@ -295,7 +295,12 @@ export function createScreens(host) {
   const colOf = (s) => (count === 1 ? "right" : sideOf(s));
   function slots() {
     const W = innerWidth, H = innerHeight;
-    if (isDocked()) { const w = Math.min(240, W - 32); return { docked: { x: 16, y: H - 16 - w * 0.5625, w, h: w * 0.5625 } }; }
+    // the one docked screen sits at the bottom left, right of the list panel while it is open (its box, padding included, is wider than listW on a phone)
+    if (isDocked()) {
+      const panel = listW() ? document.querySelector(".vl-list.on")?.getBoundingClientRect() : null;
+      const x = panel ? panel.right + 8 : 16, w = Math.min(240, W - x - 16);
+      return { docked: { x, y: H - 16 - w * 0.5625, w, h: w * 0.5625 } };
+    }
     const m = 24, left = m + listW(), top = 92, avail = H - 56 - top;
     // the room the arcs leave on each side, from their lights (plus a margin for the lines)
     let lo = W / 2, hi = W / 2;
