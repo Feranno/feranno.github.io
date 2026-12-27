@@ -301,12 +301,13 @@ export function createScreens(host) {
       const slot = sl.docked ?? sl.get(s);
       if (s.user) s.user = fit(s.user);
       let r = s.user;
-      if (s.el.classList.contains("keep")) {
+      if (s.big) {
+        // the whole left column: under the logo, down to the window's bottom edge, ending where the text column begins (main's margin-left)
+        const edge = Math.min(Math.max(280, innerWidth * 0.45), innerWidth * 0.5), x = 10, y = 170;
+        r = { x, y, w: Math.max(200, edge - x - 12), h: Math.max(120, innerHeight - y - 8) };
+      } else if (s.el.classList.contains("keep")) {
         const w = Math.min(240, innerWidth - 32), h = w * 0.5625;
         r = { x: 16, y: innerHeight - 16 - h, w, h };
-      } else if (s.big) {
-        const w = Math.min(innerWidth * 0.56, (innerHeight - 140) / 0.5625), h = w * 0.5625;
-        r = { x: (innerWidth - w) / 2, y: (innerHeight - h) / 2, w, h };
       } else if (!r) {
         r = fit(slot);
         // keep clear of the screens already placed: slide down or up, else shrink
