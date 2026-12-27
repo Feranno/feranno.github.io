@@ -62,7 +62,7 @@ export function initInput(scene) {
     if (!press || e.pointerId !== press.id) return;
     const wasTap = press.moved <= CLICK_TOLERANCE * (e.pointerType === "mouse" ? 1 : 2);  // fingers wobble more
     press = null;
-    if (e.pointerType !== "mouse") state.hovered = null;  // no hover left behind after a tap
+    if (e.pointerType !== "mouse") { state.hovered = null; scene.hoverYear(null); }  // no hover left behind after a tap
 
     if (!wasTap || onUI(e)) return;                    // a drag, or released over the menu/panel
     if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: they handle their own clicks
@@ -81,6 +81,7 @@ export function initInput(scene) {
   addEventListener("pointercancel", () => {
     press = null;
     state.hovered = null;
+    scene.hoverYear(null);
   });
 
   // Let touches on the 3D scene drag the spheres instead of scrolling or zooming the page

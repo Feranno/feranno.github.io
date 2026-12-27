@@ -90,7 +90,7 @@ export function initYearShapes(scene) {
   document.body.append(tip);
   const readingOpen = () => !document.querySelector("main")?.hidden;
   addEventListener("pointermove", (e) => {
-    const hit = mode === "cloud" && !readingOpen() && !e.target.closest?.("button, a, .looks, .yui-screen, .vl-list") ? scene.yearAt(e.clientX, e.clientY) : null;
+    const hit = mode === "cloud" && e.pointerType === "mouse" && !readingOpen() && !e.target.closest?.("button, a, .looks, .yui-screen, .vl-list") ? scene.yearAt(e.clientX, e.clientY) : null;
     tip.hidden = !hit?.rec;
     if (hit?.rec) { tip.textContent = hit.rec.title; tip.style.transform = `translate(${Math.min(e.clientX + 14, innerWidth - 240)}px, ${e.clientY + 14}px)`; }
   });
