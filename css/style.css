@@ -2088,5 +2088,5 @@ body.boring .year-tip { display: none; }
 .names-tabs, .names-sub { display: flex; flex-wrap: wrap; gap: 4px 28px; flex-basis: 100%; }
 .names-sub button { font-size: 14px; }
 .names button[hidden] { display: none; }
-mark.fav { background: color-mix(in srgb, var(--accent, currentColor) 28%, transparent); color: inherit; padding: 0 2px; }
+mark.fav { background: none; color: inherit; font-style: italic; }
 @media (max-width: 800px) { .names { flex-wrap: wrap; overflow-x: visible; } .names-tabs, .names-sub { flex-wrap: nowrap; overflow-x: auto; gap: 20px; scrollbar-width: none; } }
