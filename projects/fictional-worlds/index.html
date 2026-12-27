@@ -30,7 +30,7 @@
   .hint { position: absolute; top: 50%; z-index: 6; transform: translateY(-50%); font: 700 28px/1 sans-serif; color: rgba(43,42,51,.55); background: rgba(255,255,255,.35); border-radius: 50%; width: 38px; height: 38px; display: grid; place-items: center; pointer-events: none; }
   .hint.l { left: 8px; } .hint.r { right: 8px; }
   .spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 16 / 10.4; border-radius: 6px 6px 4px 4px; box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4); }
-  .page { position: relative; overflow: hidden; background: repeating-linear-gradient(to bottom, transparent 0 27px, var(--rule) 27px 28px) 0 54px / 100% calc(100% - 80px) no-repeat, radial-gradient(120% 90% at 50% 40%, var(--paper), var(--paper2)); }
+  .page { position: relative; overflow: hidden; container-type: inline-size; background: repeating-linear-gradient(to bottom, transparent 0 27px, var(--rule) 27px 28px) 0 54px / 100% calc(100% - 80px) no-repeat, radial-gradient(120% 90% at 50% 40%, var(--paper), var(--paper2)); }
   .page.l { border-radius: 6px 0 0 4px; box-shadow: inset -26px 0 30px -22px rgba(60,40,20,.45); }
   .page.r { border-radius: 0 6px 4px 0; box-shadow: inset 26px 0 30px -22px rgba(60,40,20,.45); }
   .page.l::before { content: ""; position: absolute; top: 0; bottom: 0; left: 6.5%; border-left: 1px solid rgba(190, 70, 70, .28); }
@@ -43,10 +43,10 @@
   .stamp small { display: block; font-size: 9px; letter-spacing: .3em; font-weight: 600; }
 
   /* a taped print: white border, a little lift, tape across a corner or the top */
-  .print { position: absolute; margin: 0; z-index: 1; background: #fbfaf6; padding: 2.2% 2.2% 0; box-shadow: 0 2px 3px rgba(0,0,0,.18), 0 10px 18px -6px rgba(40,30,20,.35); }
+  .print { position: absolute; margin: 0; z-index: 1; background: #fbfaf6; box-sizing: border-box; padding: calc(var(--pw, 56) * .04cqw) calc(var(--pw, 56) * .04cqw) 0; box-shadow: 0 2px 3px rgba(0,0,0,.18), 0 10px 18px -6px rgba(40,30,20,.35); }
   .print img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #ccc; }
-  .print figcaption { font: 15px/1.15 var(--hand); color: var(--ink); padding: 5% 2px 5%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .print figcaption b { font: 600 10px ui-monospace, monospace; letter-spacing: .08em; color: #7a6f5c; margin-right: 6px; }
+  .print figcaption { font: max(8px, calc(var(--pw, 56) * .045cqw))/1.15 var(--hand); color: var(--ink); padding: 5% 2px 5%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .print figcaption b { font: 600 max(6px, calc(var(--pw, 56) * .03cqw)) ui-monospace, monospace; letter-spacing: .08em; color: #7a6f5c; margin-right: 6px; }
   .tape { position: absolute; z-index: 2; width: 30%; height: 11%; opacity: .78; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
   .tape.t { top: -5%; left: 35%; }
   .tape.tl { top: -2%; left: -9%; transform: rotate(-38deg); }
@@ -56,6 +56,22 @@
   .w1 { background: repeating-linear-gradient(-45deg, rgba(255,255,255,.3) 0 3px, transparent 3px 7px), #e7b3a6; }
   .w2 { background: #e9d68f; }
   .w3 { background: radial-gradient(circle, rgba(255,255,255,.45) 1.2px, transparent 1.6px) 0 0 / 7px 7px, #a9d3b5; }
+
+  /* the writing page: words sit on the ruled lines; the log scrolls inside the page when it outgrows it */
+  .write { display: flex; flex-direction: column; padding: 54px 7% 7% 8%; box-sizing: border-box; cursor: auto; }
+  .write .pad { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .write textarea { width: 100%; box-sizing: border-box; resize: none; border: 0; outline: 0; background: rgba(255,255,255,.28); border-radius: 3px; padding: 0 6px; margin: 0;
+    font: 19px/28px var(--hand); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(70,110,160,.18); min-height: 112px; }
+  .write textarea:focus { background: rgba(255,255,255,.45); box-shadow: inset 0 0 0 1px rgba(70,110,160,.45); }
+  .write .pad button { font: 600 12px ui-monospace, monospace; letter-spacing: .08em; color: #f6f1e6; background: #b8433f; border: 0; border-radius: 3px; padding: 5px 12px; cursor: pointer; }
+  .write .pad button:disabled { opacity: .35; cursor: default; }
+  .write .log { list-style: none; margin: 10px 0 0; padding: 0 4px 0 0; overflow-y: auto; flex: 1; min-height: 0; overscroll-behavior: contain; }
+  .write .log li { position: relative; margin: 0 0 14px; }
+  .write .log time { font: 600 11px/28px ui-monospace, monospace; letter-spacing: .08em; color: #7a6f5c; }
+  .write .log p { margin: 0; font: 19px/28px var(--hand); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .write .log .del { position: absolute; top: 0; right: 0; border: 0; background: none; color: rgba(43,42,51,.35); font: 16px/28px sans-serif; cursor: pointer; padding: 0 4px; }
+  .write .log .del:hover { color: #b8433f; }
+  .strip .write { padding-top: 54px; }
 
   /* narrow: pages stack, one under the other */
   @media (max-width: 680px) {
@@ -79,47 +95,99 @@
 <p class="ref">[2] Kawahara, R. <a href="https://www.swordart-online.net/sp/aincrad/story/story01.html" target="_blank" rel="noopener">ソードアート・オンライン (Sword Art Online) official site, Aincrad story pages, episodes 1–14</a>. Aniplex Inc., 2012. <span class="url">https://www.swordart-online.net/sp/aincrad/story/story01.html</span></p>
 <p class="ref">[3] The Long Now Foundation. <a href="https://www.youtube.com/watch?v=Xn2n7N7Q2vw" target="_blank" rel="noopener">How Stories Last | Neil Gaiman</a>. YouTube, 2020. <span class="url">https://www.youtube.com/watch?v=Xn2n7N7Q2vw</span></p>
 <script>
-// Season 1 (Aincrad, 2012) stills from atlas.json, one spread per run of up to six photos, in episode order.
-// Captions are the floor number and a place name only.
+// Season 1 (Aincrad, 2012) stills from atlas.json, one spread per episode: every still of the episode on the left page,
+// and the right page left for writing. Captions are the floor number and a place name only.
 const PLACES = ["Town of Beginnings", "Black Iron Palace", "Tolbana", "Taft", "Sunshine Forest", "Hill of the Cross", "Wolf Plains",
   "Coral", "Mishe", "Forest of Wandering", "Floria", "Hill of Memories", "Lindarth", "Myujen", "Algade", "Granzam", "West Mountain",
   "Pani", "Marten", "Danac", "Selmburg", "Kamdet", "Collinia", "Ruby Palace"];
-// Where each print sits on a page holding n prints: left and top as % of the page, width as % of the page, tilt in degrees, tape spot
+// A page holding up to three prints places them by hand: left and top as % of the page, width as % of the page, tilt, tape spot
 const SLOTS = {
   1: [[12, 17, 78, -1.5, "t"]],
   2: [[10, 12, 64, -2.5, "tl"], [28, 50, 62, 2, "tr"]],
   3: [[9, 10, 56, -2, "t"], [38, 31, 54, 3, "tr"], [12, 65, 52, -1.2, "br"]],
 };
+// More than three go in a loose grid: the column count that gives the biggest prints that still fit, each print nudged
+// and tilted a little (the same way on every load), a short last row centred. Sizes are in page widths: a page is
+// 1.3 page widths tall, and a print with its caption is about 0.75 of its own width tall.
+const AREA = { x: .09, y: .13, w: .84, h: .81 * 1.3 }, PRINT_H = .75, GAP = .9, TAPES = ["t", "tl", "tr", "br"];
+const wobble = i => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v) - .5; };   // -0.5 to 0.5
+function grid(n) {
+  let best = null;
+  for (let c = 1; c <= 6; c++) {
+    const r = Math.ceil(n / c), cw = Math.min(AREA.w / c, AREA.h / r / (PRINT_H * GAP + .04) * GAP);
+    if (!best || cw > best.cw) best = { c, r, cw };
+  }
+  const { c, r, cw } = best, w = cw * GAP, ch = w * PRINT_H + cw * .04, gx = AREA.x + (AREA.w - c * cw) / 2, gy = AREA.y + (AREA.h - r * ch) / 2;
+  return Array.from({ length: n }, (_, i) => {
+    const row = Math.floor(i / c), inRow = row < r - 1 ? c : n - row * c, col = i % c, rx = gx + (c - inRow) * cw / 2;
+    const x = rx + col * cw + (cw - w) / 2 + wobble(i) * (cw - w) * .8, y = gy + row * ch + wobble(i + 50) * cw * .03;
+    return [x * 100, y / 1.3 * 100, w * 100, wobble(i + 99) * 5, TAPES[i % 4]];
+  });
+}
 fetch("atlas.json").then(r => r.json()).then(atlas => {
   const ep = w => +(/^episode (\d+)$/.exec(w) || [])[1] || 0;
   const pics = Object.keys(atlas).map(Number).sort((a, b) => a - b)
     .flatMap(f => atlas[f].pics.filter(p => ep(p.w)).map(p => ({ ...p, f, e: ep(p.w), place: PLACES.find(n => p.c.includes(n)) || "" })))
     .sort((a, b) => a.e - b.e || a.f - b.f);
   const byEp = new Map(); pics.forEach(p => (byEp.get(p.e) || byEp.set(p.e, []).get(p.e)).push(p));
-  // split each episode into spreads of at most six, as evenly as it goes; each spread into two pages
-  const spreads = [];
-  for (const [e, list] of byEp) {
-    const n = Math.ceil(list.length / 6), per = Math.ceil(list.length / n);
-    for (let i = 0; i < list.length; i += per) { const s = list.slice(i, i + per), half = Math.ceil(s.length / 2); spreads.push({ e, pages: [s.slice(0, half), s.slice(half)] }); }
-  }
+  const spreads = [...byEp].map(([e, list]) => ({ e, list }));
   const diary = document.getElementById("diary");
-  // build every spread once as a pair of pages; the book shows one pair at a time
-  let pn = 0, k = 0;
-  const built = spreads.map(sp => sp.pages.map((list, side) => {
-    const pg = document.createElement("div"); pg.className = "page " + (side ? "r" : "l");
-    if (!side) { const st = document.createElement("div"); st.className = "stamp"; st.innerHTML = "<small>EPISODE</small>"; st.append(String(sp.e).padStart(2, "0")); pg.append(st); }
-    const slots = SLOTS[Math.min(3, Math.max(1, list.length))];
-    list.forEach((p, j) => {
+  // build each episode's left page once; the book shows one spread at a time
+  let k = 0;
+  const built = spreads.map((sp, i) => {
+    const pg = document.createElement("div"); pg.className = "page l";
+    const st = document.createElement("div"); st.className = "stamp"; st.innerHTML = "<small>EPISODE</small>"; st.append(String(sp.e).padStart(2, "0")); pg.append(st);
+    const slots = sp.list.length <= 3 ? SLOTS[sp.list.length] : grid(sp.list.length);
+    sp.list.forEach((p, j) => {
       const [x, y, w, r, t] = slots[j], fg = document.createElement("figure");
-      fg.className = "print"; fg.style.cssText = `left:${side ? 100 - x - w : x}%;top:${y + (side && !sp.pages[0].length ? 6 : 0)}%;width:${w}%;transform:rotate(${side ? -r : r}deg)`;
-      const tape = document.createElement("i"); tape.className = "tape " + (side ? t.replace(/l|r/, c => c === "l" ? "r" : "l") : t) + " w" + (k++ % 4);
+      fg.className = "print"; fg.style.cssText = `left:${x}%;top:${y}%;width:${w}%;transform:rotate(${r}deg);--pw:${w}`;
+      const tape = document.createElement("i"); tape.className = "tape " + t + " w" + (k++ % 4);
       const img = new Image(); img.src = "m/" + p.t + ".jpg"; img.alt = "Floor " + p.f + (p.place ? ", " + p.place : "") + ", episode " + p.e;
       const cap = document.createElement("figcaption"), b = document.createElement("b"); b.textContent = "F" + p.f; cap.append(b, p.place);
       fg.append(tape, img, cap); pg.append(fg);
     });
-    const n = document.createElement("span"); n.className = "pn"; n.textContent = ++pn; pg.append(n);
+    const n = document.createElement("span"); n.className = "pn"; n.textContent = 2 * i + 1; pg.append(n);
     return pg;
-  }));
+  });
+
+  // The right page: a box to write in, and below it everything written on this episode so far, newest first, each with its date.
+  // NOTES decides where the writing is kept.
+  const NOTES = (() => {
+    const KEY = "aincrad-diary";
+    const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+    const write = all => { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {} };
+    return {
+      list: e => read()[e] || [],
+      add: (e, text) => { const all = read(); (all[e] = all[e] || []).push({ at: new Date().toISOString(), text }); write(all); },
+      remove: (e, at) => { const all = read(); all[e] = (all[e] || []).filter(n => n.at !== at); if (!all[e].length) delete all[e]; write(all); },
+    };
+  })();
+  const drafts = new Map();   // unsaved words per episode, kept while the pages turn
+  const day = iso => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  const writePage = i => {
+    const e = spreads[i].e, pg = document.createElement("div"); pg.className = "page r write";
+    const form = document.createElement("form"); form.className = "pad";
+    const box = document.createElement("textarea"); box.setAttribute("aria-label", "Episode " + e); box.rows = 4;
+    box.value = box.textContent = drafts.get(e) || "";
+    const save = document.createElement("button"); save.type = "submit"; save.textContent = "Save"; save.disabled = !box.value.trim();
+    box.oninput = () => { drafts.set(e, box.value); save.disabled = !box.value.trim(); };
+    box.onkeydown = ev => { if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); form.requestSubmit(); } };
+    form.onsubmit = ev => { ev.preventDefault(); const text = box.value.trim(); if (!text) return; NOTES.add(e, text); drafts.delete(e); pg.replaceWith(writePage(i)); };
+    form.append(box, save);
+    const log = document.createElement("ol"); log.className = "log";
+    for (const n of NOTES.list(e).slice().reverse()) {
+      const li = document.createElement("li"), t = document.createElement("time"), body = document.createElement("p"), del = document.createElement("button");
+      t.dateTime = n.at; t.textContent = day(n.at); body.textContent = n.text;
+      del.type = "button"; del.className = "del"; del.textContent = "×"; del.setAttribute("aria-label", "Delete the entry of " + day(n.at));
+      del.onclick = () => { if (confirm("Delete this entry?")) { NOTES.remove(e, n.at); pg.replaceWith(writePage(i)); } };
+      li.append(t, del, body); log.append(li);
+    }
+    const n = document.createElement("span"); n.className = "pn"; n.textContent = 2 * i + 2;
+    pg.append(form, log, n);
+    return pg;
+  };
+  // a fresh copy of either page of spread i (side 0 left, 1 right)
+  const pageOf = (i, side) => side ? writePage(i) : built[i].cloneNode(true);
   const N = built.length, q = new URLSearchParams(location.search);
   let cur = Math.min(N - 1, Math.max(0, +q.get("spread") || 0)), busy = false;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia("(max-width: 680px)");
@@ -128,7 +196,7 @@ fetch("atlas.json").then(r => r.json()).then(atlas => {
   diary.after(bar);
   const mk = (l, r) => { const s = document.createElement("section"); s.className = "spread"; s.setAttribute("aria-label", "Diary spread"); s.append(l, r); return s; };
   const show = i => {
-    cur = i; diary.replaceChildren(mk(built[i][0].cloneNode(true), built[i][1].cloneNode(true)));
+    cur = i; diary.replaceChildren(mk(pageOf(i, 0), pageOf(i, 1)));
     for (const c of "lr") { const h = document.createElement("span"); h.className = "hint " + c; h.setAttribute("aria-hidden", "true"); h.textContent = c === "l" ? "\u2039" : "\u203a"; diary.append(h); }
     diary.children[1].hidden = i === 0; diary.children[2].hidden = i === N - 1;
     bar.querySelector("#cnt").textContent = "Spread " + (i + 1) + " / " + N + " \u00b7 episode " + spreads[i].e;
@@ -150,7 +218,7 @@ fetch("atlas.json").then(r => r.json()).then(atlas => {
   const sheet = dir => {
     const j = cur + dir, fwd = dir > 0, base = diary.firstChild, [bl, br] = base.children;
     const W = bl.getBoundingClientRect().width, H = bl.getBoundingClientRect().height, w = W / STRIPS;
-    const front = fwd ? built[cur][1] : built[cur][0], back = fwd ? built[j][0] : built[j][1];
+    const front = fwd ? pageOf(cur, 1) : pageOf(cur, 0), back = fwd ? pageOf(j, 0) : pageOf(j, 1);
     const flap = document.createElement("div"); flap.className = "flap " + (fwd ? "fwd" : "back");
     flap.style.perspective = 4 * W + "px"; flap.style.perspectiveOrigin = (fwd ? "0" : "100%") + " 50%";
     const strips = [];
@@ -169,7 +237,7 @@ fetch("atlas.json").then(r => r.json()).then(atlas => {
     // the shadow the lifted sheet throws on the page it uncovers, and on the page it falls onto
     const under = document.createElement("div"); under.className = "under"; under.style[fwd ? "right" : "left"] = 0;
     const over = document.createElement("div"); over.className = "under"; over.style[fwd ? "left" : "right"] = 0;
-    if (fwd) br.replaceWith(built[j][1].cloneNode(true)); else bl.replaceWith(built[j][0].cloneNode(true));
+    if (fwd) br.replaceWith(pageOf(j, 1)); else bl.replaceWith(pageOf(j, 0));
     diary.append(under, over, flap);
     const side = fwd ? -1 : 1;   // fwd: the sheet swings toward -x, so strips tilt with rotateY(-a)
     // light falls from in front of the page: a face darkens as it turns away, and a soft sheen runs along the bend
@@ -225,7 +293,7 @@ fetch("atlas.json").then(r => r.json()).then(atlas => {
   window.flipAt = (dir, p) => { if (live) { live.drop(); live = null; show(cur); } if (!dir) return; live = sheet(dir); live.set(p); };
 
   // a drag: the sheet follows the finger or mouse; let go past a third of the way, or flick, and it lands
-  const writing = t => t.closest && t.closest("textarea, input, button, a, label, .log");
+  const writing = t => t.closest && t.closest("textarea, input, button, a, label, .pad, .log");
   let down = null, dragged = false;
   diary.addEventListener("pointerdown", e => { if (busy || writing(e.target) || e.button) return; down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; dragged = false; });
   diary.addEventListener("pointermove", e => {
