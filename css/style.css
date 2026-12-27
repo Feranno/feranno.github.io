@@ -2023,3 +2023,25 @@ body.boring .year-tip { display: none; }
   .card.wide:hover img { filter: none; }
   .card.wide:hover span { transform: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent); }
 }
+
+/* Music button (js/music.js), top-right, left of the look picker */
+.music {
+  position: fixed;
+  top: 20px;
+  right: 170px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--muted, var(--text));
+  opacity: .9;
+  cursor: pointer;
+}
+.music:hover, .music[aria-pressed="true"] { opacity: 1; color: var(--accent, var(--text)); }
+.music-embed { position: fixed; left: -300px; bottom: 0; width: 200px; height: 200px; border: 0; pointer-events: none; }
+@media (max-width: 640px) { .music { top: 14px; right: 130px; } }
