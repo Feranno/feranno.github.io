@@ -46,6 +46,8 @@ const looks = initLooks(scene);
 //     quiets everything and shows a line of writing (js/stillness.js)
 const layers = initLayers(scene);
 initStillness(scene);
+import { initPeelAway } from "./peelaway.js";
+initPeelAway(scene);   // h peels the circle and the text away
 // Boring mode: a plain index instead of spheres (js/boring.js)
 const boring = initBoring(scene);
 // The background: grid, world lines or mycelium, under the palette name (js/grid.js)
@@ -147,6 +149,9 @@ function lazyScene() {
     // ...except H bringing wonder's clouds back from cleared: that loads the scene
     peelWonder: (...a) => real ? real.peelWonder(...a) : a[0] === 0 && setter("peelWonder", null, true)(...a),
     restore: (...a) => real?.restore(...a),
+    peelBack: (...a) => real?.peelBack(...a),
+    tune: (...a) => real?.tune(...a),
+    ringsRate: (...a) => real?.ringsRate(...a),
   };
 
   // Warm the download when a visitor heads for the way out of the plain index

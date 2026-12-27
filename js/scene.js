@@ -434,15 +434,16 @@ export function createScene() {
   // Slow breathing, plus a pulse on the hovered sphere (white at midnight, black in light mode)
   function animateSpheres(t, dt) {
     if (wonderOn) for (const s of spheres) s.peelGoal = 1;   // they stay away until it's clicked again
-    else if (state.current) restore();            // opening a section brings every shell back
-    const k = REDUCED_MOTION ? 1 : 1 - Math.exp(-3 * dt);
-    for (const sphere of spheres) {
+    else if (state.current && !peelTune.hold) restore();            // opening a section brings every shell back
+    const k = REDUCED_MOTION ? 1 : 1 - Math.exp(-peelTune.rate * dt);
+    for (const [si, sphere] of spheres.entries()) {
       const { section, glow, wire, offset, color } = sphere;
       // a peeled shell swells a little and fades out (see "Layers")
       sphere.peel += (sphere.peelGoal - sphere.peel) * k;
       const gone = sphere.peel;
-      const breathe = (REDUCED_MOTION ? 1 : 1 + 0.008 * Math.sin(2 * t + offset)) * (1 + 0.35 * gone);
+      const breathe = (REDUCED_MOTION ? 1 : 1 + 0.008 * Math.sin(2 * t + offset)) * (1 + peelTune.swell * gone);
       const W = shapeWeight;
+      glow.rotation.y = wire.rotation.y = REDUCED_MOTION ? 0 : gone * peelTune.twist * (si % 2 ? 1 : -1);   // unspool twist
       glow.scale.setScalar(breathe);
       wire.scale.setScalar(breathe);
       glow.visible = wire.visible = gone < 0.98;
@@ -472,6 +473,10 @@ export function createScene() {
   // peel(i): shell i swells and fades away; restore(): every shell returns.
   // Opening a section restores them.
   function peel(i) { if (spheres[i]) spheres[i].peelGoal = 1; }
+  function peelBack(i) { if (spheres[i]) spheres[i].peelGoal = 0; }   // one shell returns
+  const peelTune = { hold: false, rate: 3, swell: 0.35, twist: 0 };
+  function tune(t) { Object.assign(peelTune, t); }
+  function ringsRate(r) { ringRate = r; }
   function restore() { for (const s of spheres) s.peelGoal = 0; }
 
   // ---------- Calm: when the visitor holds still (js/stillness.js) ----------
@@ -481,11 +486,11 @@ export function createScene() {
 
   // Spin each ring in its own tilted plane. setRings(false) (the first H,
   // js/layers.js) draws them in to nothing; setRings(true) spreads them back.
-  let ringScale = 1, ringsOn = true;
+  let ringScale = 1, ringsOn = true, ringRate = 3;
   function setRings(on) { if (!wonderOn) ringsOn = on; }
   function animateRings(dt) {
     const target = ringsOn ? 1 : 0;
-    ringScale += (target - ringScale) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-3 * dt));
+    ringScale += (target - ringScale) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-ringRate * dt));
     for (const ring of rings) {
       ring.rotation.z = spinTime * ring.userData.speed;
       ring.scale.setScalar(Math.max(ringScale, 0.001));
@@ -595,6 +600,9 @@ export function createScene() {
     canvas: renderer.domElement,
     sectionAt,
     peel,
+    peelBack,
+    tune,
+    ringsRate,
     setRings,
     holdDust,
     restore,
