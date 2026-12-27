@@ -606,7 +606,7 @@ export function createScene() {
     const keepA = new Float32Array(N).fill(1);          // each point's own fade, 1 drawn and pickable, 0 gone
     const dots = make(pos, N, 0.14), strands = make(strandAt, K * PER, 0.085);
 
-    let mode = null, picked = -1, hover = -1, fade = 0;   // hover: the ring a press here would take (input.js), lit like a hovered sphere
+    let mode = null, picked = -1, hover = -1, fade = 0, outerOff = false;   // outerOff: H's first press lifts the outer (earlier) ring   // hover: the ring a press here would take (input.js), lit like a hovered sphere
     const ringT = new Float32Array(K), ringA = new Float32Array(K), strandA = new Float32Array(K);
     const rgb = Array.from({ length: K }, () => [0.5, 0.5, 0.5]);
     const paint = () => {
@@ -652,8 +652,9 @@ export function createScene() {
       if (mode === "fractal") anchorsAt();
       for (let k = 0; k < K; k++) {
         ringT[k] += (((mode === "cloud" || mode === "fractal") && k === picked ? 1 : 0) - ringT[k]) * e;
-        ringA[k] += (alphaOf(k) - ringA[k]) * e;
-        strandA[k] += (strandGoal(k) - strandA[k]) * e;
+        const gone = outerOff && k === 0;
+        ringA[k] += ((gone ? 0 : alphaOf(k)) - ringA[k]) * e;
+        strandA[k] += ((gone ? 0 : strandGoal(k)) - strandA[k]) * e;
       }
       const sliding = (k) => ringT[k] > 0.002;
       items.forEach((it, j) => {
@@ -707,7 +708,7 @@ export function createScene() {
       if (best) return best;
       if (mode === "wire") {
         let name = null, dist = 3;
-        for (let k = 0; k < K; k++) for (let s = 0; s < PER; s += 2) {
+        for (let k = outerOff ? 1 : 0; k < K; k++) for (let s = 0; s < PER; s += 2) {
           toScreen(strandAt[(k * PER + s) * 3], strandAt[(k * PER + s) * 3 + 1], strandAt[(k * PER + s) * 3 + 2], s2);
           if (!seen(s2)) continue;
           const dd = Math.hypot(s2.x - x, s2.y - y);
@@ -737,6 +738,7 @@ export function createScene() {
 
     return {
       mode: (m) => { mode = m; },
+      outer: (off) => { outerOff = !!off; },
       keep: (ids) => { keep = ids ? new Set(ids) : null; },
       hover: (name) => { hover = name == null ? -1 : list.findIndex((r) => r.name === name); },
       // the fractal child (0 to 11) under the pointer's target, for js/scene.js's lighting of a hovered sphere; -1 for none
@@ -840,6 +842,7 @@ export function createScene() {
     peelShells,
     shellRim,
     setLinkFilter: (ids) => years.keep(ids),
+    setOuterRing: (off) => years.outer(off),
     setCalm,
     setHold,
     setWonder,
