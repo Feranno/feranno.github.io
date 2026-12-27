@@ -18,6 +18,7 @@
   --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-prose: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;   /* all content text (see "Content text" below) */
   --prose-size: 16px;
+  --title-size: 28px;     /* every section title, sub-pages included */
   --prose-text: #e6e6e6;
   --bullet: #5d6177;      /* dim bullets and list numbers */
   --overlay: rgba(11, 13, 23, 0.72);         /* behind an opened card */
@@ -402,7 +403,7 @@ main {
 }
 
 main h2 {
-  font-size: 64px;
+  font-size: var(--title-size);
   margin: 0 0 8px;
 }
 main h2:focus { outline: none; }
@@ -1996,13 +1997,14 @@ main { padding: 120px 48px 96px 0; }
 .names button { padding: 6px 0; }
 .read-block { padding-top: 72px; }
 .read-block:first-child { padding-top: 64px; }
-main h2 { font-size: 56px; line-height: 1.05; margin: 0 0 28px; letter-spacing: -0.01em; }
+main h2 { font-size: var(--title-size); line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.01em; }
 main .section-blurb, main .prose { max-width: 38em; font-size: 17px; line-height: 1.6; }
 .prose p, .prose ul, .prose ol { margin: 0 0 1em; }
 .things-tabs { margin: 0 0 18px; }
 @media (max-width: 800px) {
   main { margin-left: 0; padding: 100px 20px 72px; }
-  main h2 { font-size: 40px; margin-bottom: 20px; }
+  main h2 { margin-bottom: 16px; }
+  :root { --title-size: 24px; }
   main .section-blurb, main .prose { font-size: 16px; }
   .read-block { padding-top: 48px; }
 }
