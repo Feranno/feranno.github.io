@@ -315,10 +315,11 @@ export function sectionFromMenu(element) {
 // The names row: the section labels, then the two views of the look picker (main.js passes the picker)
 export function initNames(looks) {
   names.replaceChildren();
-  nameButtons = readingSections().map((section) => {
+  nameButtons = readingSections().map((section, i) => {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = section.label ?? section.name;
+    button.style.setProperty("--dot", DOTS[i % DOTS.length]);   // the colored dot before each name, as on anniehu.com
     button.addEventListener("click", () => jump(section));
     names.append(button);
     return { section, button };
