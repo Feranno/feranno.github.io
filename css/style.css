@@ -2027,7 +2027,7 @@ body.boring .year-tip { display: none; }
 /* Music button (js/music.js), top-right, left of the look picker */
 .music {
   position: fixed;
-  top: 24px;
+  top: 20px;
   right: 170px;
   z-index: 30;
   display: flex;
@@ -2037,10 +2037,9 @@ body.boring .year-tip { display: none; }
   height: 32px;
   padding: 0;
   background: none;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
+  border: none;
   color: var(--muted, var(--text));
-  opacity: .75;
+  opacity: .9;
   cursor: pointer;
 }
 .music:hover, .music[aria-pressed="true"] { opacity: 1; color: var(--accent, var(--text)); }
