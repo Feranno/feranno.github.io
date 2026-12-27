@@ -70,21 +70,32 @@ try {
   assert.match(tabOpened.url(), /^https:\/\/web\.mit\.edu\/chosetec\//);
   await tabOpened.close();
   assert.deepEqual((await boxes(page)).map((b) => b.title), before, "a text link adds no box");
-  // 4. where the boxes have no room (a narrow window) on the cloud view every visit opens on, a video row opens a new tab
-  step = "narrow";
+  // 4. where the boxes have no room (a narrow window) a video row fills the one docked box at the bottom left, and its sound starts:
+  //    the player is sent an unMute once its frame has loaded, again on the ♪ button, and again after enlarging
+  step = "docked sound";
   const narrow = await visit({ width: 700, height: 900, arcs: false });
   try {
-    // the cloud view redraws every frame; on a busy machine Playwright's wait for a stable target can outlast its
-    // timeout, so each press is a DOM click, which needs the page's script thread but not a rendered frame
+    const np = narrow.page;
+    // the cloud view redraws every frame, so each press is a DOM click, which needs the page's script thread but not a rendered frame
     const press = (loc) => loc.first().evaluate((el) => el.click(), null, { timeout: 60000 });
-    await press(narrow.page.getByRole("button", { name: "Links", exact: true }));
-    await press(narrow.page.locator(".things-tabs button", { hasText: /^2022$/ }));
-    const row = narrow.page.locator(".link-row").first();   // the first 2022 row is a video
-    const [pop] = await Promise.all([narrow.page.waitForEvent("popup", { timeout: 60000 }), press(row)]);
-    assert.equal(await narrow.page.locator(".yui-screen:visible").count(), 0, "no box opened");
-    await pop.waitForLoadState("commit").catch(() => {});
-    assert.match(pop.url(), /youtube\.com\/watch\?v=/);
-    await pop.close();
+    let yt = null;   // the player's own frame counts the unMute commands it receives from the page
+    const sent = () => yt.evaluate(() => window.__cmds.length);
+    await press(np.getByRole("button", { name: "Links", exact: true }));
+    await press(np.locator(".things-tabs button", { hasText: /^2022$/ }));
+    await press(np.locator(".link-row"));   // the first 2022 row is a video
+    const dbox = np.locator(".yui-screens:not(.ys-year) .yui-screen:not([hidden])");
+    await dbox.locator("iframe").waitFor({ state: "attached", timeout: 60000 });
+    assert.equal(await dbox.locator(".ys-snd").getAttribute("aria-pressed"), "true", "a row press gives the docked box its sound");
+    yt = await (async () => { for (let n = 0; n < 120; n++) { const f = np.frames().find((x) => x.url().includes("youtube-nocookie.com/embed")); if (f) return f; await np.waitForTimeout(500); } throw new Error("no player frame"); })();
+    await yt.evaluate(() => { window.__cmds = []; addEventListener("message", (e) => { if (String(e.data).includes('"unMute"')) window.__cmds.push(1); }); });
+    await press(dbox.locator(".ys-snd")); await press(dbox.locator(".ys-snd"));   // off, then on
+    await np.waitForTimeout(1500);
+    assert.ok((await sent()) > 0, "the ♪ button sends the player an unMute");
+    assert.equal(await dbox.locator(".ys-snd").getAttribute("aria-pressed"), "true", "the ♪ button turns the sound on");
+    const before = await sent();
+    await press(dbox.locator(".ys-big")); await np.waitForTimeout(1500);
+    assert.ok((await sent()) > before, "enlarging asks the player to unmute again");
+    assert.equal(await dbox.locator(".ys-snd").getAttribute("aria-pressed"), "true", "the sound stays on after enlarging");
   } finally { await narrow.browser.close(); }
   console.log("rows.mjs: all checks passed; console errors:", JSON.stringify([...new Set(page.problems)], null, 1));
 } catch (e) {
