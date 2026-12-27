@@ -35,9 +35,9 @@ const FIRST = ARCS;                                             // the default, 
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", cloud: "wire", fractal: "fractal" };
 const CLOUD = new Set(["cloud"]);                                // wonder's clouds of sparks, with no lines behind them
-// Overlays, apart from the shape: the grid of squares, and mycelium growing on it. Both start off; ?overlays=grid,mycelium opens with them on.
+// Overlays, apart from the shape: the grid of squares, and mycelium growing on it. The grid starts on and mycelium off; ?overlays=grid,mycelium sets them (?overlays= for none).
 const OVERLAYS = ["grid", "mycelium"];
-const overlaysAsked = () => new Set((ASKED.get("overlays") ?? "").split(",").filter((o) => OVERLAYS.includes(o)));
+const overlaysAsked = () => new Set((ASKED.get("overlays") ?? "grid").split(",").filter((o) => OVERLAYS.includes(o)));
 export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycelium: overlaysAsked().has("mycelium") });
 
 // A look asked for under an earlier name opens on the nearest of today's
@@ -47,7 +47,7 @@ const nameOf = (look) => {
   return VIEWS.includes(n) || SKINS[n] ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
 };
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
-const wanted = () => ASKED.get("shape");
+const wanted = () => ASKED.get("shape") ?? "cloud";            // a visit with no address opens on the cloud
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
 // else concentric arcs
