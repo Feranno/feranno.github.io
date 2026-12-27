@@ -1,4 +1,4 @@
-/* ================================================================
+/* =========================================================
    MY UNIVERSE: styles
    1. Colors & fonts   2. Base   3. Layers   4. Header & menu
    5. Content panel    6. Cards  7. Popup    8. Accessibility
@@ -2054,3 +2054,13 @@ body:not(:has(#wall-back:not([hidden]))) .vl-bar { top: 78px; }
 .ys-year[hidden] { display: none; }
 .ys-cover { position: absolute; inset: 0; z-index: 2; cursor: pointer; }
 .ys-year .ys-bar { z-index: 3; }
+=======
+/* ---------- Year shapes (js/yearshapes.js): the year rings inside wire, fractal and cloud ---------- */
+.year-stems { position: fixed; inset: 0; z-index: 4; }
+.year-stems[hidden], .year-labels[hidden] { display: none; }
+.year-labels { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.year-labels button { position: absolute; left: 0; top: 0; margin: -9px 0 0 6px; padding: 2px 4px; border: 0; background: none; color: var(--muted); font: 400 12px/14px var(--font-body); letter-spacing: 0.02em; cursor: pointer; pointer-events: auto; }
+.year-labels button[hidden] { display: none; }
+.year-labels button:hover, .year-labels button[aria-pressed="true"] { color: var(--text); }
+.year-labels button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
+body.boring .year-labels, body.boring .year-stems { display: none; }

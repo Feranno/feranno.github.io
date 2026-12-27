@@ -1,0 +1,128 @@
+// ================================================================
+// YEAR SHAPES: the saved links' year rings inside wire, fractal and cloud (js/looks.js).
+// The 3D parts are in js/scene.js ("Year arcs") and the positions in js/yearlayout.js; this
+// file runs the pressing and shares what concentric arcs already has:
+//   the list panel   (js/viewlist.js): a year's heading picks it, a row fills a link screen
+//   link screens     (js/screens.js): the same screens, hung from the link's point by a stem; none start by themselves here
+// What a press does, by shape:
+//   wire     a strand picks its year; a bead fills a screen
+//   fractal  a child sphere (or the year's label) picks its year and opens its links as a ring; a link in the ring fills a screen
+//   cloud    a point picks its year, whose points slide into an arc; a second press on one fills a screen
+// A press on a picked year's label or list heading puts it back; so does a press on empty space (cloud, fractal).
+// Events: "year-press" (js/input.js), "year-pick" (list heading), "year-clear" (empty press), "arc-link" (list row);
+// "year-chosen" says which year is picked (null for none).
+// Styles: css/style.css, "Year shapes".
+// ================================================================
+
+import { createScreens } from "./screens.js";
+import { records } from "./views.js";
+import { goHome } from "./panel.js";
+import { yearRings, ringNameOf, labelOf } from "./yearlayout.js";
+
+const MODES = new Set(["wire", "cloud", "fractal"]);
+const rgba = (hex, a) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+};
+
+export function initYearShapes(scene) {
+  const all = records();
+  const byId = new Map(all.map((r) => [r.id, r]));
+  const names = yearRings(all).map((r) => r.name);
+  let mode = null, picked = null, screens = null, raf = 0, last = 0;
+
+  const layer = document.createElement("div");
+  layer.className = "year-labels";
+  layer.hidden = true;
+  const buttons = new Map(names.map((name) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = labelOf(name);
+    b.setAttribute("aria-pressed", "false");
+    b.hidden = true;
+    b.addEventListener("click", () => toggle(name));
+    layer.append(b);
+    return [name, b];
+  }));
+  const stems = document.createElement("canvas");
+  stems.className = "environment year-stems";
+  stems.setAttribute("aria-hidden", "true");
+  stems.hidden = true;
+  const g = stems.getContext("2d");
+  document.body.append(layer, stems);
+
+  function pick(name) {
+    picked = name ?? null;
+    scene.pickYear(picked);
+    for (const [n, b] of buttons) b.setAttribute("aria-pressed", String(n === picked));
+    dispatchEvent(new CustomEvent("year-chosen", { detail: picked }));
+  }
+  const toggle = (name) => pick(picked === name ? null : name);
+
+  function show(rec) {
+    if (!rec || !screens) return;
+    const name = ringNameOf(rec);
+    if (picked !== name) pick(name);
+    if (!document.querySelector("main")?.hidden) goHome();           // screens wait behind a reading page (js/screens.js)
+    screens.show(rec);
+  }
+
+  addEventListener("year-press", (e) => {
+    if (!mode) return;
+    const { rec, name } = e.detail;
+    if (!rec) { toggle(name); return; }
+    if (mode === "cloud" && picked !== name) { pick(name); return; }    // the first press on a point lifts its year
+    show(rec);
+  });
+  addEventListener("year-pick", (e) => { if (mode) toggle(e.detail); });
+  addEventListener("year-clear", () => { if (mode && picked) pick(null); });
+  addEventListener("arc-link", (e) => { if (mode) show(byId.get(e.detail)); });
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    stems.width = innerWidth * dpr; stems.height = innerHeight * dpr;
+    stems.style.width = innerWidth + "px"; stems.style.height = innerHeight + "px";
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener("resize", () => { if (mode) resize(); });
+
+  function frame(now) {
+    raf = 0;
+    if (!mode) return;
+    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    last = now;
+    screens?.step(dt);
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    if (document.body.matches(".boring, .mapmode")) { layer.hidden = true; }
+    else {
+      screens?.draw(g);
+      const at = new Map(scene.yearLabels().map((l) => [l.name, l]));
+      layer.hidden = !at.size;
+      for (const [name, b] of buttons) {
+        const l = at.get(name);
+        b.hidden = !l;
+        if (l) b.style.transform = `translate(${l.x.toFixed(1)}px, ${l.y.toFixed(1)}px)`;
+      }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  // the look the page is on (js/looks.js calls this on every change)
+  return function set(look) {
+    const next = MODES.has(look) ? look : null;
+    if (next === mode) return;
+    mode = next;
+    scene.setYearMode(mode);
+    if (picked) pick(null);
+    if (mode && !screens) {
+      screens = createScreens({
+        env: { rgba }, recs: all, auto: false,
+        lightOf: (id) => scene.yearLight(id),
+        sectionOpen: () => !document.querySelector("main")?.hidden,
+      });
+    }
+    if (!mode) { screens?.destroy(); screens = null; layer.hidden = true; for (const b of buttons.values()) b.hidden = true; }
+    stems.hidden = !mode;
+    if (mode) { resize(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  };
+}

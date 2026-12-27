@@ -31,7 +31,8 @@ export function initInput(scene) {
     else if (onUI(e)) state.hovered = null;
     else state.hovered = scene.sectionAt(e.clientX, e.clientY);
 
-    document.body.style.cursor = state.hovered ? "pointer" : "";
+    // a link, strand or child of the year shapes (js/yearshapes.js) is pressable too
+    document.body.style.cursor = state.hovered || (!onUI(e) && scene.yearAt(e.clientX, e.clientY)) ? "pointer" : "";
   }
 
   addEventListener("pointerdown", (e) => {
@@ -63,10 +64,14 @@ export function initInput(scene) {
 
     if (!wasTap || onUI(e)) return;                    // a drag, or released over the menu/panel
     if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: they handle their own clicks
+    // the year shapes' links, strands and children come before the spheres they sit on
+    const year = scene.yearAt(e.clientX, e.clientY);
+    if (year) { dispatchEvent(new CustomEvent("year-press", { detail: year })); return; }
     const tapped = scene.sectionAt(e.clientX, e.clientY);
     // not a sphere: maybe a world line or its tip (js/environment.js), which knows where it leads
     const island = tapped ? null : islandAt(e.clientX, e.clientY);
     if (island) { island(); return; }
+    if (!tapped) dispatchEvent(new Event("year-clear"));
     if (!tapped || tapped === state.current) goHome();   // empty space or the open sphere → home
     else openSection(tapped);
   });

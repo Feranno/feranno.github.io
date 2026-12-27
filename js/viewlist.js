@@ -1,11 +1,12 @@
 // ================================================================
 // VIEW LIST: the list panel and "list" button (css: .m-bar, .m-grp, .m-list)
-// on the wall: each of the five rings of saved links, outermost first.
+// on the wall: each ring of saved links, outermost first. Wire, fractal and cloud (js/yearshapes.js) share it,
+// always by year: a heading picks its year in the shape, a row fills a link screen.
 // Pressing the button sets body.vlist; js/environment.js then draws the arcs
 // to the right of the panel so every line stays on screen.
 // ================================================================
 
-import { openItem } from "./panel.js";
+import { openItem, goHome } from "./panel.js";
 import { records, groupsOf, thingsGroups } from "./views.js";
 
 const el = (tag, attrs = {}, ...kids) => {
@@ -15,6 +16,9 @@ const el = (tag, attrs = {}, ...kids) => {
   return n;
 };
 
+const HAS = new Set(["concentric arcs", "wire", "fractal", "cloud"]);   // the looks with the panel
+const IN_SHAPE = new Set(["wire", "fractal", "cloud"]);
+
 export function initViewList() {
   const btn = el("button", { type: "button", "aria-pressed": "false", "aria-controls": "view-list" }, "list");
   const bar = el("div", { class: "m-bar vl-bar", hidden: "" }, el("div", { class: "m-grp" }, btn));
@@ -22,21 +26,23 @@ export function initViewList() {
   document.body.append(bar, list);
   const all = records();
   let now = "";
-  const rowOf = new Map();
+  const rowOf = new Map(), hubOf = new Map();
 
   const open = (r) => {
-    if (now === "concentric arcs" && r.url) window.dispatchEvent(new CustomEvent("arc-link", { detail: r.id }));   // fills a screen like a light press (js/screens.js)
+    if (HAS.has(now) && r.url) window.dispatchEvent(new CustomEvent("arc-link", { detail: r.id }));   // fills a screen like a light press (js/screens.js)
     else if (r.item) openItem(r.item);
     else if (r.url) window.open(r.url, "_blank", "noopener");
   };
   function fill() {
     const ul = el("ul");
     rowOf.clear();
-    const groups = now === "concentric arcs"
-      ? thingsGroups(all).map(([g, recs]) => ({ name: g.label, recs }))
+    hubOf.clear();
+    const groups = HAS.has(now)
+      ? thingsGroups(all, IN_SHAPE.has(now) ? "year" : undefined).map(([g, recs]) => ({ id: g.id, name: g.label, recs }))
       : [];
     for (const g of groups) {
       const hb = el("button", { type: "button", class: "m-list-hub" }, g.name);
+      if (IN_SHAPE.has(now)) { hb.addEventListener("click", () => dispatchEvent(new CustomEvent("year-pick", { detail: g.id }))); hubOf.set(g.id, hb); }
       const sub = el("ul");
       for (const r of g.recs) {
         const b = el("button", { type: "button" }, r.title);
@@ -51,15 +57,26 @@ export function initViewList() {
   window.addEventListener("things-view", () => { if (now) fill(); });   // the toggle in Things I like
   // the frame a press filled: its row keeps aria-current until the next pick
   window.addEventListener("arc-chosen", (e) => {
-    for (const b of list.querySelectorAll("button[aria-current]")) b.removeAttribute("aria-current");
+    for (const b of list.querySelectorAll("li li button[aria-current]")) b.removeAttribute("aria-current");   // the rows; a year heading keeps its mark
     if (e.detail != null) rowOf.get(e.detail)?.setAttribute("aria-current", "true");
   });
+  // the year a shape has picked (js/yearshapes.js): its heading is marked
+  window.addEventListener("year-chosen", (e) => {
+    for (const b of hubOf.values()) b.removeAttribute("aria-current");
+    const hub = hubOf.get(e.detail);
+    hub?.setAttribute("aria-current", "true");
+    hub?.scrollIntoView({ block: "nearest" });
+  });
   const show = (on) => { list.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on)); document.body.classList.toggle("vlist", on && !bar.hidden); };
-  btn.addEventListener("click", () => show(!list.classList.contains("on")));
+  btn.addEventListener("click", () => {
+    const on = !list.classList.contains("on");
+    if (on && IN_SHAPE.has(now) && !document.querySelector("main")?.hidden) goHome();   // a reading page and the panel would both cover the shape
+    show(on);
+  });
 
   // the look the page is on: only concentric arcs has the panel
   return function set(look) {
-    const has = look === "concentric arcs";
+    const has = HAS.has(look);
     if (has && look !== now) { now = look; fill(); }
     bar.hidden = !has;
     if (!has) { now = ""; if (list.contains(document.activeElement)) document.activeElement.blur(); list.classList.remove("on"); btn.setAttribute("aria-pressed", "false"); }   // (a focused row would keep the panel showing)

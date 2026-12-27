@@ -12,6 +12,7 @@ import {
 import { state } from "./state.js";
 import { palette, sectionColor, onThemeChange } from "./theme.js";
 import { openingLook } from "./looks.js";
+import { yearRings, radiusOf, strandTurn, beadAngle, shellPoint, arcPoint, ringPoint, childOf, labelOf, FRACTAL_RING } from "./yearlayout.js";
 
 // Build the whole scene. Throws if the browser can't do WebGL
 // (main.js catches that and the site keeps working without 3D).
@@ -218,7 +219,7 @@ export function createScene() {
   wonderGroup.visible = false;
   // world lines (js/environment.js) keeps the dust away while it shows: there,
   // wonder only folds the spheres away and leaves the fireflies
-  let dustHeld = false;
+  let dustHeld = false, yearMode = null;           // yearMode: see "Year arcs"
   const holdDust = (on) => { dustHeld = on; };
 
   let wonderOn = false, wonderOut = 0;            // 0 folded in … 1 out in circles
@@ -244,7 +245,7 @@ export function createScene() {
   function animateWonder(t, dt) {
     const goal = wonderOn ? 1 : 0;
     wonderOut = REDUCED_MOTION ? goal : wonderOut + Math.sign(goal - wonderOut) * Math.min(Math.abs(goal - wonderOut), dt / 1.2);
-    wonderGroup.visible = wonderOut > 0.001 && !dustHeld;
+    wonderGroup.visible = wonderOut > 0.001 && !dustHeld && yearMode !== "cloud";
     if (!wonderGroup.visible) return;
     const edge = wonderOn ? cursorRadius() : Infinity;
     const k = REDUCED_MOTION ? 1 : 1 - Math.exp(-4 * dt);
@@ -406,7 +407,6 @@ export function createScene() {
     return best;
   }
 
-
   // ---------- Animation: one small function per job ----------
 
   // ---------- Theme: repaint everything when midnight/light switches ----------
@@ -494,7 +494,7 @@ export function createScene() {
     for (const ring of rings) {
       ring.rotation.z = spinTime * ring.userData.speed;
       ring.scale.setScalar(Math.max(ringScale, 0.001));
-      ring.visible = ringScale > 0.01;
+      ring.visible = ringScale > 0.01 && yearMode !== "wire";   // wire's year strands take the dots' place
     }
   }
 
@@ -527,13 +527,19 @@ export function createScene() {
       // Close enough to frame the sphere, shifted so it sits in the left half
       const distance = current.radius * 3.2 + 1.5;
       const halfWidth = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance * camera.aspect;
-      const shift = camera.aspect > 1 ? halfWidth * 0.5 : 0;  // tall screens: no shift
+      // The reading page takes the right half, so the sphere sits at a quarter of the width; on the wall with the list panel open
+      // (body.vlist, 284px wide at most) it sits in the middle of the page to the panel's right.
+      const listPx = document.body.classList.contains("vlist") && document.querySelector("main")?.hidden ? Math.min(284, innerWidth * 0.4) : 0;
+      const centerPx = listPx ? listPx + (innerWidth - listPx) / 2 : innerWidth / 4;
+      const shift = camera.aspect > 1 ? halfWidth * (1 - centerPx / (innerWidth / 2)) : 0;  // tall screens: no shift
       cameraGoal.set(shift, 0, distance);
       lookGoal.set(shift + state.mouse.x * 0.5, state.mouse.y * 0.5, 0);   // leans toward the cursor here too
     } else {
-      // Home: centered, leaning slightly toward the mouse
-      cameraGoal.set(0, 0, HOME_DISTANCE);
-      lookGoal.set(state.mouse.x * 0.5, state.mouse.y * 0.5, 0);
+      // Home: centered, leaning slightly toward the mouse; with the list panel open (body.vlist, 284px wide at most), centered in the page to its right
+      const panel = document.body.classList.contains("vlist") ? Math.min(284, innerWidth * 0.4) : 0;
+      const slide = -(panel / innerWidth) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * HOME_DISTANCE * camera.aspect;
+      cameraGoal.set(slide, 0, HOME_DISTANCE);
+      lookGoal.set(slide + state.mouse.x * 0.5, state.mouse.y * 0.5, 0);
     }
 
     // Move a fraction of the remaining distance each frame: fast when far,
@@ -543,6 +549,187 @@ export function createScene() {
     look.lerp(lookGoal, k);
     camera.lookAt(look);
   }
+
+
+  // ---------- Year arcs: the saved links inside wire, fractal and cloud ----------
+  // One point for each of the 299 saved links, in the 13 rings of the arcs view (earlier, then 2015 to 2026; js/yearlayout.js).
+  // The look picker sets the mode (js/looks.js → js/yearshapes.js → setYearMode) and the picked year (years.pick):
+  //   wire     13 strands, earliest outermost, replace the orbit dots; a link is a bead on its year's strand; a picked year's strand lights
+  //   cloud    the points sit on 13 nested shells in place of wonder's sparks; a picked year's points slide into one arc facing the viewer, the rest dim
+  //   fractal  the twelve children are 2015 to 2026 and the outer shell is "earlier"; a picked year's links open as a ring around its child
+  // The points live in `world`, so they turn with everything; a slide's target is a spot facing the camera, taken into
+  // `world`'s own space each frame.
+  const years = (() => {
+    const list = yearRings(), K = list.length;
+    const items = list.flatMap((r) => r.recs.map((rec, i) => ({ rec, k: r.k, i, n: r.recs.length, name: r.name })));
+    const N = items.length, byId = new Map(items.map((it, j) => [it.rec.id, j]));
+    const wireAt = new Float32Array(N * 3), cloudAt = new Float32Array(N * 3);
+    const group = new THREE.Group();
+    group.visible = false;
+    world.add(group);
+    const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), w = new THREE.Vector3();
+    // a point of strand k at angle a, after the strand's own turn
+    const onStrand = (k, a, out) => {
+      const R = radiusOf(k, K), t = strandTurn(k);
+      return out.set(R * Math.cos(a), R * Math.sin(a), 0).applyAxisAngle(X, t.x).applyAxisAngle(Y, t.y);
+    };
+    items.forEach((it, j) => {
+      onStrand(it.k, beadAngle(it.i, it.n), v).toArray(wireAt, j * 3);
+      cloudAt.set(shellPoint(it.i, it.n, radiusOf(it.k, K), it.k * 0.9), j * 3);
+    });
+    // the strands: a fine string of points each (the vendored three.js has no lines)
+    const PER = 260, strandAt = new Float32Array(K * PER * 3);
+    for (let k = 0; k < K; k++) for (let s = 0; s < PER; s++) onStrand(k, (2 * Math.PI * s) / PER, v).toArray(strandAt, (k * PER + s) * 3);
+    const make = (positions, count, size) => {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(count * 4), 4));
+      const points = new THREE.Points(geometry, new THREE.PointsMaterial({ size, map: dotTexture, vertexColors: true, transparent: true, depthWrite: false }));
+      points.frustumCulled = false;
+      group.add(points);
+      return { points, geometry, color: geometry.attributes.color.array };
+    };
+    const pos = new Float32Array(N * 3);
+    const dots = make(pos, N, 0.14), strands = make(strandAt, K * PER, 0.085);
+
+    let mode = null, picked = -1, fade = 0;
+    const ringT = new Float32Array(K), ringA = new Float32Array(K), strandA = new Float32Array(K);
+    const rgb = Array.from({ length: K }, () => [0.5, 0.5, 0.5]);
+    const paint = () => {
+      list.forEach((r, k) => {
+        const v = parseInt(sectionColor(SECTIONS[k % SECTIONS.length], SECTIONS).slice(1), 16);
+        rgb[k] = [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+      });
+      for (const p of [dots, strands]) {
+        const add = colors.additiveSparks ? THREE.AdditiveBlending : THREE.NormalBlending;
+        if (p.points.material.blending !== add) { p.points.material.blending = add; p.points.material.needsUpdate = true; }
+      }
+    };
+    paint();
+    onThemeChange(paint);
+
+    // the twelve children and the shell, in `world`'s space: 0 is the shell (earlier), 1 to 12 are 2015 to 2026
+    const anchors = Array.from({ length: K }, () => new THREE.Vector3());
+    const anchorsAt = () => {
+      const big = spheres.find((s) => s.fractal);
+      anchors[0].set(0, 0, 0);
+      if (!big) return;
+      for (let i = 0; i < 12; i++) { big.fractal.parts[i].getWorldPosition(v); anchors[i + 1].copy(world.worldToLocal(v)); }
+    };
+
+    const alphaOf = (k) => {
+      if (mode === "wire") return picked < 0 ? 0.9 : k === picked ? 1 : 0.3;
+      if (mode === "cloud") return picked < 0 ? 0.9 : k === picked ? 1 : 0.12;
+      if (mode === "fractal") return k === picked ? 1 : 0;
+      return 0;
+    };
+    const strandGoal = (k) => (mode === "wire" ? (picked < 0 ? 0.55 : k === picked ? 1 : 0.15) : 0);
+
+    function step(t, dt) {
+      const show = !!mode;
+      const e = REDUCED_MOTION ? 1 : 1 - Math.exp(-4 * dt);
+      fade += ((show ? 1 : 0) - fade) * e;
+      group.visible = fade > 0.01;
+      if (!group.visible) return;
+      world.updateMatrixWorld(true);
+      if (mode === "fractal") anchorsAt();
+      for (let k = 0; k < K; k++) {
+        ringT[k] += (((mode === "cloud" || mode === "fractal") && k === picked ? 1 : 0) - ringT[k]) * e;
+        ringA[k] += (alphaOf(k) - ringA[k]) * e;
+        strandA[k] += (strandGoal(k) - strandA[k]) * e;
+      }
+      const sliding = (k) => ringT[k] > 0.002;
+      items.forEach((it, j) => {
+        const k = it.k, r = mode === "wire" ? wireAt : cloudAt;
+        let x = r[j * 3], y = r[j * 3 + 1], z = r[j * 3 + 2];
+        if (mode === "fractal") { x = anchors[k].x; y = anchors[k].y; z = anchors[k].z; }
+        if (sliding(k)) {
+          // the spot in front of the camera, taken into world's space
+          if (mode === "cloud") v.set(...arcPoint(it.i, it.n));
+          else { v.set(...ringPoint(it.i, it.n, FRACTAL_RING * (k === 0 ? 3.6 : 1))); v.add(w.copy(anchors[k]).applyMatrix4(world.matrixWorld)); }
+          world.worldToLocal(v);
+          x += (v.x - x) * ringT[k]; y += (v.y - y) * ringT[k]; z += (v.z - z) * ringT[k];
+        }
+        pos[j * 3] = x; pos[j * 3 + 1] = y; pos[j * 3 + 2] = z;
+        const c = rgb[k];
+        dots.color[j * 4] = c[0]; dots.color[j * 4 + 1] = c[1]; dots.color[j * 4 + 2] = c[2]; dots.color[j * 4 + 3] = ringA[k] * fade;
+      });
+      for (let k = 0; k < K; k++) {
+        const c = rgb[k];
+        for (let s = 0; s < PER; s++) { const o = (k * PER + s) * 4; strands.color[o] = c[0]; strands.color[o + 1] = c[1]; strands.color[o + 2] = c[2]; strands.color[o + 3] = strandA[k] * fade; }
+      }
+      dots.geometry.attributes.position.needsUpdate = true;
+      dots.geometry.attributes.color.needsUpdate = true;
+      strands.geometry.attributes.color.needsUpdate = true;
+      strands.points.visible = mode === "wire";
+    }
+
+    // pixels of a point in `world`'s space
+    const toScreen = (x, y, z, out) => {
+      v.set(x, y, z).applyMatrix4(world.matrixWorld).project(camera);
+      return out.set((v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, v.z);
+    };
+    const s2 = new THREE.Vector3();
+    const live = () => mode && fade > 0.5;
+
+    // what a press at (x, y) lands on: a link (and its ring), a wire strand or a fractal child (a ring), else null
+    function at(x, y) {
+      if (!live()) return null;
+      let best = null, d = 12;
+      const need = mode === "cloud" ? 0.1 : 0.3;
+      items.forEach((it, j) => {
+        if (ringA[it.k] < need) return;
+        toScreen(pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2], s2);
+        const dd = Math.hypot(s2.x - x, s2.y - y);
+        if (dd < d) { d = dd; best = { rec: it.rec, name: it.name }; }
+      });
+      if (best) return best;
+      if (mode === "wire") {
+        let name = null, dist = 8;
+        for (let k = 0; k < K; k++) for (let s = 0; s < PER; s += 2) {
+          toScreen(strandAt[(k * PER + s) * 3], strandAt[(k * PER + s) * 3 + 1], strandAt[(k * PER + s) * 3 + 2], s2);
+          const dd = Math.hypot(s2.x - x, s2.y - y);
+          if (dd < dist) { dist = dd; name = list[k].name; }
+        }
+        return name ? { name } : null;
+      }
+      if (mode === "fractal") {
+        let name = null, dist = 1e9;
+        for (let k = 1; k < K; k++) {
+          toScreen(anchors[k].x, anchors[k].y, anchors[k].z, s2);
+          const dd = Math.hypot(s2.x - x, s2.y - y);
+          if (dd < Math.max(24, innerHeight * 0.055) && dd < dist) { dist = dd; name = list[k].name; }
+        }
+        return name ? { name } : null;
+      }
+      return null;
+    }
+
+    return {
+      mode: (m) => { mode = m; },
+      pick: (name) => { picked = name == null ? -1 : list.findIndex((r) => r.name === name); },
+      at,
+      // the pixel a link sits at now, and its ring's color: where its screen's stem hangs (js/screens.js)
+      light(id) {
+        const j = byId.get(id);
+        if (j == null || !live()) return null;
+        toScreen(pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2], s2);
+        const c = rgb[items[j].k];
+        return { x: s2.x, y: s2.y, color: "#" + c.map((u) => Math.round(u * 255).toString(16).padStart(2, "0")).join("") };
+      },
+      // where each year's label goes: wire's picked strand, fractal's children and outer shell; cloud has none
+      labels() {
+        if (!live() || (mode !== "wire" && mode !== "fractal")) return [];
+        return list.filter((r) => mode === "fractal" || r.k === picked).map((r) => {   // wire names only the picked strand: thirteen turning labels would crowd the sphere
+          if (mode === "wire") onStrand(r.k, 0, v); else v.copy(anchors[r.k]);
+          if (mode === "fractal" && r.k === 0) v.set(0, biggest, 0);
+          toScreen(v.x, v.y, v.z, s2);
+          return { name: r.name, text: labelOf(r.name), x: s2.x, y: s2.y };
+        });
+      },
+      step,
+    };
+  })();
 
 
   // ---------- The loop ----------
@@ -587,6 +774,7 @@ export function createScene() {
     animateSparks(t);
     animateWonder(t, dt);
     animateShapes(t, dt);
+    years.step(t, dt);
     animateCamera(dt);
 
     renderer.render(scene, camera);
@@ -611,6 +799,11 @@ export function createScene() {
     restore,
     setCalm,
     setWonder,
+    setYearMode: (m) => { yearMode = m; years.mode(m); },
+    pickYear: (name) => years.pick(name),
+    yearAt: (x, y) => years.at(x, y),
+    yearLight: (id) => years.light(id),
+    yearLabels: () => years.labels(),
     peelWonder,
     wonder: () => wonderOn,
     shape: () => shape,
