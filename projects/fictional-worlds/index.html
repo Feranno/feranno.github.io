@@ -9,27 +9,44 @@
   body { margin: 0; background: #0b1016; color: #dbe3ee; font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 20px; }
   h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
   .sub { margin: 0 0 16px; color: #9aa7b8; }
-  #grid { max-width: 750px; margin-bottom: 28px; background: #0a1220; border: 1px solid #1d3558; border-radius: 8px; padding: 10px; color: #9cc4ff; }
-  #grid svg { display: block; width: 100%; height: auto; }
-  #grid a { cursor: pointer; outline: none; }
-  #grid .hit { fill: transparent; }
-  #grid .plate { fill: rgba(40,110,220,.07); stroke: #2f6fc7; stroke-width: 1; }
-  #grid .rib { stroke: #2a5da8; stroke-width: .6; opacity: .55; }
-  #grid .dec { stroke: #3f86e0; stroke-width: .8; fill: none; opacity: .75; }
-  #grid .dec.f { fill: rgba(63,134,224,.25); }
-  #grid .col { stroke: #2a5da8; stroke-width: .8; stroke-dasharray: 2 3; opacity: .6; }
-  #grid .out { stroke: #6db3ff; stroke-width: .8; fill: none; }
-  #grid .nd { fill: #0a1220; stroke: #bfe0ff; stroke-width: 1.2; }
-  #grid .num { fill: #5f8fd0; font: 10px ui-monospace, monospace; }
-  #grid .lab { fill: #dbeaff; font-size: 12px; }
-  #grid .lab2 { fill: #8fb8ee; font-size: 12px; }
-  #grid a.on .plate, #grid a:focus-visible .plate { fill: rgba(80,160,255,.28); stroke: #9fd0ff; stroke-width: 1.6; }
-  #grid a.on .dec, #grid a:focus-visible .dec { stroke: #bfe0ff; opacity: 1; }
-  #grid a.cur .plate { stroke: #fff; stroke-width: 1.6; }
-  #grid a.cur .num { fill: #fff; }
-  #desc { margin-top: 8px; padding: 8px 10px; border: 1px solid #1d3558; border-radius: 6px; min-height: 64px; color: #dbeaff; font-size: 13px; line-height: 1.4; }
-  #desc q { display: inline; }
-  #desc strong { display: block; }
+  .wrap { display: grid; grid-template-columns: auto minmax(0, 600px); column-gap: 32px; align-items: start; justify-content: start; margin-top: 12px; }
+  #tower { display: block; }
+  #tower svg { display: block; height: 100%; width: auto; overflow: visible; }
+  #tower a { cursor: pointer; outline: none; }
+  #tower .hit { fill: transparent; }
+  #tower .plate { fill: rgba(40,110,220,.07); stroke: #2f6fc7; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #tower .rib { stroke: #2a5da8; stroke-width: .6; opacity: .55; vector-effect: non-scaling-stroke; }
+  #tower .dec { stroke: #3f86e0; stroke-width: .8; fill: none; opacity: .75; vector-effect: non-scaling-stroke; }
+  #tower .dec.f { fill: rgba(63,134,224,.25); }
+  #tower .col { stroke: #2a5da8; stroke-width: .8; stroke-dasharray: 2 3; opacity: .6; vector-effect: non-scaling-stroke; }
+  #tower .num { fill: #6f9bd8; font-family: ui-monospace, monospace; }
+  #tower a:hover .plate { fill: rgba(80,160,255,.16); stroke: #6db3ff; }
+  #tower a.on .plate, #tower a:focus-visible .plate { fill: rgba(80,160,255,.28); stroke: #9fd0ff; stroke-width: 1.6; }
+  #tower a.on .dec { stroke: #bfe0ff; opacity: 1; }
+  #tower a.on .num { fill: #fff; font-weight: 700; }
+  #tower .nd { fill: #0a1220; stroke: #bfe0ff; stroke-width: 1.1; vector-effect: non-scaling-stroke; }
+  #tower .nd.now { fill: #bfe0ff; }
+  .panel { min-width: 0; }
+  .ph { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 14px; }
+  .tag { background: #fff; color: #111; border: 2px solid #111; padding: 3px 10px; font: 700 14px/1.3 -apple-system, sans-serif; box-shadow: 4px 4px 0 #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .count { font: 12px ui-monospace, monospace; color: #8fa3bd; white-space: nowrap; }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: #05080d; box-shadow: 0 0 0 1.5px #fff, 7px 9px 0 rgba(0,0,0,.65); }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+  .bar { height: 2px; background: #1d3558; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; background: #6db3ff; transform-origin: left; transform: scaleX(0); }
+  .meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; min-height: 24px; }
+  .cap { font-size: 12px; color: #9aa7b8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ctl { display: flex; align-items: center; flex: none; }
+  .dot { width: 20px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1px solid #6db3ff; box-sizing: border-box; }
+  .dot[aria-current="true"]::before { background: #bfe0ff; border-color: #bfe0ff; }
+  .pp { margin-left: 6px; width: 24px; height: 24px; border: 1px solid #2f6fc7; border-radius: 4px; background: #0a1220; color: #dbeaff; cursor: pointer; font: 10px/1 ui-monospace, monospace; padding: 0; }
+  .text { margin-top: 12px; font-size: 14px; line-height: 1.5; color: #c4d4ea; max-width: 600px; }
+  .text q { display: inline; }
+  .text { max-width: 34em; }
+  .tag { max-width: 100%; }
+  .dot:focus-visible, .pp:focus-visible { outline: 2px solid #9fd0ff; outline-offset: 1px; }
+  @media (max-width: 759px) { .wrap { grid-template-columns: minmax(0, 1fr); row-gap: 20px; } .panel { order: -1; } }
   .quote { color: #c4d4ea; font-size: 13px; max-width: 760px; margin: 0 0 10px; }
   section { margin-bottom: 26px; display: none; }
   section.cur { display: block; }
@@ -55,7 +72,16 @@
 </head>
 <body>
 <h1>Sword Art Online: Aincrad</h1>
-<div id="grid"><svg viewBox="0 0 750 810" role="group" aria-label="Aincrad floors"></svg><div id="desc" aria-live="polite"></div></div>
+<div class="wrap">
+  <div id="tower"><svg role="group" aria-label="Aincrad floors"></svg></div>
+  <div class="panel" role="region" aria-roledescription="slideshow" aria-label="Floor photos">
+    <div class="ph"><div class="tag" id="tag"></div><div class="count" id="count"></div></div>
+    <div class="frame" id="frame"><img id="imA" alt=""><img id="imB" alt="" style="opacity:0"></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="meta"><div class="cap" id="cap"></div><div class="ctl" id="ctl"></div></div>
+    <div class="text" id="text" aria-live="polite"></div>
+  </div>
+</div>
 <div id="floors"></div>
 <h2 class="refh">References</h2>
 <p class="ref">[1] Nguyen, C. Thi. <a href="https://objectionable.net/games-agency-as-art/" target="_blank" rel="noopener"><i>Games: Agency as Art</i></a>. Oxford University Press, 2020. <span class="url">https://objectionable.net/games-agency-as-art/</span></p>
@@ -65,82 +91,131 @@
 <p class="ref">[5] Kawahara, R. <a href="https://sao-movie.net/story/" target="_blank" rel="noopener">劇場版 ソードアート・オンライン -オーディナル・スケール- (Sword Art Online: Ordinal Scale) official site, Story</a>. Aniplex Inc., 2017. <span class="url">https://sao-movie.net/story/</span></p>
 <p class="ref">[6] NamuWiki contributors. <a href="https://en.namu.wiki/w/%EC%95%84%EC%9D%B8%ED%81%AC%EB%9D%BC%EB%93%9C" target="_blank" rel="noopener">Aincrad</a>. NamuWiki, last modified 2026-12-01. <span class="url">https://en.namu.wiki/w/%EC%95%84%EC%9D%B8%ED%81%AC%EB%9D%BC%EB%93%9C</span></p>
 <script>
-fetch("atlas.json").then(r => r.json()).then(data => {
-  const grid = document.getElementById("grid"), box = document.getElementById("floors");
-  const svg = grid.querySelector("svg"), desc = document.getElementById("desc");
-  const NS = "http://www.w3.org/2000/svg", CITE = n => " [" + n + "]";
+fetch("atlas.json").then(r => r.json()).then(async data => {
+  const box = document.getElementById("floors");
+  const P = new URLSearchParams(location.search);
+  const CITE = n => " [" + n + "]";
   const floors = Object.keys(data).map(Number).sort((a, b) => a - b);
-  const CX = 215, TOP = 46, H = 690, T = 9;
-  const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); (p || svg).append(e); return e; };
-  const hw = f => 200 - (f - 1) * 1.1;                   // half width: floor 1 widest, floor 100 narrowest
-  const yOf = i => TOP + H - i * (H / (floors.length - 1));
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches || P.has("reduced");
+  const HOLD = 5000, FADE = REDUCED ? 0 : 600, DWELL = 200;
+  const svg = document.querySelector("#tower svg"), tower = document.getElementById("tower");
+  const NS = "http://www.w3.org/2000/svg";
+  const VW = 470, VH = 790, CX = 215, TOP = 46, H = 690, T = 9;
+  svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
+  const fit = () => { const top = tower.getBoundingClientRect().top + scrollY; const h = innerWidth < 760 ? 560 : Math.max(380, innerHeight - top - 14); tower.style.height = h + "px"; tower.style.width = Math.round(VW * h / VH) + "px"; return h / VH; };
+  let k = fit();
+  const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const kk in a) e.setAttribute(kk, a[kk]); (p || svg).append(e); return e; };
+  const hw = f => 200 - (f - 1) * 1.1, pitch = H / (floors.length - 1);
+  const yOf = i => TOP + H - i * pitch;
   function deco(g, f, y, w) {
-    const d = (n, a) => el(n, Object.assign({ class: "dec" }, a), g), P = (pts, c) => d("polygon", { points: pts, class: "dec" + (c ? " f" : "") });
-    const q = f % 25 === 0;                                // quarter floors: taller, filled turrets
+    const d = (n, a) => el(n, Object.assign({ class: "dec" }, a), g), Pp = (pts, c) => d("polygon", { points: pts, class: "dec" + (c ? " f" : "") });
+    const q = f % 25 === 0;
     [-1, 1].forEach(sd => { const x = CX + sd * (w - 5);
       d("rect", { x: x - 2, y: y - (q ? 11 : 6), width: 4, height: q ? 11 : 6 });
-      P(`${x - 3},${y - (q ? 11 : 6)} ${x},${y - (q ? 19 : 11)} ${x + 3},${y - (q ? 11 : 6)}`, q); });
+      Pp(`${x - 3},${y - (q ? 11 : 6)} ${x},${y - (q ? 19 : 11)} ${x + 3},${y - (q ? 11 : 6)}`, q); });
     const M = {
       1: () => d("path", { d: `M${CX - 9},${y} V${y - 8} A9,9 0 0 1 ${CX + 9},${y - 8} V${y}` }),
       22: () => d("path", { d: `M${CX - 40},${y - 3} q5,-4 10,0 t10,0 t10,0 t10,0 t10,0 t10,0 t10,0 t10,0` }),
-      35: () => [-30, -14, 16, 32].forEach(x => P(`${CX + x - 3},${y} ${CX + x},${y - 8} ${CX + x + 3},${y}`)),
+      35: () => [-30, -14, 16, 32].forEach(x => Pp(`${CX + x - 3},${y} ${CX + x},${y - 8} ${CX + x + 3},${y}`)),
       47: () => [-24, -8, 8, 24].forEach(x => { d("circle", { cx: CX + x, cy: y - 3, r: 2 }); d("line", { x1: CX + x, y1: y - 1, x2: CX + x, y2: y }); }),
       50: () => d("path", { d: `M${CX - 4},${y} l3,-4 l-3,-3 l4,-4 l-1,-4` }),
-      55: () => P(`${CX - 60},${y} ${CX - 40},${y - 10} ${CX - 28},${y - 4} ${CX - 12},${y - 13} ${CX + 8},${y}`),
+      55: () => Pp(`${CX - 60},${y} ${CX - 40},${y - 10} ${CX - 28},${y - 4} ${CX - 12},${y - 13} ${CX + 8},${y}`),
       74: () => [-6, 6].forEach(x => d("line", { x1: CX + x, y1: y, x2: CX + x, y2: y - 8 })),
       75: () => { d("line", { x1: CX - 9, y1: y - 12, x2: CX + 9, y2: y }); d("line", { x1: CX + 9, y1: y - 12, x2: CX - 9, y2: y }); },
-      100: () => { P(`${CX - 12},${y} ${CX - 12},${y - 9} ${CX - 6},${y - 14} ${CX},${y - 9} ${CX + 6},${y - 14} ${CX + 12},${y - 9} ${CX + 12},${y}`, 1); d("line", { x1: CX, y1: y - 14, x2: CX, y2: y - 28 }); P(`${CX - 3},${y - 28} ${CX},${y - 34} ${CX + 3},${y - 28}`, 1); }
+      100: () => { Pp(`${CX - 12},${y} ${CX - 12},${y - 9} ${CX - 6},${y - 14} ${CX},${y - 9} ${CX + 6},${y - 14} ${CX + 12},${y - 9} ${CX + 12},${y}`, 1); d("line", { x1: CX, y1: y - 14, x2: CX, y2: y - 28 }); Pp(`${CX - 3},${y - 28} ${CX},${y - 34} ${CX + 3},${y - 28}`, 1); }
     };
     if (M[f]) M[f]();
   }
-  { // the rock the castle floats on, and the central pillar
-    const yb = TOP + H + T, w = hw(1) - 4, g = el("g", {});
+  { const yb = TOP + H + T, w = hw(1) - 4, g = el("g", {});
     el("polygon", { class: "plate", points: `${CX - w},${yb} ${CX + w},${yb} ${CX},${yb + 38}`, style: "fill:rgba(40,110,220,.04)" }, g);
-    for (let k = -4; k <= 4; k++) el("line", { class: "rib", x1: CX + k * w / 5, y1: yb, x2: CX + k * w / 40, y2: yb + 30 - Math.abs(k) * 2 }, g);
+    for (let i = -4; i <= 4; i++) el("line", { class: "rib", x1: CX + i * w / 5, y1: yb, x2: CX + i * w / 40, y2: yb + 30 - Math.abs(i) * 2 }, g);
     [8, 18, 28].forEach(t => el("line", { class: "rib", x1: CX - w * (1 - t / 38), y1: yb + t, x2: CX + w * (1 - t / 38), y2: yb + t }, g));
-    el("line", { class: "col", x1: CX, y1: TOP, x2: CX, y2: yb + 38 }, g);
-  }
+    el("line", { class: "col", x1: CX, y1: TOP, x2: CX, y2: yb + 38 }, g); }
+  const nums = [];
   const layers = floors.map((f, i) => {
     const d = data[f], y = yOf(i), w = hw(f);
-    const a = el("a", { href: "#f" + f, "aria-label": "Floor " + f + ", " + d.place }), g = a;
-    el("polygon", { class: "plate", points: `${CX - w},${y} ${CX + w},${y} ${CX + w - 4},${y + T} ${CX - w + 4},${y + T}` }, g);
-    for (let k = 1; k < 10; k++) { const x = CX - w + k * (2 * w / 10); el("line", { class: "rib", x1: x, y1: y, x2: x + (k < 5 ? .4 : -.4) * 4, y2: y + T }, g); }
-    deco(g, f, y, w);
-    el("text", { class: "num", x: CX + w + 8, y: y + T }, g).textContent = f;
-    el("rect", { class: "hit", x: CX - w - 4, y: y - 3, width: 2 * w + 40, height: T + 6 }, g);
-    return { f, a, y, w, d };
+    const a = el("a", { href: "#f" + f, "aria-label": "Floor " + f + ", " + d.place });
+    // the hit area fills the whole pitch, so neighbouring floors touch and nothing in between is dead
+    el("rect", { class: "hit", x: CX - w - 6, y: y + T / 2 - pitch / 2, width: 2 * w + 44, height: pitch }, a);
+    el("polygon", { class: "plate", points: `${CX - w},${y} ${CX + w},${y} ${CX + w - 4},${y + T} ${CX - w + 4},${y + T}` }, a);
+    for (let j = 1; j < 10; j++) { const x = CX - w + j * (2 * w / 10); el("line", { class: "rib", x1: x, y1: y, x2: x + (j < 5 ? .4 : -.4) * 4, y2: y + T }, a); }
+    deco(a, f, y, w);
+    const t = el("text", { class: "num", x: CX + w + 8, y: y + T }, a); t.textContent = f; nums.push(t);
+    const ng = el("g", { "pointer-events": "none" }, a);
+    return { f, a, y, w, d, ng };
   });
-  let out = null;
-  function showDesc(f) {
-    desc.textContent = "";
-    const d = data[f]; if (!d) return;
-    const h = document.createElement("strong"); h.textContent = "Floor " + f + " · " + d.place; desc.append(h);
-    if (d.quote) { const q = document.createElement("q"); q.textContent = d.quote; desc.append(q, CITE(d.cite)); }
+  const sizeText = () => nums.forEach(t => t.setAttribute("font-size", (11 / k).toFixed(2)));
+  sizeText();
+  addEventListener("resize", () => { k = fit(); sizeText(); });
+
+  const tag = document.getElementById("tag"), count = document.getElementById("count"), cap = document.getElementById("cap"), ctl = document.getElementById("ctl"), text = document.getElementById("text"), bar = document.getElementById("bar");
+  let imA = document.getElementById("imA"), imB = document.getElementById("imB");
+  let cur = null, idx = 0, paused = REDUCED || P.has("paused"), held = false, tmr = null, barAnim = null, dwell = null;
+  const pp = Object.assign(document.createElement("button"), { type: "button", className: "pp" });
+  function nodes(l) {
+    layers.forEach(x => { x.ng.replaceChildren(); x.a.classList.toggle("on", x === l); });
+    const n = l.d.pics.length;
+    for (let j = 0; j < n; j++) el("circle", { class: "nd" + (j === idx ? " now" : ""), cx: CX - l.w + (j + .5) * (2 * l.w / n), cy: l.y + T / 2, r: 3 }, l.ng);
   }
-  function curFloor() { const m = /^#f(\d+)$/.exec(location.hash); return m ? +m[1] : null; }
-  function off() { if (out) out.remove(); out = null; layers.forEach(l => l.a.classList.remove("on")); const c = curFloor(); if (c) showDesc(c); else desc.textContent = ""; }
-  function on(l) {
-    if (out) out.remove();
-    layers.forEach(x => x.a.classList.toggle("on", x === l));
-    const n = l.d.pics.length, y0 = l.y + T / 2, lx = CX + l.w + 34;
-    out = el("g", { "pointer-events": "none" });
-    for (let k = 0; k < n; k++) {                         // one node per photo, each wired to the floor label
-      const x = CX - l.w + (k + .5) * (2 * l.w / n);
-      el("line", { class: "out", x1: x, y1: y0, x2: lx, y2: y0 - 30 + k * (60 / Math.max(n - 1, 1)) }, out);
-      el("circle", { class: "nd", cx: x, cy: y0, r: 3.2 }, out);
-    }
-    el("line", { class: "out", x1: lx, y1: y0 - 30, x2: lx, y2: y0 + 30 }, out);
-    el("text", { class: "lab", x: lx + 8, y: y0 - 6 }, out).textContent = "Floor " + l.f;
-    el("text", { class: "lab2", x: lx + 8, y: y0 + 10 }, out).textContent = l.d.place + " · " + n + " photo" + (n > 1 ? "s" : "");
-    showDesc(l.f);
+  function photo(i, how) {
+    const l = cur, p = l.d.pics[i]; idx = i;
+    imB.src = "m/" + p.t + ".jpg"; imB.alt = p.c;
+    const done = () => { imA.style.opacity = 0; imB.style.opacity = 1; [imA, imB] = [imB, imA]; };
+    if (FADE && how !== "cut") {
+      imB.style.opacity = 0; imB.animate([{ opacity: 0 }, { opacity: 1 }], { duration: how === "floor" ? 250 : FADE, easing: "ease-in-out", fill: "forwards" }).onfinish = e => { e.target.cancel(); done(); };
+    } else done();
+    document.querySelector(".bar").hidden = l.d.pics.length < 2; count.hidden = l.d.pics.length < 2;
+    cap.textContent = p.c + " (" + p.w + ")";
+    count.textContent = (i + 1) + " / " + l.d.pics.length;
+    ctl.querySelectorAll(".dot").forEach((b, j) => b.setAttribute("aria-current", j === i));
+    l.ng.querySelectorAll(".nd").forEach((c, j) => c.classList.toggle("now", j === i));
+    run();
   }
+  let left = HOLD, t0 = 0;
+  function run(keep) {
+    clearTimeout(tmr);
+    if (!keep) { if (barAnim) barAnim.cancel(); barAnim = null; left = HOLD; }
+    if (!cur || cur.d.pics.length < 2) { bar.style.transform = "scaleX(0)"; return; }
+    if (paused || held) { if (barAnim) { barAnim.pause(); left = HOLD - barAnim.currentTime; } else bar.style.transform = "scaleX(0)"; return; }
+    if (!barAnim) barAnim = bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: HOLD, easing: "linear", fill: "forwards" });
+    else barAnim.play();
+    tmr = setTimeout(() => photo((idx + 1) % cur.d.pics.length), left);
+  }
+  function floor(f, how) {
+    const l = layers.find(x => x.f === +f); if (!l) return; if (l === cur) { if (how === "click") photo(0, "floor"); return; }
+    cur = l; idx = 0;
+    tag.textContent = "Floor " + l.f + " · " + l.d.place;
+    ctl.replaceChildren();
+    l.d.pics.forEach((p, j) => { const b = Object.assign(document.createElement("button"), { type: "button", className: "dot" }); b.setAttribute("aria-label", "Photo " + (j + 1) + " of " + l.d.pics.length); b.onclick = () => photo(j, "cut"); ctl.append(b); });
+    if (l.d.pics.length > 1) ctl.append(pp);
+    text.textContent = ""; if (l.d.quote) { const q = document.createElement("q"); q.textContent = l.d.quote; text.append(q, " [" + l.d.cite + "]"); }
+    nodes(l); photo(idx, how || "floor");
+  }
+  const setPP = () => { pp.textContent = paused ? "▶" : "❚❚"; pp.setAttribute("aria-label", paused ? "Play" : "Pause"); };
+  pp.onclick = () => { paused = !paused; setPP(); run(true); }; setPP();
   layers.forEach(l => {
-    l.a.addEventListener("mouseenter", () => on(l)); l.a.addEventListener("focus", () => on(l));
-    l.a.addEventListener("mouseleave", off); l.a.addEventListener("blur", off);
-    // touch has no hover: the first tap shows the nodes, the second opens the floor
-    l.a.addEventListener("click", e => { if (e.pointerType === "touch" && !l.a.classList.contains("on")) { e.preventDefault(); on(l); } });
+    l.a.addEventListener("pointerenter", () => { clearTimeout(dwell); dwell = setTimeout(() => floor(l.f), DWELL); });
+    l.a.addEventListener("pointerleave", () => clearTimeout(dwell));
+    l.a.addEventListener("focus", () => floor(l.f));
+    l.a.addEventListener("click", e => { e.preventDefault(); clearTimeout(dwell); floor(l.f, "click"); history.replaceState(null, "", "#f" + l.f); mark(); });
   });
-  svg.addEventListener("mouseleave", off);
+  const panel = document.querySelector(".panel");
+  panel.addEventListener("pointerenter", () => { held = true; run(true); });
+  panel.addEventListener("pointerleave", () => { held = false; run(true); });
+  panel.addEventListener("focusin", () => { held = true; run(true); });
+  panel.addEventListener("focusout", () => { held = false; run(true); });
+  let seen = true; new IntersectionObserver(en => { seen = en[0].isIntersecting; held = !seen || document.hidden; run(true); }).observe(panel);
+  document.addEventListener("visibilitychange", () => { held = document.hidden || !seen; run(true); });
+  addEventListener("keydown", e => {
+    if (!cur) return; const n = cur.d.pics.length, i = floors.indexOf(cur.f);
+    if (e.key === "ArrowRight") photo((idx + 1) % n, "cut");
+    else if (e.key === "ArrowLeft") photo((idx + n - 1) % n, "cut");
+    else if (e.key === "ArrowUp" && i < floors.length - 1) floor(floors[i + 1]);
+    else if (e.key === "ArrowDown" && i > 0) floor(floors[i - 1]);
+    else return; e.preventDefault();
+  });
+  floor((/^#f(\d+)$/.exec(location.hash) || [])[1] || floors[0], "cut");
+
   for (const f of Object.keys(data).sort((a, b) => a - b)) {
     const d = data[f], s = document.createElement("section"); s.id = "f" + f;
     s.innerHTML = `<h2>Floor ${f} <span></span></h2><div class="row"></div>`;
@@ -159,13 +234,12 @@ fetch("atlas.json").then(r => r.json()).then(data => {
   }
   // A click opens a full-width copy after the clicked row, pushing later rows down;
   // it grows out of the small photo. Click it to close; another photo moves it.
-  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let cur = null;   // { fg, big }
+  let zoom = null;   // { fg, big }
   function close() {
-    if (!cur) return;
-    cur.fg.querySelector(".pic").classList.remove("open");
-    cur.fg.querySelector(".pic").setAttribute("aria-expanded", "false");
-    cur.big.remove(); cur = null;
+    if (!zoom) return;
+    zoom.fg.querySelector(".pic").classList.remove("open");
+    zoom.fg.querySelector(".pic").setAttribute("aria-expanded", "false");
+    zoom.big.remove(); zoom = null;
   }
   function place(fg, big) {
     big.remove();
@@ -174,7 +248,7 @@ fetch("atlas.json").then(r => r.json()).then(data => {
     last.after(big);
   }
   function enlarge(fg, p) {
-    const was = cur && cur.fg === fg;
+    const was = zoom && zoom.fg === fg;
     close();
     if (was) { fg.querySelector(".pic").focus(); return; }
     const pic = fg.querySelector(".pic"), row = fg.parentNode;
@@ -190,7 +264,7 @@ fetch("atlas.json").then(r => r.json()).then(data => {
     // the last figure on the clicked row: same top as the clicked one
     place(fg, big);
     pic.classList.add("open"); pic.setAttribute("aria-expanded", "true");
-    cur = { fg, big, row };
+    zoom = { fg, big, row };
     const frame = big.querySelector(".frame"), to = frame.getBoundingClientRect();
     if (!REDUCED) {
       frame.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transform: "none" }], { duration: 500, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
@@ -198,122 +272,12 @@ fetch("atlas.json").then(r => r.json()).then(data => {
     }
     big.scrollIntoView({ block: "nearest", behavior: REDUCED ? "auto" : "smooth" });
   }
-  addEventListener("keydown", e => { if (e.key === "Escape" && cur) { const pic = cur.fg.querySelector(".pic"); close(); pic.focus(); } });
-  addEventListener("resize", () => { if (cur) place(cur.fg, cur.big); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && zoom) { const pic = zoom.fg.querySelector(".pic"); close(); pic.focus(); } });
+  addEventListener("resize", () => { if (zoom) place(zoom.fg, zoom.big); });
   addEventListener("hashchange", close);
-  const mark = () => { box.querySelectorAll('section').forEach(x => x.classList.toggle('cur', '#' + x.id === location.hash)); svg.querySelectorAll('a').forEach(a => a.classList.toggle('cur', a.getAttribute('href') === location.hash && !!location.hash)); if (!out) off(); };
-  addEventListener('hashchange', mark); mark();
+  var mark = () => { box.querySelectorAll('section').forEach(x => x.classList.toggle('cur', '#' + x.id === location.hash)); };
+  addEventListener('hashchange', () => { mark(); const m = /^#f(\d+)$/.exec(location.hash); if (m) floor(m[1]); }); mark();
 });
-</script>
-<script>
-// Hover an Aincrad floor: its photos float big at the side. Three looks, toggled by the A / B / C buttons:
-// A card row slide, B wipe-up cascade, C angled manga page (default: slanted gutters, slide-blur along the slant,
-// punch-in from 1.3x, hard black shadow). All over a dimmed blurred backdrop.
-(async () => {
-  const data = await (await fetch("atlas.json")).json();
-  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const css = document.createElement("style");
-  css.textContent = `
-  #grid { position: relative; z-index: 20; }
-  #fx-bd { position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: 0; background: rgba(4,8,16,.58); backdrop-filter: blur(7px) saturate(.7); -webkit-backdrop-filter: blur(7px) saturate(.7); }
-  #fx-stage { position: fixed; z-index: 30; pointer-events: none; right: 28px; top: 50%; width: min(600px, calc(100vw - 840px)); min-width: 360px; height: 560px; margin-top: -280px; }
-  #fx-stage .cap { position: absolute; left: 0; top: -34px; background: #fff; color: #111; border: 2px solid #111; padding: 3px 10px; font: 700 13px/1.3 -apple-system, sans-serif; box-shadow: 4px 4px 0 #111; z-index: 9; }
-  #fx-stage .pn { padding: 0; }
-  #fx-stage.a .pn, #fx-stage.b .pn { padding: 6px; border-radius: 3px; box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 4px 10px rgba(0,0,0,.4); }
-  #fx-tog { position: relative; z-index: 20; display: flex; gap: 6px; align-items: center; margin: 0 0 8px; max-width: 750px; font-size: 12px; color: #9aa7b8; }
-  #fx-tog button { font: inherit; color: #dbeaff; background: #0a1220; border: 1px solid #2f6fc7; border-radius: 4px; padding: 3px 10px; cursor: pointer; }
-  #fx-tog button[aria-pressed="true"] { background: #2f6fc7; color: #fff; }
-  #fx-stage .pw { position: absolute; inset: 0; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(7px 9px 0 rgba(0,0,0,.65)); }
-  #fx-stage .pn { position: absolute; background: #fff; }
-  #fx-stage.c .pn { overflow: hidden; }
-  #fx-stage .pn img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: center; }`;
-  document.head.append(css);
-  const bd = Object.assign(document.createElement("div"), { id: "fx-bd" });
-  const stage = Object.assign(document.createElement("div"), { id: "fx-stage", className: "c" });
-  stage.setAttribute("aria-hidden", "true");
-  document.body.append(bd, stage);
-  const svg = document.querySelector("#grid svg");
-  const EASE = "cubic-bezier(.16,.84,.24,1)";
-  const an = (e, kf, o) => REDUCED ? null : e.animate(kf, Object.assign({ easing: EASE, fill: "backwards" }, o));
-  let cur = null, timer = null, gen = 0;
-  const POLY = {   // slanted gutters, in a 600 x 520 page
-    1: [[[0,0],[600,0],[600,500],[0,520]]],
-    2: [[[0,0],[600,0],[600,215],[0,270]], [[0,285],[600,230],[600,520],[0,520]]],
-    3: [[[0,0],[600,0],[600,215],[0,270]], [[0,285],[335,251],[300,520],[0,520]], [[350,249],[600,227],[600,520],[315,520]]],
-    4: [[[0,0],[600,0],[600,215],[0,270]], [[0,285],[335,251],[300,520],[0,520]], [[350,249],[600,227],[600,365],[333,380]], [[331,396],[600,381],[600,520],[315,520]]]
-  };
-  const FROM = [[-1, -.4], [-1, .5], [1, .3], [1, .9]];   // slide-in side and slant per panel
-  function panel(p, w, x, y, rot) {
-    const d = document.createElement("div"); d.className = "pn";
-    d.style.cssText = `width:${w}px;height:${Math.round(w * 9 / 16) + 12}px;left:${x}px;top:${y}px;transform:rotate(${rot}deg)`;
-    const i = new Image(); i.alt = p.c; i.src = "m/" + p.t + ".jpg"; d.append(i); return d;
-  }
-  function A(pics) {   // card row: white-bordered cards slide in from the right at an angle, staggered
-    const W = stage.clientWidth, L = Math.min(W - 20, 560);
-    const spec = [[L, 0, 10, -2.2], [L * .62, W - L * .62 - 6, L * .5625 + 40, 3], [L * .55, 0, L * .5625 + 70, -4]];
-    return pics.slice(0, 3).map((p, k) => {
-      const [w, x, y, r] = spec[k], d = panel(p, w, x, y, r);
-      an(d, [{ transform: `translateX(${W + 200}px) rotate(${r + 14}deg)`, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: `rotate(${r}deg)`, opacity: 1 }], { duration: 620, delay: k * 95 });
-      return d; });
-  }
-  function B(pics) {   // wipe-up cascade: each card wipes in bottom to top while a blur resolves
-    const W = stage.clientWidth, w = Math.min(W - 150, 440), n = Math.min(pics.length, 4), rots = [-1.5, 2.2, -2.6, 1.6];
-    return pics.slice(0, n).map((p, k) => {
-      const d = panel(p, w, k * Math.min(48, (W - w) / 3), k * 112 + 6, rots[k]);
-      d.style.zIndex = 9 - k;
-      an(d, [{ clipPath: "inset(100% 0 0 0)", transform: `translateY(4px) rotate(${rots[k]}deg)`, filter: "blur(10px)", opacity: 0 },
-             { clipPath: "inset(10% 0 0 0)", opacity: 1, filter: "blur(4px)", offset: .36 },
-             { clipPath: "inset(0 0 0 0)", transform: `rotate(${rots[k]}deg)`, filter: "blur(0)", opacity: 1 }], { duration: 560, delay: k * 140, easing: "cubic-bezier(.2,.7,.2,1)" });
-      return d; });
-  }
-  let look = "c";
-  function C(pics) {
-    const n = Math.min(pics.length, 4), S = stage.clientWidth / 600, out = [];
-    POLY[n].forEach((poly, k) => {
-      const wrap = document.createElement("div"); wrap.className = "pw";
-      const d = document.createElement("div"); d.className = "pn";
-      const xs = poly.map(p => p[0] * S), ys = poly.map(p => p[1] * 560 / 520), x0 = Math.min(...xs), y0 = Math.min(...ys);
-      d.style.cssText = `left:${x0}px;top:${y0}px;width:${Math.max(...xs) - x0}px;height:${Math.max(...ys) - y0}px;clip-path:polygon(${poly.map((p, j) => `${xs[j] - x0}px ${ys[j] - y0}px`).join(",")})`;
-      const i = new Image(); i.alt = pics[k].c; i.src = "m/" + pics[k].t + ".jpg"; d.append(i); wrap.append(d);
-      const [fx, fy] = FROM[k], sh = "drop-shadow(0 0 1.5px #fff) drop-shadow(7px 9px 0 rgba(0,0,0,.65))";
-      an(wrap, [{ transform: `translate(${fx * 130}%, ${fy * 40}%)`, filter: "blur(14px) " + sh, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: "none", filter: "blur(0) " + sh, opacity: 1 }], { duration: 480, delay: k * 110 });
-      an(i, [{ transform: "scale(1.3)" }, { transform: "scale(1)" }], { duration: 760, delay: k * 110, easing: "cubic-bezier(.2,.8,.2,1)" });
-      out.push(wrap);
-    });
-    return out;
-  }
-  function hide() {
-    clearTimeout(timer); gen++;
-    if (!cur) return; cur = null;
-    const g = gen;
-    an(bd, [{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }); bd.style.opacity = 0;
-    [...stage.children].forEach(c => an(c, [{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" }));
-    setTimeout(() => { if (gen === g) stage.replaceChildren(); }, REDUCED ? 0 : 150);
-  }
-  function show(f) {
-    const d = data[f]; if (!d || !d.pics.length) { hide(); return; }
-    if (cur === f) return;
-    const had = cur !== null; cur = f; gen++;
-    stage.replaceChildren();
-    const cap = document.createElement("div"); cap.className = "cap"; cap.textContent = "Floor " + f + " · " + d.place + " · " + d.pics.length + " photo" + (d.pics.length > 1 ? "s" : "");
-    stage.className = look; stage.append(cap, ...({ a: A, b: B, c: C }[look])(d.pics));
-    an(cap, [{ opacity: 0, transform: "translateX(-14px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: 120 });
-    if (!had) an(bd, [{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
-    bd.style.opacity = 1;
-  }
-  const floorOf = e => { const a = e.target.closest && e.target.closest("a"); const m = a && /^Floor (\d+)/.exec(a.getAttribute("aria-label") || ""); return m ? m[1] : null; };
-  const tog = document.createElement("div"); tog.id = "fx-tog"; tog.append("Hover look:");
-  [["a", "A · card row"], ["b", "B · wipe-up"], ["c", "C · manga page"]].forEach(([k, t]) => {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-pressed", k === look);
-    b.addEventListener("click", () => { look = k; tog.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
-    tog.append(b);
-  });
-  document.getElementById("grid").before(tog);
-  svg.addEventListener("mouseover", e => { const f = floorOf(e); if (f) { clearTimeout(timer); timer = setTimeout(() => show(f), 40); } });
-  svg.addEventListener("focusin", e => { const f = floorOf(e); if (f) show(f); });
-  svg.addEventListener("mouseleave", hide);
-  svg.addEventListener("focusout", hide);
-})();
 </script>
 </body>
 </html>
