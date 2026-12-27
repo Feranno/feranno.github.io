@@ -529,7 +529,7 @@ export function createScene() {
       const halfWidth = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance * camera.aspect;
       const shift = camera.aspect > 1 ? halfWidth * 0.5 : 0;  // tall screens: no shift
       cameraGoal.set(shift, 0, distance);
-      lookGoal.set(shift, 0, 0);
+      lookGoal.set(shift + state.mouse.x * 0.5, state.mouse.y * 0.5, 0);   // leans toward the cursor here too
     } else {
       // Home: centered, leaning slightly toward the mouse
       cameraGoal.set(0, 0, HOME_DISTANCE);
