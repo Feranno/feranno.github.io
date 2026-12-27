@@ -12,8 +12,11 @@ const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 720 });
 let bad = 0;
 for (const shape of shapes.length ? shapes : ["wire", "fractal", "cloud"]) {
-  await page.goto(`${base}/index.html?shape=${shape}`, { waitUntil: "networkidle2" });
+  await page.goto(`${base}/index.html`, { waitUntil: "networkidle2" });
   await new Promise((r) => setTimeout(r, 3500));
+  // the look picker is the only way to a shape: the address no longer asks for one
+  await page.evaluate((name) => [...document.querySelectorAll(".looks button, .looks-dots button")].find((b) => (b.title || b.getAttribute("aria-label") || b.textContent).trim() === name).click(), shape);
+  await new Promise((r) => setTimeout(r, 2500));
   const r = await page.evaluate(async () => {
     const { state } = await import("./js/state.js");
     const { goHome } = await import("./js/panel.js");
