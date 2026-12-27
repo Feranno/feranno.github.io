@@ -57,7 +57,7 @@ export const TABS = [
 const tabOf = (section) => TABS.find((t) => t.sections.includes(section?.name)) ?? TABS[0];
 // The resume: the A.B. in mathematics course list from the old Letter to Yvonne courses page (2026/courses.html), word for word
 const RESUME = { ...SECTIONS.find((s) => s.name === "about"), name: "resume", label: "Resume", items: [], blurb: undefined, body: [
-  { text: ["These are the classes I took as an undergrad. Formally, these comprise my AB in mathematics. Personal favorites are ", { mark: "highlighted" }, "."] },
+  { text: ["These are the classes I took as an undergrad. Formally, these comprise my AB in mathematics. Personal favorites are ", { mark: "italicized" }, "."] },
   { heading: "Technical" },
   { label: "Math", list: ["Math 225: Linear Algebra and Differential Equations", "Math 226: Multivariable Calculus", [{ mark: "MATH 395: Seminar in Problem Solving" }]] },
   { heading: "Nontechnical" },
