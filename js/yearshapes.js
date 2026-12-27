@@ -64,7 +64,7 @@ export function initYearShapes(scene) {
   function show(rec) {
     if (!rec || !screens) return;
     const name = ringNameOf(rec);
-    if (picked !== name) pick(name);
+    if (mode !== "cloud" && picked !== name) pick(name);   // cloud stays as it is: only the line to the box is drawn
     screens.show(rec);
   }
 
