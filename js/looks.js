@@ -86,7 +86,8 @@ export function initLooks(scene) {
   const overlayButtons = OVERLAYS.map((o) => {
     const b = el("button", { type: "button", "aria-pressed": String(overlays[o]) }, o);
     b.dataset.overlay = o;
-    b.addEventListener("click", () => { overlays[o] = !overlays[o]; b.setAttribute("aria-pressed", String(overlays[o])); dispatchEvent(new CustomEvent("overlays", { detail: { ...overlays } })); });
+    b.addEventListener("click", () => { if (look() === ARCS) return;   // arcs allows no overlay: the visitor's choices wait, untouched, until they leave
+      overlays[o] = !overlays[o]; b.setAttribute("aria-pressed", String(overlays[o])); dispatchEvent(new CustomEvent("overlays", { detail: { ...overlays } })); });
     overlayGroup.append(b);
     return b;
   });
@@ -165,6 +166,7 @@ export function initLooks(scene) {
       dispatchEvent(new Event("wonder-opened"));
       lines = linesOf(next); dispatchEvent(new CustomEvent("worldlines-on", { detail: lines }));
     }
+    if (next === ARCS) dispatchEvent(new Event("filter-cancel"));   // a peeled sphere does not come into arcs
     refresh();
   }
 
@@ -175,6 +177,10 @@ export function initLooks(scene) {
     for (const b of paletteButtons) b.setAttribute("aria-pressed", String(b.dataset.palette === palette));
     for (const d of dots.children) d.classList.toggle("on", d.dataset.palette === palette);
     for (const b of skinButtons) b.setAttribute("aria-pressed", String(b.dataset.look === now));
+    for (const b of overlayButtons) {                           // arcs draws no grid or mycelium; the buttons keep the earlier choice for when arcs ends
+      b.disabled = now === ARCS;
+      b.setAttribute("aria-pressed", String(overlays[b.dataset.overlay]));
+    }
     yearShapes(now);
     const name = CHOICES.find((c) => c.id === palette).label;
     toggle.setAttribute("aria-label", `Looks: ${name}, ${now}. Press to choose colors and view.`);

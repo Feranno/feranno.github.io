@@ -22,7 +22,8 @@ export function initTimeFilter(scene) {
   live.className = "sr-only"; live.setAttribute("aria-live", "polite");
   document.body.append(button, live);
 
-  const wire = () => scene.shape() === "wire" && !document.body.matches(".boring, .mapmode, .no-webgl");
+  const inArcs = () => document.documentElement.dataset.grid === "worldlines";   // arcs allows no shell peeling
+  const wire = () => scene.shape() === "wire" && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl");
   function apply() {
     const kept = keptAfter(recs, n);
     scene.peelShells(n);
