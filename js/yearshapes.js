@@ -10,7 +10,7 @@
 //   cloud    a point picks its year, whose points slide into an arc; a second press on one fills a screen; pointing at one names it (the link's own title)
 // A press on a picked year's label or list heading puts it back; so does a press on empty space (every shape).
 // The year labels and the pointer's name hide behind a reading page, as the screens do.
-// Events: "year-press" (js/input.js), "year-pick" (list heading), "year-clear" (empty press), "arc-link" (list row);
+// Events: "year-press" (js/input.js), "year-pick" (list heading), "year-clear" (empty press), "arc-link" (list row), "arc-link-list" (a Links tab row);
 // "year-chosen" says which year is picked (null for none).
 // Styles: css/style.css, "Year shapes".
 // ================================================================
@@ -82,6 +82,8 @@ export function initYearShapes(scene) {
   addEventListener("year-pick", (e) => { if (mode) toggle(e.detail); });
   addEventListener("year-clear", () => { if (mode && picked) pick(null); });
   addEventListener("arc-link", (e) => { if (mode) show(byId.get(e.detail)); });
+  // a Things I like link pressed on the Links tab (js/panel.js): the section stays open, as in js/environment.js, and an unused left screen takes it
+  addEventListener("arc-link-list", (e) => { const rec = byId.get(e.detail); if (mode && screens && rec) screens.show(rec, true); });
 
   // cloud: pointing at a point names the link, in its own words
   const tip = document.createElement("div");
