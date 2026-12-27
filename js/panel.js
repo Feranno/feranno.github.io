@@ -120,7 +120,7 @@ function buildThings(section) {
     const ol = buildRows(recs.slice(page * ROWS, (page + 1) * ROWS).map((r) => LINKS.find((l) => l.title === r.title && l.url === r.url)), openLink);
     list.replaceChildren();
     if (pages > 1) {
-      const nav = document.createElement("nav"); nav.className = "things-pages"; nav.setAttribute("aria-label", "Pages");
+      const nav = document.createElement("div"); nav.className = "things-pages"; nav.setAttribute("role", "navigation"); nav.setAttribute("aria-label", "Pages"); // not <nav>: the site menu styles every nav
       for (let i = 0; i < pages; i++) {
         const b = document.createElement("button"); b.type = "button"; b.textContent = String(i + 1);
         b.setAttribute("aria-pressed", String(i === page));
