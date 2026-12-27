@@ -107,8 +107,8 @@ function buildThings(section) {
   const row = document.createElement("div"); row.className = "tab-row";
   const leftEdge = () => row.firstElementChild.getBoundingClientRect().left;
   const dot = () => DOTS[at % DOTS.length];
-  // a video row fills one of the boxes on the left. With no room for them the arcs wall takes it where it docks
-  // a screen (a phone); the wall cancels the event when it does, and otherwise the video opens in a new tab.
+  // a video row fills one of the boxes on the left. With no room for them the arcs wall (js/environment.js) or a year shape (js/yearshapes.js)
+  // takes it where it docks a screen (a phone); they cancel the event when they do, and otherwise the video opens in a new tab.
   const openLink = (link) => {
     if (loadYearScreen(link, { block: el, color: dot(), leftEdge })) return;
     if (dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + link.title, cancelable: true }))) window.open(link.url, "_blank", "noopener");

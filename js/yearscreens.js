@@ -3,7 +3,7 @@
 // reading page. They are the wall's screens (js/screens.js: same embeds, same look in css/style.css):
 // drag a bar to move, the corner to resize, screens never overlap. A box cannot be enlarged: pressing
 // a box turns its sound on (one box has sound at a time). Pressing a video row of Things I like fills a box
-// too (loadYearScreen). Not shown on a phone or a narrow window (no room left): panel.js opens the video in a new tab there, or the wall's docked screen takes it in the arcs view.
+// too (loadYearScreen). Not shown on a phone or a narrow window (no room left): panel.js opens the video in a new tab there, or the docked screen takes it in the arcs view (js/environment.js) and in the year shapes (js/yearshapes.js).
 // ================================================================
 import { isVideo } from "./lists.js";
 import { REFUSED } from "./refused.js";
