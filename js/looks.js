@@ -5,14 +5,14 @@
 // of them with one press.
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
 //                 then two skins that keep the palette: wire, fractal (the spheres' old shapes)
-//   view          the tree, bottom up (levelOf, js/views.js); a load with no address opens on the cloud with the sea glass palette and the grid.
+//   view          the tree, bottom up (levelOf, js/views.js); a load with no address opens on wire with the forest palette and mycelium, one tab at a time.
 //                 concentric arcs  rings by year holding all 299 saved links
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
 //                 The line views are the cloud with the lines of js/environment.js behind it.
 // The plain index has a walk (js/walk.js): Shift ↑ ↓ go level to level.
 // The three shapes hold the year rings (js/yearshapes.js).
-// Nothing picked here is kept: every load with no address opens on the cloud with the
-// sea glass palette and the grid, and only an address (?shape=, ?palette=, ?overlays=) opens on another.
+// Nothing picked here is kept: every load with no address opens on wire with the
+// forest palette and mycelium (one tab at a time), and only an address (?shape=, ?palette=, ?overlays=) opens on another.
 // Styles: css/style.css, "Look picker".
 // ================================================================
 
@@ -30,13 +30,13 @@ const STOPS = [
 ];
 const VIEWS = STOPS.map((s) => s.look);
 const ARCS = "concentric arcs";
-const FIRST = ARCS;                                             // where an unknown name opens (the default visit is the cloud, wanted() below)
+const FIRST = ARCS;                                             // where an unknown name opens (the default visit is wire, wanted() below)
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", cloud: "wire", fractal: "fractal" };
 const CLOUD = new Set(["cloud"]);                                // wonder's clouds of sparks, with no lines behind them
-// Overlays, apart from the shape: the grid of squares, and mycelium growing on it. The grid starts on and mycelium off; ?overlays=grid,mycelium sets them (?overlays= for none).
+// Overlays, apart from the shape: the grid of squares, and mycelium growing on it. Mycelium starts on and the grid off (mycelium still draws the grid squares under its threads, js/grid.js); ?overlays=grid,mycelium sets them (?overlays= for none).
 const OVERLAYS = ["grid", "mycelium"];
-const overlaysAsked = () => new Set("grid".split(",").filter((o) => OVERLAYS.includes(o)));
+const overlaysAsked = () => new Set("mycelium".split(",").filter((o) => OVERLAYS.includes(o)));
 export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycelium: overlaysAsked().has("mycelium") });
 
 // A look asked for under an earlier name opens on the nearest of today's
@@ -46,10 +46,10 @@ const nameOf = (look) => {
   return VIEWS.includes(n) || SKINS[n] ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
 };
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
-const wanted = () => "cloud";            // a visit with no address opens on the cloud
+const wanted = () => "wire";             // a visit with no address opens on wire
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
-// else the cloud
+// else wire
 export function openingLook() {
   const name = nameOf(wanted());
   if (SKINS[name]) return { shape: SKINS[name], wonder: CLOUD.has(name), name };

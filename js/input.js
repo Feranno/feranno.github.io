@@ -70,7 +70,6 @@ export function initInput(scene) {
     const year = scene.yearAt(e.clientX, e.clientY);
     if (year) { dispatchEvent(new CustomEvent("year-press", { detail: year })); return; }
     const tapped = scene.sectionAt(e.clientX, e.clientY);
-    if (tapped && /^(wire|fractal)$/.test(scene.yearModeNow() ?? "")) return;   // between links a sphere opens no page in wire or fractal
     // not a sphere: maybe a world line or its tip (js/environment.js), which knows where it leads
     const island = tapped ? null : islandAt(e.clientX, e.clientY);
     if (island) { island(); return; }
