@@ -478,6 +478,20 @@ export function createScene() {
   function tune(t) { Object.assign(peelTune, t); }
   function ringsRate(r) { ringRate = r; }
   function restore() { for (const s of spheres) s.peelGoal = 0; }
+  // H's time filter (js/timefilter.js): the outer n shells are lifted and the rest stay; opening a section does not bring them back while it holds
+  function peelShells(n) { spheres.forEach((s, i) => { s.peelGoal = i < n ? 1 : 0; }); peelTune.hold = n > 0; }
+  // where shell i's rim is on screen, up and to the right of its centre: the spot the H control rides
+  const rimV = new THREE.Vector3(), rimR = new THREE.Vector3(), rimU = new THREE.Vector3();
+  function shellRim(i, degrees = 38) {
+    const s = spheres[i];
+    if (!s) return null;
+    world.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+    const r = s.section.radius * s.wire.scale.x, a = (degrees * Math.PI) / 180;
+    rimR.setFromMatrixColumn(camera.matrixWorld, 0); rimU.setFromMatrixColumn(camera.matrixWorld, 1);
+    rimV.setFromMatrixPosition(world.matrixWorld).addScaledVector(rimR, r * Math.cos(a)).addScaledVector(rimU, r * Math.sin(a)).project(camera);
+    return { x: (rimV.x + 1) / 2 * innerWidth, y: (1 - rimV.y) / 2 * innerHeight, behind: rimV.z > 1 };
+  }
 
   // ---------- Calm: when the visitor holds still (js/stillness.js) ----------
   // The spin and the rings slow to a stop; any movement starts them again.
@@ -588,6 +602,8 @@ export function createScene() {
       return { points, geometry, color: geometry.attributes.color.array };
     };
     const pos = new Float32Array(N * 3);
+    let keep = null;                                    // the ids still on the sphere while H has peeled it (js/timefilter.js); null = all
+    const keepA = new Float32Array(N).fill(1);          // each point's own fade, 1 drawn and pickable, 0 gone
     const dots = make(pos, N, 0.14), strands = make(strandAt, K * PER, 0.085);
 
     let mode = null, picked = -1, hover = -1, fade = 0;   // hover: the ring a press here would take (input.js), lit like a hovered sphere
@@ -641,6 +657,7 @@ export function createScene() {
       }
       const sliding = (k) => ringT[k] > 0.002;
       items.forEach((it, j) => {
+        keepA[j] += ((keep && !keep.has(it.rec.id) ? 0 : 1) - keepA[j]) * e;
         const k = it.k, r = mode === "wire" ? wireAt : cloudAt;
         let x = r[j * 3], y = r[j * 3 + 1], z = r[j * 3 + 2];
         if (mode === "fractal") { x = anchors[k].x; y = anchors[k].y; z = anchors[k].z; }
@@ -653,7 +670,7 @@ export function createScene() {
         }
         pos[j * 3] = x; pos[j * 3 + 1] = y; pos[j * 3 + 2] = z;
         const c = rgb[k];
-        dots.color[j * 4] = c[0]; dots.color[j * 4 + 1] = c[1]; dots.color[j * 4 + 2] = c[2]; dots.color[j * 4 + 3] = ringA[k] * fade;
+        dots.color[j * 4] = c[0]; dots.color[j * 4 + 1] = c[1]; dots.color[j * 4 + 2] = c[2]; dots.color[j * 4 + 3] = ringA[k] * fade * keepA[j];
       });
       for (let k = 0; k < K; k++) {
         const c = rgb[k];
@@ -681,7 +698,7 @@ export function createScene() {
       let best = null, d = mode === "cloud" ? 8 : 5;                 // tight: a bead or point only where it is drawn, so a press on a sphere is the sphere's
       const need = mode === "cloud" ? 0.1 : 0.3;
       items.forEach((it, j) => {
-        if (ringA[it.k] < need) return;
+        if (ringA[it.k] < need || keepA[j] < 0.5) return;
         toScreen(pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2], s2);
         if (!seen(s2)) return;
         const dd = Math.hypot(s2.x - x, s2.y - y);
@@ -720,6 +737,7 @@ export function createScene() {
 
     return {
       mode: (m) => { mode = m; },
+      keep: (ids) => { keep = ids ? new Set(ids) : null; },
       hover: (name) => { hover = name == null ? -1 : list.findIndex((r) => r.name === name); },
       // the fractal child (0 to 11) under the pointer's target, for js/scene.js's lighting of a hovered sphere; -1 for none
       hoverChild: () => (mode === "fractal" && hover > 0 ? childOf(list[hover].name) : -1),
@@ -728,7 +746,7 @@ export function createScene() {
       // the pixel a link sits at now, and its ring's color: where its screen's stem hangs (js/screens.js)
       light(id) {
         const j = byId.get(id);
-        if (j == null || !live() || ringA[items[j].k] < 0.05) return null;   // a dot that is not drawn has no stem
+        if (j == null || !live() || ringA[items[j].k] < 0.05 || keepA[j] < 0.5) return null;   // a dot that is not drawn has no stem
         toScreen(pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2], s2);
         if (!seen(s2)) return null;
         const c = rgb[items[j].k];
@@ -819,6 +837,9 @@ export function createScene() {
     setRings,
     holdDust,
     restore,
+    peelShells,
+    shellRim,
+    setLinkFilter: (ids) => years.keep(ids),
     setCalm,
     setHold,
     setWonder,

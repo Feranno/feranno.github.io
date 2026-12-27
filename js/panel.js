@@ -11,7 +11,7 @@ import { textColor, onThemeChange } from "./theme.js";
 import { percolate } from "./percolate.js";
 import { openYearScreens, closeYearScreens, loadYearScreen, yearScreensOpen } from "./yearscreens.js";
 import { thingsGroups, thingsView, records } from "./views.js";
-import { LINKS, WORDS_PER_MINUTE, isVideo, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
+import { LINKS, WORDS_PER_MINUTE, isVideo, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage, lengthOf, isEstimate } from "./lists.js";
 
 // Page elements, looked up once
 const main = document.querySelector("main");
@@ -69,7 +69,7 @@ const ROWS = 10;
 // One dot color per tab, as on anniehu.com; the css mixes each with the page text color so it reads in every palette
 const DOTS = ["oklch(0.72 0.14 350)", "oklch(0.72 0.12 250)", "oklch(0.74 0.14 150)", "oklch(0.78 0.14 65)", "oklch(0.72 0.12 300)", "oklch(0.74 0.12 195)"];
 // A row per link: its name and its date, no picture. A video opens in a box on the left; a text link opens in a new tab.
-function buildRows(links, open) {
+function buildRows(links, open, withLength = false) {
   const list = document.createElement("ol");
   list.className = "link-rows";
   for (const link of links) {
@@ -83,7 +83,12 @@ function buildRows(links, open) {
     } else { a.href = link.url; a.target = "_blank"; a.rel = "noopener"; }
     const t = document.createElement("span"); t.className = "link-title"; t.textContent = link.title;
     const d = document.createElement("span"); d.className = "link-date"; d.textContent = formatDate(dateOf(link));
-    a.append(t, d); row.append(a); list.append(row);
+    a.append(t, d);
+    if (withLength) {   // the time filter (js/timefilter.js) lists by length: the length, ≈ where it is estimated
+      const m = document.createElement("span"); m.className = "link-date link-length"; m.textContent = (isEstimate(link) ? "≈" : "") + formatMinutes(lengthOf(link));
+      a.append(m);
+    }
+    row.append(a); list.append(row);
   }
   return list;
 }
@@ -158,7 +163,13 @@ function buildThings(section) {
   });
   tabsDiv.append(row);
   tabs(); mark(); show();
-  blocks.push({ section, el, tiles: [], wantedColumns: 6, shownColumns: 0, tab: null, kind: null, tabStyle: "marks", sectionTabs: [], expanded: null, cardsEl: list, tabsEl: tabsDiv });
+  // the time filter (js/timefilter.js): exactly these links, longest first, no tabs; null puts the tabs back
+  const filter = (links) => {
+    tabsDiv.hidden = !!links;
+    if (!links) { show(); return; }
+    list.replaceChildren(buildRows(links, openLink, true));
+  };
+  blocks.push({ section, el, tiles: [], wantedColumns: 6, shownColumns: 0, tab: null, kind: null, tabStyle: "marks", sectionTabs: [], expanded: null, cardsEl: list, tabsEl: tabsDiv, filter });
   return el;
 }
 
@@ -253,6 +264,7 @@ const topOf = (c) => page.single ? 0 : blocks[0] === c ? 0 : Math.max(0, Math.ro
 function jump(section, { push = true, write = true } = {}) {
   const c = blocks.find((b) => b.section === section);
   if (!c) return;
+  if (filtering && !inFilter) dropFilter();           // going anywhere on purpose ends the time filter
   if (!main.hidden) replaceHere();                 // the entry we leave keeps its position
   main.hidden = false;
   const was = scrollY;
@@ -264,6 +276,31 @@ function jump(section, { push = true, write = true } = {}) {
   if (write) history[push && !same ? "pushState" : "replaceState"]({ y: Math.round(scrollY) }, "", urlFor(section));
   requestAnimationFrame(() => requestAnimationFrame(() => { still = false; }));
   if (document.activeElement === document.body || document.activeElement === null) c.el.querySelector("h2").focus({ preventScroll: true });
+}
+
+// The time filter (js/timefilter.js): while H has peeled the sphere the one reading panel shows the Links block with exactly the
+// links left, and the entry tab and scroll come back when the filter ends. No history entry and nothing stored.
+let filtering = null, inFilter = false;              // filtering: { section, y } where the visit stood when the first peel came
+function dropFilter() { filtering = null; blocks.find((b) => b.section.thing)?.filter(null); dispatchEvent(new Event("filter-cancel")); }
+export function filterLinks(links) {
+  const c = blocks.find((b) => b.section.thing);
+  if (!c) return;
+  inFilter = true;
+  try {
+    if (links) {
+      filtering ??= { section: state.current, y: scrollY };
+      c.filter(links);
+      jump(c.section, { push: false, write: false });
+      state.current = filtering.section;               // the camera stays framed on the entry's sphere; only the panel changes
+      setAccent();
+    } else if (filtering) {
+      const { section, y } = filtering;
+      filtering = null;
+      c.filter(null);
+      jump(section, { push: false, write: false });
+      scrollTo({ top: y, behavior: "instant" });
+    }
+  } finally { inFilter = false; }
 }
 
 // The wall: the concentric arcs with no reading page over them
@@ -283,6 +320,7 @@ addEventListener("boring-on", () => { before = scrollY; });
 addEventListener("boring-off", () => requestAnimationFrame(() => { if (!main.hidden) scrollTo({ top: before, behavior: "instant" }); }));
 
 addEventListener("popstate", (e) => {
+  if (filtering) dropFilter();
   if (popup.open) { if (!e.state?.card) closePopup(); return; }   // Back closes an open card
   const section = SECTIONS.find((s) => s.name === open_()) ?? SECTIONS.find((s) => s.name === "about");
   if (!section) return;
