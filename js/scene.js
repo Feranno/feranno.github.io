@@ -483,6 +483,10 @@ export function createScene() {
   // The spin and the rings slow to a stop; any movement starts them again.
   let calm = 0, calmGoal = 0, spinTime = 0;
   function setCalm(on) { calmGoal = on ? 1 : 0; }
+  // Hold: the cursor is on a node, so every motion stops where it is (spin, rings, pulses, wonder, shapes) and the node and its title stay put.
+  // It is a flag the pointer sets each move and clears on leaving, so the sphere never stays frozen; `motion` is the clock the animations read.
+  let held = false, motion = 0;
+  function setHold(on) { held = !!on; }
 
   // Spin each ring in its own tilted plane. setRings(false) (the first H,
   // js/layers.js) draws them in to nothing; setRings(true) spreads them back.
@@ -776,12 +780,14 @@ export function createScene() {
   }
   function frame() {
     if (calm > 0.99 && (skip = !skip)) return;
-    const dt = clock.getDelta();         // seconds since the last frame
-    const t = clock.elapsedTime;         // seconds since the start
+    const real = clock.getDelta();       // seconds since the last frame
+    const dt = real;                     // easings (hover light) keep running; time and spin stop while a node is held (setHold)
+    motion += held ? 0 : dt;
+    const t = motion;                    // animation time: stops while held
 
     // spin time runs slower as things calm, and stops when they're still
     calm += (calmGoal - calm) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-0.8 * dt));
-    spinTime += dt * (1 - calm);
+    spinTime += held ? 0 : dt * (1 - calm);
     world.rotation.y = autoSpin * 0.1 * spinTime + state.spin.y;
     world.rotation.x = autoSpin * 0.05 * spinTime + state.spin.x;
     if (floor) floor.points.rotation.y = world.rotation.y * 0.5;   // the floor turns too, more slowly, staying level
@@ -814,6 +820,7 @@ export function createScene() {
     holdDust,
     restore,
     setCalm,
+    setHold,
     setWonder,
     yearModeNow: () => yearMode,
     setYearMode: (m) => { yearMode = m; years.mode(m); },

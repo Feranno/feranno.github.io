@@ -99,8 +99,9 @@ export function initYearShapes(scene) {
   };
   const say = (text, x, y) => { tip.hidden = !text; if (text) { tip.textContent = text; place(x, y); } };
   addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || e.target.closest?.("main, button, a, .looks, .yui-screen")) return say("", 0, 0);
+    if (e.pointerType !== "mouse" || e.target.closest?.("main, button, a, .looks, .yui-screen")) { scene.setHold(false); return say("", 0, 0); }
     const hit = mode ? scene.yearAt(e.clientX, e.clientY) : null;
+    scene.setHold(!!hit || !!state.hovered);   // the cursor is on a node: the sphere's motion stops until it leaves
     say(hit ? hit.rec?.title ?? labelOf(hit.name) : state.hovered?.name ?? "", e.clientX, e.clientY);
   });
   // keyboard focus on a year button names it beside the button
@@ -111,6 +112,8 @@ export function initYearShapes(scene) {
     say(b.textContent, r.left, r.bottom - 14);
   });
   addEventListener("focusout", () => { tip.hidden = true; });
+  document.addEventListener("pointerout", (e) => { if (e.relatedTarget) return; scene.setHold(false); tip.hidden = true; });   // the cursor left the window
+  addEventListener("blur", () => scene.setHold(false));
 
   function resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -127,7 +130,7 @@ export function initYearShapes(scene) {
     last = now;
     screens?.step(dt);
     g.clearRect(0, 0, innerWidth, innerHeight);
-    if (document.body.matches(".boring, .mapmode") || readingOpen()) { layer.hidden = true; tip.hidden = true; }
+    if (document.body.matches(".boring, .mapmode") || readingOpen()) { layer.hidden = true; }   // the tip stays: the reading pane opens on a visit, and the spheres beside it still name themselves
     else {
       screens?.draw(g);
       const at = new Map(scene.yearLabels().map((l) => [l.name, l]));
