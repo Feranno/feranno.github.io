@@ -11,7 +11,6 @@
 //   3D colors     PALETTES below, read by scene.js
 // ================================================================
 
-import { ASKED } from "./config.js";
 
 // The 3D colors of each theme.
 //   shades   light mode's sphere colors, outermost sphere first, from pale
@@ -103,7 +102,7 @@ const paletteOf = (id) => EXPERIMENTS[id]
   : PALETTES[id === "light" ? "light" : "midnight"];
 
 const DEFAULT = "seaglass";
-let asked = ASKED.get("palette");
+let asked = null;
 if (asked === "home") asked = "cell";                  // old links
 const known = (id) => CHOICES.some((c) => c.id === id);
 let current = known(asked) ? asked : DEFAULT;

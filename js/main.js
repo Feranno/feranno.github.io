@@ -17,11 +17,8 @@ import * as panelApi from "./panel.js";
 import * as themeApi from "./theme.js";
 import { state } from "./state.js";
 import { records } from "./views.js";
-import { initLayers } from "./layers.js";
-import { initStillness } from "./stillness.js";
 import { initInput } from "./input.js";
 import { initTheme } from "./theme.js";
-import { ASKED } from "./config.js";
 import { initLogo } from "./logo.js";
 
 
@@ -41,10 +38,6 @@ const scene = lazyScene();
 // The look picker, top-right: every palette and shape, the plain index (js/looks.js)
 const looks = initLooks(scene);
 
-// 4b. Shift-H peels the spheres a layer at a time (js/layers.js); holding still
-//     quiets everything and shows a line of writing (js/stillness.js)
-const layers = initLayers(scene);
-initStillness(scene);
 // Boring mode: a plain index instead of spheres (js/boring.js)
 const boring = initBoring(scene);
 // The background: grid, world lines or mycelium, under the palette name (js/grid.js)
@@ -78,7 +71,7 @@ function lazyScene() {
     // Cleared: the page opens as if H had peeled every one of wonder's clouds, so there is
     // nothing to draw and three.js isn't loaded; the first press of H loads the scene.
     // Since Dec 10 the page opens on the dust orb and its rings; ?clear=1 still opens cleared.
-    cleared: ASKED.get("clear") === "1" };
+    cleared: false };
   let starting = true;              // main.js's own startup calls don't count as a visitor asking
   queueMicrotask(() => { starting = false; });
   const later = new Map();          // setter name → its last arguments, in the order last set

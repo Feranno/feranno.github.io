@@ -1745,18 +1745,4 @@ export function initPanel() {
   lightbox.addEventListener("click", (e) => {
     if (e.target !== lightboxImg) lightbox.close();
   });
-  addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (popup.open || lightbox.open) return;       // the dialog closes itself on Escape
-    if (main.hidden) { backToReading(); return; }  // on the wall, Escape is back
-    const open = blocks.find((c) => (c === cx ? expanded : c.expanded));
-    if (open) {                                    // first Escape closes an enlarged photo
-      use(open);
-      const photo = expanded.photo;
-      collapsePhoto();
-      photo.focus();
-      return;
-    }
-    goHome();
-  });
 }
