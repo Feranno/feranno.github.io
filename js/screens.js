@@ -52,8 +52,6 @@ export const send = (frame, kind, yt, vm) => {
 };
 
 const isDocked = () => innerWidth < 760 || matchMedia("(hover: none)").matches || navigator.connection?.saveData === true;
-// the width the list panel takes on the left while it is open (matches js/environment.js)
-const listW = () => (document.body.classList.contains("vlist") ? Math.min(284, innerWidth * 0.4) : 0);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // host: { env, recs, lightOf(id) → { x, y, color } | null, sectionOpen(), auto: false for no screens starting or changing by themselves }
@@ -96,7 +94,7 @@ export function createScreens(host) {
   const outer = new Set();
   { let n = 0; for (const [, rs] of ringList) { if (n < ringRecs.length / 2) rs.forEach((r) => outer.add(r)); n += rs.length; } }
   const recSide = () => "all";
-  let lastList = listW(), sound = -1, paused = false, stamp = 0, rotateAt = 0, startAt = 1.5, clock = 0;
+  let sound = -1, paused = false, stamp = 0, rotateAt = 0, startAt = 1.5, clock = 0;
 
   function make(i) {
     const el = document.createElement("div");
@@ -121,7 +119,7 @@ export function createScreens(host) {
   const clash = (r, self) => screens.some((o) => o !== self && o.rec && !o.el.hidden && hits(r, o.rect));
   const fit = (r) => {
     const w = Math.min(r.w, innerWidth - 8), h = Math.min(r.h, innerHeight - 8);
-    const x0 = 4 + (isDocked() ? 0 : listW());
+    const x0 = 4;
     return { x: Math.max(x0, Math.min(innerWidth - 4 - w, r.x)), y: Math.max(4, Math.min(innerHeight - 4 - h, r.y)), w, h };
   };
   function gesture(s, handle, mode) {
@@ -297,15 +295,14 @@ export function createScreens(host) {
   const colOf = () => "all";
   function slots() {
     const W = innerWidth, H = innerHeight;
-    // the one docked screen sits at the bottom left, right of the list panel while it is open (its box, padding included, is wider than listW on a phone)
+    // the one docked screen sits at the bottom left
     if (isDocked()) {
-      const panel = listW() ? document.querySelector(".vl-list.on")?.getBoundingClientRect() : null;
-      const x = panel ? panel.right + 8 : 16, w = Math.min(240, W - x - 16);
+      const x = 16, w = Math.min(240, W - x - 16);
       return { docked: { x, y: H - 16 - w * 0.5625, w, h: w * 0.5625 } };
     }
     // columns of up to three from the right edge, screens ordered by their lights' height; a box is about a quarter of the width,
     // narrower when more columns share the page (at most 70% of the width in all), rows spaced evenly
-    const m = 24, left = m + listW(), top = 92, avail = H - 56 - top;
+    const m = 24, left = m, top = 124, avail = H - 56 - top;
     const live_ = screens.slice(0, count).sort((a, b) => yOf(a) - yOf(b) || a.i - b.i);
     const cols = Math.ceil(live_.length / 3), gapX = 16;
     const bw = Math.min(W * 0.26, (Math.max(W * 0.7, 256) - gapX * (cols - 1)) / cols);
@@ -390,8 +387,6 @@ export function createScreens(host) {
     hung: () => new Set(screens.filter((s) => s.rec).map((s) => s.rec.id)),
     step(dt) {
       applyPause();
-      const lw = listW();
-      if (lw !== lastList) { lastList = lw; place(); }
       if (paused) return;
       clock += dt;
       if (host.auto === false) return;                       // the year shapes (js/yearshapes.js) fill a screen only on a press

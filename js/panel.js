@@ -202,7 +202,6 @@ function setAccent() {
 onThemeChange(setAccent);
 
 const names = document.querySelector("#names");
-const wallBack = document.querySelector("#wall-back");
 let nameButtons = [];                              // { section, button } for the sections
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -279,8 +278,6 @@ function backToReading() {
   const f = wall?.focus;
   (f && f.isConnected && f !== document.body ? f : nameButtons.find((n) => n.section === state.current)?.button)?.focus({ preventScroll: true });
 }
-new MutationObserver(() => { wallBack.hidden = !main.hidden; }).observe(main, { attributes: true, attributeFilter: ["hidden"] });
-wallBack.hidden = main.hidden;
 
 // The plain index covers the page; coming back puts the reading position back
 let before = 0;
@@ -332,7 +329,7 @@ export function initNames(looks) {
     button.type = "button";
     button.textContent = section.label ?? section.name;
     button.style.setProperty("--dot", DOTS[i % DOTS.length]);   // the colored dot before each name, as on anniehu.com
-    button.addEventListener("click", () => jump(section));
+    button.addEventListener("click", () => (main.hidden && section === state.current ? backToReading() : jump(section)));
     names.append(button);
     return { section, button };
   });
@@ -1747,7 +1744,6 @@ export function initPanel() {
   use(blocks[0]);
 
   // Ways to close things: the wall's back button returns to the reading page
-  wallBack.addEventListener("click", backToReading);
   popupBack.addEventListener("click", closePopup);
   popup.addEventListener("click", (e) => {
     // clicked empty space (not the poster, text, or back button) → close

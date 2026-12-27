@@ -2,7 +2,6 @@
 // YEAR SHAPES: the saved links' year rings inside wire, fractal and cloud (js/looks.js).
 // The 3D parts are in js/scene.js ("Year arcs") and the positions in js/yearlayout.js; this
 // file runs the pressing and shares what concentric arcs already has:
-//   the list panel   (js/viewlist.js): a year's heading picks it, a row fills a link screen
 //   link screens     (js/screens.js): the same screens, hung from the link's point by a stem; none start by themselves here
 // What a press does, by shape:
 //   wire     a strand picks its year and opens it in the list panel; a bead fills a screen
@@ -102,7 +101,7 @@ export function initYearShapes(scene) {
   };
   const say = (text, x, y) => { tip.hidden = !text; if (text) { tip.textContent = text; place(x, y); } };
   addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || e.target.closest?.("main, button, a, .looks, .yui-screen, .vl-list")) return say("", 0, 0);
+    if (e.pointerType !== "mouse" || e.target.closest?.("main, button, a, .looks, .yui-screen")) return say("", 0, 0);
     const hit = mode ? scene.yearAt(e.clientX, e.clientY) : null;
     say(hit ? hit.rec?.title ?? labelOf(hit.name) : state.hovered?.name ?? "", e.clientX, e.clientY);
   });
