@@ -20,6 +20,7 @@ import { records } from "./views.js";
 import { initInput } from "./input.js";
 import { initTheme } from "./theme.js";
 import { initLogo } from "./logo.js";
+import { initTimeFilter } from "./timefilter.js";
 
 
 // 1. The menu, panel and popup. Plain HTML, works on every browser.
@@ -144,6 +145,9 @@ function lazyScene() {
     // ...except H bringing wonder's clouds back from cleared: that loads the scene
     peelWonder: (...a) => real ? real.peelWonder(...a) : a[0] === 0 && setter("peelWonder", null, true)(...a),
     restore: (...a) => real?.restore(...a),
+    peelShells: (...a) => real?.peelShells(...a),
+    shellRim: (...a) => real?.shellRim(...a) ?? null,
+    setLinkFilter: (...a) => real?.setLinkFilter(...a),
     peelBack: (...a) => real?.peelBack(...a),
     tune: (...a) => real?.tune(...a),
     ringsRate: (...a) => real?.ringsRate(...a),
@@ -156,4 +160,5 @@ function lazyScene() {
   maybeLoad();                      // any address that opens on spheres loads at once
   return stand;
 }
+initTimeFilter(scene);   // H peels the sphere's shells and the links they hold (js/timefilter.js)
 initLogo();   // press the logo for the next of three marks (js/logo.js)
