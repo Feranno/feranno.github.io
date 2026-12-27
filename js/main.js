@@ -148,6 +148,7 @@ function lazyScene() {
     peelShells: (...a) => real?.peelShells(...a),
     shellRim: (...a) => real?.shellRim(...a) ?? null,
     setLinkFilter: (...a) => real?.setLinkFilter(...a),
+    setOuterRing: (...a) => real?.setOuterRing(...a),
     peelBack: (...a) => real?.peelBack(...a),
     tune: (...a) => real?.tune(...a),
     ringsRate: (...a) => real?.ringsRate(...a),

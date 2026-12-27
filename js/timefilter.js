@@ -8,7 +8,7 @@ import { records } from "./views.js";
 
 export function initTimeFilter(scene) {
   const recs = records().filter((r) => r.url);
-  let n = 0;                                          // shells lifted so far
+  let n = 0;                                          // presses so far: the first lifts the outer ring, each later one a shell
 
   const button = document.createElement("button");
   button.type = "button";
@@ -23,13 +23,15 @@ export function initTimeFilter(scene) {
   // the peel belongs to the wire and fractal looks only: not cloud or original cloud (wonder), not arcs, not the plain index
   const wire = () => (scene.shape() === "wire" || scene.shape() === "fractal") && !scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl");
   function apply() {
-    const kept = keptAfter(recs, n);
-    scene.peelShells(n);
+    const shells = Math.max(0, n - 1);
+    const kept = keptAfter(recs, shells);
+    scene.setOuterRing(n > 0);
+    scene.peelShells(shells);
     live.textContent = String(kept.length);
   }
   function press() {
     if (!wire()) return;
-    n = n >= PEELS ? 0 : n + 1;   // PEELS lifts, then one more press restores
+    n = n > PEELS ? 0 : n + 1;   // the ring, then PEELS shells, then one more press restores
     apply();
   }
   const cancel = () => { if (!n) return; n = 0; apply(); };
@@ -46,11 +48,11 @@ export function initTimeFilter(scene) {
   function place() {
     requestAnimationFrame(place);
     if (n && !wire()) cancel();   // switching to a look without the peel puts the shells back
-    const i = Math.min(n, scene.layers().length - 1);
+    const i = Math.min(Math.max(0, n - 1), scene.layers().length - 1);
     const at = wire() && scene.canvas ? scene.shellRim(i) : null;
     button.hidden = !at || at.behind;
     if (!button.hidden) button.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
-    button.dataset.last = String(n === PEELS);
+    button.dataset.last = String(n === PEELS + 1);
   }
   requestAnimationFrame(place);
 }
