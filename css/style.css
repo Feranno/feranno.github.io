@@ -2029,7 +2029,7 @@ body.boring .year-tip { display: none; }
 .music {
   position: fixed;
   top: 20px;
-  right: 170px;
+  right: 430px;
   z-index: 30;
   display: flex;
   align-items: center;
@@ -2045,14 +2045,14 @@ body.boring .year-tip { display: none; }
 }
 .music:hover, .music[aria-pressed="true"] { opacity: 1; color: var(--accent, var(--text)); }
 .music-pick {
-  position: fixed; top: 20px; right: 150px; z-index: 30;
+  position: fixed; top: 20px; right: 406px; z-index: 30;
   width: 18px; height: 32px; padding: 0; background: none; border: none;
   color: var(--muted, var(--text)); opacity: .9; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
 }
 .music-pick:hover, .music-pick[aria-expanded="true"] { opacity: 1; color: var(--accent, var(--text)); }
 .music-list {
-  position: fixed; top: 54px; right: 150px; z-index: 30; margin: 0; padding: 6px 0;
+  position: fixed; top: 54px; right: 406px; z-index: 30; margin: 0; padding: 6px 0;
   list-style: none; width: 300px; max-width: calc(100vw - 24px); max-height: 60vh; overflow-y: auto; background: var(--bg, #111); border: 1px solid var(--muted, #888);
 }
 .music-list button {
