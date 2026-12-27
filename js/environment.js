@@ -272,7 +272,7 @@ function worldlines(env, layout) {
   };
   const screens = createScreens({ env, recs: all, lightOf, sectionOpen: env.sectionOpen });
   const onArcLink = (e) => { const rec = all.find((r) => r.id === e.detail); if (rec && screens) screens.show(rec); };
-  const onListLink = (e) => { const rec = all.find((r) => r.id === e.detail); if (rec && screens?.docked()) { screens.show(rec, true); e.preventDefault(); } };   // Things I like where the left boxes cannot show: the docked screen (a phone)
+  const onListLink = (e) => { const rec = all.find((r) => r.id === e.detail); if (rec && screens?.docked()) { screens.show(rec); e.preventDefault(); } };   // Things I like where the left boxes cannot show: the docked screen (a phone)
   addEventListener("arc-link", onArcLink);
   addEventListener("arc-link-list", onListLink);
   let drag = null, dragged = false;
