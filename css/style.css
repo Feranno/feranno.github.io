@@ -1987,7 +1987,7 @@ nav { display: none; }
 .link-row { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--text); }
 .link-row:hover .link-title { text-decoration: underline; }
 .link-date { color: var(--muted); font-size: 13px; white-space: nowrap; }
-.things-pages { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.things-pages { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
 .things-pages button { min-width: 30px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--muted); font: 14px/1 var(--font-body); cursor: pointer; }
 .things-pages button:hover, .things-pages button[aria-pressed="true"] { color: var(--text); border-color: var(--text); }
 
@@ -1997,8 +1997,8 @@ nav { display: none; }
 main { padding: 120px 48px 96px 0; }
 .names { gap: 4px 28px; padding: 48px 0 14px; font-size: 15px; letter-spacing: 0.01em; }
 .names button { padding: 6px 0; }
-.read-block { padding-top: 72px; }
-.read-block:first-child { padding-top: 64px; }
+.read-block { padding-top: 56px; }
+.read-block:first-child { padding-top: 16px; }   /* one shared, higher top spacing for every section title */
 main h2 { font-size: var(--title-size); line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.01em; }
 main .section-blurb, main .prose { max-width: 38em; font-size: 17px; line-height: 1.6; }
 .prose p, .prose ul, .prose ol { margin: 0 0 1em; }
@@ -2008,7 +2008,8 @@ main .section-blurb, main .prose { max-width: 38em; font-size: 17px; line-height
   main h2 { margin-bottom: 16px; }
   :root { --title-size: 24px; }
   main .section-blurb, main .prose { font-size: 16px; }
-  .read-block { padding-top: 48px; }
+  .read-block { padding-top: 40px; }
+  .read-block:first-child { padding-top: 8px; }
 }
 @media (max-width: 800px) { main .prose { padding: 12px 0; border-radius: 0; margin-top: 0; } }
 @media (max-width: 800px) {

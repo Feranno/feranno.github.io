@@ -64,7 +64,7 @@ function use(c) {
 const ctxOf = (tile) => blocks.find((c) => (c === cx ? tiles : c.tiles).includes(tile)) ?? cx;
 
 // ---------- Things I like: the saved links in five groups ----------
-// A tab per group (the list is the group's links, newest first, ten rows a page, numbered pages at the bottom).
+// A tab per group (the list is the group's links, newest first, ten rows a page, numbered pages between the tab row and the first row).
 const ROWS = 10;
 // One dot color per tab, as on anniehu.com; the css mixes each with the page text color so it reads in every palette
 const DOTS = ["oklch(0.72 0.14 350)", "oklch(0.72 0.12 250)", "oklch(0.74 0.14 150)", "oklch(0.78 0.14 65)", "oklch(0.72 0.12 300)", "oklch(0.74 0.12 195)"];
@@ -118,9 +118,9 @@ function buildThings(section) {
     const pages = Math.max(1, Math.ceil(recs.length / ROWS));
     page = Math.min(page, pages - 1);
     const ol = buildRows(recs.slice(page * ROWS, (page + 1) * ROWS).map((r) => LINKS.find((l) => l.title === r.title && l.url === r.url)), openLink);
-    list.replaceChildren(ol);
+    list.replaceChildren();
     if (pages > 1) {
-      const nav = document.createElement("nav"); nav.className = "things-pages"; nav.setAttribute("aria-label", "Pages");
+      const nav = document.createElement("div"); nav.className = "things-pages"; nav.setAttribute("role", "navigation"); nav.setAttribute("aria-label", "Pages"); // not <nav>: the site menu styles every nav
       for (let i = 0; i < pages; i++) {
         const b = document.createElement("button"); b.type = "button"; b.textContent = String(i + 1);
         b.setAttribute("aria-pressed", String(i === page));
@@ -130,6 +130,7 @@ function buildThings(section) {
       }
       list.append(nav);
     }
+    list.append(ol);
   };
   let buttons = [];
   const mark = () => buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
