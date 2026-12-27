@@ -2058,7 +2058,7 @@ body:not(:has(#wall-back:not([hidden]))) .vl-bar { top: 78px; }
 .year-stems { position: fixed; inset: 0; z-index: 4; }
 .year-stems[hidden], .year-labels[hidden] { display: none; }
 .year-labels { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
-.year-labels button { position: absolute; left: 0; top: 0; margin: -9px 0 0 6px; padding: 2px 4px; border: 0; background: none; color: var(--muted); font: 400 12px/14px var(--font-body); letter-spacing: 0.02em; cursor: pointer; pointer-events: auto; }
+.year-labels button { position: absolute; left: 0; top: 0; margin: -9px 0 0 6px; padding: 2px 4px; border: 0; background: none; color: var(--text); text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg); font: 400 12px/14px var(--font-body); letter-spacing: 0.02em; cursor: pointer; pointer-events: auto; }
 .year-labels button[hidden] { display: none; }
 .year-labels button:hover, .year-labels button[aria-pressed="true"] { color: var(--text); }
 .year-labels button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
