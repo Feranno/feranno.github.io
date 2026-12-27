@@ -392,13 +392,10 @@ export function initNames(looks) {
     top.append(button);
     return { tab, button };
   });
-  const was = ["about", "projects", "photos", "books", "anime", "links", "thoughts", "resume"];   // each section keeps the dot color it had
   nameButtons = readingSections().map((section) => {
-    const i = was.indexOf(section.name);
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = section.label ?? section.name;
-    button.style.setProperty("--dot", DOTS[i % DOTS.length]);   // the colored dot before each name, as on anniehu.com
     button.addEventListener("click", () => jump(section));
     sub.append(button);
     return { section, button };
