@@ -251,6 +251,30 @@ function worldlines(env, layout) {
     document.documentElement.classList.toggle("over-island", !!overLine && !state.hovered);
   };
   addEventListener("pointermove", onMove);
+  // pointing at a link's light names it in the same tip the year shapes use (js/yearshapes.js), and holds the spheres still
+  const tip = document.createElement("div");
+  tip.className = "year-tip";
+  tip.hidden = true;
+  document.body.append(tip);
+  const lightHeld = () => { env.scene?.setHold?.(false); tip.hidden = true; };
+  const onTip = (e) => {
+    if (e.pointerType !== "mouse" || e.target.closest?.("header, nav, main, dialog, button, a, .palette-menu, .looks, .yui-screen")) return lightHeld();
+    let best = null, bd = 12;
+    for (const f of lights) {
+      if (f.wait > 0) continue;
+      const d = Math.hypot(f.x - e.clientX, f.y - e.clientY);
+      if (d < bd) { bd = d; best = f; }
+    }
+    const rec = best && all.find((r) => r.id === best.id);
+    if (!rec) return lightHeld();
+    env.scene?.setHold?.(true);
+    tip.textContent = rec.title; tip.hidden = false;
+    const w = tip.offsetWidth || 120, h = tip.offsetHeight || 20;
+    const left = e.clientX + 14 + w > innerWidth - 4 ? e.clientX - 14 - w : e.clientX + 14;
+    const top = e.clientY + 14 + h > innerHeight - 4 ? e.clientY - 14 - h : e.clientY + 14;
+    tip.style.transform = `translate(${Math.max(4, left)}px, ${Math.max(4, top)}px)`;
+  };
+  addEventListener("pointermove", onTip);
   const hit = (x, y) => {
     if (dragged) return () => {};                          // a drag that ended on the page is not a press
     const [b, l] = near(x, y);
@@ -286,6 +310,9 @@ function worldlines(env, layout) {
       scene?.holdDust?.(false);
       removeEventListener("view-changed", build);
       removeEventListener("pointermove", onMove);
+      removeEventListener("pointermove", onTip);
+      lightHeld();
+      tip.remove();
       removeEventListener("arc-link", onArcLink);
       removeEventListener("arc-link-list", onListLink);
       screens?.destroy();
