@@ -47,10 +47,10 @@ const lightboxCaption = document.querySelector("#lightbox-caption");
 // A jump pushes ?open=<section>; scrolling only replaces it. The back button belongs to the
 // wall (concentric arcs) and returns to the reading position it left.
 
-export const ORDER = ["about", "projects", "photos", "thoughts", "books", "anime"];
+export const ORDER = ["about", "projects", "books", "photos", "anime", "links", "thoughts"];
 // The links section after Fiction: its own reading block, not a sphere (it borrows Fiction's color)
 const THINGS = { ...SECTIONS.find((s) => s.name === "anime"), name: "links", label: "Links", thing: true, items: [], tabs: [] };
-export const readingSections = () => [...ORDER.map((n) => SECTIONS.find((s) => s.name === n)).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name)), THINGS];
+export const readingSections = () => [...ORDER.map((n) => (n === "links" ? THINGS : SECTIONS.find((s) => s.name === n))).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name))];
 
 const blocks = [];                                 // one per section: its elements and its own state
 let cx = null;                                     // the block the module variables below belong to
