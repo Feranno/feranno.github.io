@@ -27,7 +27,7 @@ export function initInput(scene) {
 
     // Hovering a menu item lights up its sphere; other UI lights nothing
     const menuSection = sectionFromMenu(e.target);
-    if (menuSection) state.hovered = menuSection;
+    if (menuSection) state.hovered = menuSection.thing ? null : menuSection;   // Things I like is a reading block, not a sphere: nothing to light
     else if (onUI(e)) state.hovered = null;
     else state.hovered = scene.sectionAt(e.clientX, e.clientY);
 

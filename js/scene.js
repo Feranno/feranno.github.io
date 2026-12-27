@@ -563,7 +563,11 @@ export function createScene() {
   let skip = false;                      // once everything has gone still: every other frame
   function loop() {
     if (paused) return;
-    if (calm > 0.99 && (skip = !skip)) { requestAnimationFrame(loop); return; }
+    try { frame(); } catch (err) { console.error(err); }   // one bad frame must not stop the next
+    requestAnimationFrame(loop);         // the browser pauses this automatically in background tabs
+  }
+  function frame() {
+    if (calm > 0.99 && (skip = !skip)) return;
     const dt = clock.getDelta();         // seconds since the last frame
     const t = clock.elapsedTime;         // seconds since the start
 
@@ -581,7 +585,6 @@ export function createScene() {
     animateCamera(dt);
 
     renderer.render(scene, camera);
-    requestAnimationFrame(loop);         // the browser pauses this automatically in background tabs
   }
 
   function resize() {
