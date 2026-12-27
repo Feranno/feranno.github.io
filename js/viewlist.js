@@ -68,13 +68,14 @@ export function initViewList() {
     hub?.scrollIntoView({ block: "nearest" });
   });
   const show = (on) => { list.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on)); document.body.classList.toggle("vlist", on && !bar.hidden); };
-  btn.addEventListener("click", () => {
-    const on = !list.classList.contains("on");
+  const turn = (on) => {
     if (on && IN_SHAPE.has(now) && !document.querySelector("main")?.hidden) goHome();   // a reading page and the panel would both cover the shape
     show(on);
-  });
+  };
+  btn.addEventListener("click", () => turn(!list.classList.contains("on")));
+  window.addEventListener("list-open", () => { if (IN_SHAPE.has(now) && !bar.hidden) turn(true); });   // a wire strand press (js/yearshapes.js)
 
-  // the look the page is on: only concentric arcs has the panel
+  // the look the page is on: concentric arcs and the year shapes have the panel
   return function set(look) {
     const has = HAS.has(look);
     if (has && look !== now) { now = look; fill(); }

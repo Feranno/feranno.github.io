@@ -8,13 +8,13 @@
 // sit between OUTER and INNER.
 // ================================================================
 
-import { records, rings, levelOf, orderBy, RING_FROM } from "./views.js";
+import { records, rings, levelOf, orderBy, ringOf, RING_FROM } from "./views.js";
 
 export const OUTER = 4.2, INNER = 1.6;           // radius of the earliest ring and of the newest
 export const FRACTAL_RING = 1.05;                // radius of a year's ring of links around its child sphere
 export const ARC_RADIUS = 3.4, ARC_SPAN = 1.9;   // the arc a year slides into (cloud): radius, and the angle it covers in radians
 
-// "earlier" is named as the arcs view and the list panel name it
+// the year labels and link screens name the earlier ring "≤2014" (js/screens.js); the list panel names it "earlier"
 export const labelOf = (name) => (name === "earlier" ? "≤2014" : name);
 
 // [{ name, k, recs }] for every ring, earliest first, k = 0 is "earlier"; oldest link first in a ring
@@ -26,10 +26,9 @@ export function yearRings(recs = records()) {
 }
 
 // the ring a record is on
-export const ringNameOf = (rec) => (rec.year && rec.year >= RING_FROM ? String(rec.year) : "earlier");
+export const ringNameOf = (rec) => ringOf(rec, "date");
 
 // fractal: its twelve children, in the icosahedron's corner order, are 2015 to 2026; the outer shell is "earlier"
-export const childName = (i) => String(RING_FROM + i);
 export const childOf = (name) => (name === "earlier" ? -1 : Number(name) - RING_FROM);
 
 // wire and cloud: ring k of K, earliest outermost

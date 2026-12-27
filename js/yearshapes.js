@@ -5,10 +5,11 @@
 //   the list panel   (js/viewlist.js): a year's heading picks it, a row fills a link screen
 //   link screens     (js/screens.js): the same screens, hung from the link's point by a stem; none start by themselves here
 // What a press does, by shape:
-//   wire     a strand picks its year; a bead fills a screen
+//   wire     a strand picks its year and opens it in the list panel; a bead fills a screen
 //   fractal  a child sphere (or the year's label) picks its year and opens its links as a ring; a link in the ring fills a screen
-//   cloud    a point picks its year, whose points slide into an arc; a second press on one fills a screen
-// A press on a picked year's label or list heading puts it back; so does a press on empty space (cloud, fractal).
+//   cloud    a point picks its year, whose points slide into an arc; a second press on one fills a screen; pointing at one names it (the link's own title)
+// A press on a picked year's label or list heading puts it back; so does a press on empty space (every shape).
+// The year labels and the pointer's name hide behind a reading page, as the screens do.
 // Events: "year-press" (js/input.js), "year-pick" (list heading), "year-clear" (empty press), "arc-link" (list row);
 // "year-chosen" says which year is picked (null for none).
 // Styles: css/style.css, "Year shapes".
@@ -70,13 +71,29 @@ export function initYearShapes(scene) {
   addEventListener("year-press", (e) => {
     if (!mode) return;
     const { rec, name } = e.detail;
-    if (!rec) { toggle(name); return; }
+    if (!rec) {
+      if (mode === "wire" && picked !== name) dispatchEvent(new Event("list-open"));   // before the pick, so the list can scroll to the year
+      toggle(name);
+      return;
+    }
     if (mode === "cloud" && picked !== name) { pick(name); return; }    // the first press on a point lifts its year
     show(rec);
   });
   addEventListener("year-pick", (e) => { if (mode) toggle(e.detail); });
   addEventListener("year-clear", () => { if (mode && picked) pick(null); });
   addEventListener("arc-link", (e) => { if (mode) show(byId.get(e.detail)); });
+
+  // cloud: pointing at a point names the link, in its own words
+  const tip = document.createElement("div");
+  tip.className = "year-tip";
+  tip.hidden = true;
+  document.body.append(tip);
+  const readingOpen = () => !document.querySelector("main")?.hidden;
+  addEventListener("pointermove", (e) => {
+    const hit = mode === "cloud" && !readingOpen() && !e.target.closest?.("button, a, .looks, .yui-screen, .vl-list") ? scene.yearAt(e.clientX, e.clientY) : null;
+    tip.hidden = !hit?.rec;
+    if (hit?.rec) { tip.textContent = hit.rec.title; tip.style.transform = `translate(${Math.min(e.clientX + 14, innerWidth - 240)}px, ${e.clientY + 14}px)`; }
+  });
 
   function resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -93,7 +110,7 @@ export function initYearShapes(scene) {
     last = now;
     screens?.step(dt);
     g.clearRect(0, 0, innerWidth, innerHeight);
-    if (document.body.matches(".boring, .mapmode")) { layer.hidden = true; }
+    if (document.body.matches(".boring, .mapmode") || readingOpen()) { layer.hidden = true; tip.hidden = true; }
     else {
       screens?.draw(g);
       const at = new Map(scene.yearLabels().map((l) => [l.name, l]));
@@ -121,7 +138,7 @@ export function initYearShapes(scene) {
         sectionOpen: () => !document.querySelector("main")?.hidden,
       });
     }
-    if (!mode) { screens?.destroy(); screens = null; layer.hidden = true; for (const b of buttons.values()) b.hidden = true; }
+    if (!mode) { screens?.destroy(); screens = null; tip.hidden = true; layer.hidden = true; for (const b of buttons.values()) b.hidden = true; }
     stems.hidden = !mode;
     if (mode) { resize(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   };

@@ -12,7 +12,8 @@
 // one. A screen is picked by its sound button, a drag or a resize, and then stops
 // rotating. Unpicked screens change one at a time, every rotate_s seconds.
 // Only glyphs here: the words are the links' own.
-// Created when the arcs view opens, destroyed (every iframe removed) when it ends.
+// Created when the arcs view or a year shape opens, destroyed (every iframe removed) when it ends. The year shapes
+// (js/yearshapes.js) pass auto: false, so no screen starts or rotates by itself there.
 // ================================================================
 
 import { isVideo, formatMinutes } from "./lists.js";

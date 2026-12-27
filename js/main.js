@@ -133,6 +133,7 @@ function lazyScene() {
     setGrid: setter("setGrid"),
     setYearMode: setter("setYearMode"),
     pickYear: setter("pickYear"),
+    hoverYear: (...a) => real?.hoverYear(...a),
     yearAt: (...a) => real?.yearAt(...a) ?? null,
     yearLight: (...a) => real?.yearLight(...a) ?? null,
     yearLabels: () => real?.yearLabels() ?? [],

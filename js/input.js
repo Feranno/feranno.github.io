@@ -29,10 +29,12 @@ export function initInput(scene) {
     const menuSection = sectionFromMenu(e.target);
     if (menuSection) state.hovered = menuSection.thing ? null : menuSection;   // Things I like is a reading block, not a sphere: nothing to light
     else if (onUI(e)) state.hovered = null;
-    else state.hovered = scene.sectionAt(e.clientX, e.clientY);
+    // a link, strand or child of the year shapes (js/yearshapes.js) comes before the sphere under it, and what is lit is what a press takes
+    const year = menuSection || onUI(e) ? null : scene.yearAt(e.clientX, e.clientY);
+    if (!menuSection && !onUI(e)) state.hovered = year ? null : scene.sectionAt(e.clientX, e.clientY);
+    scene.hoverYear(year?.name ?? null);
 
-    // a link, strand or child of the year shapes (js/yearshapes.js) is pressable too
-    document.body.style.cursor = state.hovered || (!onUI(e) && scene.yearAt(e.clientX, e.clientY)) ? "pointer" : "";
+    document.body.style.cursor = state.hovered || year ? "pointer" : "";
   }
 
   addEventListener("pointerdown", (e) => {

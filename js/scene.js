@@ -12,7 +12,7 @@ import {
 import { state } from "./state.js";
 import { palette, sectionColor, onThemeChange } from "./theme.js";
 import { openingLook } from "./looks.js";
-import { yearRings, radiusOf, strandTurn, beadAngle, shellPoint, arcPoint, ringPoint, childOf, labelOf, FRACTAL_RING } from "./yearlayout.js";
+import { yearRings, radiusOf, strandTurn, beadAngle, shellPoint, arcPoint, ringPoint, childOf, FRACTAL_RING } from "./yearlayout.js";
 
 // Build the whole scene. Throws if the browser can't do WebGL
 // (main.js catches that and the site keeps working without 3D).
@@ -460,10 +460,10 @@ export function createScene() {
       sphere.dust.visible = W.dust > 0.002;
       if (sphere.fractal) {
         sphere.fractal.group.visible = W.fractal > 0.002;
-        for (const part of sphere.fractal.parts) {
-          part.material.color.set(hot ? colors.hot : color);
-          part.material.opacity = Math.min(0.95, colors.wire[hot ? 1 : 0] * 1.3) * W.fractal * (1 - gone);
-        }
+        sphere.fractal.parts.forEach((part, n) => {
+          part.material.color.set(hot || n === years.hoverChild() ? colors.hot : color);
+          part.material.opacity = Math.min(0.95, colors.wire[hot || n === years.hoverChild() ? 1 : 0] * 1.3) * W.fractal * (1 - gone);
+        });
       }
       glow.material.emissiveIntensity = hot ? 1.5 + 0.3 * Math.sin(10 * t) : 0.4;
     }
@@ -586,7 +586,7 @@ export function createScene() {
     const pos = new Float32Array(N * 3);
     const dots = make(pos, N, 0.14), strands = make(strandAt, K * PER, 0.085);
 
-    let mode = null, picked = -1, fade = 0;
+    let mode = null, picked = -1, hover = -1, fade = 0;   // hover: the ring a press here would take (input.js), lit like a hovered sphere
     const ringT = new Float32Array(K), ringA = new Float32Array(K), strandA = new Float32Array(K);
     const rgb = Array.from({ length: K }, () => [0.5, 0.5, 0.5]);
     const paint = () => {
@@ -602,22 +602,25 @@ export function createScene() {
     paint();
     onThemeChange(paint);
 
-    // the twelve children and the shell, in `world`'s space: 0 is the shell (earlier), 1 to 12 are 2015 to 2026
+    // the twelve children and the shell, in `world`'s space, by ring: ring 0 is the shell (earlier), the rest are the children (childOf)
     const anchors = Array.from({ length: K }, () => new THREE.Vector3());
     const anchorsAt = () => {
       const big = spheres.find((s) => s.fractal);
       anchors[0].set(0, 0, 0);
       if (!big) return;
-      for (let i = 0; i < 12; i++) { big.fractal.parts[i].getWorldPosition(v); anchors[i + 1].copy(world.worldToLocal(v)); }
+      for (const r of list) {
+        const i = childOf(r.name);                                   // -1 is the shell; the corners of the icosahedron are the children
+        if (i >= 0) { big.fractal.parts[i].getWorldPosition(v); anchors[r.k].copy(world.worldToLocal(v)); }
+      }
     };
 
     const alphaOf = (k) => {
-      if (mode === "wire") return picked < 0 ? 0.9 : k === picked ? 1 : 0.3;
-      if (mode === "cloud") return picked < 0 ? 0.9 : k === picked ? 1 : 0.12;
+      if (mode === "wire") return k === hover ? 1 : picked < 0 ? 0.9 : k === picked ? 1 : 0.3;
+      if (mode === "cloud") return k === hover ? 1 : picked < 0 ? 0.9 : k === picked ? 1 : 0.12;
       if (mode === "fractal") return k === picked ? 1 : 0;
       return 0;
     };
-    const strandGoal = (k) => (mode === "wire" ? (picked < 0 ? 0.55 : k === picked ? 1 : 0.15) : 0);
+    const strandGoal = (k) => (mode === "wire" ? (k === hover ? 1 : picked < 0 ? 0.55 : k === picked ? 1 : 0.15) : 0);
 
     function step(t, dt) {
       const show = !!mode;
@@ -665,34 +668,46 @@ export function createScene() {
     };
     const s2 = new THREE.Vector3();
     const live = () => mode && fade > 0.5;
+    // a point behind the camera projects to a mirrored spot with z beyond 1: it is not on screen
+    const seen = (p) => p.z > -1 && p.z < 1 && p.x > -20 && p.y > -20 && p.x < innerWidth + 20 && p.y < innerHeight + 20;
 
     // what a press at (x, y) lands on: a link (and its ring), a wire strand or a fractal child (a ring), else null
     function at(x, y) {
       if (!live()) return null;
-      let best = null, d = 12;
+      let best = null, d = mode === "cloud" ? 8 : 5;                 // tight: a bead or point only where it is drawn, so a press on a sphere is the sphere's
       const need = mode === "cloud" ? 0.1 : 0.3;
       items.forEach((it, j) => {
         if (ringA[it.k] < need) return;
         toScreen(pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2], s2);
+        if (!seen(s2)) return;
         const dd = Math.hypot(s2.x - x, s2.y - y);
         if (dd < d) { d = dd; best = { rec: it.rec, name: it.name }; }
       });
       if (best) return best;
       if (mode === "wire") {
-        let name = null, dist = 8;
+        let name = null, dist = 3;
         for (let k = 0; k < K; k++) for (let s = 0; s < PER; s += 2) {
           toScreen(strandAt[(k * PER + s) * 3], strandAt[(k * PER + s) * 3 + 1], strandAt[(k * PER + s) * 3 + 2], s2);
+          if (!seen(s2)) continue;
           const dd = Math.hypot(s2.x - x, s2.y - y);
           if (dd < dist) { dist = dd; name = list[k].name; }
         }
         return name ? { name } : null;
       }
       if (mode === "fractal") {
+        // a child only inside its drawn size, and only on the viewer's side of the shell
+        toScreen(0, 0, 0, s2); const mid = s2.z;
+        const r3 = biggest * 0.2;
         let name = null, dist = 1e9;
         for (let k = 1; k < K; k++) {
           toScreen(anchors[k].x, anchors[k].y, anchors[k].z, s2);
-          const dd = Math.hypot(s2.x - x, s2.y - y);
-          if (dd < Math.max(24, innerHeight * 0.055) && dd < dist) { dist = dd; name = list[k].name; }
+          if (!seen(s2) || s2.z > mid) continue;
+          const cx = s2.x, cy = s2.y;
+          v.set(anchors[k].x, anchors[k].y, anchors[k].z).applyMatrix4(world.matrixWorld);
+          w.setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(r3).add(v).project(camera);
+          const px = Math.hypot((w.x + 1) / 2 * innerWidth - cx, (1 - w.y) / 2 * innerHeight - cy);   // the child's radius in pixels
+          const dd = Math.hypot(cx - x, cy - y);
+          if (dd < px && dd < dist) { dist = dd; name = list[k].name; }
         }
         return name ? { name } : null;
       }
@@ -701,25 +716,32 @@ export function createScene() {
 
     return {
       mode: (m) => { mode = m; },
+      hover: (name) => { hover = name == null ? -1 : list.findIndex((r) => r.name === name); },
+      // the fractal child (0 to 11) under the pointer's target, for js/scene.js's lighting of a hovered sphere; -1 for none
+      hoverChild: () => (mode === "fractal" && hover > 0 ? childOf(list[hover].name) : -1),
       pick: (name) => { picked = name == null ? -1 : list.findIndex((r) => r.name === name); },
       at,
       // the pixel a link sits at now, and its ring's color: where its screen's stem hangs (js/screens.js)
       light(id) {
         const j = byId.get(id);
-        if (j == null || !live()) return null;
+        if (j == null || !live() || ringA[items[j].k] < 0.05) return null;   // a dot that is not drawn has no stem
         toScreen(pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2], s2);
+        if (!seen(s2)) return null;
         const c = rgb[items[j].k];
         return { x: s2.x, y: s2.y, color: "#" + c.map((u) => Math.round(u * 255).toString(16).padStart(2, "0")).join("") };
       },
       // where each year's label goes: wire's picked strand, fractal's children and outer shell; cloud has none
       labels() {
         if (!live() || (mode !== "wire" && mode !== "fractal")) return [];
-        return list.filter((r) => mode === "fractal" || r.k === picked).map((r) => {   // wire names only the picked strand: thirteen turning labels would crowd the sphere
+        const out = [];
+        for (const r of list) {
+          if (mode === "wire" && r.k !== picked) continue;   // wire names only the picked strand: thirteen turning labels would crowd the sphere
           if (mode === "wire") onStrand(r.k, 0, v); else v.copy(anchors[r.k]);
           if (mode === "fractal" && r.k === 0) v.set(0, biggest, 0);
           toScreen(v.x, v.y, v.z, s2);
-          return { name: r.name, text: labelOf(r.name), x: s2.x, y: s2.y };
-        });
+          if (seen(s2)) out.push({ name: r.name, x: s2.x, y: s2.y });
+        }
+        return out;
       },
       step,
     };
@@ -795,6 +817,7 @@ export function createScene() {
     setWonder,
     setYearMode: (m) => { yearMode = m; years.mode(m); },
     pickYear: (name) => years.pick(name),
+    hoverYear: (name) => years.hover(name),
     yearAt: (x, y) => years.at(x, y),
     yearLight: (id) => years.light(id),
     yearLabels: () => years.labels(),
