@@ -50,7 +50,7 @@ const lightboxCaption = document.querySelector("#lightbox-caption");
 export const ORDER = ["about", "projects", "photos", "thoughts", "books", "anime", "links", "resume"];
 // Three tabs, each with its sections as a second row (the old section names keep their addresses)
 export const TABS = [
-  { name: "home", label: "Home", sections: ["about", "projects", "photos", "thoughts"] },
+  { name: "home", label: "Home", sections: ["about", "projects", "thoughts"] },
   { name: "inspiration", label: "Inspiration", sections: ["books", "anime", "links"] },
   { name: "resume", label: "Resume", sections: ["resume"] },
 ];
@@ -257,7 +257,7 @@ const urlFor = (section) => { const u = new URL(location.href); u.searchParams.s
 const OLD_NAMES = { things: "links", ...Object.fromEntries(TABS.map((t) => [t.name, t.sections[0]])) };
 const open_ = () => { const v = location.hash.slice(1) || new URLSearchParams(location.search).get("open"); return OLD_NAMES[v] ?? v; };
 // Page mode (the looks panel, js/looks.js): "single" shows one tab at a time, the others hidden; otherwise every block is in one scrolling page
-function layout(c) { for (const b of blocks) b.el.hidden = page.single ? b !== c : tabOf(b.section) !== tabOf(c.section); }
+function layout(c) { for (const b of blocks) b.el.hidden = b.section.name === "photos" || (page.single ? b !== c : tabOf(b.section) !== tabOf(c.section)); }
 addEventListener("pagemode", () => {
   const c = blocks.find((b) => b.section === state.current);
   if (!c) return;
@@ -282,6 +282,7 @@ addEventListener("scroll", onScroll, { passive: true });
 const topOf = (c) => page.single ? 0 : blocks.find((b) => !b.el.hidden) === c ? 0 : Math.max(0, Math.round(c.el.getBoundingClientRect().top + scrollY - names.offsetHeight - 16));
 // Move to a section: `push` adds a history entry (a jump); `write: false` leaves the address alone (the first landing)
 function jump(section, { push = true, write = true } = {}) {
+  if (section?.name === "photos") section = blocks.find((b) => b.section.name === "about")?.section ?? section;   // the photos card now sits on About
   const c = blocks.find((b) => b.section === section);
   if (!c) return;
   if (filtering && !inFilter) dropFilter();           // going anywhere on purpose ends the time filter
@@ -392,11 +393,12 @@ export function initNames(looks) {
     top.append(button);
     return { tab, button };
   });
-  nameButtons = readingSections().map((section, i) => {
+  nameButtons = readingSections().filter((s) => s.name !== "photos").map((section) => {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = section.label ?? section.name;
-    button.style.setProperty("--dot", DOTS[3 + (i % 3)]);   // sub-tab dots: three colors the top tabs do not use
+    if (tabOf(section).name === "inspiration") button.style.setProperty("--dot", DOTS[3 + (["books", "anime", "links"].indexOf(section.name) % 3)]);   // only Inspiration's sub-tabs keep dots
+    else button.classList.add("no-dot");
     button.addEventListener("click", () => jump(section));
     sub.append(button);
     return { section, button };
@@ -1811,6 +1813,9 @@ export function initPanel() {
   // One block per section, in reading order
   history.scrollRestoration = "manual";            // the entries keep the position themselves (replaceHere)
   pageEl.replaceChildren(...readingSections().map(buildSection));
+  // The photos card sits below the description on About; its own block stays hidden
+  const aboutBlock = blocks.find((b) => b.section.name === "about"), photoBlock = blocks.find((b) => b.section.name === "photos");
+  if (aboutBlock && photoBlock) aboutBlock.el.append(photoBlock.el.querySelector(".section-blurb"), photoBlock.cardsEl);
   use(blocks[0]);
 
   // Ways to close things: the wall's back button returns to the reading page

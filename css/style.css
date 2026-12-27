@@ -437,6 +437,7 @@ main h2:focus { outline: none; }
   white-space: nowrap;
 }
 .names button::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; vertical-align: middle; border-radius: 50%; background: color-mix(in srgb, var(--dot) 80%, var(--text)); opacity: .45; }
+.names button.no-dot::before { display: none; }
 .names button:hover::before, .names button[aria-current="true"]::before { opacity: 1; }
 .names button:hover { color: var(--text); }
 .names button[aria-current="true"] { color: var(--text); text-decoration-color: var(--accent, currentColor); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
