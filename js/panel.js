@@ -397,8 +397,7 @@ export function initNames(looks) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = section.label ?? section.name;
-    if (tabOf(section).name === "inspiration") button.style.setProperty("--dot", DOTS[3 + (["books", "anime", "links"].indexOf(section.name) % 3)]);   // only Inspiration's sub-tabs keep dots
-    else button.classList.add("no-dot");
+    button.classList.add("no-dot");
     button.addEventListener("click", () => jump(section));
     sub.append(button);
     return { section, button };
