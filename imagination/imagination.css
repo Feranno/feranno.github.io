@@ -5,7 +5,7 @@
 :root {
   --bg: #0b0d17; --raised: #12152a; --text: #e8e8ef; --muted: #8a8fa3; --faint: #5d6177;
   --line: rgba(255, 255, 255, 0.09); --accent: #f0abfc;
-  --font-body: "Inter", sans-serif; --font-display: "Instrument Serif", serif; --font-prose: "Spectral", Times, serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; --font-prose: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --veil: rgba(6, 7, 14, 0.94);                    /* behind the lightbox */
   --chip-lit: rgba(240, 171, 252, 0.55);
   --stroke: rgba(255, 255, 255, 0.09); --stroke-lit: rgba(240, 171, 252, 0.7);   /* field lines */

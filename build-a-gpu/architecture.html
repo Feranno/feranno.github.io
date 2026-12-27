@@ -10,16 +10,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>What your GPU can run · Keep the ALUs Busy</title>
 <meta name="description" content="The GPU from Keep the ALUs Busy: the programs it runs, where its time goes, and the architecture that fixes it.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <style>
 
 :root {
   --paper: #f4edea; --card: #fbf7f5; --ink: #393939; --muted: #6f6662; --rule: #ddd3ce; --edge: #b9aea8;
   --ctl: #8a63a8; --ctl-bg: #ece2f2; --math: #d3873a; --math-bg: #f8ecd2; --sram: #66a995; --sram-bg: #c6e4d9;
   --io: #4a6fb5; --io-bg: #dfe8f4; --dram: #d0475e; --dram-bg: #fcd3cf;
-  --serif: "Lora", Georgia, serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -152,7 +149,7 @@ th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-
 .legend span { display: inline-flex; align-items: center; gap: 6px; } .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .stack { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px 14px; align-items: center; font-size: 15px; }
 .stack .bar { display: flex; gap: 2px; height: 26px; }
-.stack .bar i { display: flex; align-items: center; justify-content: center; font: 600 12px var(--sans, system-ui); color: #fff; min-width: 0; overflow: hidden; }
+.stack .bar i { display: flex; align-items: center; justify-content: center; font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #fff; min-width: 0; overflow: hidden; }
 .stack .bar i:first-child { border-radius: 4px 0 0 4px; } .stack .bar i:last-child { border-radius: 0 4px 4px 0; }
 .stack .bar i.dim { opacity: .35; }
 .tip { position: fixed; z-index: 5; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 13px; line-height: 1.4; padding: 6px 9px; border-radius: 6px; max-width: 240px; }

@@ -13,22 +13,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>llm inference performance</title>
   <script src="../js/page-theme.js"></script>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap">
   <style>
     :root { --bg: #0b0d17; --text: #e8e8ef; --muted: #8a8fa3; --faint: #5d6177; --line: rgba(255, 255, 255, 0.09); --underline: rgba(255, 255, 255, 0.25); --accent: #a78bfa; color-scheme: dark; }
     :root[data-theme="light"] { --bg: #fff; --text: #171717; --muted: #6b6b6b; --faint: #a3a3a3; --line: rgba(0, 0, 0, 0.1); --underline: rgba(0, 0, 0, 0.25); --accent: #7c3aed; color-scheme: light; }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Inter", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     main { max-width: 640px; margin: 0 auto; padding: 80px 24px 120px; }
     a { color: var(--text); text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 3px; }
     a:hover { text-decoration-color: var(--accent); }
     .home { color: var(--muted); font-size: 13px; text-decoration: none; }
-    h1 { margin: 18px 0 8px; font: 400 48px/1 "Instrument Serif", serif; }
+    h1 { margin: 18px 0 8px; font: 400 48px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .sub { margin: 0 0 40px; color: var(--muted); font-size: 14px; }
     section { display: grid; grid-template-columns: 2em 1fr; gap: 0 12px; padding: 18px 0; border-top: 1px solid var(--line); }
     section:last-of-type { border-bottom: 1px solid var(--line); }
-    .n { color: var(--faint); font: 22px/1.2 "Instrument Serif", serif; }
+    .n { color: var(--faint); font: 22px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .now .n { color: var(--accent); }
-    h2 { margin: 0 0 6px; font: 500 15px/1.6 "Inter", sans-serif; }
+    h2 { margin: 0 0 6px; font: 500 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     ul { margin: 0; padding: 0; list-style: none; }
     li { padding: 3px 0; }
     span { color: var(--muted); font-size: 13px; }

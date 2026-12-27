@@ -14,7 +14,7 @@
 (() => {
   if (!window.rough) return;                       // the CDN didn't load: no diagrams, text still reads
   const NS = "http://www.w3.org/2000/svg";
-  const CHAR = 0.5;                                // Kalam's average character width, in font sizes
+  const CHAR = 0.55;                               // the sans stack average character width, in font sizes
 
   // Split a label into lines that fit `width` px at `size`
   function wrap(str, width, size) {

@@ -13,27 +13,25 @@
 -->
 <html lang="en"><head><meta charset="utf-8"><title>beyond-tinygpu, step by step</title><link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
   :root { --text: #f2f7f8; --muted: #9fb3b9; --bg: #05090e; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: Inter, sans-serif; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
   #frame { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
   canvas#gl { position: absolute; inset: 0; width: 1920px; height: 1080px; }
   #shade { position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(to bottom, rgba(5,9,14,.75), rgba(5,9,14,0) 14%, rgba(5,9,14,0) 52%, rgba(5,9,14,.94) 76%, rgba(5,9,14,.98)); }
   .t { position: absolute; transition: opacity .35s; }
-  #chapter { left: 96px; top: 56px; font: 400 40px/1 "Instrument Serif", serif; color: var(--text); }
+  #chapter { left: 96px; top: 56px; font: 400 40px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); }
   #chapter small { display: block; font: 500 18px/1 "JetBrains Mono", monospace; color: var(--muted); margin-bottom: 12px; }
   #cap { left: 96px; bottom: 132px; width: 1180px; text-shadow: 0 1px 14px rgba(0,0,0,.9); }
-  #cap .h { font: 400 60px/1.1 "Instrument Serif", serif; }
+  #cap .h { font: 400 60px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   #cap .s { font: 400 28px/1.45 Inter; color: #d6e2e5; margin-top: 12px; }
   #loading { left: 0; right: 0; top: 340px; text-align: center; font: 400 26px/1 Inter; color: var(--muted); opacity: 0; pointer-events: none; }
   #scale { right: 96px; bottom: 132px; text-align: right; font: 400 20px/1 "JetBrains Mono", monospace; color: var(--muted); }
   #scale i { display: block; height: 2px; background: var(--muted); margin: 10px 0 0 auto; }
   #legend { right: 96px; bottom: 128px; width: 520px; text-align: right; }
-  #legend .n { font: 400 104px/1 "Instrument Serif", serif; }
+  #legend .n { font: 400 104px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   #legend .l { font: 400 22px/1.4 Inter; color: var(--muted); }
   #legend .row { font: 400 24px/1.55 Inter; }
   #legend b { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-left: 12px; vertical-align: -2px; }
@@ -94,10 +92,10 @@
   /* the opening: both designs draw the ball */
   #open { left: 96px; right: 96px; top: 190px; display: grid; grid-template-columns: 1fr 470px 470px; gap: 72px; opacity: 0; pointer-events: none; }
   html.early #open { opacity: 1; }
-  #open h1 { font: 400 84px/1.06 "Instrument Serif", serif; margin: 0 0 24px; }
+  #open h1 { font: 400 84px/1.06 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0 0 24px; }
   #open p { font: 400 28px/1.45 Inter; color: #d6e2e5; margin: 0; }
   #open .end { margin-top: 44px; transition: opacity .6s; }
-  #open .end b { display: block; font: 400 60px/1.1 "Instrument Serif", serif; color: var(--text); margin-bottom: 8px; }
+  #open .end b { display: block; font: 400 60px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); margin-bottom: 8px; }
   #open .nm { font: 500 26px/1 Inter; margin-bottom: 20px; }
   #open canvas { display: block; width: 470px; height: 470px; border-radius: 10px; background: #0b0f13; }
   #open .ct { font: 500 60px/1 "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; margin-top: 26px; }
@@ -118,7 +116,7 @@
   #racectl { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; }
   #racectl button { font: 500 20px/1 Inter; color: var(--text); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 10px; padding: 12px 18px; cursor: pointer; }
   #cmptab { left: 1000px; top: 150px; width: 824px; }
-  #cmptab h2 { font: 400 48px/1.1 "Instrument Serif", serif; margin: 0 0 8px; font-weight: 400; }
+  #cmptab h2 { font: 400 48px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0 0 8px; font-weight: 400; }
   #cmptab p { font: 400 20px/1.45 Inter; color: #c9d6da; margin: 0 0 22px; }
   #cmptab table { width: 100%; border-collapse: collapse; font: 400 20px/1.35 Inter; }
   #cmptab th { text-align: left; font: 500 20px/1.3 Inter; padding: 0 0 12px; }
@@ -126,7 +124,7 @@
   #cmptab td:first-child { color: var(--muted); width: 230px; }
   #cmptab td b { font-weight: 500; color: #fff; }
   #nextp { left: 96px; right: 96px; top: 160px; }
-  #nextp h2 { font: 400 56px/1.1 "Instrument Serif", serif; margin: 0 0 10px; }
+  #nextp h2 { font: 400 56px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0 0 10px; }
   #nextp > p { font: 400 24px/1.45 Inter; color: #c9d6da; margin: 0 0 24px; }
   #nextp table { width: 100%; border-collapse: collapse; font: 400 23px/1.4 Inter; }
   #nextp th { text-align: left; font: 500 22px/1.3 Inter; color: var(--muted); padding: 0 0 12px; }
