@@ -29,9 +29,12 @@ export function initInput(scene) {
     const menuSection = sectionFromMenu(e.target);
     if (menuSection) state.hovered = menuSection.thing ? null : menuSection;   // Things I like is a reading block, not a sphere: nothing to light
     else if (onUI(e)) state.hovered = null;
-    else state.hovered = scene.sectionAt(e.clientX, e.clientY);
+    // a link, strand or child of the year shapes (js/yearshapes.js) comes before the sphere under it, and what is lit is what a press takes
+    const year = menuSection || onUI(e) ? null : scene.yearAt(e.clientX, e.clientY);
+    if (!menuSection && !onUI(e)) state.hovered = year ? null : scene.sectionAt(e.clientX, e.clientY);
+    scene.hoverYear(year?.name ?? null);
 
-    document.body.style.cursor = state.hovered ? "pointer" : "";
+    document.body.style.cursor = state.hovered || year ? "pointer" : "";
   }
 
   addEventListener("pointerdown", (e) => {
@@ -59,14 +62,18 @@ export function initInput(scene) {
     if (!press || e.pointerId !== press.id) return;
     const wasTap = press.moved <= CLICK_TOLERANCE * (e.pointerType === "mouse" ? 1 : 2);  // fingers wobble more
     press = null;
-    if (e.pointerType !== "mouse") state.hovered = null;  // no hover left behind after a tap
+    if (e.pointerType !== "mouse") { state.hovered = null; scene.hoverYear(null); }  // no hover left behind after a tap
 
     if (!wasTap || onUI(e)) return;                    // a drag, or released over the menu/panel
     if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: they handle their own clicks
+    // the year shapes' links, strands and children come before the spheres they sit on
+    const year = scene.yearAt(e.clientX, e.clientY);
+    if (year) { dispatchEvent(new CustomEvent("year-press", { detail: year })); return; }
     const tapped = scene.sectionAt(e.clientX, e.clientY);
     // not a sphere: maybe a world line or its tip (js/environment.js), which knows where it leads
     const island = tapped ? null : islandAt(e.clientX, e.clientY);
     if (island) { island(); return; }
+    if (!tapped) dispatchEvent(new Event("year-clear"));
     if (!tapped || tapped === state.current) goHome();   // empty space or the open sphere → home
     else openSection(tapped);
   });
@@ -74,6 +81,7 @@ export function initInput(scene) {
   addEventListener("pointercancel", () => {
     press = null;
     state.hovered = null;
+    scene.hoverYear(null);
   });
 
   // Let touches on the 3D scene drag the spheres instead of scrolling or zooming the page

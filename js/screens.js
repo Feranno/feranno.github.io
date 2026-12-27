@@ -1,5 +1,5 @@
 // ================================================================
-// SCREENS: up to six floating screens over the concentric arcs (js/environment.js).
+// SCREENS: up to six floating screens over the concentric arcs (js/environment.js), and over wire, fractal and cloud (js/yearshapes.js).
 // Each hangs from its link's light by a stem in the ring's color. Inner-ring links
 // go to the left column, outer-ring links to the right (the right fills first, so an
 // odd count puts the extra screen there); each column is ordered by its lights' height.
@@ -12,7 +12,8 @@
 // one. A screen is picked by its sound button, a drag or a resize, and then stops
 // rotating. Unpicked screens change one at a time, every rotate_s seconds.
 // Only glyphs here: the words are the links' own.
-// Created when the arcs view opens, destroyed (every iframe removed) when it ends.
+// Created when the arcs view or a year shape opens, destroyed (every iframe removed) when it ends. The year shapes
+// (js/yearshapes.js) pass auto: false, so no screen starts or rotates by itself there.
 // ================================================================
 
 import { isVideo, formatMinutes } from "./lists.js";
@@ -55,7 +56,7 @@ const isDocked = () => innerWidth < 760 || matchMedia("(hover: none)").matches |
 const listW = () => (document.body.classList.contains("vlist") ? Math.min(284, innerWidth * 0.4) : 0);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// host: { env, recs, lightOf(id) → { x, y, color } | null, sectionOpen() }
+// host: { env, recs, lightOf(id) → { x, y, color } | null, sectionOpen(), auto: false for no screens starting or changing by themselves }
 export function createScreens(host) {
   const { recs } = host;
   const root = document.createElement("div");
@@ -390,6 +391,7 @@ export function createScreens(host) {
       if (lw !== lastList) { lastList = lw; place(); }
       if (paused) return;
       clock += dt;
+      if (host.auto === false) return;                       // the year shapes (js/yearshapes.js) fill a screen only on a press
       const n = live();
       // starting by themselves, one at a time
       const empty = screens.slice(0, n).find((s) => !s.rec && !s.closed);

@@ -131,6 +131,12 @@ function lazyScene() {
     setRings: setter("setRings"),
     setCalm: setter("setCalm"),
     setGrid: setter("setGrid"),
+    setYearMode: setter("setYearMode"),
+    pickYear: setter("pickYear"),
+    hoverYear: (...a) => real?.hoverYear(...a),
+    yearAt: (...a) => real?.yearAt(...a) ?? null,
+    yearLight: (...a) => real?.yearLight(...a) ?? null,
+    yearLabels: () => real?.yearLabels() ?? [],
     holdDust: setter("holdDust"),
     // Peeling only happens with the spheres on screen, so before then there is nothing to do
     peel: (...a) => real?.peel(...a),

@@ -10,7 +10,7 @@
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
 //                 The line views are the cloud with the lines of js/environment.js behind it.
 // The plain index has a walk (js/walk.js): Shift ↑ ↓ go level to level.
-// Concentric arcs have a list panel and "list" button (js/viewlist.js).
+// Concentric arcs, wire, fractal and cloud have a list panel and "list" button (js/viewlist.js); the three shapes also hold the year rings (js/yearshapes.js).
 // Nothing picked here is kept: every load with no address opens on the cloud with the
 // sea glass palette and the grid, and only an address (?shape=, ?palette=, ?overlays=) opens on another.
 // Styles: css/style.css, "Look picker".
@@ -20,6 +20,7 @@ import { CHOICES, getTheme, choose, swatch } from "./theme.js";
 import { SECTIONS } from "./content.js";
 import { view, page, setPageMode } from "./state.js";
 import { initViewList } from "./viewlist.js";
+import { initYearShapes } from "./yearshapes.js";
 import { initWalk } from "./walk.js";
 
 // the views that draw lines (js/environment.js): the cloud with the lines behind it
@@ -107,7 +108,8 @@ export function initLooks(scene) {
   let tab = openingLook().name ?? FIRST;                     // the line stop or skin a visit is on, apart from the list
   view.key = "section";
   const linesOf = (name) => LINE_LOOKS[name];
-  const viewList = initViewList();                                // the list panel on concentric arcs
+  const viewList = initViewList();                                // the list panel on concentric arcs and the year shapes
+  const yearShapes = initYearShapes(scene);                       // the year rings inside wire, fractal and cloud
   const look = () => inPlain() || scene.shape() === "boring" ? "list" : tab;
 
   const paletteButtons = CHOICES.map((c) => {
@@ -176,6 +178,7 @@ export function initLooks(scene) {
     for (const d of dots.children) d.classList.toggle("on", d.dataset.palette === palette);
     for (const b of skinButtons) b.setAttribute("aria-pressed", String(b.dataset.look === now));
     viewList(now);
+    yearShapes(now);
     const name = CHOICES.find((c) => c.id === palette).label;
     toggle.setAttribute("aria-label", `Looks: ${name}, ${now}. Press to choose colors and view.`);
   }
