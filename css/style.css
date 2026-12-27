@@ -419,9 +419,11 @@ main h2:focus { outline: none; }
   gap: 4px 20px;
   margin-top: -66px;                     /* sits above the first block, which has its own top room */
   padding: 48px 0 12px;                  /* the top band is the look picker's, which stays above the row */
-  background: linear-gradient(var(--bg) 92%, transparent);   /* fades into the page color: no band, no rule, in every palette */
+  pointer-events: none;                  /* the empty row passes clicks through to what is under it */
 }
 .names button {
+  pointer-events: auto;
+  text-shadow: 0 0 8px var(--bg), 0 0 4px var(--bg);   /* readable over the spheres and scrolling text, without a box */
   padding: 4px 0;
   border: none;
   background: none;
