@@ -1,8 +1,8 @@
 // ================================================================
 // YEAR SCREENS: a year tab in Links pops up to six of that year's videos on the left of the
 // reading page. They are the wall's screens (js/screens.js: same embeds, same look in css/style.css):
-// drag a bar to move, the corner to resize, screens never overlap. Press a screen to enlarge
-// it on the left; ⤢, Esc or another press on it sends it back. Pressing a video row of Things I like fills a box
+// drag a bar to move, the corner to resize, screens never overlap. A box cannot be enlarged: pressing
+// a box turns its sound on (one box has sound at a time). Pressing a video row of Things I like fills a box
 // too (loadYearScreen). Not shown on a phone (no room left): the wall's screens take the row there.
 // ================================================================
 import { isVideo } from "./lists.js";
@@ -41,7 +41,7 @@ export function openYearScreens(recs, opts) {
 }
 
 // A Things I like row was pressed: it fills a left box, opening the boxes if the year did not.
-// A box with sound or an enlarged one is never replaced; else the oldest box is, so a press always shows its link.
+// The box with sound is never replaced; else the oldest box is, so a press always shows its link.
 // false when this page has no room for boxes (a phone): the wall's screens take the link then.
 export function loadYearScreen(rec, opts) {
   host = opts ?? host;
@@ -54,10 +54,20 @@ export function loadYearScreen(rec, opts) {
   const used = new Set(shots.map((o) => o.i));
   const free = Array.from({ length: MAX }, (_, i) => i).find((i) => !used.has(i) && !shots.some((o) => hits(slotRect(i), o.rect)));
   if (free !== undefined) { make(free, rec); return true; }
-  const loose = shots.filter((o) => o.i !== sound && !o.big);
+  const loose = shots.filter((o) => o.i !== sound);
   const s = loose.reduce((a, b) => (b.since < a.since ? b : a));
   fill(s, rec);
   return true;
+}
+
+// one box at a time has sound
+function setSound(i) {
+  sound = i;
+  for (const o of shots) {
+    const on = o.i === sound;
+    o.el.querySelector(".ys-snd").setAttribute("aria-pressed", String(on));
+    if (o.kind) { send(o.frame, o.kind, [on ? "unMute" : "mute"], { method: "setVolume", value: on ? 1 : 0 }); if (on) send(o.frame, o.kind, ["setVolume", [100]], { method: "setVolume", value: 1 }); }
+  }
 }
 
 function ensureRoot() {
@@ -73,20 +83,12 @@ function ensureRoot() {
 function make(i, rec) {
   const el = document.createElement("div");
   el.className = "yui-screen";
-  el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-big" aria-label="screen: enlarge on the left" aria-pressed="false">⤢</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-cover" aria-hidden="true"></div><div class="ys-grip"></div>`;
-  const s = { i, el, rec, frame: null, kind: null, since: 0, big: false, user: null, rect: slotRect(i) };
+  el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-cover" aria-hidden="true"></div><div class="ys-grip"></div>`;
+  const s = { i, el, rec, frame: null, kind: null, since: 0, user: null, rect: slotRect(i) };
   el.addEventListener("pointerdown", (e) => e.stopPropagation());
   el.querySelector(".ys-x").onclick = () => { s.el.remove(); shots = shots.filter((o) => o !== s); if (sound === i) sound = -1; if (!shots.length) closeYearScreens(); };
-  el.querySelector(".ys-big").onclick = () => enlarge(s.big ? null : s);
-  el.querySelector(".ys-cover").onclick = () => enlarge(s);
-  el.querySelector(".ys-snd").onclick = () => {
-    sound = sound === i ? -1 : i;
-    for (const o of shots) {
-      const on = o.i === sound;
-      o.el.querySelector(".ys-snd").setAttribute("aria-pressed", String(on));
-      if (o.kind) { send(o.frame, o.kind, [on ? "unMute" : "mute"], { method: "setVolume", value: on ? 1 : 0 }); if (on) send(o.frame, o.kind, ["setVolume", [100]], { method: "setVolume", value: 1 }); }
-    }
-  };
+  el.querySelector(".ys-cover").onclick = () => setSound(s.i);
+  el.querySelector(".ys-snd").onclick = () => setSound(sound === i ? -1 : i);
   gesture(s, el.querySelector(".ys-bar"), "move");
   gesture(s, el.querySelector(".ys-grip"), "size");
   shots.push(s);
@@ -119,18 +121,12 @@ function fill(s, rec) {
   c.append(t, b, go); body.append(c);
 }
 
-function apply(s) { const r = s.big ? bigRect() : s.rect, st = s.el.style; st.left = r.x + "px"; st.top = r.y + "px"; st.width = r.w + "px"; st.height = r.h + "px"; }
-// the enlarged screen fills the left space, 16:9
-function bigRect() { const w = Math.min(room(), (innerHeight - TOP - 20) / 0.5625); return { x: M, y: TOP, w, h: w * 0.5625 }; }
-function enlarge(s) {
-  for (const o of shots) { o.big = o === s; o.el.classList.toggle("big", o.big); o.el.querySelector(".ys-big").setAttribute("aria-pressed", String(o.big)); apply(o); }
-}
-addEventListener("keydown", (e) => { if (e.key === "Escape" && shots.some((o) => o.big)) enlarge(null); });
+function apply(s) { const r = s.rect, st = s.el.style; st.left = r.x + "px"; st.top = r.y + "px"; st.width = r.w + "px"; st.height = r.h + "px"; }
 addEventListener("resize", () => { for (const s of shots) { s.rect = fit(s.rect, room()); apply(s); } });
 
 function gesture(s, handle, mode) {
   handle.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || e.target.closest("button") || s.big) return;
+    if (e.button !== 0 || e.target.closest("button")) return;
     e.preventDefault(); e.stopPropagation();
     handle.setPointerCapture(e.pointerId);
     const start = { ...s.rect }, px = e.clientX, py = e.clientY;

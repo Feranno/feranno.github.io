@@ -21,16 +21,22 @@ try {
   assert.ok(now.every((b) => b.x + b.w <= 900 && b.y >= 0), "every box is on the left, in view");
   assert.equal(await page.locator(".yui-screens:not(.ys-year) .yui-screen.keep:visible").count(), 0, "nothing opens at the bottom left");
 
-  // 2. a box with sound and an enlarged box are never replaced
-  step = "protected";
-  await page.locator(".ys-year .yui-screen").nth(1).locator(".ys-snd").click();
-  await page.locator(".ys-year .yui-screen").nth(2).locator(".ys-big").click();
-  const keep = (await titles()).slice(1, 3);
-  for (const t of ["a gift for mom", "Matsuoka Yoshitsugu Attempts", "Yunchan Lim", "I Don't Understand"]) await clickRow(page, t);
+  // 2. a box cannot be enlarged; pressing a box turns its sound on and the other boxes' off; the box with sound is never replaced
+  step = "sound";
+  assert.equal(await page.locator(".ys-year .ys-big").count(), 0, "no enlarge button");
+  const box = (n) => page.locator(".ys-year .yui-screen").nth(n);
+  await box(1).locator(".ys-cover").click();
+  const on = () => page.evaluate(() => [...document.querySelectorAll(".ys-year .yui-screen")].map((s) => s.querySelector(".ys-snd").getAttribute("aria-pressed") === "true"));
+  assert.deepEqual(await on(), [false, true, false, false, false, false], "pressing box 2 gives it the sound");
+  await box(2).locator(".ys-cover").click();
+  assert.deepEqual(await on(), [false, false, true, false, false, false], "pressing box 3 moves the sound to it");
+  const keep = (await titles())[2];
+  for (const t of ["a gift for mom", "Matsuoka Yoshitsugu Attempts", "Yunchan Lim", "I Don't Understand", "Matsuoka Yoshitsugu Turns", "Ado"]) await clickRow(page, t);
   now = await boxes(page);
-  assert.deepEqual(now.slice(1, 3).map((b) => b.title), keep, "sound and enlarged boxes kept their videos");
+  assert.equal(now[2].title, keep, "the box with sound kept its video through six row presses");
   assert.equal(now.length, 6);
   assert.ok(now.some((b) => b.title.startsWith("Yunchan Lim")) && now.some((b) => b.title.startsWith("I Don't Understand")), "the pressed rows are shown");
+  assert.equal(now.filter((b) => b.big).length, 0);
 
   // 3. a text link opens in a new tab (noopener) and adds no box
   step = "text";
