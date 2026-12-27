@@ -1,5 +1,5 @@
 // ================================================================
-// YEAR SHAPES: the saved links' year rings inside wire, fractal and cloud (js/looks.js).
+// YEAR SHAPES: the saved links' year rings inside the cloud shape (wire and fractal are plain spheres) (js/looks.js).
 // The 3D parts are in js/scene.js ("Year arcs") and the positions in js/yearlayout.js; this
 // file runs the pressing and shares what concentric arcs already has:
 //   link screens     (js/screens.js): the same screens, hung from the link's point by a stem; none start by themselves here
@@ -21,7 +21,7 @@ import { goHome } from "./panel.js";
 import { state } from "./state.js";
 import { yearRings, ringNameOf, labelOf } from "./yearlayout.js";
 
-const MODES = new Set(["wire", "cloud", "fractal"]);
+const MODES = new Set(["cloud"]);
 const rgba = (hex, a) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
