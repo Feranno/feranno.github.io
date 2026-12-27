@@ -58,7 +58,7 @@ function map(hover) {
   const d = devicePixelRatio || 1; if (cv.width !== W * d || cv.height !== H * d) { cv.width = W * d; cv.height = H * d; } g2.setTransform(d, 0, 0, d, 0, 0); g2.clearRect(0, 0, W, H);
   const L = 62, R = 16, T = 26, B = 46, ys = cycles[setting], X0 = 5000, X1 = 100000, Y0 = Math.min(...ys.filter((_, i) => areas[i] <= X1)) * .85, Y1 = Math.max(...ys) * 1.15;
   const x = (v) => L + Math.log(v / X0) / Math.log(X1 / X0) * (W - L - R), y = (v) => H - B - Math.log(v / Y0) / Math.log(Y1 / Y0) * (H - T - B);
-  g2.font = "14px Lora, Georgia, serif"; g2.lineWidth = 1; g2.textBaseline = "middle";
+  g2.font = "14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif"; g2.lineWidth = 1; g2.textBaseline = "middle";
   g2.textAlign = "right"; for (const v of [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000]) if (v > Y0 && v < Y1) { g2.strokeStyle = "#e6dcd7"; g2.beginPath(); g2.moveTo(L, y(v) + .5); g2.lineTo(W - R, y(v) + .5); g2.stroke(); g2.fillStyle = "#6f6662"; g2.fillText(n(v), L - 8, y(v)); }
   g2.textAlign = "center"; for (const v of [5000, 10000, 20000, 40000, 100000]) g2.fillText(n(v), Math.min(x(v), W - 26), H - B + 16);
   g2.fillText("gates", L + (W - L - R) / 2, H - 10); g2.textAlign = "left"; g2.fillText("clocks", 2, 10);

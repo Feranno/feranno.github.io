@@ -14,9 +14,9 @@
   --muted: #8a8fa8;       /* secondary text */
   --soft: #b8bccf;        /* popup body text */
   --line: #3a3f5c;        /* thin borders */
-  --font-body: "Inter", sans-serif;
-  --font-display: "Instrument Serif", serif;
-  --font-prose: "Spectral", Times, serif;   /* all content text (see "Content text" below) */
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-prose: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;   /* all content text (see "Content text" below) */
   --prose-size: 16px;
   --prose-text: #e6e6e6;
   --bullet: #5d6177;      /* dim bullets and list numbers */
@@ -1887,11 +1887,11 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 
 
 /* Projects page (buildProfile in js/panel.js): one section per project, in the site's own palette */
-.profile { max-width: 960px; font-family: "Newsreader", "Spectral", Georgia, serif; }
+.profile { max-width: 960px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 .profile-item { padding: 28px 0; border-bottom: 1px solid var(--line, rgba(128,128,128,.3)); }
 .profile-item:last-child { border-bottom: 0; }
 .profile-item h3 { margin: 0 0 10px; font-size: 22px; font-weight: 500; display: flex; align-items: baseline; gap: 14px; }
-.profile, .profile * { font-family: "Newsreader", "Spectral", Georgia, serif; }
+.profile, .profile * { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 .profile-item h3 small { color: var(--muted); font-weight: 400; font-size: 15px; margin-left: 0; white-space: nowrap; }
 .profile-grid { display: grid; grid-template-columns: 3fr 1fr; gap: 28px; align-items: start; }
 .profile-grid p { margin: 0 0 8px; }
@@ -1965,10 +1965,10 @@ nav { display: none; }
 .ys-bar button:focus-visible { outline: 1px dotted var(--c); }
 .ys-bar button[hidden] { display: none; }
 .ys-card { position: absolute; inset: 0; padding: 34px 16px 16px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); color: var(--text); overflow: auto; }
-.ys-card .t { margin: 0; font: italic 15px/1.3 Spectral, Times, serif; }
+.ys-card .t { margin: 0; font: italic 15px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 .ys-card .b { margin: 0; font: 11px/1.4 ui-monospace, Menlo, monospace; color: var(--muted); letter-spacing: .06em; }
 .ys-card .go { all: unset; margin-top: auto; align-self: flex-start; font: 22px/1 ui-monospace, Menlo, monospace; color: var(--c); cursor: pointer; padding: 2px 6px; border: 1px solid var(--c); border-radius: 2px; }
-.ys-poster { all: unset; position: absolute; inset: 0; background: var(--bg); color: var(--text); cursor: pointer; padding: 28px 12px 12px; box-sizing: border-box; font: italic 13px/1.3 Spectral, Times, serif; }
+.ys-poster { all: unset; position: absolute; inset: 0; background: var(--bg); color: var(--text); cursor: pointer; padding: 28px 12px 12px; box-sizing: border-box; font: italic 13px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 .ys-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
 .ys-poster span { position: relative; }
 .ys-poster i { position: absolute; right: 12px; bottom: 10px; font-style: normal; font-size: 20px; color: var(--c); }

@@ -18,7 +18,7 @@
   --color-panel-hover: #ccc;
   --color-panel-border: #000;
 
-  --font-serif: Georgia, "Times New Roman", serif;
+  --font-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-size-base: 14px;
   --line-height-body: 20px;
 }

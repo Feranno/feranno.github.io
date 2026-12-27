@@ -385,7 +385,7 @@ function worldlines(env, layout) {
       // what a pointed-at tip is
       if (overBranch) {
         const st = stemOf(overBranch);
-        ctx.font = "italic 13px Spectral, Times, serif";
+        ctx.font = "italic 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif";
         ctx.textAlign = st.ex > env.W - 180 ? "right" : "left";
         ctx.fillStyle = env.ink(0.85);
         ctx.fillText(overBranch.rec.title.toLowerCase(), st.ex + (ctx.textAlign === "left" ? 8 : -8), st.ey + 4);
