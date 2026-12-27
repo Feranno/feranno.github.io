@@ -9,7 +9,7 @@ import { state, page } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
-import { openYearScreens, closeYearScreens, loadYearScreen } from "./yearscreens.js";
+import { openYearScreens, closeYearScreens, loadYearScreen, yearScreensOpen } from "./yearscreens.js";
 import { thingsGroups, thingsView, records } from "./views.js";
 import { LINKS, WORDS_PER_MINUTE, isVideo, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
@@ -110,6 +110,7 @@ function buildThings(section) {
   // a video row fills one of the boxes on the left. With no room for them the arcs wall (js/environment.js) or a year shape (js/yearshapes.js)
   // takes it where it docks a screen (a phone); they cancel the event when they do, and otherwise the video opens in a new tab.
   const openLink = (link) => {
+    if (yearScreensOpen() && loadYearScreen(link, { block: el, color: dot(), leftEdge })) return;   // a year's six boxes are up: the row replaces the oldest
     if (!dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + link.title, cancelable: true }))) return;   // the one left box took it
     if (loadYearScreen(link, { block: el, color: dot(), leftEdge })) return;
     window.open(link.url, "_blank", "noopener");
@@ -140,7 +141,7 @@ function buildThings(section) {
       const b = document.createElement("button"); b.type = "button";
       b.textContent = g.label; b.style.setProperty("--dot", DOTS[i % DOTS.length]);
       b.addEventListener("click", (e) => { if (e.detail > 0) b.blur(); at = i; page = 0; mark(); show();
-        });
+        if (thingsView.by === "year") openYearScreens(groups[at][1], { block: el, color: dot(), leftEdge }); });
       return b;
     });
     row.replaceChildren(...buttons, toggle);

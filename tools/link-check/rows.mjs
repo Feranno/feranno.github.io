@@ -7,6 +7,7 @@ const { browser, page } = await visit();
 const titles = async () => (await boxes(page)).map((b) => b.title);
 let step = "";
 try {
+  // 0. a year click shows six panels at once (the year view must never fall back to fewer)
   // 1. 2022 opens six boxes; Cian Ducrot is on the second page of rows and shows in a box although all six are in use
   await openLinks(page); await tab(page, "2022");
   await page.waitForFunction(() => document.querySelectorAll(".ys-year .yui-screen").length === 6);
@@ -20,6 +21,22 @@ try {
   assert.deepEqual(now.slice(1).map((b) => b.title), first.slice(1), "the other five are unchanged");
   assert.ok(now.every((b) => b.x + b.w <= 900 && b.y >= 0), "every box is on the left, in view");
   assert.equal(await page.locator(".yui-screens:not(.ys-year) .yui-screen.keep:visible").count(), 0, "nothing opens at the bottom left");
+
+  // 1b. open in a new tab carries on from where the player is: seek the first box's YouTube player, press its ↗, read the opened address
+  step = "resume";
+  {
+    const yt = page.frames().find((f) => f.url().includes("youtube-nocookie.com/embed"));
+    assert.ok(yt, "a YouTube player frame is on the page");
+    const out = page.locator(".ys-year .yui-screen").nth(0).locator(".ys-out");
+    const handle = await page.locator(".ys-year .yui-screen").nth(0).locator("iframe").elementHandle();
+    const f0 = await handle.contentFrame();
+    await f0.evaluate(() => { const v = document.querySelector("video"); if (v) { v.currentTime = 47; v.play?.().catch(() => {}); } });
+    await page.waitForTimeout(3000);   // the player reports its time to the page every half second
+    const [tabOpened] = await Promise.all([page.waitForEvent("popup"), out.click()]);
+    const m = /[?&]t=(\d+)/.exec(tabOpened.url());
+    assert.ok(m && +m[1] >= 47 && +m[1] <= 70, "the new tab opens at the player's time, not zero: " + tabOpened.url());
+    await tabOpened.close();
+  }
 
   // 2. a box cannot be enlarged; pressing a box turns its sound on and the other boxes' off; the box with sound is never replaced
   step = "sound";

@@ -46,6 +46,30 @@ export function embedOf(url) {
   return null;
 }
 
+// Where each player is, so a box's open-in-a-new-tab button can carry on from there: YouTube reports its time once it is
+// listening, Vimeo once it is asked for timeupdate events. Keyed by the player's window.
+const clock = new WeakMap();
+addEventListener("message", (e) => {
+  let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch { return; }
+  if (e.origin === "https://www.youtube-nocookie.com" && typeof d?.info?.currentTime === "number") clock.set(e.source, d.info.currentTime);
+  else if (e.origin === "https://player.vimeo.com" && d?.event === "timeupdate" && typeof d.data?.seconds === "number") clock.set(e.source, d.data.seconds);
+});
+export function listen(frame, kind, id) {
+  try {
+    if (kind === "yt") frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id }), "https://www.youtube-nocookie.com");
+    else if (kind === "vm") frame.contentWindow.postMessage(JSON.stringify({ method: "addEventListener", value: "timeupdate" }), "https://player.vimeo.com");
+  } catch { /* not ready */ }
+}
+// the record's address at the player's current second (a playlist or a video not yet playing keeps its own address)
+export function urlAt(rec, frame) {
+  const t = Math.floor((frame && clock.get(frame.contentWindow)) || 0);
+  if (t < 1 || !frame) return rec.url;
+  if (YT.test(rec.url)) return rec.url.replace(/([?&])t=\d+s?&?/, "$1").replace(/[?&]$/, "") + (rec.url.includes("?") ? "&" : "?") + "t=" + t;
+  if (VM.test(rec.url)) return rec.url.replace(/#.*$/, "") + "#t=" + t + "s";
+  return rec.url;
+}
+export const openAt = (rec, frame) => window.open(urlAt(rec, frame), "_blank", "noopener");
+
 const ORIGIN = { yt: "https://www.youtube-nocookie.com", vm: "https://player.vimeo.com" };
 export const send = (frame, kind, yt, vm) => {
   try { frame.contentWindow.postMessage(kind === "yt" ? JSON.stringify({ event: "command", func: yt[0], args: yt[1] ?? [] }) : JSON.stringify(vm), ORIGIN[kind]); } catch { /* not ready */ }
@@ -84,7 +108,7 @@ export function createScreens(host) {
     const s = { i, el, body: el.querySelector(".ys-body"), rec: null, picked: false, closed: false, since: 0, frame: null, kind: null, user: null, live: false, shape: "video", rect: { x: 0, y: 0, w: 0, h: 0 } };
     el.querySelector(".ys-x").onclick = () => { clear(s); s.closed = true; if (sound === i) sound = -1; };
     el.querySelector(".ys-big").onclick = () => enlarge(s.big ? null : s);
-    el.querySelector(".ys-out").onclick = () => s.rec && window.open(s.rec.url, "_blank", "noopener");
+    el.querySelector(".ys-out").onclick = () => s.rec && openAt(s.rec, s.frame);
     gesture(s, el.querySelector(".ys-bar"), "move");
     gesture(s, el.querySelector(".ys-grip"), "size");
     el.querySelector(".ys-snd").onclick = () => { s.picked = true; setSound(sound === i ? -1 : i); };
@@ -184,7 +208,7 @@ export function createScreens(host) {
     else { f.referrerPolicy = "no-referrer"; f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms"); }
     s.body.append(f); s.frame = f; s.kind = embed?.kind ?? "page"; s.live = true;
     s.el.querySelector(".ys-snd").hidden = !embed;
-    if (embed?.kind === "yt") f.addEventListener("load", () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: s.i }), ORIGIN.yt); } catch { /* not ready */ } });
+    if (embed) f.addEventListener("load", () => listen(f, embed.kind, s.i));
     if (embed) f.addEventListener("load", () => { if (paused && sound !== s.i) hold(s, true); if (sound === s.i) soundOn(s); });
   }
 

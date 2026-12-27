@@ -7,7 +7,7 @@
 // ================================================================
 import { isVideo } from "./lists.js";
 import { REFUSED } from "./refused.js";
-import { embedOf, send } from "./screens.js";
+import { embedOf, send, listen, openAt } from "./screens.js";
 
 const MAX = 6, GAP = 8, MIN_W = 140, MIN_H = 90, TOP = 150, M = 24;
 let root = null, shots = [], sound = -1, edge = () => 0, watch = null, stamp = 0, host = null;
@@ -22,6 +22,8 @@ function slotRect(i) {
   return { x: M + (i % cols) * (fw + GAP), y: TOP + Math.floor(i / cols) * (ch + GAP), w: fw, h: ch };
 }
 const canShow = () => innerWidth >= 760 && !matchMedia("(hover: none)").matches && room() >= 240;
+
+export const yearScreensOpen = () => shots.length > 0;
 
 export function closeYearScreens() {
   watch?.disconnect(); watch = null;
@@ -86,10 +88,11 @@ function ensureRoot() {
 function make(i, rec) {
   const el = document.createElement("div");
   el.className = "yui-screen";
-  el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-cover" aria-hidden="true"></div><div class="ys-grip"></div>`;
+  el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-out" aria-label="screen: open in a new tab">↗</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-cover" aria-hidden="true"></div><div class="ys-grip"></div>`;
   const s = { i, el, rec, frame: null, kind: null, since: 0, user: null, rect: slotRect(i) };
   el.addEventListener("pointerdown", (e) => e.stopPropagation());
   el.querySelector(".ys-x").onclick = () => { s.el.remove(); shots = shots.filter((o) => o !== s); if (sound === i) sound = -1; if (!shots.length) closeYearScreens(); };
+  el.querySelector(".ys-out").onclick = () => openAt(s.rec, s.frame);
   el.querySelector(".ys-cover").onclick = () => setSound(s.i);
   el.querySelector(".ys-snd").onclick = () => setSound(sound === i ? -1 : i);
   gesture(s, el.querySelector(".ys-bar"), "move");
@@ -102,7 +105,7 @@ function make(i, rec) {
 
 // what a box holds: a video plays muted; a video whose owner switched embedding off shows its title card with a way out
 function fill(s, rec) {
-  const body = s.el.querySelector(".ys-body"), snd = s.el.querySelector(".ys-snd"), cover = s.el.querySelector(".ys-cover");
+  const body = s.el.querySelector(".ys-body"), snd = s.el.querySelector(".ys-snd"), cover = s.el.querySelector(".ys-cover"), out = s.el.querySelector(".ys-out");
   body.textContent = ""; s.frame = null; s.kind = null; s.rec = rec; s.since = ++stamp;
   snd.setAttribute("aria-pressed", "false");
   const embed = REFUSED.has(rec.url) ? null : embedOf(rec.url);
@@ -111,10 +114,11 @@ function fill(s, rec) {
     f.src = embed.src; f.title = rec.title; f.allow = "autoplay; encrypted-media"; f.setAttribute("allowfullscreen", "");
     body.append(f); s.frame = f; s.kind = embed.kind;
     s.el.dataset.shape = "video"; snd.hidden = false; cover.hidden = false;
-    if (embed.kind === "yt") f.addEventListener("load", () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: s.i }), "https://www.youtube-nocookie.com"); } catch { /* not ready */ } });
+    f.addEventListener("load", () => listen(f, embed.kind, s.i));
+    out.hidden = false;
     return;
   }
-  s.el.dataset.shape = "page"; snd.hidden = true; cover.hidden = true;
+  s.el.dataset.shape = "page"; snd.hidden = true; out.hidden = true; cover.hidden = true;
   const bits = [rec.by, String(rec.published ?? rec.date ?? "").slice(0, 4)].filter(Boolean);
   const c = document.createElement("div"); c.className = "ys-card";
   const t = document.createElement("p"); t.className = "t"; t.textContent = rec.title;
