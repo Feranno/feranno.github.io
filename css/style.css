@@ -1,4 +1,4 @@
-/* =========================================================
+/* ================================================================
    MY UNIVERSE: styles
    1. Colors & fonts   2. Base   3. Layers   4. Header & menu
    5. Content panel    6. Cards  7. Popup    8. Accessibility
@@ -2054,7 +2054,6 @@ body:not(:has(#wall-back:not([hidden]))) .vl-bar { top: 78px; }
 .ys-year[hidden] { display: none; }
 .ys-cover { position: absolute; inset: 0; z-index: 2; cursor: pointer; }
 .ys-year .ys-bar { z-index: 3; }
-=======
 /* ---------- Year shapes (js/yearshapes.js): the year rings inside wire, fractal and cloud ---------- */
 .year-stems { position: fixed; inset: 0; z-index: 4; }
 .year-stems[hidden], .year-labels[hidden] { display: none; }
