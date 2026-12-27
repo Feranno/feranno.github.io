@@ -23,7 +23,8 @@ export function initTimeFilter(scene) {
   document.body.append(button, live);
 
   const inArcs = () => document.documentElement.dataset.grid === "worldlines";   // arcs allows no shell peeling
-  const wire = () => scene.shape() === "wire" && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl");
+  // the peel belongs to the wire and fractal looks only: not cloud or original cloud (wonder), not arcs, not the plain index
+  const wire = () => (scene.shape() === "wire" || scene.shape() === "fractal") && !scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl");
   function apply() {
     const kept = keptAfter(recs, n);
     scene.peelShells(n);
@@ -36,7 +37,7 @@ export function initTimeFilter(scene) {
     n = n >= PEELS ? 0 : n + 1;   // PEELS lifts, then one more press restores
     apply();
   }
-  const cancel = () => { if (!n) return; n = 0; scene.peelShells(0); scene.setLinkFilter(null); };
+  const cancel = () => { if (!n) return; n = 0; apply(); };
   addEventListener("filter-cancel", cancel);
   button.addEventListener("click", press);
   addEventListener("keydown", (e) => {
@@ -49,6 +50,7 @@ export function initTimeFilter(scene) {
   // the control rides the rim of the shell the next press lifts, and the last one rides the innermost shell
   function place() {
     requestAnimationFrame(place);
+    if (n && !wire()) cancel();   // switching to a look without the peel puts the shells back
     const i = Math.min(n, scene.layers().length - 1);
     const at = wire() && scene.canvas ? scene.shellRim(i) : null;
     button.hidden = !at || at.behind;
