@@ -1990,11 +1990,15 @@ nav { display: none; }
 
 /* Things I like (js/panel.js, buildThings): group tabs, the wall button, the rows */
 .things-tabs { margin: 8px 0 14px; }
-.things-more {
-  margin: 16px 0 0; padding: 0; border: 0; background: none; color: var(--muted);
-  font: 15px/1.2 var(--font-body); cursor: pointer; transition: color 0.2s;
-}
-.things-more:hover { color: var(--text); text-decoration: underline; }
+.things-tabs .tab-row button::before { border: 0; background: color-mix(in srgb, var(--dot) 80%, var(--text)); box-shadow: none; width: 9px; height: 9px; }
+.things-tabs .tab-row button[aria-pressed="false"]::before { opacity: .45; }
+.link-rows { list-style: none; margin: 0; padding: 0; max-width: 40em; }
+.link-row { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--text); }
+.link-row:hover .link-title { text-decoration: underline; }
+.link-date { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.things-pages { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.things-pages button { min-width: 30px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--muted); font: 14px/1 var(--font-body); cursor: pointer; }
+.things-pages button:hover, .things-pages button[aria-pressed="true"] { color: var(--text); border-color: var(--text); }
 
 /* ---------- Reading page type and layout (one scale, one left edge, one measure) ---------- */
 /* Scale: names 15px; section titles 56px; body 17px at 1.6; small print 13px. Everything

@@ -48,7 +48,7 @@ const lightboxCaption = document.querySelector("#lightbox-caption");
 
 export const ORDER = ["about", "projects", "photos", "thoughts", "books", "anime"];
 // The links section after Fiction: its own reading block, not a sphere (it borrows Fiction's color)
-const THINGS = { ...SECTIONS.find((s) => s.name === "anime"), name: "things", label: "Things I like", thing: true, items: [], tabs: [] };
+const THINGS = { ...SECTIONS.find((s) => s.name === "anime"), name: "links", label: "Links", thing: true, items: [], tabs: [] };
 export const readingSections = () => [...ORDER.map((n) => SECTIONS.find((s) => s.name === n)).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name)), THINGS];
 
 const blocks = [];                                 // one per section: its elements and its own state
@@ -63,8 +63,26 @@ function use(c) {
 const ctxOf = (tile) => blocks.find((c) => (c === cx ? tiles : c.tiles).includes(tile)) ?? cx;
 
 // ---------- Things I like: the saved links in five groups ----------
-// A tab per group (the list is the group's links, newest first, eight rows and then "show more").
-const ROWS = 8;
+// A tab per group (the list is the group's links, newest first, ten rows a page, numbered pages at the bottom).
+const ROWS = 10;
+// One dot color per tab, as on anniehu.com; the css mixes each with the page text color so it reads in every palette
+const DOTS = ["oklch(0.72 0.14 350)", "oklch(0.72 0.12 250)", "oklch(0.74 0.14 150)", "oklch(0.78 0.14 65)", "oklch(0.72 0.12 300)", "oklch(0.74 0.12 195)"];
+// A row per link: its name and its date, no picture. It opens as a node on the wall (js/screens.js).
+function buildRows(links) {
+  const list = document.createElement("ol");
+  list.className = "link-rows";
+  for (const link of links) {
+    const row = document.createElement("li");
+    const a = document.createElement("a"); a.className = "link-row"; a.setAttribute("role", "button"); a.tabIndex = 0;
+    const go = () => { goHome(); dispatchEvent(new CustomEvent("arc-link", { detail: "lists/" + link.title })); };
+    a.addEventListener("click", go);
+    a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    const t = document.createElement("span"); t.className = "link-title"; t.textContent = link.title;
+    const d = document.createElement("span"); d.className = "link-date"; d.textContent = formatDate(dateOf(link));
+    a.append(t, d); row.append(a); list.append(row);
+  }
+  return list;
+}
 function buildThings(section) {
   const el = document.createElement("section");
   el.className = "read-block";
@@ -73,7 +91,7 @@ function buildThings(section) {
   const h2 = document.createElement("h2");
   h2.id = `read-${section.name}-title`;
   h2.tabIndex = -1;
-  h2.textContent = section.label;
+  h2.textContent = "Things I like";
   el.setAttribute("aria-labelledby", h2.id);
   const tabsDiv = document.createElement("div"); tabsDiv.className = "sec-tabs things-tabs"; tabsDiv.setAttribute("role", "group"); tabsDiv.setAttribute("aria-label", "Group");
   const list = document.createElement("div");
@@ -81,16 +99,23 @@ function buildThings(section) {
   const all = records();
   const newest = (gs) => gs.map(([g, recs]) => [g, [...recs].sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")))]);
   let groups = newest(thingsGroups(all));
-  let at = 0, shown = ROWS;
+  let at = 0, page = 0;
   const show = () => {
     const [, recs] = groups[at];
-    const ol = buildReel(recs.slice(0, shown).map((r) => LINKS.find((l) => l.title === r.title && l.url === r.url)), true);
+    const pages = Math.max(1, Math.ceil(recs.length / ROWS));
+    page = Math.min(page, pages - 1);
+    const ol = buildRows(recs.slice(page * ROWS, (page + 1) * ROWS).map((r) => LINKS.find((l) => l.title === r.title && l.url === r.url)));
     list.replaceChildren(ol);
-    if (recs.length > shown) {
-      const more = document.createElement("button"); more.type = "button"; more.className = "things-more";
-      more.textContent = "show more";
-      more.addEventListener("click", () => { shown += ROWS; show(); ol.querySelectorAll("a")[shown - ROWS]?.focus({ preventScroll: true }); });
-      list.append(more);
+    if (pages > 1) {
+      const nav = document.createElement("nav"); nav.className = "things-pages"; nav.setAttribute("aria-label", "Pages");
+      for (let i = 0; i < pages; i++) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = String(i + 1);
+        b.setAttribute("aria-pressed", String(i === page));
+        if (i === page) b.setAttribute("aria-current", "page");
+        b.addEventListener("click", (e) => { if (e.detail > 0) b.blur(); page = i; show(); h2.scrollIntoView({ block: "start" }); });
+        nav.append(b);
+      }
+      list.append(nav);
     }
   };
   const row = document.createElement("div"); row.className = "tab-row";
@@ -99,8 +124,8 @@ function buildThings(section) {
   const tabs = () => {
     buttons = groups.map(([g], i) => {
       const b = document.createElement("button"); b.type = "button";
-      b.textContent = g.label;
-      b.addEventListener("click", (e) => { if (e.detail > 0) b.blur(); at = i; shown = ROWS; mark(); show(); });
+      b.textContent = g.label; b.style.setProperty("--dot", DOTS[i % DOTS.length]);
+      b.addEventListener("click", (e) => { if (e.detail > 0) b.blur(); at = i; page = 0; mark(); show(); });
       return b;
     });
     row.replaceChildren(...buttons, toggle);
@@ -112,7 +137,7 @@ function buildThings(section) {
     if (e.detail > 0) toggle.blur();
     thingsView.by = thingsView.by === "year" ? "function" : "year";
     toggle.setAttribute("aria-pressed", String(thingsView.by === "function"));
-    groups = newest(thingsGroups(all)); at = 0; shown = ROWS; tabs(); mark(); show();
+    groups = newest(thingsGroups(all)); at = 0; page = 0; tabs(); mark(); show();
     dispatchEvent(new CustomEvent("things-view"));
   });
   tabsDiv.append(row);
@@ -183,7 +208,8 @@ function markNames(section) {
   if (section) { state.current = section; setAccent(); }
 }
 const urlFor = (section) => { const u = new URL(location.href); u.searchParams.set("open", section.name); u.hash = section.name; return u; };
-const open_ = () => location.hash.slice(1) || new URLSearchParams(location.search).get("open");
+const OLD_NAMES = { things: "links" };               // the old address of Links still lands there
+const open_ = () => { const v = location.hash.slice(1) || new URLSearchParams(location.search).get("open"); return OLD_NAMES[v] ?? v; };
 // Page mode (the looks panel, js/looks.js): "single" shows one tab at a time, the others hidden; otherwise every block is in one scrolling page
 function layout(c) { for (const b of blocks) b.el.hidden = page.single && b !== c; }
 addEventListener("pagemode", () => {
