@@ -1,6 +1,6 @@
 // ================================================================
 // WALK: going level by level through the plain index (js/looks.js has the views).
-//   No key drives it: the site's only key is ⌘K (js/keys.js).
+//   No key drives it: the site has no keys.
 // ================================================================
 
 import { view } from "./state.js";

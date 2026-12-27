@@ -13,7 +13,6 @@ import { placeLists } from "./lists.js";
 import { initLooks, openingLook } from "./looks.js";
 import { initBoring } from "./boring.js";
 import { initGrid } from "./grid.js";
-import { initKeys } from "./keys.js";
 import * as panelApi from "./panel.js";
 import * as themeApi from "./theme.js";
 import { state } from "./state.js";
@@ -59,8 +58,6 @@ const opening = panelApi.readingSections().find((section) => section.name === as
 panelApi.initNames(looks);                                       // the names row: sections, then the two views
 if (opening) panelApi.land(opening, Boolean(location.hash.slice(1) || new URLSearchParams(location.search).get("open")));
 
-// Every key (after the opening section shows, so the back stack starts on the page a visitor first sees), and the Cmd-K palette (js/keys.js)
-initKeys({ state, SECTIONS, panel: panelApi, looks, boring, layers, theme: themeApi, records });
 
 
 // ----------------------------------------------------------------
