@@ -56,10 +56,10 @@ initGrid(scene);
 
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime
-const asked = new URLSearchParams(location.search).get("open") ?? "about";   // every load opens About, as a first visit does
+const asked = location.hash.slice(1) || new URLSearchParams(location.search).get("open") || "about";   // every load opens About, as a first visit does
 const opening = panelApi.readingSections().find((section) => section.name === asked);   // (the reading page's sections, Things I like included)
 panelApi.initNames(looks);                                       // the names row: sections, then the two views
-if (opening) panelApi.land(opening, Boolean(new URLSearchParams(location.search).get("open")));
+if (opening) panelApi.land(opening, Boolean(location.hash.slice(1) || new URLSearchParams(location.search).get("open")));
 
 // Every key (after the opening section shows, so the back stack starts on the page a visitor first sees), and the Cmd-K palette (js/keys.js)
 initKeys({ state, SECTIONS, panel: panelApi, looks, boring, layers, theme: themeApi, records });

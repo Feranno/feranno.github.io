@@ -5,7 +5,7 @@
 
 import { SECTIONS } from "./content.js";
 import { REDUCED_MOTION } from "./config.js";
-import { state } from "./state.js";
+import { state, page } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
@@ -169,6 +169,7 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The section in view: the last block whose top has passed the names row (the plain index's rule, js/boring.js)
 function inView() {
+  if (page.single) return blocks.find((c) => !c.el.hidden)?.section ?? null;
   const line = names.getBoundingClientRect().bottom + 24;
   let at = 0;
   blocks.forEach((c, i) => { if (c.el.getBoundingClientRect().top <= line) at = i; });
@@ -181,8 +182,19 @@ function markNames(section) {
   }
   if (section) { state.current = section; setAccent(); }
 }
-const urlFor = (section) => { const u = new URL(location.href); u.searchParams.set("open", section.name); return u; };
-const open_ = () => new URLSearchParams(location.search).get("open");
+const urlFor = (section) => { const u = new URL(location.href); u.searchParams.set("open", section.name); u.hash = section.name; return u; };
+const open_ = () => location.hash.slice(1) || new URLSearchParams(location.search).get("open");
+// Page mode (the looks panel, js/looks.js): "single" shows one tab at a time, the others hidden; otherwise every block is in one scrolling page
+function layout(c) { for (const b of blocks) b.el.hidden = page.single && b !== c; }
+addEventListener("pagemode", () => {
+  const c = blocks.find((b) => b.section === state.current);
+  if (!c) return;
+  layout(c);
+  still = true;
+  scrollTo({ top: topOf(c), behavior: "instant" });
+  if (!main.hidden) history.replaceState({ y: Math.round(scrollY) }, "", urlFor(c.section));
+  requestAnimationFrame(() => requestAnimationFrame(() => { still = false; }));
+});
 // Scrolling only replaces the address; the history entry keeps the scroll position for Back and Forward
 function replaceHere(force) {
   if (main.hidden || (popup.open && !force) || document.body.classList.contains("boring") || !state.current) return;
@@ -195,7 +207,7 @@ function onScroll() {
 }
 addEventListener("scroll", onScroll, { passive: true });
 
-const topOf = (c) => blocks[0] === c ? 0 : Math.max(0, Math.round(c.el.getBoundingClientRect().top + scrollY - names.offsetHeight - 16));
+const topOf = (c) => page.single ? 0 : blocks[0] === c ? 0 : Math.max(0, Math.round(c.el.getBoundingClientRect().top + scrollY - names.offsetHeight - 16));
 // Move to a section: `push` adds a history entry (a jump); `write: false` leaves the address alone (the first landing)
 function jump(section, { push = true, write = true } = {}) {
   const c = blocks.find((b) => b.section === section);
@@ -204,6 +216,7 @@ function jump(section, { push = true, write = true } = {}) {
   main.hidden = false;
   const was = scrollY;
   still = true;
+  layout(c);
   scrollTo({ top: topOf(c), behavior: "instant" });
   markNames(section);
   const same = open_() === section.name && Math.abs(scrollY - was) < 4;
@@ -240,7 +253,9 @@ addEventListener("popstate", (e) => {
   if (!section) return;
   main.hidden = false;
   still = true;
-  scrollTo({ top: typeof e.state?.y === "number" ? e.state.y : topOf(blocks.find((b) => b.section === section)), behavior: "instant" });
+  const target = blocks.find((b) => b.section === section);
+  layout(target);
+  scrollTo({ top: typeof e.state?.y === "number" ? e.state.y : topOf(target), behavior: "instant" });
   markNames(inView() ?? section);
   requestAnimationFrame(() => requestAnimationFrame(() => { still = false; }));
 });
@@ -253,7 +268,7 @@ export function land(section, asked) {
   const kept = history.state?.y;
   jump(section, { push: false, write: asked && typeof kept !== "number" });
   const target = () => typeof kept === "number" ? kept : topOf(c);
-  const go = () => { still = true; scrollTo({ top: target(), behavior: "instant" }); markNames(inView() ?? section); requestAnimationFrame(() => { still = false; }); };
+  const go = () => { still = true; layout(c); scrollTo({ top: target(), behavior: "instant" }); markNames(inView() ?? section); requestAnimationFrame(() => { still = false; }); };
   go();
   const watch = new ResizeObserver(go);
   watch.observe(pageEl);
