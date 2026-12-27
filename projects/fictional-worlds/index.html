@@ -10,7 +10,21 @@
   h1 { font-size: 22px; font-weight: 600; margin: 0 0 18px; }
 
   /* the diary: one spread per row, two paper pages with a gutter between them */
-  .diary { display: grid; gap: 34px; max-width: 1120px; }
+  .diary { max-width: 1120px; position: relative; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent; perspective: 2200px; }
+  .diary .spread { margin: 0; }
+  .flap { position: absolute; top: 0; width: 50%; height: 100%; transform-style: preserve-3d; z-index: 5; pointer-events: none; will-change: transform; }
+  .flap.fwd { right: 0; transform-origin: left center; } .flap.back { left: 0; transform-origin: right center; }
+  .flap .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; }
+  .flap .face .page { border-radius: 0; }
+  .flap .face.bk { transform: rotateY(180deg); }
+  .flap .shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  .bar { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+  .bar button { background: #1a2330; color: #dbe3ee; border: 1px solid #33445a; border-radius: 6px; padding: 8px 16px; font: inherit; font-size: 15px; cursor: pointer; }
+  .bar button:disabled { opacity: .35; cursor: default; }
+  .count { font: 13px ui-monospace, monospace; color: #9fb0c6; text-align: center; }
+  .count small { display: block; color: #6c7b90; font-size: 11px; margin-top: 2px; }
+  .hint { position: absolute; top: 50%; z-index: 6; transform: translateY(-50%); font: 700 28px/1 sans-serif; color: rgba(43,42,51,.55); background: rgba(255,255,255,.35); border-radius: 50%; width: 38px; height: 38px; display: grid; place-items: center; pointer-events: none; }
+  .hint.l { left: 8px; } .hint.r { right: 8px; }
   .spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 16 / 10.4; border-radius: 6px 6px 4px 4px; box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4); }
   .page { position: relative; overflow: hidden; background: repeating-linear-gradient(to bottom, transparent 0 27px, var(--rule) 27px 28px) 0 54px / 100% calc(100% - 80px) no-repeat, radial-gradient(120% 90% at 50% 40%, var(--paper), var(--paper2)); }
   .page.l { border-radius: 6px 0 0 4px; box-shadow: inset -26px 0 30px -22px rgba(60,40,20,.45); }
@@ -84,27 +98,66 @@ fetch("atlas.json").then(r => r.json()).then(atlas => {
     for (let i = 0; i < list.length; i += per) { const s = list.slice(i, i + per), half = Math.ceil(s.length / 2); spreads.push({ e, pages: [s.slice(0, half), s.slice(half)] }); }
   }
   const diary = document.getElementById("diary");
-  const only = new URLSearchParams(location.search).get("spread");
+  // build every spread once as a pair of pages; the book shows one pair at a time
   let pn = 0, k = 0;
-  spreads.forEach((sp, si) => {
-    const el = document.createElement("section"); el.className = "spread"; el.setAttribute("aria-label", "Episode " + sp.e);
-    sp.pages.forEach((list, side) => {
-      const pg = document.createElement("div"); pg.className = "page " + (side ? "r" : "l");
-      if (!side) { const st = document.createElement("div"); st.className = "stamp"; st.innerHTML = "<small>EPISODE</small>"; st.append(String(sp.e).padStart(2, "0")); pg.append(st); }
-      const slots = SLOTS[Math.min(3, Math.max(1, list.length))];
-      list.forEach((p, j) => {
-        const [x, y, w, r, t] = slots[j], fg = document.createElement("figure");
-        fg.className = "print"; fg.style.cssText = `left:${side ? 100 - x - w : x}%;top:${y + (side && !sp.pages[0].length ? 6 : 0)}%;width:${w}%;transform:rotate(${side ? -r : r}deg)`;
-        const tape = document.createElement("i"); tape.className = "tape " + (side ? t.replace(/l|r/, c => c === "l" ? "r" : "l") : t) + " w" + (k++ % 4);
-        const img = new Image(); img.src = "m/" + p.t + ".jpg"; img.alt = "Floor " + p.f + (p.place ? ", " + p.place : "") + ", episode " + p.e; img.loading = "lazy";
-        const cap = document.createElement("figcaption"), b = document.createElement("b"); b.textContent = "F" + p.f; cap.append(b, p.place);
-        fg.append(tape, img, cap); pg.append(fg);
-      });
-      const n = document.createElement("span"); n.className = "pn"; n.textContent = ++pn; pg.append(n);
-      el.append(pg);
+  const built = spreads.map(sp => sp.pages.map((list, side) => {
+    const pg = document.createElement("div"); pg.className = "page " + (side ? "r" : "l");
+    if (!side) { const st = document.createElement("div"); st.className = "stamp"; st.innerHTML = "<small>EPISODE</small>"; st.append(String(sp.e).padStart(2, "0")); pg.append(st); }
+    const slots = SLOTS[Math.min(3, Math.max(1, list.length))];
+    list.forEach((p, j) => {
+      const [x, y, w, r, t] = slots[j], fg = document.createElement("figure");
+      fg.className = "print"; fg.style.cssText = `left:${side ? 100 - x - w : x}%;top:${y + (side && !sp.pages[0].length ? 6 : 0)}%;width:${w}%;transform:rotate(${side ? -r : r}deg)`;
+      const tape = document.createElement("i"); tape.className = "tape " + (side ? t.replace(/l|r/, c => c === "l" ? "r" : "l") : t) + " w" + (k++ % 4);
+      const img = new Image(); img.src = "m/" + p.t + ".jpg"; img.alt = "Floor " + p.f + (p.place ? ", " + p.place : "") + ", episode " + p.e;
+      const cap = document.createElement("figcaption"), b = document.createElement("b"); b.textContent = "F" + p.f; cap.append(b, p.place);
+      fg.append(tape, img, cap); pg.append(fg);
     });
-    if (only === null || +only === si) diary.append(el);
+    const n = document.createElement("span"); n.className = "pn"; n.textContent = ++pn; pg.append(n);
+    return pg;
+  }));
+  const N = built.length, q = new URLSearchParams(location.search);
+  let cur = Math.min(N - 1, Math.max(0, +q.get("spread") || 0)), busy = false;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia("(max-width: 680px)");
+  const bar = document.createElement("div"); bar.className = "bar";
+  bar.innerHTML = '<button type="button" id="prev" aria-label="Previous spread">\u2039 Back</button><div class="count" aria-live="polite"><span id="cnt"></span><small>tap the left or right side of the page, or swipe</small></div><button type="button" id="next" aria-label="Next spread">Next \u203a</button>';
+  diary.after(bar);
+  const mk = (l, r) => { const s = document.createElement("section"); s.className = "spread"; s.setAttribute("aria-label", "Diary spread"); s.append(l, r); return s; };
+  const show = i => {
+    cur = i; diary.replaceChildren(mk(built[i][0].cloneNode(true), built[i][1].cloneNode(true)));
+    for (const c of "lr") { const h = document.createElement("span"); h.className = "hint " + c; h.setAttribute("aria-hidden", "true"); h.textContent = c === "l" ? "\u2039" : "\u203a"; diary.append(h); }
+    diary.children[1].hidden = i === 0; diary.children[2].hidden = i === N - 1;
+    bar.querySelector("#cnt").textContent = "Spread " + (i + 1) + " / " + N + " \u00b7 episode " + spreads[i].e;
+    bar.querySelector("#prev").disabled = i === 0; bar.querySelector("#next").disabled = i === N - 1;
+    history.replaceState(null, "", i ? "?spread=" + i : location.pathname);
+  };
+  // the page turn: a flap hinged at the gutter, front face the page leaving, back face the page arriving
+  const turn = dir => {
+    const j = cur + dir; if (busy || j < 0 || j >= N) return;
+    if (reduce.matches || narrow.matches) return show(j);
+    busy = true;
+    const fwd = dir > 0, base = diary.firstChild, [bl, br] = base.children;
+    const flap = document.createElement("div"); flap.className = "flap " + (fwd ? "fwd" : "back");
+    const face = (pg, cls) => { const f = document.createElement("div"); f.className = "face " + cls; f.append(pg.cloneNode(true)); return f; };
+    const shade = document.createElement("div"); shade.className = "shade";
+    flap.append(fwd ? face(built[cur][1], "ft") : face(built[cur][0], "ft"), fwd ? face(built[j][0], "bk") : face(built[j][1], "bk"), shade);
+    if (fwd) br.replaceWith(built[j][1].cloneNode(true)); else bl.replaceWith(built[j][0].cloneNode(true));
+    diary.append(flap);
+    const sgn = fwd ? -1 : 1;
+    flap.animate([{ transform: "rotateY(0deg)" }, { transform: `rotateY(${sgn * 180}deg)` }], { duration: 760, easing: "cubic-bezier(.45,.05,.3,1)", fill: "forwards" });
+    shade.animate([{ opacity: 0 }, { opacity: .45, offset: .5 }, { opacity: 0 }], { duration: 760, easing: "linear" });
+    setTimeout(() => { busy = false; show(j); }, 780);
+  };
+  window.turnPage = turn; window.bookState = () => ({ cur, N });
+  diary.addEventListener("click", e => { const r = diary.getBoundingClientRect(); turn(e.clientX < r.left + r.width / 2 ? -1 : 1); });
+  bar.querySelector("#prev").onclick = () => turn(-1); bar.querySelector("#next").onclick = () => turn(1);
+  addEventListener("keydown", e => { if (e.key === "ArrowRight") turn(1); else if (e.key === "ArrowLeft") turn(-1); });
+  let sx = null, sy = 0;
+  diary.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  diary.addEventListener("touchend", e => {
+    if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { turn(dx < 0 ? 1 : -1); e.preventDefault(); }
   });
+  show(cur);
 });
 </script>
 </body>
