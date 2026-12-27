@@ -21,13 +21,13 @@ import { orderBy, rings, levelOf } from "./views.js";
 
 // the settings approved on the plan's preview
 const SETTINGS = {
-  screens: 5,               // the count, 1–6 (MAX_SCREENS); changed here, in code
+  screens: 5,               // the starting count; the visitor sets 1–6 (MAX_SCREENS) with the squares
   rotate_s: 60,
   glow: 0.3,                // soft
   start_gap_s: 2,           // screens start by themselves, one at a time
 };
 
-const MAX_SCREENS = 6;
+const MAX_SCREENS = 6, KEY = "yui-screens-count";
 const YT = /(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/)([\w-]{11})/;
 const YTID = /(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/)([\w-]{11})/;
 const PL = /youtube\.com\/playlist\?(?:[^#]*&)?list=([\w-]+)/;
@@ -65,8 +65,28 @@ export function createScreens(host) {
   const ringRecs = ringList.flatMap(([, rs]) => rs);
   const ringLabel = (n) => (n === "earlier" ? "≤2014" : n);
 
-  const count = Math.max(1, Math.min(MAX_SCREENS, SETTINGS.screens));
+  let count = Math.max(1, Math.min(MAX_SCREENS, SETTINGS.screens));
+  try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 1 && v <= MAX_SCREENS) count = v; } catch { /* private mode */ }
   const screens = Array.from({ length: MAX_SCREENS }, (_, i) => make(i));
+  // the count control: one square per screen, press the nth to show n
+  const pick = document.createElement("div");
+  pick.className = "ys-count"; pick.setAttribute("role", "group"); pick.setAttribute("aria-label", "screens: how many");
+  for (let n = 1; n <= MAX_SCREENS; n++) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "▢"; b.dataset.n = n; b.setAttribute("aria-label", `screens: ${n}`);
+    b.onclick = () => setCount(n); pick.append(b);
+  }
+  pick.addEventListener("pointerdown", (e) => e.stopPropagation());
+  root.append(pick);
+  function setCount(n) {
+    count = n;
+    try { localStorage.setItem(KEY, String(n)); } catch { /* private mode */ }
+    syncCount();
+    for (const s of screens) if (s.i >= n && s.rec) { clear(s); if (sound === s.i) sound = -1; }
+    for (const s of screens) if (s.i < n) s.closed = false;
+    place();
+  }
+  function syncCount() { for (const b of pick.children) { const on = +b.dataset.n <= count; b.classList.toggle("on", on); b.setAttribute("aria-pressed", +b.dataset.n === count); } }
+  syncCount();
   // even indexes sit in the right column, odd in the left: the right fills first
   const sideOf = (s) => (s.i % 2 === 0 ? "right" : "left");
   // outer rings (the earliest years) are the right side, inner rings the left; split where half the links are passed

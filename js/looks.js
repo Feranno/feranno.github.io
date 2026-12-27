@@ -31,7 +31,7 @@ const STOPS = [
 ];
 const VIEWS = STOPS.map((s) => s.look);
 const ARCS = "concentric arcs";
-const FIRST = "wire";                                             // the default, and where an unknown name opens
+const FIRST = ARCS;                                             // the default, and where an unknown name opens
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", cloud: "wire", fractal: "fractal" };
 const CLOUD = new Set(["cloud"]);                                // wonder's clouds of sparks, with no lines behind them
@@ -127,8 +127,8 @@ export function initLooks(scene) {
     return b;
   });
 
-  const skinButtons = Object.keys(SKINS).map((s) => {
-    const b = el("button", { type: "button", "aria-pressed": "false" }, s);
+  const skinButtons = [ARCS, ...Object.keys(SKINS)].map((s) => {
+    const b = el("button", { type: "button", "aria-pressed": "false" }, s === ARCS ? "arcs" : s);
     b.dataset.look = s;
     b.addEventListener("click", () => open_(s));
     skinGroup.append(b);
