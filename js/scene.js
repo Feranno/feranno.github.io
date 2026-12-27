@@ -527,19 +527,13 @@ export function createScene() {
       // Close enough to frame the sphere, shifted so it sits in the left half
       const distance = current.radius * 3.2 + 1.5;
       const halfWidth = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance * camera.aspect;
-      // The reading page takes the right half, so the sphere sits at a quarter of the width; on the wall with the list panel open
-      // (body.vlist, 284px wide at most) it sits in the middle of the page to the panel's right.
-      const listPx = document.body.classList.contains("vlist") && document.querySelector("main")?.hidden ? Math.min(284, innerWidth * 0.4) : 0;
-      const centerPx = listPx ? listPx + (innerWidth - listPx) / 2 : innerWidth / 4;
-      const shift = camera.aspect > 1 ? halfWidth * (1 - centerPx / (innerWidth / 2)) : 0;  // tall screens: no shift
+      const shift = camera.aspect > 1 ? halfWidth * 0.5 : 0;  // tall screens: no shift
       cameraGoal.set(shift, 0, distance);
       lookGoal.set(shift + state.mouse.x * 0.5, state.mouse.y * 0.5, 0);   // leans toward the cursor here too
     } else {
-      // Home: centered, leaning slightly toward the mouse; with the list panel open (body.vlist, 284px wide at most), centered in the page to its right
-      const panel = document.body.classList.contains("vlist") ? Math.min(284, innerWidth * 0.4) : 0;
-      const slide = -(panel / innerWidth) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * HOME_DISTANCE * camera.aspect;
-      cameraGoal.set(slide, 0, HOME_DISTANCE);
-      lookGoal.set(slide + state.mouse.x * 0.5, state.mouse.y * 0.5, 0);
+      // Home: centered, leaning slightly toward the mouse
+      cameraGoal.set(0, 0, HOME_DISTANCE);
+      lookGoal.set(state.mouse.x * 0.5, state.mouse.y * 0.5, 0);
     }
 
     // Move a fraction of the remaining distance each frame: fast when far,
