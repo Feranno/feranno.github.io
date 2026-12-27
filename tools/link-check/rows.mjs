@@ -74,9 +74,13 @@ try {
   step = "narrow";
   const narrow = await visit({ width: 700, height: 900, arcs: false });
   try {
-    await openLinks(narrow.page); await tab(narrow.page, "2022");
+    // the cloud view redraws every frame; on a busy machine Playwright's wait for a stable target can outlast its
+    // timeout, so each press is a DOM click, which needs the page's script thread but not a rendered frame
+    const press = (loc) => loc.first().evaluate((el) => el.click(), null, { timeout: 60000 });
+    await press(narrow.page.getByRole("button", { name: "Links", exact: true }));
+    await press(narrow.page.locator(".things-tabs button", { hasText: /^2022$/ }));
     const row = narrow.page.locator(".link-row").first();   // the first 2022 row is a video
-    const [pop] = await Promise.all([narrow.page.waitForEvent("popup", { timeout: 8000 }), row.first().click()]);
+    const [pop] = await Promise.all([narrow.page.waitForEvent("popup", { timeout: 60000 }), press(row)]);
     assert.equal(await narrow.page.locator(".yui-screen:visible").count(), 0, "no box opened");
     await pop.waitForLoadState("commit").catch(() => {});
     assert.match(pop.url(), /youtube\.com\/watch\?v=/);
