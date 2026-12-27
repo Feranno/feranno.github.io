@@ -29,7 +29,7 @@ export const UI_ELEMENTS = "button, dialog, a, .looks, main:has(.profile)";
 export const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // What the address asks for. With nothing asked, the page opens on the
-// forest palette, wire view and mycelium, whatever the visitor picked before
+// sea glass palette and arcs, with no overlay, whatever the visitor picked before
 // (js/theme.js, js/looks.js). ?clear=1 opens with the clouds already peeled and
 // the 3D scene not loaded (js/main.js, lazyScene: "cleared"); Shift-H brings it in.
 // ?palette=, ?grid=, ?shape= and ?wonder= open exactly as asked, over the defaults.
