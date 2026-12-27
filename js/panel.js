@@ -250,7 +250,7 @@ function markNames(section) {
     if (tab) n.button.hidden = tabOf(n.section) !== tab || tab.sections.length < 2;      // the second row shows the open tab's sections
   }
   for (const t of tabButtons) { if (t.tab === tab) t.button.setAttribute("aria-current", "true"); else t.button.removeAttribute("aria-current"); }
-  if (section) { state.current = section; setAccent(); }
+  if (section && !filtering) { state.current = section; setAccent(); }   // while H filters, scrolling the panel leaves the camera's framing alone
 }
 const urlFor = (section) => { const u = new URL(location.href); u.searchParams.set("open", section.name); u.hash = section.name; return u; };
 // the old address of Links still lands there; a tab's name lands on its first section
