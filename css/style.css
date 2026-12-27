@@ -1975,9 +1975,11 @@ nav { display: none; }
 @media (prefers-reduced-motion: reduce) { .yui-screen { transition: none; } }
 /* Things I like (js/panel.js, buildThings): group tabs, the wall button, the rows */
 .things-tabs { margin: 8px 0 14px; }
-.things-tabs .tab-row button::before { display: none; }   /* plain text: no circles, no dots */
+.things-tabs .tab-row button::before { border: 0; background: color-mix(in srgb, var(--dot) 80%, var(--text)); box-shadow: none; width: 9px; height: 9px; }
+.things-tabs .tab-row button[aria-pressed="false"]::before { opacity: .45; }
+.things-tabs .tab-row button.things-toggle::before { display: none; }   /* function view: plain text, no dot */
 .things-tabs .tab-row button { color: var(--muted); }
-.things-tabs .tab-row button[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+.things-tabs .tab-row button[aria-pressed="true"] { color: var(--text); }
 .link-rows { list-style: none; margin: 0; padding: 0; max-width: 40em; }
 .link-row { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--text); }
 .link-row:hover .link-title { text-decoration: underline; }
@@ -2036,7 +2038,7 @@ body:not(:has(#wall-back:not([hidden]))) .vl-bar { top: 78px; }
 @media (max-width: 560px) { .vl-bar { top: 94px; } }
 @media (max-width: 800px) { .names { padding-top: 136px; } main { padding-top: 164px; } }
 /* the year / function toggle sits at the end of the tab row, set apart by a gap */
-.things-toggle { margin-left: 18px; font-style: italic; }
+.things-toggle { margin-left: 18px; }
 
 .ys-count { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 2px; pointer-events: auto; opacity: .55; transition: opacity .2s; }
 .ys-count:hover, .ys-count:focus-within { opacity: 1; }
