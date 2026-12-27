@@ -32,8 +32,8 @@ const VIEWS = STOPS.map((s) => s.look);
 const ARCS = "concentric arcs";
 const FIRST = ARCS;                                             // where an unknown name opens (the default visit is wire, wanted() below)
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
-const SKINS = { wire: "wire", cloud: "wire", fractal: "fractal" };
-const CLOUD = new Set(["cloud"]);                                // wonder's clouds of sparks, with no lines behind them
+const SKINS = { wire: "wire", cloud: "wire", "original cloud": "wire", fractal: "fractal" };
+const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
 // Overlays, apart from the shape: the grid of squares, and mycelium growing on it. Both start off (mycelium still draws the grid squares under its threads, js/grid.js); ?overlays=grid,mycelium sets them (?overlays= for none).
 const OVERLAYS = ["grid", "mycelium"];
 const overlaysAsked = () => new Set("".split(",").filter((o) => OVERLAYS.includes(o)));

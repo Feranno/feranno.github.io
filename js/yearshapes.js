@@ -31,7 +31,7 @@ export function initYearShapes(scene) {
   const all = records();
   const byId = new Map(all.map((r) => [r.id, r]));
   const names = yearRings(all).map((r) => r.name);
-  let mode = null, picked = null, screens = null, raf = 0, last = 0;
+  let mode = null, plain = false, picked = null, screens = null, raf = 0, last = 0;
 
   const layer = document.createElement("div");
   layer.className = "year-labels";
@@ -98,7 +98,7 @@ export function initYearShapes(scene) {
   };
   const say = (text, x, y) => { tip.hidden = !text; if (text) { tip.textContent = text; place(x, y); } };
   addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || e.target.closest?.("main, button, a, .looks, .yui-screen")) { scene.setHold(false); return say("", 0, 0); }
+    if (plain || e.pointerType !== "mouse" || e.target.closest?.("main, button, a, .looks, .yui-screen")) { scene.setHold(false); return say("", 0, 0); }
     const hit = mode ? scene.yearAt(e.clientX, e.clientY) : null;
     scene.setHold(!!hit || !!state.hovered);   // the cursor is on a node: the sphere's motion stops until it leaves
     say(hit ? hit.rec?.title ?? labelOf(hit.name) : state.hovered?.name ?? "", e.clientX, e.clientY);
@@ -145,6 +145,8 @@ export function initYearShapes(scene) {
 
   // the look the page is on (js/looks.js calls this on every change)
   return function set(look) {
+    plain = look === "original cloud";   // the sparks as they were: nothing names itself and the sphere is not held still
+    if (plain) { scene.setHold(false); tip.hidden = true; }
     const next = MODES.has(look) ? look : null;
     if (next === mode) return;
     mode = next;
