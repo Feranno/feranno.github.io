@@ -75,7 +75,7 @@ function buildRows(links) {
   for (const link of links) {
     const row = document.createElement("li");
     const a = document.createElement("a"); a.className = "link-row"; a.setAttribute("role", "button"); a.tabIndex = 0;
-    const go = () => { goHome(); dispatchEvent(new CustomEvent("arc-link", { detail: "lists/" + link.title })); };
+    const go = () => { dispatchEvent(new CustomEvent("arc-link", { detail: "lists/" + link.title })); };
     a.addEventListener("click", go);
     a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
     const t = document.createElement("span"); t.className = "link-title"; t.textContent = link.title;
@@ -754,7 +754,7 @@ function buildReel(links = newestFirst(), asNode = false) {
     if (asNode) {                                  // opens as a node on the wall (js/screens.js), never another site
       a.removeAttribute("href"); a.removeAttribute("target"); a.removeAttribute("rel");
       a.setAttribute("role", "button"); a.tabIndex = 0;
-      const go = () => { goHome(); dispatchEvent(new CustomEvent("arc-link", { detail: "lists/" + link.title })); };
+      const go = () => { dispatchEvent(new CustomEvent("arc-link", { detail: "lists/" + link.title })); };
       a.addEventListener("click", go);
       a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
     }
