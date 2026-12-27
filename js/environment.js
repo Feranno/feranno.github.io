@@ -128,17 +128,17 @@ const DRAFTS = {
 // Control points for line k of K at time t on a W by H page (K varies: one per
 // group the shape's function made). Each is shaped to leave the right of the
 // page, where cards open (45% across, 120px down), readable. With the list
-// panel open (body.vlist, 284px), they fit in the page to its right.
-const listWidth = (W) => document.body.classList.contains("vlist") ? Math.min(284, W * 0.4) : 0;
+// names row (the top 110px) they sit below it.
+const NAMES_ROW = 110;
 const LAYOUTS = {
   // concentric arcs about a point at the left, earliest outermost
   arcs(k, t, W, H, K) {
-    const x0 = listWidth(W), w = W - x0;
-    const u = K > 1 ? k / (K - 1) : 0, c = [x0 + w * 0.08, H * 0.5];
+    const x0 = 0, w = W - x0, h = H - NAMES_ROW;
+    const u = K > 1 ? k / (K - 1) : 0, c = [x0 + w * 0.08, NAMES_ROW + h * 0.5];
     // one gentle sweep for every ring, so each arc's ends (r·sin(sweep) above and below the center) stay on the page
     // with room for the stems, and the radii step evenly from the outermost to the innermost, however many rings there are
     const sweep = 0.55 * (1 + 0.04 * Math.sin(t * 0.2)), pts = [];
-    const rMax = Math.min(w * 0.8, H * 0.42 / Math.sin(0.55 * 1.04));
+    const rMax = Math.min(w * 0.8, h * 0.42 / Math.sin(0.55 * 1.04));
     const r = rMax * (1 - 0.8 * u) * (1 + 0.015 * Math.sin(t * 0.3 + k));
     for (let j = 0; j <= 10; j++) {
       const a = -sweep + 2 * sweep * j / 10;
