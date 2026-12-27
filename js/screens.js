@@ -225,7 +225,7 @@ export function createScreens(host) {
   }
 
   // ---- choosing
-  const live = () => (isDocked() ? 1 : count);
+  const live = () => 1;                     // one box only: a new click replaces its video
   const oldest = (list) => list.reduce((a, b) => (b.since < a.since ? b : a));
   // the screen a link would fill: on its side (the one docked screen when docked), a free one, else the oldest unpicked
   function target(rec) {
@@ -278,6 +278,10 @@ export function createScreens(host) {
       const x = 16, w = Math.min(240, W - x - 16);
       return { docked: { x, y: H - 16 - w * 0.5625, w, h: w * 0.5625 } };
     }
+    {   // the one box: the left column under the logo, ending where the text column begins
+      const edge = Math.min(Math.max(280, W * 0.45), W * 0.5), x = 16, w = Math.min(520, Math.max(200, edge - x - 24));
+      return { docked: { x, y: 170, w, h: w * 0.5625 } };
+    }
     // columns of up to three from the right edge, screens ordered by their lights' height; a box is about a quarter of the width,
     // narrower when more columns share the page (at most 70% of the width in all), rows spaced evenly
     const m = 24, left = m, top = 124, avail = H - 56 - top;
@@ -326,7 +330,7 @@ export function createScreens(host) {
   addEventListener("resize", place);
 
   // ---- pausing: a hidden tab, or a card open (the screen with sound is never paused; muted ones are, to save CPU)
-  const stopped = () => document.hidden || host.sectionOpen();
+  const stopped = () => document.hidden;   // the section never closes, so the box plays beside it
   function applyPause() {
     const now = stopped();
     if (now === paused) return;

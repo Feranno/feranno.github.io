@@ -65,7 +65,6 @@ export function initYearShapes(scene) {
     if (!rec || !screens) return;
     const name = ringNameOf(rec);
     if (picked !== name) pick(name);
-    if (!document.querySelector("main")?.hidden) goHome();           // screens wait behind a reading page (js/screens.js)
     screens.show(rec);
   }
 
@@ -82,7 +81,7 @@ export function initYearShapes(scene) {
   addEventListener("arc-link", (e) => { if (mode) show(byId.get(e.detail)); });
   // a Things I like link pressed on the Links tab (js/panel.js): where the left boxes cannot show (the docked screen, a phone) the shapes
   // fill that screen and cancel the event so no tab opens, as js/environment.js does; elsewhere js/panel.js handles the row
-  addEventListener("arc-link-list", (e) => { const rec = byId.get(e.detail); if (mode && screens?.docked() && rec) { screens.show(rec); e.preventDefault(); } });
+  addEventListener("arc-link-list", (e) => { const rec = byId.get(e.detail); if (mode && screens && rec) { screens.show(rec); e.preventDefault(); } });
 
   // cloud: pointing at a point names the link, in its own words
   const tip = document.createElement("div");
@@ -130,7 +129,7 @@ export function initYearShapes(scene) {
     last = now;
     screens?.step(dt);
     g.clearRect(0, 0, innerWidth, innerHeight);
-    if (document.body.matches(".boring, .mapmode") || readingOpen()) { layer.hidden = true; }   // the tip stays: the reading pane opens on a visit, and the spheres beside it still name themselves
+    if (document.body.matches(".boring, .mapmode")) { layer.hidden = true; }   // the tip stays: the reading pane opens on a visit, and the spheres beside it still name themselves
     else {
       screens?.draw(g);
       const at = new Map(scene.yearLabels().map((l) => [l.name, l]));
