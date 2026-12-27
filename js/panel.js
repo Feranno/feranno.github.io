@@ -9,9 +9,9 @@ import { state, page } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
-import { openYearScreens, closeYearScreens } from "./yearscreens.js";
+import { openYearScreens, closeYearScreens, loadYearScreen } from "./yearscreens.js";
 import { thingsGroups, thingsView, records } from "./views.js";
-import { LINKS, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
+import { LINKS, isVideo, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
 // Page elements, looked up once
 const main = document.querySelector("main");
@@ -68,16 +68,19 @@ const ctxOf = (tile) => blocks.find((c) => (c === cx ? tiles : c.tiles).includes
 const ROWS = 10;
 // One dot color per tab, as on anniehu.com; the css mixes each with the page text color so it reads in every palette
 const DOTS = ["oklch(0.72 0.14 350)", "oklch(0.72 0.12 250)", "oklch(0.74 0.14 150)", "oklch(0.78 0.14 65)", "oklch(0.72 0.12 300)", "oklch(0.74 0.12 195)"];
-// A row per link: its name and its date, no picture. It opens as a node on the wall (js/screens.js).
-function buildRows(links) {
+// A row per link: its name and its date, no picture. A video opens in a box on the left; a text link opens in a new tab.
+function buildRows(links, open) {
   const list = document.createElement("ol");
   list.className = "link-rows";
   for (const link of links) {
     const row = document.createElement("li");
-    const a = document.createElement("a"); a.className = "link-row"; a.setAttribute("role", "button"); a.tabIndex = 0;
-    const go = () => { dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + link.title })); };
-    a.addEventListener("click", go);
-    a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    const a = document.createElement("a"); a.className = "link-row";
+    if (isVideo(link)) {
+      a.setAttribute("role", "button"); a.tabIndex = 0;
+      const go = () => open(link);
+      a.addEventListener("click", go);
+      a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    } else { a.href = link.url; a.target = "_blank"; a.rel = "noopener"; }
     const t = document.createElement("span"); t.className = "link-title"; t.textContent = link.title;
     const d = document.createElement("span"); d.className = "link-date"; d.textContent = formatDate(dateOf(link));
     a.append(t, d); row.append(a); list.append(row);
@@ -101,11 +104,20 @@ function buildThings(section) {
   const newest = (gs) => gs.map(([g, recs]) => [g, [...recs].sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")))]);
   let groups = newest(thingsGroups(all));
   let at = 0, page = 0;
+  const row = document.createElement("div"); row.className = "tab-row";
+  const leftEdge = () => row.firstElementChild.getBoundingClientRect().left;
+  const dot = () => DOTS[at % DOTS.length];
+  // a video row fills one of the boxes on the left. With no room for them the arcs wall takes it where it docks
+  // a screen (a phone); the wall cancels the event when it does, and otherwise the video opens in a new tab.
+  const openLink = (link) => {
+    if (loadYearScreen(link, { block: el, color: dot(), leftEdge })) return;
+    if (dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + link.title, cancelable: true }))) window.open(link.url, "_blank", "noopener");
+  };
   const show = () => {
     const [, recs] = groups[at];
     const pages = Math.max(1, Math.ceil(recs.length / ROWS));
     page = Math.min(page, pages - 1);
-    const ol = buildRows(recs.slice(page * ROWS, (page + 1) * ROWS).map((r) => LINKS.find((l) => l.title === r.title && l.url === r.url)));
+    const ol = buildRows(recs.slice(page * ROWS, (page + 1) * ROWS).map((r) => LINKS.find((l) => l.title === r.title && l.url === r.url)), openLink);
     list.replaceChildren(ol);
     if (pages > 1) {
       const nav = document.createElement("nav"); nav.className = "things-pages"; nav.setAttribute("aria-label", "Pages");
@@ -119,7 +131,6 @@ function buildThings(section) {
       list.append(nav);
     }
   };
-  const row = document.createElement("div"); row.className = "tab-row";
   let buttons = [];
   const mark = () => buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
   const tabs = () => {
@@ -127,7 +138,7 @@ function buildThings(section) {
       const b = document.createElement("button"); b.type = "button";
       b.textContent = g.label; b.style.setProperty("--dot", DOTS[i % DOTS.length]);
       b.addEventListener("click", (e) => { if (e.detail > 0) b.blur(); at = i; page = 0; mark(); show();
-        if (thingsView.by === "year") openYearScreens(groups[at][1], { block: el, color: DOTS[i % DOTS.length], leftEdge: () => row.firstElementChild.getBoundingClientRect().left }); else closeYearScreens(); });
+        if (thingsView.by === "year") openYearScreens(groups[at][1], { block: el, color: dot(), leftEdge }); });
       return b;
     });
     row.replaceChildren(...buttons, toggle);
