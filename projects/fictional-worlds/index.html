@@ -12,12 +12,16 @@
   /* the diary: one spread per row, two paper pages with a gutter between them */
   .diary { max-width: 1120px; position: relative; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent; perspective: 2200px; }
   .diary .spread { margin: 0; }
-  .flap { position: absolute; top: 0; width: 50%; height: 100%; transform-style: preserve-3d; z-index: 5; pointer-events: none; will-change: transform; }
-  .flap.fwd { right: 0; transform-origin: left center; } .flap.back { left: 0; transform-origin: right center; }
-  .flap .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; }
-  .flap .face .page { border-radius: 0; }
-  .flap .face.bk { transform: rotateY(180deg); }
-  .flap .shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  /* the turning sheet: a row of narrow strips, each tilted a little more than the one before, so the page bends */
+  .flap { position: absolute; top: 0; width: 50%; height: 100%; transform-style: preserve-3d; z-index: 5; pointer-events: none; }
+  .flap.fwd { right: 0; } .flap.back { left: 0; }
+  .strip { position: absolute; top: 0; height: 100%; transform-style: preserve-3d; will-change: transform; }
+  .flap.fwd .strip { left: 0; transform-origin: left center; } .flap.back .strip { right: 0; transform-origin: right center; }
+  .strip .face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .strip .face.bk { transform: rotateY(180deg); }
+  .strip .face > .page { position: absolute; top: 0; height: 100%; border-radius: 0; }
+  .strip .shade { position: absolute; inset: 0; pointer-events: none; }
+  .under { position: absolute; top: 0; height: 100%; width: 50%; z-index: 4; pointer-events: none; }
   .bar { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
   .bar button { background: #1a2330; color: #dbe3ee; border: 1px solid #33445a; border-radius: 6px; padding: 8px 16px; font: inherit; font-size: 15px; cursor: pointer; }
   .bar button:disabled { opacity: .35; cursor: default; }
@@ -73,6 +77,7 @@
 <h2 class="refh">References</h2>
 <p class="ref">[1] Nguyen, C. Thi. <a href="https://objectionable.net/games-agency-as-art/" target="_blank" rel="noopener"><i>Games: Agency as Art</i></a>. Oxford University Press, 2020. <span class="url">https://objectionable.net/games-agency-as-art/</span></p>
 <p class="ref">[2] Kawahara, R. <a href="https://www.swordart-online.net/sp/aincrad/story/story01.html" target="_blank" rel="noopener">ソードアート・オンライン (Sword Art Online) official site, Aincrad story pages, episodes 1–14</a>. Aniplex Inc., 2012. <span class="url">https://www.swordart-online.net/sp/aincrad/story/story01.html</span></p>
+<p class="ref">[3] The Long Now Foundation. <a href="https://www.youtube.com/watch?v=Xn2n7N7Q2vw" target="_blank" rel="noopener">How Stories Last | Neil Gaiman</a>. YouTube, 2020. <span class="url">https://www.youtube.com/watch?v=Xn2n7N7Q2vw</span></p>
 <script>
 // Season 1 (Aincrad, 2012) stills from atlas.json, one spread per run of up to six photos, in episode order.
 // Captions are the floor number and a place name only.
@@ -130,33 +135,128 @@ fetch("atlas.json").then(r => r.json()).then(atlas => {
     bar.querySelector("#prev").disabled = i === 0; bar.querySelector("#next").disabled = i === N - 1;
     history.replaceState(null, "", i ? "?spread=" + i : location.pathname);
   };
-  // the page turn: a flap hinged at the gutter, front face the page leaving, back face the page arriving
+  // The page turn. The sheet is cut into STRIPS vertical strips hinged at the gutter. At progress p (0 to 1) the strip
+  // next to the gutter is tilted by `near` and the strip at the free edge by `far`; the ones between are tilted in
+  // between, so the sheet bends like paper. The free edge leads (far rises sooner than near) and both reach 180°
+  // together, so the curl rolls flat as the page lands. Every strip angle stays within 0 to 180°, so the sheet never
+  // dips through the pages under it.
+  const STRIPS = 22;
+  const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  const angles = p => {
+    const near = Math.PI * ease((p - .1) / .9), far = Math.PI * ease(p / .58);
+    return Array.from({ length: STRIPS }, (_, i) => near + (far - near) * Math.pow((i + .5) / STRIPS, 1.6));
+  };
+  // a sheet over the page that leaves (fwd: the right page; back: the left page), showing the arriving page on its back
+  const sheet = dir => {
+    const j = cur + dir, fwd = dir > 0, base = diary.firstChild, [bl, br] = base.children;
+    const W = bl.getBoundingClientRect().width, H = bl.getBoundingClientRect().height, w = W / STRIPS;
+    const front = fwd ? built[cur][1] : built[cur][0], back = fwd ? built[j][0] : built[j][1];
+    const flap = document.createElement("div"); flap.className = "flap " + (fwd ? "fwd" : "back");
+    flap.style.perspective = 4 * W + "px"; flap.style.perspectiveOrigin = (fwd ? "0" : "100%") + " 50%";
+    const strips = [];
+    for (let i = 0; i < STRIPS; i++) {
+      const st = document.createElement("div"); st.className = "strip"; st.style.width = (w + 3) + "px";
+      const face = (pg, cls, left) => {
+        const f = document.createElement("div"); f.className = "face " + cls;
+        const c = pg.cloneNode(true); c.style.width = W + "px"; c.style.left = left + "px";
+        const sh = document.createElement("div"); sh.className = "shade"; f.append(c, sh); return [f, sh];
+      };
+      // strip i covers the leaving page from the gutter out; its back shows the matching slice of the arriving page
+      const [ff, fs] = face(front, "ft", fwd ? -i * w : -(W - (i + 1) * w));
+      const [bf, bs] = face(back, "bk", fwd ? -(W - (i + 1) * w) : -i * w);
+      st.append(ff, bf); flap.append(st); strips.push({ st, fs, bs, ff, bf });
+    }
+    // the shadow the lifted sheet throws on the page it uncovers, and on the page it falls onto
+    const under = document.createElement("div"); under.className = "under"; under.style[fwd ? "right" : "left"] = 0;
+    const over = document.createElement("div"); over.className = "under"; over.style[fwd ? "left" : "right"] = 0;
+    if (fwd) br.replaceWith(built[j][1].cloneNode(true)); else bl.replaceWith(built[j][0].cloneNode(true));
+    diary.append(under, over, flap);
+    const side = fwd ? -1 : 1;   // fwd: the sheet swings toward -x, so strips tilt with rotateY(-a)
+    // light falls from in front of the page: a face darkens as it turns away, and a soft sheen runs along the bend
+    const tone = (t, back) => { const c = back ? -Math.cos(t) : Math.cos(t), f = Math.max(0, c);
+      const dark = .62 * Math.pow(1 - f, 1.4), sheen = .22 * Math.exp(-Math.pow((f - .8) / .12, 2)) * Math.min(1, t * 2, (Math.PI - t) * 2);
+      return dark > sheen ? `rgba(35,24,12,${(dark - sheen).toFixed(3)})` : `rgba(255,250,236,${(sheen - dark).toFixed(3)})`; };
+    const set = p => {
+      const a = angles(p); let x = 0, z = 0;
+      a.forEach((t, i) => {
+        const { st, fs, bs, ff, bf } = strips[i], t2 = i + 1 < STRIPS ? a[i + 1] : t + (t - (a[i - 1] ?? t));
+        st.style.transform = `translate3d(${(fwd ? 1 : -1) * x}px,0,${z}px) rotateY(${side * t}rad)`;
+        // only the face toward the reader is drawn (a hidden back face still bleeds light lines at the strip edges)
+        ff.style.visibility = t < Math.PI / 2 ? "" : "hidden"; bf.style.visibility = t < Math.PI / 2 ? "hidden" : "";
+        // each strip shades from its own angle to the next one's, so the bend reads as one smooth surface
+        fs.style.background = `linear-gradient(${fwd ? "to right" : "to left"}, ${tone(t, 0)}, ${tone(t2, 0)})`;
+        bs.style.background = `linear-gradient(${fwd ? "to left" : "to right"}, ${tone(t, 1)}, ${tone(t2, 1)})`;
+        x += w * Math.cos(t); z += w * Math.sin(t);
+      });
+      // x is now where the free edge sits, measured from the gutter (negative once it has crossed); lift is its height
+      const lift = Math.min(1, z / W), edge = x / W;
+      if (edge > 0) { const e = edge * 100; under.style.background = fwd
+          ? `linear-gradient(to right, rgba(0,0,0,.28) 0, rgba(0,0,0,.12) ${e}%, rgba(0,0,0,${.32 * lift}) ${e}%, transparent ${Math.min(100, e + 6 + 30 * lift)}%)`
+          : `linear-gradient(to left, rgba(0,0,0,.28) 0, rgba(0,0,0,.12) ${e}%, rgba(0,0,0,${.32 * lift}) ${e}%, transparent ${Math.min(100, e + 6 + 30 * lift)}%)`;
+        over.style.background = "none"; }
+      else { const e = -edge * 100; under.style.background = `rgba(0,0,0,${.18 * (1 - p)})`;
+        over.style.background = `linear-gradient(${fwd ? "to left" : "to right"}, transparent 0, transparent ${e}%, rgba(0,0,0,${.3 * lift}) ${e}%, transparent ${Math.min(100, e + 4 + 34 * lift)}%)`; }
+    };
+    set(0);
+    return { j, set, drop: () => { flap.remove(); under.remove(); over.remove(); } };
+  };
+  let live = null, raf = 0;   // the sheet being turned, and its running animation
+  const run = (from, to, ms, then) => {
+    const t0 = performance.now(); cancelAnimationFrame(raf);
+    const step = now => {
+      const k = Math.min(1, (now - t0) / ms), p = from + (to - from) * (1 - Math.pow(1 - k, 2.2));
+      live.set(p); if (k < 1) raf = requestAnimationFrame(step); else then();
+    };
+    raf = requestAnimationFrame(step);
+  };
+  const land = () => { const j = live.j; live = null; busy = false; show(j); };
+  const back = () => { const j0 = cur; live = null; busy = false; show(j0); };
   const turn = dir => {
     const j = cur + dir; if (busy || j < 0 || j >= N) return;
     if (reduce.matches || narrow.matches) return show(j);
-    busy = true;
-    const fwd = dir > 0, base = diary.firstChild, [bl, br] = base.children;
-    const flap = document.createElement("div"); flap.className = "flap " + (fwd ? "fwd" : "back");
-    const face = (pg, cls) => { const f = document.createElement("div"); f.className = "face " + cls; f.append(pg.cloneNode(true)); return f; };
-    const shade = document.createElement("div"); shade.className = "shade";
-    flap.append(fwd ? face(built[cur][1], "ft") : face(built[cur][0], "ft"), fwd ? face(built[j][0], "bk") : face(built[j][1], "bk"), shade);
-    if (fwd) br.replaceWith(built[j][1].cloneNode(true)); else bl.replaceWith(built[j][0].cloneNode(true));
-    diary.append(flap);
-    const sgn = fwd ? -1 : 1;
-    flap.animate([{ transform: "rotateY(0deg)" }, { transform: `rotateY(${sgn * 180}deg)` }], { duration: 760, easing: "cubic-bezier(.45,.05,.3,1)", fill: "forwards" });
-    shade.animate([{ opacity: 0 }, { opacity: .45, offset: .5 }, { opacity: 0 }], { duration: 760, easing: "linear" });
-    setTimeout(() => { busy = false; show(j); }, 780);
+    busy = true; live = sheet(dir);
+    // a tap turns the page in one even sweep: eased in and out over 1.05 s
+    const t0 = performance.now(), ms = 1050;
+    const step = now => { const k = Math.min(1, (now - t0) / ms); live.set(ease(k)); if (k < 1) raf = requestAnimationFrame(step); else land(); };
+    raf = requestAnimationFrame(step);
   };
   window.turnPage = turn; window.bookState = () => ({ cur, N });
-  diary.addEventListener("click", e => { const r = diary.getBoundingClientRect(); turn(e.clientX < r.left + r.width / 2 ? -1 : 1); });
-  bar.querySelector("#prev").onclick = () => turn(-1); bar.querySelector("#next").onclick = () => turn(1);
-  addEventListener("keydown", e => { if (e.key === "ArrowRight") turn(1); else if (e.key === "ArrowLeft") turn(-1); });
-  let sx = null, sy = 0;
-  diary.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-  diary.addEventListener("touchend", e => {
-    if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { turn(dx < 0 ? 1 : -1); e.preventDefault(); }
+  // for proof screenshots: hold a turn still at progress p (0 to 1); flipAt(0, 0) puts the spread back
+  window.flipAt = (dir, p) => { if (live) { live.drop(); live = null; show(cur); } if (!dir) return; live = sheet(dir); live.set(p); };
+
+  // a drag: the sheet follows the finger or mouse; let go past a third of the way, or flick, and it lands
+  const writing = t => t.closest && t.closest("textarea, input, button, a, label, .log");
+  let down = null, dragged = false;
+  diary.addEventListener("pointerdown", e => { if (busy || writing(e.target) || e.button) return; down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; dragged = false; });
+  diary.addEventListener("pointermove", e => {
+    if (!down || e.pointerId !== down.id) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (!live) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
+      const dir = dx < 0 ? 1 : -1;
+      if (cur + dir < 0 || cur + dir >= N || reduce.matches || narrow.matches) { down = null; if (cur + dir >= 0 && cur + dir < N) turn(dir); return; }
+      busy = true; dragged = true; live = sheet(dir); down.dir = dir; diary.setPointerCapture(e.pointerId);
+    }
+    const W = diary.getBoundingClientRect().width / 2;
+    down.p = Math.max(0, Math.min(1, -down.dir * dx / (1.6 * W))); down.last = { x: e.clientX, t: performance.now() };
+    live.set(down.p);
   });
+  const release = e => {
+    if (!down || e.pointerId !== down.id) return;
+    const d = down; down = null; if (!live || !d.dir) return;
+    const speed = -d.dir * (e.clientX - d.x) / Math.max(1, performance.now() - d.t);   // px per ms toward the turn
+    const go = d.p > .33 || (speed > .35 && d.p > .04);
+    const p0 = d.p || 0;
+    run(p0, go ? 1 : 0, (go ? 1 - p0 : p0) * 900 + 150, go ? land : () => { live.drop(); back(); });
+  };
+  diary.addEventListener("pointerup", release); diary.addEventListener("pointercancel", release);
+  diary.addEventListener("click", e => {
+    if (dragged) { dragged = false; return; }
+    if (writing(e.target)) return;
+    const r = diary.getBoundingClientRect(); turn(e.clientX < r.left + r.width / 2 ? -1 : 1);
+  });
+  bar.querySelector("#prev").onclick = () => turn(-1); bar.querySelector("#next").onclick = () => turn(1);
+  addEventListener("keydown", e => { if (writing(e.target)) return; if (e.key === "ArrowRight") turn(1); else if (e.key === "ArrowLeft") turn(-1); });
   show(cur);
 });
 </script>
