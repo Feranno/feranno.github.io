@@ -102,12 +102,13 @@ export function createScreens(host) {
     const el = document.createElement("div");
     el.className = "yui-screen";
     el.hidden = true;
-    el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-big" aria-label="screen: enlarge to the center" aria-pressed="false">⤢</button><button type="button" class="ys-out" aria-label="screen: open in a new tab">↗</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-grip"></div>`;
+    el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-big" aria-label="screen: enlarge to the center" aria-pressed="false">⤢</button><button type="button" class="ys-hide" aria-label="screen: hide the picture (use after Picture-in-Picture)" aria-pressed="false">▭</button><button type="button" class="ys-out" aria-label="screen: open in a new tab">↗</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-grip"></div>`;
     el.addEventListener("pointerdown", (e) => e.stopPropagation());   // a press on a screen is not a press on the page
     root.append(el);
     const s = { i, el, body: el.querySelector(".ys-body"), rec: null, picked: false, closed: false, since: 0, frame: null, kind: null, user: null, live: false, shape: "video", rect: { x: 0, y: 0, w: 0, h: 0 } };
     el.querySelector(".ys-x").onclick = () => { clear(s); s.closed = true; if (sound === i) sound = -1; };
     el.querySelector(".ys-big").onclick = () => enlarge(s.big ? null : s);
+    el.querySelector(".ys-hide").onclick = (e) => { const on = el.classList.toggle("blank"); e.currentTarget.setAttribute("aria-pressed", on); };   // the video keeps playing (and keeps its Picture-in-Picture window); only the box's picture is hidden
     el.querySelector(".ys-out").onclick = () => s.rec && openAt(s.rec, s.frame);
     gesture(s, el.querySelector(".ys-bar"), "move");
     gesture(s, el.querySelector(".ys-grip"), "size");
