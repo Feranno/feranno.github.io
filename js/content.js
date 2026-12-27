@@ -66,7 +66,7 @@ const SECTION_LIST = [
     columns: 3,
     radius: 2.2,
     color: "#a78bfa",
-    blurb: "feranno likes beef noodle soup",
+    blurb: "feranno likes taiwanese beef noodle soup",
     // No filter row. Each project still names a `tab` (1D–4D); add
     // tabs: ["1D", "2D", "3D", "4D"] here to bring the row back.
     tabTags: false,                  // and don't print "( 3D )" under every card
