@@ -130,6 +130,7 @@ function lazyScene() {
     },
     setRings: setter("setRings"),
     setCalm: setter("setCalm"),
+    setHold: (on) => real?.setHold(on),
     setGrid: setter("setGrid"),
     setYearMode: setter("setYearMode"),
     pickYear: setter("pickYear"),
