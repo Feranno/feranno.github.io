@@ -11,7 +11,7 @@ import { textColor, onThemeChange } from "./theme.js";
 import { percolate } from "./percolate.js";
 import { openYearScreens, closeYearScreens, loadYearScreen } from "./yearscreens.js";
 import { thingsGroups, thingsView, records } from "./views.js";
-import { LINKS, isVideo, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
+import { LINKS, WORDS_PER_MINUTE, isVideo, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage } from "./lists.js";
 
 // Page elements, looked up once
 const main = document.querySelector("main");
@@ -352,7 +352,7 @@ const narrow = matchMedia("(max-width: 800px)");
 const phone = matchMedia("(max-width: 560px)");    // phones: two columns, so titles don't wrap to five lines
 
 function layColumns(force) {
-  const n = phone.matches ? Math.min(2, wantedColumns) : narrow.matches ? Math.min(3, wantedColumns) : wantedColumns;
+  const n = phone.matches ? (cx?.section.name === "thoughts" ? 1 : Math.min(2, wantedColumns)) : narrow.matches ? Math.min(3, wantedColumns) : wantedColumns;
   if (n === shownColumns && !force) return;
   if (cx?.section.layout === "links" || cx?.section.layout === "profile") return;   // a list of links, not columns of cards
   shownColumns = n;
@@ -846,9 +846,12 @@ function setThumb(img, src) {
 function buildCard(raw, index) {
   const item = typeof raw === "string" ? { title: raw } : raw;   // treat both shapes the same
 
-  const card = document.createElement("button");   // a button, so keyboards can reach it too
-  card.type = "button";
-  card.className = "card";
+  // A card that is only a link to a page I wrote is a real link: it shows its address and opens in a new tab
+  const link = Boolean(item.noteHref && !item.note);
+  const card = document.createElement(link ? "a" : "button");   // a button, so keyboards can reach it too
+  if (link) { card.href = item.noteHref; card.target = "_blank"; card.rel = "noopener"; }
+  else card.type = "button";
+  card.className = item.wide ? "card wide" : "card";
 
   // the poster at its own shape (or a plain colored one), the title under it
   const frame = document.createElement("div");
@@ -865,6 +868,12 @@ function buildCard(raw, index) {
   const label = document.createElement("span");
   label.textContent = item.title;                  // textContent, never innerHTML (safe from XSS)
   card.appendChild(label);
+  if (item.by || item.words) {                     // "Aleczandxr · 13 min", as the lists rows show it
+    const meta = document.createElement("small");
+    meta.className = "card-meta";
+    meta.textContent = [item.by, item.words ? formatMinutes(item.words / WORDS_PER_MINUTE * 60) : ""].filter(Boolean).join(" · ");
+    card.appendChild(meta);
+  }
   card.dataset.tab = item.tab ?? "";
   // Its kind: the section's first kind unless the card names another (anime: "film")
   const kinds = cx?.section.kinds ?? [];
@@ -880,7 +889,7 @@ function buildCard(raw, index) {
     card.appendChild(tag);
   }
 
-  card.addEventListener("click", () => openPopup(item, frame));
+  if (!link) card.addEventListener("click", () => openPopup(item, frame));
 
   animate(card, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
     { duration: 500, delay: cascade(index), easing: "ease-out", fill: "backwards" });
