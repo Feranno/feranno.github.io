@@ -2068,20 +2068,12 @@ mark.fav { background: none; color: inherit; font-style: italic; }
 /* ---------- No shape (js/looks.js): the scene is hidden, the grid and mycelium stay ---------- */
 body.no-shape canvas.scene-canvas { display: none !important; }   /* !important: the renderer sets display: block inline */
 
-/* ---------- Phone: the plain index, with wire available in the picker ---------- */
+/* ---------- Phone: the plain index only, set like tanishqkumar.github.io: one narrow plain column, no filled boxes, tabs easy to press ---------- */
 @media (max-width: 640px) {
-  .looks-skins, .looks-shapes { display: none; }
-  .looks-skins.phone-views { display: flex; }
-  .phone-views button:not([data-look="wire"]):not([data-look="list"]) { display: none; }
-  .phone-views button { min-height: 44px; }
-  body.sphere-navigation:not(.sphere-landing) main { padding-top: 55vh; }
-  body.sphere-navigation > canvas.scene-canvas { opacity: 1; touch-action: pan-y !important; }
-  body.sphere-navigation #reading { position: relative; margin: 0 -20px; padding: 0 20px; background: var(--bg); }
-  body.sphere-navigation .profile { line-height: 1.6; }
-  body.sphere-navigation .phone-layers { display: flex; }
-  body.sphere-navigation:not(.sphere-landing) .phone-layers { display: none; }
-  .phone-layers { position: fixed; z-index: 2; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; right: 12px; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
-  .phone-layers button { flex: 0 1 calc((100% - 24px) / 3); min-height: 44px; border: 0; padding: 8px 3px; background: none; color: var(--text); font-size: 15px; text-shadow: 0 1px 4px var(--bg), 0 0 8px var(--bg); }
+  .looks-skins, .looks-shapes { display: none; }          /* no shape picker on a phone */
+  .looks-skins[aria-label="overlays"] { display: flex; }   /* mycelium stays as an option, off until chosen */
+  .looks-skins[aria-label="overlays"] button:not([data-overlay="mycelium"]) { display: none; }
+  .looks-skins[aria-label="overlays"] button { min-height: 44px; border: 0; background: none; }
   #boring { margin: 72px 0 0; padding: 0 20px 72px; max-width: 34em; font-size: 16px; line-height: 1.55; }
   .b-tabs { background: var(--bg); gap: 0 4px; padding: 6px 0; }   /* plain page color, no gradient wash */
   .b-tabs button { min-height: 44px; padding: 10px 12px 10px 0; font-size: 15px; }   /* a 44px target */
@@ -2093,7 +2085,6 @@ body.no-shape canvas.scene-canvas { display: none !important; }   /* !important:
 }
 .b-sub { display: block; margin: 22px 0 2px; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; }
 
-.phone-layers { display: none; }
 /* Wire and fractal: name the shell under the pointer instead of labeling every shell. */
 body.sphere-navigation .names { display: none; }
 body.sphere-navigation.sphere-landing #reading { display: none; }
