@@ -78,7 +78,7 @@ export function initLooks(scene) {
   const panel = root.querySelector("#looks-panel");
   const dots = root.querySelector(".looks-dots");
   const colorGroup = root.querySelector(".looks-colors");
-  const skinGroup = el("div", { class: "looks-skins", role: "group", "aria-label": "skins" });
+  const skinGroup = el("div", { class: "looks-skins phone-views", role: "group", "aria-label": "skins" });
   colorGroup.after(skinGroup);
   const overlayGroup = el("div", { class: "looks-skins", role: "group", "aria-label": "overlays" });
   skinGroup.after(overlayGroup);
@@ -138,7 +138,7 @@ export function initLooks(scene) {
   });
   initWalk({ look });
   // The plain index fills the page under the panel, so going to it closes the picker
-  const open_ = (name) => { go(name); if (name === "list") open(false); };
+  const open_ = (name) => { go(name); if (name === "list" || (name === "wire" && matchMedia("(max-width: 640px)").matches)) open(false); };
 
   // Move to look `next` from wherever the page is.
   function go(next) {
@@ -189,7 +189,7 @@ export function initLooks(scene) {
       b.disabled = now === ARCS;
       b.setAttribute("aria-pressed", String(overlays[b.dataset.overlay]));
     }
-    const sphereNavigation = (now === "wire" || now === "fractal") && !inPlain() && !matchMedia("(max-width: 640px)").matches;
+    const sphereNavigation = (now === "wire" || now === "fractal") && !inPlain();
     const wasSphereNavigation = document.body.classList.contains("sphere-navigation");
     document.body.classList.toggle("sphere-navigation", sphereNavigation);
     if (sphereNavigation && !wasSphereNavigation) document.body.classList.add("sphere-landing");
@@ -229,7 +229,7 @@ export function initLooks(scene) {
 
   refresh();
 
-  // A phone opens the plain index and has no shape picker (css/style.css, "Phone")
+  // A phone opens the plain index; its picker also offers wire.
   if (matchMedia("(max-width: 640px)").matches) open_("list");
 
   // What js/keys.js drives: the stops bottom up, and the skins

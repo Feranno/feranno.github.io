@@ -426,7 +426,7 @@ export function createScene() {
       const x = (projected.x + 1) * innerWidth / 2;
       const y = (1 - projected.y) * innerHeight / 2;
       const r = focal * radius / Math.sqrt(distance * distance - radius * radius);
-      if (x - r < 0 || x + r > innerWidth / 2 || y - r < 0 || y + r > innerHeight) continue;
+      if (x - r < 0 || x + r > (innerWidth <= 640 ? innerWidth : innerWidth / 2) || y - r < 0 || y + r > innerHeight) continue;
       if (!disc || r > disc.r) disc = { x, y, r };
     }
     return !disc || Math.hypot(clientX - disc.x, clientY - disc.y) <= disc.r;
