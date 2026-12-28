@@ -2105,3 +2105,17 @@ body.sphere-navigation.sphere-landing #reading { display: none; }
   text-shadow: 0 0 8px var(--bg), 0 0 4px var(--bg);
 }
 .shell-label[hidden], body.no-shape .peel-h { display: none; }
+/* ---------- Keys (js/keys.js): the Cmd-K lookup, borderless ---------- */
+.keys-palette {
+  width: min(560px, calc(100vw - 32px)); max-height: min(70vh, 520px); margin: 12vh auto 0; padding: 0;
+  border: 0; background: transparent; color: var(--text); overflow: hidden; flex-direction: column;
+}
+.keys-palette[open] { display: flex; }
+.keys-palette::backdrop { background: var(--overlay); backdrop-filter: blur(6px); }
+.kp-bar { display: flex; align-items: center; padding: 12px 10px; }
+.keys-palette input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: 22px/1.4 var(--font-body); }
+.keys-palette ul { list-style: none; margin: 0; padding: 6px 0; overflow: auto; }
+.keys-palette li { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; cursor: pointer; color: var(--muted); }
+.keys-palette li[aria-selected="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.kp-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kp-tag { color: var(--muted); font-size: 12px; }
