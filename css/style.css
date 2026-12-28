@@ -2119,3 +2119,48 @@ body.sphere-navigation.sphere-landing #reading { display: none; }
 .keys-palette li[aria-selected="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
 .kp-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kp-tag { color: var(--muted); font-size: 12px; }
+
+/* Readable, borderless controls across the site's palettes. */
+nav button, #looks-toggle, .looks-colors button, .looks-skins button,
+.looks-shapes button, .names button, .sec-tabs button, .things-tabs .tab-row button,
+.things-pages button, .b-tabs button, .music, .peel-h,
+.ys-all button {
+  color: var(--text);
+  opacity: 1;
+}
+nav button, #looks-toggle, .looks-colors button, .looks-skins button,
+.looks-shapes button, .names button, .sec-tabs button, .things-pages button,
+.b-tabs button, .peel-h {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 16px;
+}
+.things-pages button { border: 0; border-radius: 0; }
+.things-pages button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 6px; }
+nav button:focus-visible, #looks-toggle:focus-visible, .looks-panel button:focus-visible,
+.names button:focus-visible, .sec-tabs button:focus-visible, .things-pages button:focus-visible,
+.b-tabs button:focus-visible, .music:focus-visible, .peel-h:focus-visible, .ys-all button:focus-visible {
+  outline: 0;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.looks-shapes button small { font-size: 13px; opacity: 1; }
+.names button, .sec-tabs button, .things-pages button, .peel-h, .ys-all button {
+  text-shadow: -1px -1px var(--bg), 0 -1px var(--bg), 1px -1px var(--bg),
+    -1px 0 var(--bg), 1px 0 var(--bg), -1px 1px var(--bg), 0 1px var(--bg),
+    1px 1px var(--bg), 0 0 5px var(--bg);
+}
+.music { width: 44px; height: 44px; font-size: 20px; }
+.music svg { width: 28px; height: 28px; }
+.music:focus-visible::after { content: ""; position: absolute; bottom: 2px; width: 18px; height: 1px; background: currentColor; }
+.music:hover, .music[aria-pressed="true"], .ys-all button:hover { color: var(--text); }
+.ys-all { top: 102px; }
+.ys-all button { min-width: 44px; height: 44px; font-size: 24px; }
+@media (max-width: 640px) {
+  nav button, #looks-toggle, .looks-colors button, .looks-skins button,
+  .names button, .sec-tabs button, .peel-h { min-height: 44px; }
+  .music { right: 195px; }
+}
+@media (max-width: 340px) {
+  .music { top: 64px; right: 16px; }
+}
