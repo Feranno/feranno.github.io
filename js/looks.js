@@ -4,7 +4,7 @@
 // stops of the spine, so a visitor sees all the looks at once and picks any
 // of them with one press.
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
-//                 then two skins that keep the palette: wire, fractal (the spheres' old shapes)
+//                 then skins that keep the palette: wire, dust, fractal (the spheres' old shapes)
 //   view          the tree, bottom up (levelOf, js/views.js); a load with no address opens on the wire sphere with the light palette and grid, scrolling page; phones open on the plain index in light, mycelium off.
 //                 concentric arcs  rings by year holding all 299 saved links
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
@@ -32,7 +32,7 @@ const VIEWS = STOPS.map((s) => s.look);
 const ARCS = "concentric arcs";
 const FIRST = ARCS;                                             // where an unknown name opens (the default visit is wire, wanted() below)
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
-const SKINS = { wire: "wire", cloud: "wire", "original cloud": "wire", fractal: "fractal" };
+const SKINS = { wire: "wire", dust: "dust", cloud: "wire", "original cloud": "wire", fractal: "fractal" };
 const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
 // Overlays, apart from the shape: the grid of squares, and mycelium growing on it. Desktop starts with the grid on and mycelium off; phones start with neither. ?overlays=grid,mycelium sets them on desktop (?overlays= for none).
 const OVERLAYS = ["grid", "mycelium"];
