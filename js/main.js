@@ -121,6 +121,7 @@ function lazyScene() {
     wonder: () => real ? real.wonder() : told.wonder,
     layers: () => real ? real.layers() : SECTIONS,         // one sphere per section, outermost first
     sectionAt: (...a) => real?.sectionAt(...a) ?? null,
+    insideVisibleSphere: (...a) => real?.insideVisibleSphere(...a) ?? true,
     cleared: () => !real && told.cleared,
     setShape: setter("setShape", (s) => { if (SHAPES.includes(s)) told.shape = s; }, true),
     setWonder: setter("setWonder", (on) => { told.wonder = on; }, true),

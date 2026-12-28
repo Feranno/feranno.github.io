@@ -33,8 +33,10 @@ export function initInput(scene) {
     if (menuSection) state.hovered = menuSection.thing ? null : menuSection;   // Things I like is a reading block, not a sphere: nothing to light
     else if (onUI(e)) state.hovered = null;
     // a link, strand or child of the year shapes (js/yearshapes.js) comes before the sphere under it, and what is lit is what a press takes
-    const sphere = menuSection || onUI(e) ? null : scene.sectionAt(e.clientX, e.clientY);
-    const year = menuSection || onUI(e) || isOpenCenter(sphere) ? null : scene.yearAt(e.clientX, e.clientY);
+    const outsideVisible = e.clientX < innerWidth / 2 && document.body.classList.contains("sphere-navigation") &&
+      !document.body.classList.contains("sphere-landing") && !scene.insideVisibleSphere(e.clientX, e.clientY);
+    const sphere = menuSection || onUI(e) || outsideVisible ? null : scene.sectionAt(e.clientX, e.clientY);
+    const year = menuSection || onUI(e) || outsideVisible || isOpenCenter(sphere) ? null : scene.yearAt(e.clientX, e.clientY);
     if (!menuSection && !onUI(e)) state.hovered = year ? null : sphere;
     scene.hoverYear(year?.name ?? null);
 
@@ -70,6 +72,16 @@ export function initInput(scene) {
 
     if (!wasTap || onUI(e)) return;                    // a drag, or released over the menu/panel
     if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: they handle their own clicks
+    // Enclosing shells can fill the viewport; outside the visible disc is background.
+    if (e.clientX < innerWidth / 2 && !e.target.closest("#reading") &&
+        document.body.classList.contains("sphere-navigation") &&
+        !document.body.classList.contains("sphere-landing") && state.current &&
+        !scene.insideVisibleSphere(e.clientX, e.clientY)) {
+      goHome();
+      state.hovered = null;
+      document.body.style.cursor = "";
+      return;
+    }
     // the year shapes' links, strands and children come before the spheres they sit on
     const tapped = scene.sectionAt(e.clientX, e.clientY);
     const year = isOpenCenter(tapped) ? null : scene.yearAt(e.clientX, e.clientY);
@@ -78,7 +90,11 @@ export function initInput(scene) {
     const island = tapped ? null : islandAt(e.clientX, e.clientY);
     if (island) { island(); return; }
     if (!tapped) dispatchEvent(new Event("year-clear"));
-    if (!tapped) return;
+    if (!tapped) {
+      if (e.clientX < innerWidth / 2 && !e.target.closest("#reading") && document.body.classList.contains("sphere-navigation") &&
+          !document.body.classList.contains("sphere-landing") && state.current) goHome();
+      return;
+    }
     if (document.body.classList.contains("sphere-navigation")) {
       const index = scene.layers().indexOf(tapped);
       const name = shellSections[index];

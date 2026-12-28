@@ -409,6 +409,29 @@ export function createScene() {
     return best;
   }
 
+  // The enclosing shells can surround the camera and make the whole page a hit.
+  // Use the largest complete shell in the left half as the visible sphere boundary.
+  function insideVisibleSphere(clientX, clientY) {
+    world.updateMatrixWorld();
+    camera.updateMatrixWorld();
+    const focal = innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    let disc = null;
+    for (const sphere of spheres) {
+      if (sphere.peelGoal > 0) continue;
+      const c = sphere.pos.clone().applyMatrix4(world.matrixWorld);
+      const distance = c.distanceTo(camera.position);
+      const radius = sphere.section.radius * sphere.wire.scale.x;
+      if (distance <= radius) continue;
+      const projected = c.clone().project(camera);
+      const x = (projected.x + 1) * innerWidth / 2;
+      const y = (1 - projected.y) * innerHeight / 2;
+      const r = focal * radius / Math.sqrt(distance * distance - radius * radius);
+      if (x - r < 0 || x + r > innerWidth / 2 || y - r < 0 || y + r > innerHeight) continue;
+      if (!disc || r > disc.r) disc = { x, y, r };
+    }
+    return !disc || Math.hypot(clientX - disc.x, clientY - disc.y) <= disc.r;
+  }
+
   // ---------- Animation: one small function per job ----------
 
   // ---------- Theme: repaint everything when midnight/light switches ----------
@@ -841,6 +864,7 @@ export function createScene() {
   return {
     canvas: renderer.domElement,
     sectionAt,
+    insideVisibleSphere,
     peel,
     peelBack,
     tune,
