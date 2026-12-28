@@ -59,9 +59,9 @@ const tabOf = (section) => TABS.find((t) => t.sections.includes(section?.name)) 
 const RESUME = { ...SECTIONS.find((s) => s.name === "about"), name: "resume", label: "Resume", items: [], blurb: undefined, body: [
   { text: ["These are the classes I took as an undergrad. Formally, these comprise my AB in mathematics. Personal favorites are ", { mark: "italicized" }, "."] },
   { heading: "Technical" },
-  { label: "Math", list: ["Math 225: Linear Algebra and Differential Equations", "Math 226: Multivariable Calculus", [{ mark: "MATH 395: Seminar in Problem Solving" }]] },
+  { label: "Math", list: ["Math 225: Linear Algebra and Differential Equations", "Math 226: Multivariable Calculus", [{ mark: "MATH 395: Seminar in Problem Solving" }], "Math 430: Number Theory"] },
   { heading: "Nontechnical" },
-  { list: [[{ mark: "THTR 197: Comedy and Performance" }], "THTR 122: Improv and Theatre Games", "WRIT-340: Advanced Writing for Engineers"] },
+  { list: [[{ mark: "THTR 197: Comedy and Performance" }], "THTR 122: Improv and Theatre Games", "WRIT-340: Advanced Writing for Engineers", "COLT-101: Classical and Modern Literature"] },
 ] };
 // The links section after Fiction: its own reading block, not a sphere (it borrows Fiction's color)
 const THINGS = { ...SECTIONS.find((s) => s.name === "anime"), name: "links", label: "Links", thing: true, items: [], tabs: [] };
