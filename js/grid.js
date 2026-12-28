@@ -20,7 +20,7 @@ export function initGrid(scene) {
   const environment = initEnvironment(scene);
   function apply(kind) {
     if (kind === "flat") delete document.documentElement.dataset.grid;
-    else document.documentElement.dataset.grid = kind.startsWith("worldlines") ? "worldlines" : overlays.grid || kind === "mycelium" ? "grid" : "none";   // CSS: the flat grid shows on "grid" only
+    else document.documentElement.dataset.grid = kind.startsWith("worldlines") ? "worldlines" : overlays.grid ? "grid" : "none";   // CSS: the flat grid shows on "grid" only
     scene?.setGrid?.(kind);
     environment.set(kind);
   }
