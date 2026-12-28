@@ -2047,24 +2047,14 @@ body.boring .year-tip { display: none; }
 .music-embed { position: fixed; left: -300px; bottom: 0; width: 200px; height: 200px; border: 0; pointer-events: none; }
 @media (max-width: 640px) { .music { top: 14px; right: 130px; } }
 
-/* ---------- Time filter (js/timefilter.js) ----------
-   The H control rides the rim of the shell the next press lifts: a keycap and a slot for a word, no box around it. */
+/* ---------- Time filter (js/timefilter.js) ---------- */
 .peel-h {
-  position: fixed; left: 0; top: 0; z-index: 20;
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 44px; min-width: 44px; padding: 0 6px;
-  margin: -22px 0 0 -22px;                       /* centred on the rim point */
-  border: 0; background: none; box-shadow: none; outline-offset: 2px;
-  color: var(--text); font: inherit; cursor: pointer;
+  padding: 0; border: 0; background: none; box-shadow: none;
+  color: var(--text); font: inherit; font-size: 12px; font-style: italic; cursor: pointer;
   text-shadow: 0 0 8px var(--bg);
 }
 .peel-h[hidden] { display: none; }
-.peel-h kbd {
-  display: inline-block; min-width: 1.6em; padding: 1px 6px; border: 1px solid currentColor; border-radius: 4px;
-  font: 600 12px/1.5 var(--font-mono, monospace); text-align: center; background: var(--bg);
-}
-.peel-h .peel-word:empty { display: none; }
-.peel-h:focus-visible kbd { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
+.peel-h:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .looks-skins button:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }   /* overlays while arcs is on */
 
