@@ -1,8 +1,9 @@
 // ================================================================
-// TIME FILTER: H peels the plain wire and fractal spheres' shells one at a time (bands in js/timebands.js; styles in css/style.css, "Time filter").
+// TIME FILTER: H peels the plain shell shapes one at a time (bands in js/timebands.js; styles in css/style.css, "Time filter").
 // The control and the key are one action; the key is bound here, beside the control.
 // ================================================================
 import { keptAfter } from "./timebands.js";
+import { shellShape } from "./config.js";
 import { state } from "./state.js";
 import { records } from "./views.js";
 
@@ -37,8 +38,8 @@ export function initTimeFilter(scene) {
   document.body.append(live);
 
   const inArcs = () => document.documentElement.dataset.grid === "worldlines";   // arcs allows no shell peeling
-  // the peel belongs to the wire and fractal looks only: not cloud or original cloud (wonder), not arcs, not the plain index
-  const wire = () => (scene.shape() === "wire" || scene.shape() === "fractal") && !scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl, .no-shape");
+  // Plain shell shapes only: not cloud or original cloud (wonder), arcs, or the plain index.
+  const wire = () => shellShape(scene.shape()) && !scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl, .no-shape");
   function apply() {
     const shells = Math.max(0, n - 1);
     const kept = keptAfter(recs, shells);

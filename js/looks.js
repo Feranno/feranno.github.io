@@ -17,6 +17,7 @@
 // ================================================================
 
 import { CHOICES, getTheme, choose, swatch } from "./theme.js";
+import { shellShape } from "./config.js";
 import { SECTIONS } from "./content.js";
 import { view, page, setPageMode } from "./state.js";
 import { initYearShapes } from "./yearshapes.js";
@@ -189,7 +190,7 @@ export function initLooks(scene) {
       b.disabled = now === ARCS;
       b.setAttribute("aria-pressed", String(overlays[b.dataset.overlay]));
     }
-    const sphereNavigation = (now === "wire" || now === "fractal") && !inPlain() && !matchMedia("(max-width: 640px)").matches;
+    const sphereNavigation = shellShape(now) && !inPlain() && !matchMedia("(max-width: 640px)").matches;
     const wasSphereNavigation = document.body.classList.contains("sphere-navigation");
     document.body.classList.toggle("sphere-navigation", sphereNavigation);
     if (sphereNavigation && !wasSphereNavigation) document.body.classList.add("sphere-landing");

@@ -2,6 +2,9 @@
 // CONFIG: tuning knobs. Change a number here, reload, see the effect.
 // ================================================================
 
+// Shapes sharing shell navigation and peeling.
+export const shellShape = (shape) => ["wire", "dust", "fractal"].includes(shape);
+
 // Camera
 export const HOME_DISTANCE = 10;     // how far back the camera sits on the home view
 export const CAMERA_EASE = 3;        // higher = the camera arrives faster
