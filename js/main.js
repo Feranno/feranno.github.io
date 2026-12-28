@@ -13,6 +13,7 @@ import { placeLists } from "./lists.js";
 import { initLooks, openingLook } from "./looks.js";
 import { initBoring } from "./boring.js";
 import { initGrid } from "./grid.js";
+import { initKeys } from "./keys.js";
 import * as panelApi from "./panel.js";
 import * as themeApi from "./theme.js";
 import { state, shellSections } from "./state.js";
@@ -51,6 +52,9 @@ const asked = ({ things: "links", home: "about", inspiration: "books" })[locatio
 const opening = panelApi.readingSections().find((section) => section.name === asked);   // (the reading page's sections, Things I like included)
 panelApi.initNames(looks);                                       // the names row: sections, then the two views
 if (opening) panelApi.land(opening, Boolean(location.hash.slice(1) || new URLSearchParams(location.search).get("open")));
+
+// The Cmd-K lookup over every page, card and saved link (js/keys.js)
+initKeys({ state, SECTIONS, panel: panelApi, looks, boring, theme: themeApi, records });
 
 
 
