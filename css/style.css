@@ -2074,3 +2074,20 @@ body.boring .year-tip { display: none; }
 .names button[hidden] { display: none; }
 mark.fav { background: none; color: inherit; font-style: italic; }
 @media (max-width: 800px) { .names { flex-wrap: wrap; overflow-x: visible; } .names-tabs, .names-sub { flex-wrap: nowrap; overflow-x: auto; gap: 20px; scrollbar-width: none; } }
+
+/* ---------- No shape (js/looks.js): the scene is hidden, the grid and mycelium stay ---------- */
+body.no-shape canvas.scene-canvas { display: none; }
+
+/* ---------- Phone: the plain index only, set like tanishqkumar.github.io: one narrow plain column, no filled boxes, tabs easy to press ---------- */
+@media (max-width: 640px) {
+  .looks-skins, .looks-shapes { display: none; }          /* no shape picker on a phone */
+  #boring { margin: 72px 0 0; padding: 0 20px 72px; max-width: 34em; font-size: 16px; line-height: 1.55; }
+  .b-tabs { background: var(--bg); gap: 0 4px; padding: 6px 0; }   /* plain page color, no gradient wash */
+  .b-tabs button { min-height: 44px; padding: 10px 12px 10px 0; font-size: 15px; }   /* a 44px target */
+  .b-heading { font-size: 22px; background: none; padding: 0; }
+  .b-row { padding: 12px 0; min-height: 44px; }
+  .b-panel, .b-section, .b-rows { background: none; }
+  .b-meta { font-size: 13px; }
+  .prose, .section-blurb, .detail-text, .slide-text { background: none !important; box-shadow: none; }
+}
+.b-sub { display: block; margin: 22px 0 2px; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; }
