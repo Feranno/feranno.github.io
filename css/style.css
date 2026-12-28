@@ -2090,3 +2090,4 @@ body.no-shape canvas.scene-canvas { display: none; }
   .b-meta { font-size: 13px; }
   .prose, .section-blurb, .detail-text, .slide-text { background: none !important; box-shadow: none; }
 }
+.b-sub { display: block; margin: 22px 0 2px; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; }

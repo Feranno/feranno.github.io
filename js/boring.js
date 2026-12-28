@@ -18,7 +18,7 @@
 // ================================================================
 
 import { SECTIONS } from "./content.js";
-import { openItem } from "./panel.js";
+import { openItem, TABS, readingSections } from "./panel.js";
 import { records, levelOf, byTone } from "./views.js";
 import { view } from "./state.js";
 
@@ -53,6 +53,7 @@ export function initBoring(scene) {
   let buttons = [], blocks = [], seen = null;      // seen: the level last told to the walk
   const all = records();
   const leaves = new Set(all.filter((r) => levelOf(r) === "leaf").map((r) => r.item));
+  const trunk = new Set(all.filter((r) => levelOf(r) === "trunk").map((r) => r.item));
   const links = all.filter((r) => levelOf(r) === "root");
 
   // The groups one after another, so you can scroll straight down through all of them;
@@ -60,16 +61,19 @@ export function initBoring(scene) {
   // One index for the whole tree: the leaf cards by section (the branches), the trunk cards by kind,
   // then the roots, every saved link in one list, most comedic first (Feranno's tone tags)
   const groupsOf = () => {
-    const sections = SECTIONS.filter((s) => (s.items ?? []).some((it) => leaves.has(it))).map((s) => {
-      const items = s.items.filter((it) => leaves.has(it));
-      return { level: "leaves", name: s.label ?? s.name, id: s.name, rows: (s.tabs ?? [null]).flatMap((tab) => items.filter((it) => !s.tabs || it.tab === tab)).map((it) => row(it, s)) };
-    });
-    const trunk = all.filter((r) => levelOf(r) === "trunk");
-    const sectionOf = (name) => SECTIONS.find((s) => s.name === name);
-    const trunkGroup = { level: "trunk", name: "Trunk", id: "trunk", rows: trunk.map((r) => row(r.item, sectionOf(r.section))) };
-    const rootGroup = { level: "roots", name: "Roots", id: "roots", rows: byTone(links).map((r) =>
-      el("a", { class: "b-row", href: r.url, target: "_blank", rel: "noopener" }, el("span", { class: "b-title" }, r.title), r.by ? el("span", { class: "b-meta" }, r.by) : null)) };
-    return (view.topDown ? [trunkGroup, ...sections, rootGroup] : [...sections, trunkGroup, rootGroup]).filter((g) => g.rows.length);   // top down: the trunk first (js/walk.js)
+    const sub = (label) => el("span", { class: "b-sub" }, label);
+    const sectionRows = (name) => {
+      const s = SECTIONS.find((x) => x.name === name);
+      const items = (s?.items ?? []).filter((it) => leaves.has(it) || trunk.has(it));
+      if (!items.length) return [];
+      return [sub(s.label ?? s.name), ...(s.tabs ?? [null]).flatMap((tab) => items.filter((it) => !s.tabs || it.tab === tab)).map((it) => row(it, s))];
+    };
+    // the same three tabs as the page's names row (js/panel.js): Home, Inspiration, Resume; no trunk or roots
+    const plainOf = (x) => Array.isArray(x) ? x.map(plainOf).join("") : typeof x === "string" ? x : x?.mark ? plainOf(x.mark) : "";
+    const resumeRows = (readingSections().find((s) => s.name === "resume")?.body ?? []).flatMap((b) =>
+      b.heading ? [sub(b.heading)] : [b.text, ...(b.list ?? [])].filter(Boolean).map((t) => el("span", { class: "b-row" }, el("span", { class: "b-title" }, plainOf(t)))));
+    const rowsOf = (t) => t.name === "resume" ? resumeRows : [...t.sections, ...(t.name === "home" ? ["photos"] : [])].flatMap(sectionRows);
+    return TABS.map((t) => ({ level: "leaves", name: t.label, id: t.name, rows: rowsOf(t) })).filter((g) => g.rows.length);
   };
   function build() {
     const shown = groupsOf();
