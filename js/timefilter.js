@@ -2,7 +2,7 @@
 // TIME FILTER: H peels the plain wire and fractal spheres' shells one at a time (bands in js/timebands.js; styles in css/style.css, "Time filter").
 // The control and the key are one action; the key is bound here, beside the control.
 // ================================================================
-import { keptAfter, PEELS } from "./timebands.js";
+import { keptAfter } from "./timebands.js";
 import { state } from "./state.js";
 import { records } from "./views.js";
 
@@ -21,17 +21,17 @@ export function initTimeFilter(scene) {
 
   const inArcs = () => document.documentElement.dataset.grid === "worldlines";   // arcs allows no shell peeling
   // the peel belongs to the wire and fractal looks only: not cloud or original cloud (wonder), not arcs, not the plain index
-  const wire = () => (scene.shape() === "wire" || scene.shape() === "fractal") && !scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl");
+  const wire = () => (scene.shape() === "wire" || scene.shape() === "fractal") && !scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl, .no-shape");
   function apply() {
     const shells = Math.max(0, n - 1);
     const kept = keptAfter(recs, shells);
     scene.setRings(n === 0);                          // press 1 draws every orbit ring in; the restore spreads them back
-    scene.peelShells(n > PEELS + 1 ? 99 : shells);    // the press after the innermost shell clears every shell
+    scene.peelShells(n > scene.layers().length ? 99 : shells);    // the press after the innermost shell clears every shell
     live.textContent = String(kept.length);
   }
   function press() {
     if (!wire()) return;
-    n = n > PEELS + 1 ? 0 : n + 1;   // the rings, then PEELS shells, then an empty sphere, then one more press restores
+    n = n > scene.layers().length ? 0 : n + 1;   // the rings, then PEELS shells, then an empty sphere, then one more press restores
     apply();
   }
   const cancel = () => { if (!n) return; n = 0; apply(); };
@@ -52,7 +52,7 @@ export function initTimeFilter(scene) {
     const at = wire() && scene.canvas ? scene.shellRim(i) : null;
     button.hidden = !at || at.behind;
     if (!button.hidden) button.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
-    button.dataset.last = String(n >= PEELS + 1);
+    button.dataset.last = String(n >= scene.layers().length);
   }
   requestAnimationFrame(place);
 }

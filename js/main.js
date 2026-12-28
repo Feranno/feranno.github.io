@@ -147,6 +147,7 @@ function lazyScene() {
     restore: (...a) => real?.restore(...a),
     peelShells: (...a) => real?.peelShells(...a),
     shellRim: (...a) => real?.shellRim(...a) ?? null,
+    shellVisible: (...a) => real?.shellVisible(...a) ?? false,
     setLinkFilter: (...a) => real?.setLinkFilter(...a),
     setOuterRing: (...a) => real?.setOuterRing(...a),
     peelBack: (...a) => real?.peelBack(...a),
@@ -162,4 +163,27 @@ function lazyScene() {
   return stand;
 }
 initTimeFilter(scene);   // H peels the sphere's shells and the links they hold (js/timefilter.js)
+
+// The seven reading sections correspond to the seven nested shells, outside in.
+const shellSections = ["about", "projects", "thoughts", "books", "anime", "links", "resume"];
+const shellLabels = shellSections.map((name, i) => {
+  const section = panelApi.readingSections().find((s) => s.name === name);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "shell-label";
+  button.textContent = section.label ?? section.name;
+  button.addEventListener("click", () => panelApi.openSection(section));
+  document.body.append(button);
+  return button;
+});
+function placeShellLabels() {
+  const active = document.body.classList.contains("sphere-navigation") && scene.canvas;
+  shellLabels.forEach((button, i) => {
+    const at = active && scene.shellRim(i, [145, 200, 250, 310, 25, 180, 0][i]);
+    button.hidden = !at || at.behind || !scene.shellVisible(i);
+    if (!button.hidden) button.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(${i === 5 ? "-100%" : "0"}, -50%)`;
+  });
+  requestAnimationFrame(placeShellLabels);
+}
+requestAnimationFrame(placeShellLabels);
 initLogo();   // press the logo for the next of three marks (js/logo.js)

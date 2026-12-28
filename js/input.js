@@ -8,7 +8,7 @@
 
 import { DRAG_SPEED, CLICK_TOLERANCE, UI_ELEMENTS } from "./config.js";
 import { state } from "./state.js";
-import { openSection, goHome, sectionFromMenu } from "./panel.js";
+import { openSection, goHome, sectionFromMenu, readingSections } from "./panel.js";
 import { islandAt } from "./environment.js";
 
 // `scene` is what createScene() returned. We need its sectionAt() and canvas.
@@ -74,8 +74,13 @@ export function initInput(scene) {
     const island = tapped ? null : islandAt(e.clientX, e.clientY);
     if (island) { island(); return; }
     if (!tapped) dispatchEvent(new Event("year-clear"));
-    if (!tapped || tapped === state.current) return;   // empty space or the open sphere: the section stays
-    else openSection(tapped);
+    if (!tapped) return;
+    if (document.body.classList.contains("sphere-navigation")) {
+      const names = ["about", "projects", "thoughts", "books", "anime", "links", "resume"];
+      const name = names[scene.layers().indexOf(tapped)];
+      const section = readingSections().find((s) => s.name === name);
+      if (section) openSection(section);
+    } else if (tapped !== state.current) openSection(tapped);
   });
 
   addEventListener("pointercancel", () => {

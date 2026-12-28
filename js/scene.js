@@ -44,7 +44,8 @@ export function createScene() {
 
   // ---------- Spheres: a soft glow shell + a wireframe per section ----------
 
-  const spheres = SECTIONS.map((section) => {
+  const sphereSections = [...SECTIONS, { ...SECTIONS.at(-1), radius: 0.16 }];
+  const spheres = sphereSections.map((section) => {
     const segments = Math.round(12 + section.radius * 8);   // fewer lines on small spheres
 
     const glow = new THREE.Mesh(
@@ -196,7 +197,7 @@ export function createScene() {
 
   const wonderGroup = new THREE.Group();          // in `world`, so the clouds turn with everything else
   world.add(wonderGroup);
-  const wonderRings = spheres.map((sphere) => {
+  const wonderRings = spheres.slice(0, SECTIONS.length).map((sphere) => {
     const count = Math.round(60 + 70 * sphere.section.radius);   // bigger shells, more sparks
     const dots = Array.from({ length: count }, () => {
       const theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1);
@@ -399,7 +400,8 @@ export function createScene() {
     raycaster.setFromCamera(pointer, camera);
     world.updateMatrixWorld();
     let best = null;
-    for (const { section, pos, peelGoal } of spheres) {
+    for (const [i, { section, pos, peelGoal }] of spheres.entries()) {
+      if (i >= SECTIONS.length && (wonderOn || !["wire", "fractal"].includes(shape))) continue;
       if (peelGoal > 0) continue;                  // peeled away: not there to click
       center.copy(pos).applyMatrix4(world.matrixWorld);
       if (raycaster.ray.distanceToPoint(center) <= section.radius && (!best || section.radius < best.radius)) best = section;
@@ -446,7 +448,7 @@ export function createScene() {
       glow.rotation.y = wire.rotation.y = REDUCED_MOTION ? 0 : gone * peelTune.twist * (si % 2 ? 1 : -1);   // unspool twist
       glow.scale.setScalar(breathe);
       wire.scale.setScalar(breathe);
-      glow.visible = wire.visible = gone < 0.98;
+      glow.visible = wire.visible = gone < 0.98 && (si < SECTIONS.length || (!wonderOn && ["wire", "fractal"].includes(shape)));
 
       const hot = section === state.hovered;
       wire.material.color.set(hot ? colors.hot : color);
@@ -541,7 +543,11 @@ export function createScene() {
 
   function animateCamera(dt) {
     const current = state.current;
-    if (current) {
+    if (document.body.classList.contains("sphere-navigation")) {
+      const shift = document.body.classList.contains("sphere-landing") ? 0 : Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * HOME_DISTANCE * camera.aspect * 0.5;
+      cameraGoal.set(shift, 0, HOME_DISTANCE);
+      lookGoal.set(shift, 0, 0);
+    } else if (current) {
       // Close enough to frame the sphere, shifted so it sits in the left half
       const distance = current.radius * 3.2 + 1.5;
       const halfWidth = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance * camera.aspect;
@@ -841,6 +847,7 @@ export function createScene() {
     restore,
     peelShells,
     shellRim,
+    shellVisible: (i) => !!spheres[i] && spheres[i].peelGoal === 0,
     setLinkFilter: (ids) => years.keep(ids),
     setOuterRing: (off) => years.outer(off),
     setCalm,
@@ -859,7 +866,7 @@ export function createScene() {
     setShape,
     setPaused,
     setGrid,
-    layers: () => spheres.map((s) => s.section),
+    layers: () => (wonderOn || !["wire", "fractal"].includes(shape) ? spheres.slice(0, SECTIONS.length) : spheres).map((s) => s.section),
     resize,
     start: loop,
     // Compile the shaders before the first frame, off the main thread where the

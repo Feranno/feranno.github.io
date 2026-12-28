@@ -189,6 +189,11 @@ export function initLooks(scene) {
       b.disabled = now === ARCS;
       b.setAttribute("aria-pressed", String(overlays[b.dataset.overlay]));
     }
+    const sphereNavigation = (now === "wire" || now === "fractal") && !inPlain() && !matchMedia("(max-width: 640px)").matches;
+    const wasSphereNavigation = document.body.classList.contains("sphere-navigation");
+    document.body.classList.toggle("sphere-navigation", sphereNavigation);
+    if (sphereNavigation && !wasSphereNavigation) document.body.classList.add("sphere-landing");
+    if (!sphereNavigation) document.body.classList.remove("sphere-landing");
     yearShapes(now);
     const name = CHOICES.find((c) => c.id === palette).label;
     toggle.setAttribute("aria-label", `Looks: ${name}, ${now}. Press to choose colors and view.`);

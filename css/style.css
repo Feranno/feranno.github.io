@@ -2091,3 +2091,21 @@ body.no-shape canvas.scene-canvas { display: none !important; }   /* !important:
   .prose, .section-blurb, .detail-text, .slide-text { background: none !important; box-shadow: none; }
 }
 .b-sub { display: block; margin: 22px 0 2px; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; }
+
+/* Wire and fractal: section labels ride their shells instead of the names row. */
+body.sphere-navigation .names { display: none; }
+body.sphere-navigation.sphere-landing #reading { display: none; }
+.shell-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  border: 0;
+  background: transparent;
+  padding: 4px;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  text-shadow: 0 0 8px var(--bg), 0 0 4px var(--bg);
+}
+.shell-label[hidden], body.no-shape .peel-h { display: none; }
