@@ -13,11 +13,28 @@ export function initTimeFilter(scene) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "peel-h";
-  button.setAttribute("aria-label", "H");
-  button.innerHTML = '<kbd>H</kbd><span class="peel-word"></span>';   // the word is Feranno's to write
+  button.setAttribute("aria-label", "press h");
+  button.textContent = "press h";
+  document.querySelector("header").append(button);
+  let scrambleFrame;
+  button.addEventListener("mouseenter", () => {
+    cancelAnimationFrame(scrambleFrame);
+    const start = performance.now();
+    const text = "press h", chars = "abcdefghijklmnopqrstuvwxyz";
+    const animate = (now) => {
+      const progress = Math.min(1, (now - start) / 600);
+      button.textContent = [...text].map((c, i) => c === " " || i < progress * text.length ? c : chars[Math.floor(Math.random() * chars.length)]).join("");
+      if (progress < 1) scrambleFrame = requestAnimationFrame(animate);
+    };
+    scrambleFrame = requestAnimationFrame(animate);
+  });
+  button.addEventListener("mouseleave", () => {
+    cancelAnimationFrame(scrambleFrame);
+    button.textContent = "press h";
+  });
   const live = document.createElement("div");         // a screen reader hears the count; nothing shows it
   live.className = "sr-only"; live.setAttribute("aria-live", "polite");
-  document.body.append(button, live);
+  document.body.append(live);
 
   const inArcs = () => document.documentElement.dataset.grid === "worldlines";   // arcs allows no shell peeling
   // the peel belongs to the wire and fractal looks only: not cloud or original cloud (wonder), not arcs, not the plain index
@@ -44,15 +61,11 @@ export function initTimeFilter(scene) {
     press();
   });
 
-  // the control rides the rim of the shell the next press lifts, and the last one rides the innermost shell
+  // Keep the hint available in the same views as the shell control.
   function place() {
     requestAnimationFrame(place);
-    if (n && !wire()) cancel();   // switching to a look without the peel puts the shells back
-    const i = Math.min(Math.max(0, n - 1), scene.layers().length - 1);
-    const at = wire() && scene.canvas ? scene.shellRim(i) : null;
-    button.hidden = !at || at.behind;
-    if (!button.hidden) button.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
-    button.dataset.last = String(n >= scene.layers().length);
+    if (n && !wire()) cancel();
+    button.hidden = !wire();
   }
   requestAnimationFrame(place);
 }
