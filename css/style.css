@@ -2076,7 +2076,7 @@ mark.fav { background: none; color: inherit; font-style: italic; }
 @media (max-width: 800px) { .names { flex-wrap: wrap; overflow-x: visible; } .names-tabs, .names-sub { flex-wrap: nowrap; overflow-x: auto; gap: 20px; scrollbar-width: none; } }
 
 /* ---------- No shape (js/looks.js): the scene is hidden, the grid and mycelium stay ---------- */
-body.no-shape canvas.scene-canvas { display: none; }
+body.no-shape canvas.scene-canvas { display: none !important; }   /* !important: the renderer sets display: block inline */
 
 /* ---------- Phone: the plain index only, set like tanishqkumar.github.io: one narrow plain column, no filled boxes, tabs easy to press ---------- */
 @media (max-width: 640px) {
