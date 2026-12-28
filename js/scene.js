@@ -549,7 +549,7 @@ export function createScene() {
       const distance = landing || index < 0 ? HOME_DISTANCE : spheres[index].section.radius * 3.2 + 1.5;
       const shift = landing || camera.aspect <= 1 ? 0 : Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance * camera.aspect * 0.5;
       cameraGoal.set(shift, 0, distance);
-      lookGoal.set(shift, 0, 0);
+      lookGoal.set(shift + state.mouse.x * 0.5, state.mouse.y * 0.5, 0);
     } else if (current) {
       // Close enough to frame the sphere, shifted so it sits in the left half
       const distance = current.radius * 3.2 + 1.5;
