@@ -1997,6 +1997,12 @@ main .section-blurb, main .prose { max-width: 38em; font-size: 17px; line-height
 .ys-year[hidden] { display: none; }
 .ys-cover { position: absolute; inset: 0; z-index: 2; cursor: pointer; }
 .ys-year .ys-bar { z-index: 3; }
+/* close all / next six: borderless glyphs above the boxes, like the bar's own buttons */
+.ys-all { position: absolute; left: 24px; top: 112px; display: flex; gap: 4px; pointer-events: auto; }
+.ys-all button { all: unset; box-sizing: border-box; min-width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; color: var(--c); opacity: .6; font-size: 16px; }
+.ys-all button:hover { opacity: 1; }
+.ys-all button:focus-visible { outline: 1px dotted var(--c); }
+.ys-all button[hidden] { display: none; }
 /* ---------- Year shapes (js/yearshapes.js): the year rings inside wire, fractal and cloud ---------- */
 .year-stems { position: fixed; inset: 0; z-index: 4; }
 .year-stems[hidden], .year-labels[hidden] { display: none; }
