@@ -7,7 +7,7 @@
 // ================================================================
 
 import { DRAG_SPEED, CLICK_TOLERANCE, UI_ELEMENTS } from "./config.js";
-import { state } from "./state.js";
+import { state, shellSections } from "./state.js";
 import { openSection, goHome, sectionFromMenu, readingSections } from "./panel.js";
 import { islandAt } from "./environment.js";
 
@@ -17,6 +17,9 @@ export function initInput(scene) {
 
   // Is this event on a page element (menu, cards, popup) rather than the 3D scene?
   const onUI = (e) => e.target.closest(UI_ELEMENTS) !== null;
+  const isOpenCenter = (section) => document.body.classList.contains("sphere-navigation") &&
+    !document.body.classList.contains("sphere-landing") && state.current?.name === shellSections.at(-1) &&
+    scene.layers().indexOf(section) === shellSections.length - 1;
 
   // Which sphere (if any) is under this pointer, and light it up
   function updateHover(e) {
@@ -30,8 +33,9 @@ export function initInput(scene) {
     if (menuSection) state.hovered = menuSection.thing ? null : menuSection;   // Things I like is a reading block, not a sphere: nothing to light
     else if (onUI(e)) state.hovered = null;
     // a link, strand or child of the year shapes (js/yearshapes.js) comes before the sphere under it, and what is lit is what a press takes
-    const year = menuSection || onUI(e) ? null : scene.yearAt(e.clientX, e.clientY);
-    if (!menuSection && !onUI(e)) state.hovered = year ? null : scene.sectionAt(e.clientX, e.clientY);
+    const sphere = menuSection || onUI(e) ? null : scene.sectionAt(e.clientX, e.clientY);
+    const year = menuSection || onUI(e) || isOpenCenter(sphere) ? null : scene.yearAt(e.clientX, e.clientY);
+    if (!menuSection && !onUI(e)) state.hovered = year ? null : sphere;
     scene.hoverYear(year?.name ?? null);
 
     document.body.style.cursor = state.hovered || year ? "pointer" : "";
@@ -67,19 +71,22 @@ export function initInput(scene) {
     if (!wasTap || onUI(e)) return;                    // a drag, or released over the menu/panel
     if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: they handle their own clicks
     // the year shapes' links, strands and children come before the spheres they sit on
-    const year = scene.yearAt(e.clientX, e.clientY);
-    if (year) { dispatchEvent(new CustomEvent("year-press", { detail: year })); return; }
     const tapped = scene.sectionAt(e.clientX, e.clientY);
+    const year = isOpenCenter(tapped) ? null : scene.yearAt(e.clientX, e.clientY);
+    if (year) { dispatchEvent(new CustomEvent("year-press", { detail: year })); return; }
     // not a sphere: maybe a world line or its tip (js/environment.js), which knows where it leads
     const island = tapped ? null : islandAt(e.clientX, e.clientY);
     if (island) { island(); return; }
     if (!tapped) dispatchEvent(new Event("year-clear"));
     if (!tapped) return;
     if (document.body.classList.contains("sphere-navigation")) {
-      const names = ["about", "projects", "thoughts", "books", "anime", "links", "resume"];
-      const name = names[scene.layers().indexOf(tapped)];
+      const index = scene.layers().indexOf(tapped);
+      const name = shellSections[index];
       const section = readingSections().find((s) => s.name === name);
-      if (section) openSection(section);
+      if (index === shellSections.length - 1 && !document.body.classList.contains("sphere-landing") && state.current?.name === name) goHome();
+      else if (section) openSection(section);
+      state.hovered = null;
+      document.body.style.cursor = "";
     } else if (tapped !== state.current) openSection(tapped);
   });
 
@@ -87,6 +94,9 @@ export function initInput(scene) {
     press = null;
     state.hovered = null;
     scene.hoverYear(null);
+  });
+  document.addEventListener("pointerout", (e) => {
+    if (!e.relatedTarget && document.body.classList.contains("sphere-navigation")) state.hovered = null;
   });
 
   // Let touches on the 3D scene drag the spheres instead of scrolling or zooming the page

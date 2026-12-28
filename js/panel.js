@@ -269,7 +269,7 @@ addEventListener("pagemode", () => {
 });
 // Scrolling only replaces the address; the history entry keeps the scroll position for Back and Forward
 function replaceHere(force) {
-  if (main.hidden || (popup.open && !force) || document.body.classList.contains("boring") || !state.current) return;
+  if (main.hidden || (popup.open && !force) || document.body.matches(".boring, .sphere-landing") || !state.current) return;
   history.replaceState({ y: Math.round(scrollY) }, "", urlFor(state.current));
 }
 let still = false, frame = 0;
@@ -326,7 +326,15 @@ export function filterLinks(links) {
 
 // The wall: the concentric arcs with no reading page over them
 let wall = null;                                   // where the reading page was left: { y, focus }
-export function goHome() {}                        // a section never closes: nothing hides the reading page
+export function goHome() {
+  if (!document.body.classList.contains("sphere-navigation")) return;
+  document.body.classList.add("sphere-landing");
+  const url = new URL(location.href);
+  url.searchParams.delete("open");
+  url.hash = "";
+  history.pushState({ sphereLanding: true }, "", url);
+  scrollTo({ top: 0, behavior: "instant" });
+}
 function backToReading() {
   if (!main.hidden) return;
   main.hidden = false;
@@ -343,6 +351,11 @@ addEventListener("boring-off", () => requestAnimationFrame(() => { if (!main.hid
 addEventListener("popstate", (e) => {
   if (filtering) dropFilter();
   if (popup.open) { if (!e.state?.card) closePopup(); return; }   // Back closes an open card
+  if (document.body.classList.contains("sphere-navigation")) {
+    const landing = e.state?.sphereLanding || !open_();
+    document.body.classList.toggle("sphere-landing", !!landing);
+    if (landing) { scrollTo({ top: 0, behavior: "instant" }); return; }
+  }
   const section = blocks.map((b) => b.section).find((s) => s.name === open_()) ?? SECTIONS.find((s) => s.name === "about");
   if (!section) return;
   main.hidden = false;
@@ -373,8 +386,8 @@ export function land(section, asked) {
 
 // Where a section opens from: every way in (the names row, ⌘K, the wall's lines) jumps
 export function openSection(section, from, opts) {
-  document.body.classList.remove("sphere-landing");
   jump(section, opts);
+  document.body.classList.remove("sphere-landing");
 }
 // the section a names-row button stands for
 export function sectionFromMenu(element) {

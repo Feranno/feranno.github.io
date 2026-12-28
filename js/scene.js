@@ -9,7 +9,7 @@ import {
   HOME_DISTANCE, CAMERA_EASE, RING_RADIUS, DOTS_PER_RING, RING_TILTS,
   SPARK_COUNT, SPARK_TRAVEL, REDUCED_MOTION,
 } from "./config.js";
-import { state } from "./state.js";
+import { state, shellSections } from "./state.js";
 import { palette, sectionColor, onThemeChange } from "./theme.js";
 import { openingLook } from "./looks.js";
 import { yearRings, radiusOf, strandTurn, beadAngle, shellPoint, arcPoint, ringPoint, childOf, FRACTAL_RING } from "./yearlayout.js";
@@ -544,8 +544,11 @@ export function createScene() {
   function animateCamera(dt) {
     const current = state.current;
     if (document.body.classList.contains("sphere-navigation")) {
-      const shift = document.body.classList.contains("sphere-landing") ? 0 : Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * HOME_DISTANCE * camera.aspect * 0.5;
-      cameraGoal.set(shift, 0, HOME_DISTANCE);
+      const landing = document.body.classList.contains("sphere-landing");
+      const index = shellSections.indexOf(current?.name);
+      const distance = landing || index < 0 ? HOME_DISTANCE : spheres[index].section.radius * 3.2 + 1.5;
+      const shift = landing || camera.aspect <= 1 ? 0 : Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance * camera.aspect * 0.5;
+      cameraGoal.set(shift, 0, distance);
       lookGoal.set(shift, 0, 0);
     } else if (current) {
       // Close enough to frame the sphere, shifted so it sits in the left half
@@ -562,7 +565,7 @@ export function createScene() {
 
     // Move a fraction of the remaining distance each frame: fast when far,
     // gentle on arrival. Based on elapsed time, so 60Hz and 120Hz feel the same.
-    const k = 1 - Math.exp(-CAMERA_EASE * dt);
+    const k = REDUCED_MOTION && document.body.classList.contains("sphere-navigation") ? 1 : 1 - Math.exp(-CAMERA_EASE * dt);
     camera.position.lerp(cameraGoal, k);
     look.lerp(lookGoal, k);
     camera.lookAt(look);
