@@ -2076,12 +2076,12 @@ body.no-shape canvas.scene-canvas { display: none !important; }   /* !important:
   .phone-views button { min-height: 44px; }
   body.sphere-navigation:not(.sphere-landing) main { padding-top: 55vh; }
   body.sphere-navigation > canvas.scene-canvas { opacity: 1; touch-action: pan-y !important; }
-  body.sphere-navigation #reading { position: relative; background: var(--bg); }
+  body.sphere-navigation #reading { position: relative; margin: 0 -20px; padding: 0 20px; background: var(--bg); }
   body.sphere-navigation .profile { line-height: 1.6; }
   body.sphere-navigation .phone-layers { display: flex; }
   body.sphere-navigation:not(.sphere-landing) .phone-layers { display: none; }
-  .phone-layers { position: fixed; z-index: 2; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; right: 12px; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
-  .phone-layers button { min-height: 44px; border: 0; padding: 8px 3px; background: none; color: var(--text); font-size: 15px; text-shadow: 0 1px 4px var(--bg), 0 0 8px var(--bg); }
+  .phone-layers { position: fixed; z-index: 2; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; right: 12px; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
+  .phone-layers button { flex: 0 1 calc((100% - 24px) / 3); min-height: 44px; border: 0; padding: 8px 3px; background: none; color: var(--text); font-size: 15px; text-shadow: 0 1px 4px var(--bg), 0 0 8px var(--bg); }
   #boring { margin: 72px 0 0; padding: 0 20px 72px; max-width: 34em; font-size: 16px; line-height: 1.55; }
   .b-tabs { background: var(--bg); gap: 0 4px; padding: 6px 0; }   /* plain page color, no gradient wash */
   .b-tabs button { min-height: 44px; padding: 10px 12px 10px 0; font-size: 15px; }   /* a 44px target */

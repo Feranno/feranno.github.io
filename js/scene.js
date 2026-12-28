@@ -400,11 +400,13 @@ export function createScene() {
     raycaster.setFromCamera(pointer, camera);
     world.updateMatrixWorld();
     let best = null;
-    for (const [i, { section, pos, peelGoal }] of spheres.entries()) {
+    for (const [i, { section, pos, peelGoal, wire }] of spheres.entries()) {
       if (i >= SECTIONS.length && (wonderOn || !["wire", "fractal"].includes(shape))) continue;
       if (peelGoal > 0) continue;                  // peeled away: not there to click
       center.copy(pos).applyMatrix4(world.matrixWorld);
-      if (raycaster.ray.distanceToPoint(center) <= section.radius && (!best || section.radius < best.radius)) best = section;
+      const phoneWire = innerWidth <= 640 && shape === "wire" && document.body.classList.contains("sphere-navigation");
+      const radius = section.radius * (phoneWire ? wire.scale.x : 1);
+      if (raycaster.ray.distanceToPoint(center) <= radius && (!best || section.radius < best.radius)) best = section;
     }
     return best;
   }
@@ -426,7 +428,8 @@ export function createScene() {
       const x = (projected.x + 1) * innerWidth / 2;
       const y = (1 - projected.y) * innerHeight / 2;
       const r = focal * radius / Math.sqrt(distance * distance - radius * radius);
-      if (x - r < 0 || x + r > (innerWidth <= 640 ? innerWidth : innerWidth / 2) || y - r < 0 || y + r > innerHeight) continue;
+      const phoneWire = innerWidth <= 640 && shape === "wire" && document.body.classList.contains("sphere-navigation");
+      if (!phoneWire && (x - r < 0 || x + r > (innerWidth <= 640 ? innerWidth : innerWidth / 2) || y - r < 0 || y + r > innerHeight)) continue;
       if (!disc || r > disc.r) disc = { x, y, r };
     }
     return !disc || Math.hypot(clientX - disc.x, clientY - disc.y) <= disc.r;
@@ -469,15 +472,21 @@ export function createScene() {
       const breathe = (REDUCED_MOTION ? 1 : 1 + 0.008 * Math.sin(2 * t + offset)) * (1 + peelTune.swell * gone);
       const W = shapeWeight;
       glow.rotation.y = wire.rotation.y = REDUCED_MOTION ? 0 : gone * peelTune.twist * (si % 2 ? 1 : -1);   // unspool twist
-      glow.scale.setScalar(breathe);
-      wire.scale.setScalar(breathe);
+      // On phones, give each visible wire shell a 44px radial band.
+      // The camera projects a sphere to focal*r/sqrt(distance²-r²).
+      const phoneWire = innerWidth <= 640 && shape === "wire" && document.body.classList.contains("sphere-navigation");
+      const focal = innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+      const pixels = (spheres.length - si) * 44;
+      const radius = camera.position.length() * pixels / Math.hypot(focal, pixels);
+      const scale = phoneWire ? radius / section.radius : breathe;
+      glow.scale.setScalar(scale);
+      wire.scale.setScalar(scale);
       glow.visible = wire.visible = gone < 0.98 && (si < SECTIONS.length || (!wonderOn && ["wire", "fractal"].includes(shape)));
 
       const hot = section === state.hovered;
       wire.material.color.set(hot ? colors.hot : color);
       // each shape's share of the lines, the glow and the dust (see "Shapes")
       const lines = W.wire + W.spikes + 0.7 * W.fractal + W.boring;   // dust has no lines (boring hides the canvas)
-      const phoneWire = innerWidth <= 640 && shape === "wire" && document.body.classList.contains("sphere-navigation");
       wire.material.opacity = Math.min(1, colors.wire[hot ? 1 : 0] * (phoneWire ? 2.4 : 1)) * (1 - gone) * lines;
       // dust has no glow behind it: only the points
       glow.material.opacity = colors.glow[hot ? 1 : 0] * (1 - gone) * (1 - W.dust);
@@ -573,7 +582,8 @@ export function createScene() {
       const distance = landing || index < 0 ? HOME_DISTANCE : spheres[index].section.radius * 3.2 + 1.5;
       const shift = landing || camera.aspect <= 1 ? 0 : Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance * camera.aspect * 0.5;
       cameraGoal.set(shift, 0, distance);
-      lookGoal.set(shift + state.mouse.x * 0.5, state.mouse.y * 0.5, 0);
+      if (innerWidth <= 640 && shape === "wire") lookGoal.set(0, 0, 0);
+      else lookGoal.set(shift + state.mouse.x * 0.5, state.mouse.y * 0.5, 0);
     } else if (current) {
       // Close enough to frame the sphere, shifted so it sits in the left half
       const distance = current.radius * 3.2 + 1.5;
