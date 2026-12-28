@@ -10,7 +10,7 @@ import { REFUSED } from "./refused.js";
 import { embedOf, send, listen, openAt } from "./screens.js";
 
 const MAX = 6, GAP = 8, MIN_W = 140, MIN_H = 90, TOP = 150, M = 24;
-let root = null, shots = [], sound = -1, edge = () => 0, watch = null, stamp = 0, host = null;
+let root = null, shots = [], sound = -1, lastSound = -1, queue = [], offset = 0, edge = () => 0, watch = null, stamp = 0, host = null;
 
 const room = () => Math.max(0, edge() - M * 2);
 const fit = (r, w) => { const W = Math.min(r.w, w), H = Math.min(r.h, innerHeight - TOP - 20); return { x: Math.max(M, Math.min(M + w - W, r.x)), y: Math.max(8, Math.min(innerHeight - 8 - H, r.y)), w: W, h: H }; };
@@ -27,7 +27,7 @@ export const yearScreensOpen = () => shots.length > 0;
 
 export function closeYearScreens() {
   watch?.disconnect(); watch = null;
-  root?.remove(); root = null; shots = []; sound = -1;
+  root?.remove(); root = null; shots = []; sound = -1; lastSound = -1; queue = []; offset = 0;
 }
 
 // recs: the year's records, newest first; block: the Links block (the screens hide while it is off screen); leftEdge: () → x where the text column starts
@@ -36,11 +36,25 @@ export function openYearScreens(recs, opts) {
   host = opts;
   edge = opts.leftEdge;
   if (!canShow()) return;
-  const picks = recs.filter((r) => isVideo(r) && !REFUSED.has(r.url) && embedOf(r.url)).slice(0, MAX);
+  queue = recs.filter((r) => isVideo(r) && !REFUSED.has(r.url) && embedOf(r.url));
+  const picks = queue.slice(0, MAX);
   if (!picks.length) return;
   ensureRoot();
   picks.forEach((rec, i) => make(i, rec));
+  paintMore();
 }
+
+// the next six of the year's list replace the boxes; no button when none remain
+function nextSix() {
+  if (offset + MAX >= queue.length) return;
+  offset += MAX;
+  const picks = queue.slice(offset, offset + MAX);
+  for (const o of shots) o.el.remove();
+  shots = []; sound = -1; lastSound = -1;
+  picks.forEach((rec, i) => make(i, rec));
+  paintMore();
+}
+function paintMore() { const b = root?.querySelector(".ys-more"); if (b) b.hidden = offset + MAX >= queue.length; }
 
 // A Things I like row was pressed: it fills a left box, opening the boxes if the year did not.
 // The box with sound is never replaced; else the oldest box is, so a press always shows its link.
@@ -68,6 +82,7 @@ export function loadYearScreen(rec, opts) {
 // one box at a time has sound
 function setSound(i) {
   sound = i;
+  if (i >= 0) { lastSound = -1; dispatchEvent(new CustomEvent("sound-claim", { detail: "links" })); }   // the music and the wall's box go quiet
   for (const o of shots) {
     const on = o.i === sound;
     o.el.querySelector(".ys-snd").setAttribute("aria-pressed", String(on));
@@ -81,6 +96,12 @@ function ensureRoot() {
   root.className = "yui-screens ys-year";
   root.style.setProperty("--c", host.color);
   document.body.append(root);
+  const bar = document.createElement("div");
+  bar.className = "ys-all";
+  bar.innerHTML = `<button type="button" class="ys-closeall" aria-label="close all" title="close all">✕</button><button type="button" class="ys-more" aria-label="next six" title="next six" hidden>»</button>`;
+  bar.querySelector(".ys-closeall").onclick = closeYearScreens;
+  bar.querySelector(".ys-more").onclick = nextSix;
+  root.append(bar);
   watch = new IntersectionObserver(([e]) => { if (root) root.hidden = !e.isIntersecting; });
   watch.observe(host.block);
 }
@@ -149,3 +170,10 @@ function gesture(s, handle, mode) {
     handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", end);
   });
 }
+
+// another source took the sound: every box goes quiet. M mutes the box with sound, and again brings it back.
+addEventListener("sound-claim", (e) => { if (e.detail !== "links" && sound >= 0) setSound(-1); });
+addEventListener("sound-mute", () => {
+  if (sound >= 0) { const was = sound; setSound(-1); lastSound = was; }
+  else if (lastSound >= 0 && shots.some((o) => o.i === lastSound)) setSound(lastSound);
+});

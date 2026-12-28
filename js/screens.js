@@ -232,8 +232,10 @@ export function createScreens(host) {
   }
 
   // ---- sound: one screen at a time
+  let lastSound = -1;
   function setSound(i) {
     sound = i;
+    if (i >= 0) { lastSound = -1; dispatchEvent(new CustomEvent("sound-claim", { detail: "cloud" })); }   // the music and the Links boxes go quiet
     queueMicrotask(() => { keepSound(); place(); });
     for (const s of screens) {
       const on = s.i === i, b = s.el.querySelector(".ys-snd");
@@ -369,6 +371,10 @@ export function createScreens(host) {
     for (const s of screens) hold(s, paused && sound !== s.i);   // the screen with sound keeps playing, unseen, behind a reading page or a hidden tab
   }
   document.addEventListener("visibilitychange", applyPause);
+  // another source took the sound (the music, the Links boxes): this one goes quiet. M mutes the box with sound, and again brings it back.
+  const onClaim = (e) => { if (e.detail !== "cloud" && sound >= 0) setSound(-1); };
+  const onMute = () => { if (sound >= 0) { const was = sound; setSound(-1); lastSound = was; } else if (lastSound >= 0 && screens[lastSound]?.frame) setSound(lastSound); };
+  addEventListener("sound-claim", onClaim); addEventListener("sound-mute", onMute);
   // behind a reading page the screen with sound stays on, small at the bottom left where the page leaves room; the muted ones are hidden and paused
   function keepSound() { for (const o of screens) o.el.classList.toggle("keep", paused && sound === o.i && !!o.rec && o.kind !== "page"); }
 
@@ -445,6 +451,7 @@ export function createScreens(host) {
     destroy() {
       removeEventListener("resize", place);
       document.removeEventListener("visibilitychange", applyPause);
+      removeEventListener("sound-claim", onClaim); removeEventListener("sound-mute", onMute);
       for (const t of glowAt.values()) clearTimeout(t);
       for (const s of screens) unload(s);
       root.remove();

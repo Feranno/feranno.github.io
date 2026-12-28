@@ -117,7 +117,17 @@ if (btn) {
     const state = d.event === "onStateChange" ? d.info : d.info && d.info.playerState;
     if (state === 0) randomNext();
   });
+  // a video took the sound: pause the music
+  addEventListener("sound-claim", (e) => { if (e.detail !== "music" && frame && playing) { playing = false; post({ event: "command", func: "pauseVideo", args: "" }); paint(); } });
+  // M mutes the video with sound (js/screens.js, js/yearscreens.js)
+  addEventListener("keydown", (e) => {
+    if (e.key !== "m" && e.key !== "M") return;
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    dispatchEvent(new CustomEvent("sound-mute"));
+  });
   btn.addEventListener("click", () => {
+    if (!frame || !playing) dispatchEvent(new CustomEvent("sound-claim", { detail: "music" }));   // the videos go quiet
     if (!frame) load(0);
     else { playing = !playing; post({ event: "command", func: playing ? "playVideo" : "pauseVideo", args: "" }); paint(); }
   });
