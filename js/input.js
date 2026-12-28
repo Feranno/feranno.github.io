@@ -16,11 +16,7 @@ export function initInput(scene) {
   let press = null;                      // the current press: { id, lastX, lastY, moved }
 
   // Is this event on a page element (menu, cards, popup) rather than the 3D scene?
-  const onUI = (e) => {
-    const ui = e.target.closest(UI_ELEMENTS);
-    // On a phone, the empty space above the reading content belongs to the sphere.
-    return ui !== null && !(e.pointerType === "touch" && e.target === ui && ui.matches("main"));
-  };
+  const onUI = (e) => e.target.closest(UI_ELEMENTS) !== null;
   const isOpenCenter = (section) => document.body.classList.contains("sphere-navigation") &&
     !document.body.classList.contains("sphere-landing") && state.current?.name === shellSections.at(-1) &&
     scene.layers().indexOf(section) === shellSections.length - 1;
@@ -77,7 +73,7 @@ export function initInput(scene) {
     if (!wasTap || onUI(e)) return;                    // a drag, or released over the menu/panel
     if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: they handle their own clicks
     // Enclosing shells can fill the viewport; outside the visible disc is background.
-    if ((e.pointerType === "touch" || e.clientX < innerWidth / 2) && !e.target.closest("#reading") &&
+    if (e.clientX < innerWidth / 2 && !e.target.closest("#reading") &&
         document.body.classList.contains("sphere-navigation") &&
         !document.body.classList.contains("sphere-landing") && state.current &&
         !scene.insideVisibleSphere(e.clientX, e.clientY)) {
@@ -103,7 +99,7 @@ export function initInput(scene) {
       const index = scene.layers().indexOf(tapped);
       const name = shellSections[index];
       const section = readingSections().find((s) => s.name === name);
-      if ((e.pointerType === "touch" || index === shellSections.length - 1) && !document.body.classList.contains("sphere-landing") && state.current?.name === name) goHome();
+      if (index === shellSections.length - 1 && !document.body.classList.contains("sphere-landing") && state.current?.name === name) goHome();
       else if (section) openSection(section);
       state.hovered = null;
       document.body.style.cursor = "";
