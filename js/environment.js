@@ -91,7 +91,7 @@ export function initEnvironment(scene) {
     pointer.rest += dt;
     ctx.clearRect(0, 0, W, H);
     if (!over.hidden) top.clearRect(0, 0, W, H);
-    if (!document.body.matches(".boring, .mapmode")) { draft.step(dt, t); draft.draw(t); }
+    if (!document.body.matches(".mapmode")) { draft.step(dt, t); draft.draw(t); }   // plain index: mycelium grows behind it too
     raf = requestAnimationFrame(loop);
   }
 
