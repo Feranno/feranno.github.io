@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { SECTIONS } from "./content.js";
 import {
   HOME_DISTANCE, CAMERA_EASE, RING_RADIUS, DOTS_PER_RING, RING_TILTS,
-  SPARK_COUNT, SPARK_TRAVEL, REDUCED_MOTION,
+  SPARK_COUNT, SPARK_TRAVEL, REDUCED_MOTION, shellShape,
 } from "./config.js";
 import { state, shellSections } from "./state.js";
 import { palette, sectionColor, onThemeChange } from "./theme.js";
@@ -401,7 +401,7 @@ export function createScene() {
     world.updateMatrixWorld();
     let best = null;
     for (const [i, { section, pos, peelGoal }] of spheres.entries()) {
-      if (i >= SECTIONS.length && (wonderOn || !["wire", "fractal"].includes(shape))) continue;
+      if (i >= SECTIONS.length && (wonderOn || !shellShape(shape))) continue;
       if (peelGoal > 0) continue;                  // peeled away: not there to click
       center.copy(pos).applyMatrix4(world.matrixWorld);
       if (raycaster.ray.distanceToPoint(center) <= section.radius && (!best || section.radius < best.radius)) best = section;
@@ -471,7 +471,7 @@ export function createScene() {
       glow.rotation.y = wire.rotation.y = REDUCED_MOTION ? 0 : gone * peelTune.twist * (si % 2 ? 1 : -1);   // unspool twist
       glow.scale.setScalar(breathe);
       wire.scale.setScalar(breathe);
-      glow.visible = wire.visible = gone < 0.98 && (si < SECTIONS.length || (!wonderOn && ["wire", "fractal"].includes(shape)));
+      glow.visible = wire.visible = gone < 0.98 && (si < SECTIONS.length || (!wonderOn && shellShape(shape)));
 
       const hot = section === state.hovered;
       wire.material.color.set(hot ? colors.hot : color);
@@ -893,7 +893,7 @@ export function createScene() {
     setShape,
     setPaused,
     setGrid,
-    layers: () => (wonderOn || !["wire", "fractal"].includes(shape) ? spheres.slice(0, SECTIONS.length) : spheres).map((s) => s.section),
+    layers: () => (wonderOn || !shellShape(shape) ? spheres.slice(0, SECTIONS.length) : spheres).map((s) => s.section),
     resize,
     start: loop,
     // Compile the shaders before the first frame, off the main thread where the
