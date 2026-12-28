@@ -477,8 +477,7 @@ export function createScene() {
       wire.material.color.set(hot ? colors.hot : color);
       // each shape's share of the lines, the glow and the dust (see "Shapes")
       const lines = W.wire + W.spikes + 0.7 * W.fractal + W.boring;   // dust has no lines (boring hides the canvas)
-      const phoneWire = innerWidth <= 640 && shape === "wire" && document.body.classList.contains("sphere-navigation");
-      wire.material.opacity = Math.min(1, colors.wire[hot ? 1 : 0] * (phoneWire ? 2.4 : 1)) * (1 - gone) * lines;
+      wire.material.opacity = colors.wire[hot ? 1 : 0] * (1 - gone) * lines;
       // dust has no glow behind it: only the points
       glow.material.opacity = colors.glow[hot ? 1 : 0] * (1 - gone) * (1 - W.dust);
       sphere.dust.material.color.set(hot ? colors.hot : color);

@@ -15,22 +15,6 @@ import { islandAt } from "./environment.js";
 export function initInput(scene) {
   let press = null;                      // the current press: { id, lastX, lastY, moved }
 
-  // The nested shells can be too close together for a finger. Reuse their
-  // section names as direct, borderless targets on the phone landing view.
-  const phoneLayers = document.createElement("div");
-  phoneLayers.className = "phone-layers";
-  phoneLayers.setAttribute("role", "navigation");
-  for (const name of shellSections) {
-    const section = readingSections().find((s) => s.name === name);
-    if (!section) continue;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = section.label ?? section.name;
-    button.addEventListener("click", () => openSection(section));
-    phoneLayers.append(button);
-  }
-  document.body.append(phoneLayers);
-
   // Is this event on a page element (menu, cards, popup) rather than the 3D scene?
   const onUI = (e) => {
     const ui = e.target.closest(UI_ELEMENTS);
