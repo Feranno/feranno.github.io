@@ -43,7 +43,7 @@ export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycel
 const OLD = { sections: "concentric arcs", "world lines": "concentric arcs", "trunk and forks": "concentric arcs", tone: "concentric arcs", "mirrored lens": "concentric arcs", plain: "concentric arcs", leaves: "concentric arcs", boring: "concentric arcs", list: "concentric arcs" };
 const nameOf = (look) => {
   const n = OLD[look] ?? look;
-  return VIEWS.includes(n) || SKINS[n] ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
+  return VIEWS.includes(n) || SKINS[n] || n === "none" ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
 };
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
 const wanted = () => "original cloud";   // a visit with no address opens on the original cloud
@@ -110,6 +110,7 @@ export function initLooks(scene) {
   const linesOf = (name) => LINE_LOOKS[name];
   const yearShapes = initYearShapes(scene);                       // the year rings inside wire, fractal and cloud
   const look = () => inPlain() || scene.shape() === "boring" ? "list" : tab;
+  const setNoShape = (on) => { document.body.classList.toggle("no-shape", on); scene.setPaused?.(on); };
 
   const paletteButtons = CHOICES.map((c) => {
     const { bg, colors } = swatch(c.id, SECTIONS);
@@ -127,8 +128,9 @@ export function initLooks(scene) {
     return b;
   });
 
-  const skinButtons = [ARCS, ...Object.keys(SKINS)].map((s) => {
-    const b = el("button", { type: "button", "aria-pressed": "false" }, s === ARCS ? "arcs" : s);
+  const LABELS = { [ARCS]: "arcs", list: "plain index", none: "no shape" };   // plain index: js/boring.js; no shape: no scene, only the grid and mycelium overlays
+  const skinButtons = [ARCS, ...Object.keys(SKINS), "list", "none"].map((s) => {
+    const b = el("button", { type: "button", "aria-pressed": "false" }, LABELS[s] ?? s);
     b.dataset.look = s;
     b.addEventListener("click", () => open_(s));
     skinGroup.append(b);
@@ -144,6 +146,7 @@ export function initLooks(scene) {
     if (next === now) return;
     if (!next) next = FIRST;
     if (lines) { lines = null; dispatchEvent(new Event("worldlines-off")); }   // js/grid.js puts the mycelium back
+    if (now === "none") setNoShape(false);
     if (now === "list") dispatchEvent(new Event("boring-off"));   // unpauses the scene and puts back the shape from before
     if (scene.wonder()) {
       scene.setWonder(false);
@@ -153,6 +156,11 @@ export function initLooks(scene) {
       const before = scene.shape();
       scene.setShape("boring");
       dispatchEvent(new CustomEvent("boring-on", { detail: before }));
+    } else if (next === "none") {
+      tab = next;
+      view.key = "section";
+      scene.setShape("wire");
+      setNoShape(true);
     } else if (SKINS[next]) {
       tab = next;
       view.key = "section";
@@ -173,7 +181,7 @@ export function initLooks(scene) {
   let lastStop = ARCS;                                           // the stop a skin sits over, for "none"
   function refresh() {
     const palette = getTheme(), now = look();
-    if (!SKINS[now]) lastStop = now;
+    if (!SKINS[now] && now !== "none") lastStop = now;
     for (const b of paletteButtons) b.setAttribute("aria-pressed", String(b.dataset.palette === palette));
     for (const d of dots.children) d.classList.toggle("on", d.dataset.palette === palette);
     for (const b of skinButtons) b.setAttribute("aria-pressed", String(b.dataset.look === now));
@@ -215,6 +223,9 @@ export function initLooks(scene) {
   if (openingLook().wonder) scene.setWonder(true);
 
   refresh();
+
+  // A phone opens the plain index and has no shape picker (css/style.css, "Phone")
+  if (matchMedia("(max-width: 640px)").matches) open_("list");
 
   // What js/keys.js drives: the stops bottom up, and the skins
   return {
