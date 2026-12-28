@@ -5,14 +5,14 @@
 // of them with one press.
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
 //                 then two skins that keep the palette: wire, fractal (the spheres' old shapes)
-//   view          the tree, bottom up (levelOf, js/views.js); a load with no address opens on the wire sphere with the light palette, grid and mycelium, scrolling page.
+//   view          the tree, bottom up (levelOf, js/views.js); a load with no address opens on the wire sphere with the light palette and grid, scrolling page; phones open on the plain index in light, mycelium off.
 //                 concentric arcs  rings by year holding all 299 saved links
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
 //                 The line views are the cloud with the lines of js/environment.js behind it.
 // The plain index has a walk (js/walk.js): Shift ↑ ↓ go level to level.
 // The three shapes hold the year rings (js/yearshapes.js).
 // Nothing picked here is kept: every load with no address opens on the original cloud with the
-// light palette, grid and mycelium (scrolling page), and only an address (?shape=, ?palette=, ?overlays=) opens on another.
+// light palette and grid (scrolling page), and only an address (?shape=, ?palette=, ?overlays=) opens on another.
 // Styles: css/style.css, "Look picker".
 // ================================================================
 
@@ -34,9 +34,9 @@ const FIRST = ARCS;                                             // where an unkn
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", cloud: "wire", "original cloud": "wire", fractal: "fractal" };
 const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
-// Overlays, apart from the shape: the grid of squares, and mycelium growing on it. Grid and mycelium both start on; ?overlays=grid,mycelium sets them (?overlays= for none).
+// Overlays, apart from the shape: the grid of squares, and mycelium growing on it. Desktop starts with the grid on and mycelium off; phones start with neither. ?overlays=grid,mycelium sets them on desktop (?overlays= for none).
 const OVERLAYS = ["grid", "mycelium"];
-const overlaysAsked = () => new Set((matchMedia("(max-width: 640px)").matches ? "" : "grid,mycelium").split(",").filter((o) => OVERLAYS.includes(o)));
+const overlaysAsked = () => new Set((matchMedia("(max-width: 640px)").matches ? "" : "grid").split(",").filter((o) => OVERLAYS.includes(o)));
 export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycelium: overlaysAsked().has("mycelium") });
 
 // A look asked for under an earlier name opens on the nearest of today's

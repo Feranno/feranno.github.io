@@ -119,9 +119,6 @@ html[data-grid="worldlines"] body::before, html[data-grid="none"] body::before {
 html.over-island, html.over-island body { cursor: pointer; }
 /* ---------- Shape tools ---------- */
 
-body.boring canvas.environment { display: none; }
-
-
 /* ---------- 4. Header & menu: pinned to the corners ---------- */
 /* The header holds the signature mark, on the same 24px edge as the menu at
    the bottom-left, so the page has one left axis from top to bottom. */
@@ -1783,7 +1780,7 @@ iframe.detail-embed { border: 0; max-height: none; background: #05090e; }
 /* ---------- Boring mode (js/boring.js) ----------
    "plain index" in the look picker: no spheres, just a plain index. One
    column, the site's sans-serif, rows you can scan, nothing that moves. */
-body.boring canvas,
+body.boring canvas:not(.environment),   /* the mycelium canvas stays: it grows behind the plain index (js/grid.js) */
 body.boring > nav,
 body.boring main,
 body.boring .layer-note { display: none !important; }
