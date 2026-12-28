@@ -243,6 +243,7 @@ const SECTION_LIST = [
         image: "projects/fictional-worlds/cover.jpg",
         embed: "projects/fictional-worlds/",
       },
+      { tab: "2026", tone: "serious", title: "imagination", image: "images/imagination/made-in-abyss-light-illustration.jpg", noteHref: "imagination/" },
       { tab: "past", tone: "comedic", title: "Frieren",                     image: "images/frieren.jpg", note: "beyond journey's end" },
       { tab: "past", tone: "comedic", title: "Mob Psycho 100",              image: "images/mob-psycho-100.jpg" },
       { tab: "past", tone: "mixed", title: "Cowboy Bebop",                image: "images/cowboy-bebop.jpg" },
