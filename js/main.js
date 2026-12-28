@@ -15,7 +15,7 @@ import { initBoring } from "./boring.js";
 import { initGrid } from "./grid.js";
 import * as panelApi from "./panel.js";
 import * as themeApi from "./theme.js";
-import { state } from "./state.js";
+import { state, shellSections } from "./state.js";
 import { records } from "./views.js";
 import { initInput } from "./input.js";
 import { initTheme } from "./theme.js";
@@ -164,26 +164,23 @@ function lazyScene() {
 }
 initTimeFilter(scene);   // H peels the sphere's shells and the links they hold (js/timefilter.js)
 
-// The seven reading sections correspond to the seven nested shells, outside in.
-const shellSections = ["about", "projects", "thoughts", "books", "anime", "links", "resume"];
-const shellLabels = shellSections.map((name, i) => {
-  const section = panelApi.readingSections().find((s) => s.name === name);
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "shell-label";
-  button.textContent = section.label ?? section.name;
-  button.addEventListener("click", () => panelApi.openSection(section));
-  document.body.append(button);
-  return button;
-});
-function placeShellLabels() {
-  const active = document.body.classList.contains("sphere-navigation") && scene.canvas;
-  shellLabels.forEach((button, i) => {
-    const at = active && scene.shellRim(i, [145, 200, 250, 310, 25, 180, 0][i]);
-    button.hidden = !at || at.behind || !scene.shellVisible(i);
-    if (!button.hidden) button.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(${i === 5 ? "-100%" : "0"}, -50%)`;
-  });
-  requestAnimationFrame(placeShellLabels);
+// Name only the shell under the pointer; the sphere itself stays free of tags.
+const shellLabel = document.createElement("span");
+shellLabel.className = "shell-label";
+shellLabel.hidden = true;
+document.body.append(shellLabel);
+function placeShellLabel() {
+  const i = scene.layers().indexOf(state.hovered);
+  const name = document.body.classList.contains("sphere-navigation") && i >= 0 && scene.shellVisible(i) ? shellSections[i] : null;
+  const section = name && panelApi.readingSections().find((s) => s.name === name);
+  shellLabel.hidden = !section;
+  if (section) {
+    shellLabel.textContent = section.label ?? section.name;
+    const x = Math.min(innerWidth - 100, Math.max(0, (state.mouse.x + 1) * innerWidth / 2 + 14));
+    const y = Math.min(innerHeight - 28, Math.max(0, (1 - state.mouse.y) * innerHeight / 2 + 14));
+    shellLabel.style.transform = `translate(${x}px, ${y}px)`;
+  }
+  requestAnimationFrame(placeShellLabel);
 }
-requestAnimationFrame(placeShellLabels);
+requestAnimationFrame(placeShellLabel);
 initLogo();   // press the logo for the next of three marks (js/logo.js)

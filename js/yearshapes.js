@@ -99,9 +99,11 @@ export function initYearShapes(scene) {
   const say = (text, x, y) => { tip.hidden = !text; if (text) { tip.textContent = text; place(x, y); } };
   addEventListener("pointermove", (e) => {
     if (plain || e.pointerType !== "mouse" || e.target.closest?.("main, button, a, .looks, .yui-screen")) { scene.setHold(false); return say("", 0, 0); }
-    const hit = mode ? scene.yearAt(e.clientX, e.clientY) : null;
+    const center = document.body.classList.contains("sphere-navigation") && !document.body.classList.contains("sphere-landing") &&
+      state.current?.name === "thoughts" && state.hovered && scene.layers().indexOf(state.hovered) === scene.layers().length - 1;
+    const hit = mode && !center ? scene.yearAt(e.clientX, e.clientY) : null;
     scene.setHold(!!hit || !!state.hovered);   // the cursor is on a node: the sphere's motion stops until it leaves
-    say(hit ? hit.rec?.title ?? labelOf(hit.name) : state.hovered?.name ?? "", e.clientX, e.clientY);
+    say(hit ? hit.rec?.title ?? labelOf(hit.name) : document.body.classList.contains("sphere-navigation") ? "" : state.hovered?.name ?? "", e.clientX, e.clientY);
   });
   // keyboard focus on a year button names it beside the button
   addEventListener("focusin", (e) => {

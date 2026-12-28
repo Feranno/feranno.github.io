@@ -5,6 +5,9 @@
 // Modules can't reassign each other's variables, but they can all change
 // properties on one shared object. So everything that changes lives here.
 
+// Wire and fractal reading sections, from the outermost shell to the center.
+export const shellSections = ["about", "projects", "resume", "books", "anime", "links", "thoughts"];
+
 export const state = {
   current: null,          // the open section (null = home view)
   hovered: null,          // the section under the mouse or menu (null = none)

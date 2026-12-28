@@ -2092,7 +2092,7 @@ body.no-shape canvas.scene-canvas { display: none !important; }   /* !important:
 }
 .b-sub { display: block; margin: 22px 0 2px; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; }
 
-/* Wire and fractal: section labels ride their shells instead of the names row. */
+/* Wire and fractal: name the shell under the pointer instead of labeling every shell. */
 body.sphere-navigation .names { display: none; }
 body.sphere-navigation.sphere-landing #reading { display: none; }
 .shell-label {
@@ -2105,7 +2105,7 @@ body.sphere-navigation.sphere-landing #reading { display: none; }
   padding: 4px;
   color: var(--text);
   font-size: 12px;
-  cursor: pointer;
+  pointer-events: none;
   text-shadow: 0 0 8px var(--bg), 0 0 4px var(--bg);
 }
 .shell-label[hidden], body.no-shape .peel-h { display: none; }
