@@ -2071,6 +2071,9 @@ body.no-shape canvas.scene-canvas { display: none !important; }   /* !important:
 /* ---------- Phone: the plain index only, set like tanishqkumar.github.io: one narrow plain column, no filled boxes, tabs easy to press ---------- */
 @media (max-width: 640px) {
   .looks-skins, .looks-shapes { display: none; }          /* no shape picker on a phone */
+  .looks-skins[aria-label="overlays"] { display: flex; }   /* mycelium stays as an option, off until chosen */
+  .looks-skins[aria-label="overlays"] button:not([data-overlay="mycelium"]) { display: none; }
+  .looks-skins[aria-label="overlays"] button { min-height: 44px; border: 0; background: none; }
   #boring { margin: 72px 0 0; padding: 0 20px 72px; max-width: 34em; font-size: 16px; line-height: 1.55; }
   .b-tabs { background: var(--bg); gap: 0 4px; padding: 6px 0; }   /* plain page color, no gradient wash */
   .b-tabs button { min-height: 44px; padding: 10px 12px 10px 0; font-size: 15px; }   /* a 44px target */

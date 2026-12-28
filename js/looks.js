@@ -36,7 +36,7 @@ const SKINS = { wire: "wire", cloud: "wire", "original cloud": "wire", fractal: 
 const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
 // Overlays, apart from the shape: the grid of squares, and mycelium growing on it. Mycelium starts on, the grid off (mycelium still draws the grid squares under its threads, js/grid.js); ?overlays=grid,mycelium sets them (?overlays= for none).
 const OVERLAYS = ["grid", "mycelium"];
-const overlaysAsked = () => new Set("mycelium".split(",").filter((o) => OVERLAYS.includes(o)));
+const overlaysAsked = () => new Set((matchMedia("(max-width: 640px)").matches ? "" : "mycelium").split(",").filter((o) => OVERLAYS.includes(o)));
 export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycelium: overlaysAsked().has("mycelium") });
 
 // A look asked for under an earlier name opens on the nearest of today's
