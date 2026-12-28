@@ -233,6 +233,7 @@ nav button.active::before {         /* colored dot before the open section */
   flex-direction: column;
   align-items: flex-end;
 }
+.looks-controls { display: flex; align-items: center; }
 #looks-toggle {
   display: flex;
   align-items: center;
@@ -2030,10 +2031,7 @@ body.boring .year-tip { display: none; }
 
 /* Music button (js/music.js), top-right, left of the look picker */
 .music {
-  position: fixed;
-  top: 20px;
-  right: 430px;
-  z-index: 30;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2048,7 +2046,7 @@ body.boring .year-tip { display: none; }
 }
 .music:hover, .music[aria-pressed="true"] { opacity: 1; color: var(--accent, var(--text)); }
 .music-embed { position: fixed; left: -300px; bottom: 0; width: 200px; height: 200px; border: 0; pointer-events: none; }
-@media (max-width: 640px) { .music { top: 14px; right: 130px; } }
+.music[aria-pressed="true"] .music-off { display: none; }
 
 /* ---------- Time filter (js/timefilter.js) ---------- */
 .peel-h {
@@ -2159,8 +2157,4 @@ nav button:focus-visible, #looks-toggle:focus-visible, .looks-panel button:focus
 @media (max-width: 640px) {
   nav button, #looks-toggle, .looks-colors button, .looks-skins button,
   .names button, .sec-tabs button, .peel-h { min-height: 44px; }
-  .music { right: 195px; }
-}
-@media (max-width: 340px) {
-  .music { top: 64px; right: 16px; }
 }
