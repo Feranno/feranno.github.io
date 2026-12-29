@@ -8,18 +8,16 @@
 export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 36;
 
 // Where the pretend visitor acts inside the copy of the site. `find` is a CSS selector, `text` the exact label
-// of the button when several share the selector. A step whose target is missing is skipped, never an error.
+// of the button when several share the selector. A step whose target is missing is skipped, never an error. The copy opens on the
+// site's default look and the shots use the left section list, which every desktop look and the phone's bottom row share.
 export const SHOTS = [
   { id: "draw",    from: 0,  to: 5,  steps: [
-    { at: 2.4, press: [0.04, 0.53], dur: 0.5 },    // the site opens on About with every shell peeled; a press outside it goes Home, still peeled
-    { at: 3.4, key: "h" },                          // and H brings the sphere back, as it does for a visitor
-    { at: 4.0, move: { sphere: [0.36, 0.5] }, dur: 0.7, hover: true },
-    { at: 4.8, move: { sphere: [0.56, 0.4] }, dur: 0.5, hover: true } ] },
+    { at: 3.0, move: { find: ".site-nav button", text: "About" }, dur: 0.9 } ] },    // the copy shows the site's own default look; the section list is what it teaches
   { id: "section", from: 5,  to: 11, steps: [
-    { at: 5.4, press: [0.477, 0.195], dur: 0.9 },    // the outer shell opens About; a press outside the sphere goes home
-    { at: 8.6, press: [0.04, 0.53], dur: 0.9 } ] },
+    { at: 5.4, click: { find: ".site-nav button", text: "Books" }, dur: 0.9 },
+    { at: 8.6, click: { find: ".site-nav button", text: "About" }, dur: 0.9 } ] },
   { id: "level",   from: 11, to: 17, steps: [
-    { at: 11.3, press: [0.477, 0.302], dur: 0.9 },   // the next shell in opens Projects
+    { at: 11.3, click: { find: ".site-nav button", text: "Projects" }, dur: 0.9 },
     // a project with a Documentation popup: an image whose card links to its own page would navigate the copy away
     { at: 13.2, click: { find: "#read-projects .card, .profile-grid:has(.profile-links a[href=\"#\"]) img" }, dur: 0.9 },
     { at: 15.6, click: { find: "#popup-close" }, dur: 0.7 } ] },
@@ -28,11 +26,11 @@ export const SHOTS = [
     // each press picks a skin or palette the copy is not already showing, so it changes the picture whatever the site's defaults are
     { at: 18.4, click: { find: "button[data-look=\"dust\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
     { at: 19.8, click: { find: "button[data-palette]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
-    { at: 21.0, click: { find: "button[data-look=\"cloud\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },   // a cloud skin: on a phone the sphere hides the section tabs the year shot clicks next
+    { at: 21.0, click: { find: "button[data-look=\"cloud\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
     { at: 22.1, click: { find: "#looks-toggle" }, dur: 0.5 } ] },
-  { id: "year",    from: 23, to: 30, steps: [
-    { at: 23.3, click: { find: ".names-tabs button", text: "Inspiration" }, dur: 0.8 },
-    { at: 24.6, click: { find: ".names-sub button, .site-nav button", text: "Links" }, dur: 0.8 },   // the tabs row is hidden on desktop (sphere and cloud), where the left column's Links opens it
+  // Desktop only: a phone's bottom row has no Links, and main removed its names row, so the shot is skipped there (the clock jumps past it)
+  { id: "year",    from: 23, to: 30, desktopOnly: true, steps: [
+    { at: 24.6, click: { find: ".site-nav button", text: "Links" }, dur: 0.8 },
     { at: 26.2, click: { find: ".things-tabs button", text: "2020" }, dur: 0.9 },
     { at: 28.2, move: { find: ".link-row" }, dur: 0.9 } ] },
   { id: "search",  from: 30, to: 36, steps: [
@@ -43,6 +41,9 @@ export const SHOTS = [
 ];
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// Where the clock stands after a skipped shot: a phone's replay jumps from the start of a desktopOnly shot to its end, so no time passes with nothing to show
+export const skipPast = (t, phone) => { const s = shotAt(t); return phone && s?.desktopOnly ? s.to : t; };
 
 // The shot playing at second t, or null before the first and after the last
 export const shotAt = (t) => SHOTS.find((s) => t >= s.from && t < s.to) ?? null;

@@ -17,10 +17,6 @@ async function open(opts = {}, url = base + "/index.html") {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900, ...opts.viewport });
   if (opts.reduced) await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  if (opts.slowScene) {   // a slow first visit: the copy's lazily loaded scene module arrives late
-    await page.setRequestInterception(true);
-    page.on("request", (rq) => (rq.url().includes("/js/scene.js") ? setTimeout(() => rq.continue(), opts.slowScene) : rq.continue()));
-  }
   await page.evaluateOnNewDocument(() => {
     window.__claims = []; window.__yt = [];
     addEventListener("sound-claim", (e) => window.__claims.push(e.detail));
@@ -53,16 +49,16 @@ if (want(1)) {
   const clearOfHeader = (rects) => rects.header && rects.bar && rects.frame && rects.header.bottom <= rects.bar.top && rects.header.bottom <= rects.frame.top;
   const headerRects = (pg) => pg.evaluate(() => { const g = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && { top: r.top, bottom: r.bottom }; }; return { header: g("header"), bar: g(".montage-bar"), frame: g(".montage-frame") }; });
   check("desktop 1440x900: the controls and the panel start below the header and its section nav", clearOfHeader(await headerRects(page)), JSON.stringify(await headerRects(page)));
+  const copyLook = await page.evaluate(() => { const d = document.querySelector(".montage-copy").contentDocument; return [d.querySelector("#palette-current").textContent, d.body.className.includes("cloud-navigation")]; });
+  const pageLook = await page.evaluate(() => [document.querySelector("#palette-current").textContent, document.body.className.includes("cloud-navigation")]);
+  check("the copy opens on the site's default look, the same as the visitor's page", JSON.stringify(copyLook) === JSON.stringify(pageLook), JSON.stringify([copyLook, pageLook]));
   const openingPalette = await page.evaluate(() => document.querySelector(".montage-copy").contentDocument.querySelector("#palette-current").textContent);
   const seen = [];
   const inCopy = (body) => `(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d ? (${body})(d) : null; })()`;
-  // the site opens on About with every shell peeled: the draw shot must bring the sphere back before the section shot's press at 5.4 s
-  const atHome = await page.waitForFunction(`(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d && d.body.classList.contains("sphere-landing") && !d.body.classList.contains("peel-empty"); })()`, { timeout: 2300, polling: 50 }).then(() => true, () => false);
-  check("draw shot: the copy is at Home with the sphere back (not peeled away) before the first section press", atHome);
   const probes = [
-    ["About opened by pressing the outer shell", inCopy(`(d) => !d.body.classList.contains("sphere-landing") && d.querySelector(".names-sub [aria-current]")?.textContent.trim() === "About"`)],
-    ["back at the sphere after a press outside it", inCopy(`(d) => d.body.classList.contains("sphere-landing")`)],
-    ["Projects opened by pressing its shell", inCopy(`(d) => !d.body.classList.contains("sphere-landing") && d.querySelector(".names-sub [aria-current]")?.textContent.trim() === "Projects"`)],
+    ["Books opened from the left list", inCopy(`(d) => d.querySelector(".site-nav [aria-current]")?.textContent.trim() === "Books"`)],
+    ["back on About after the return press", inCopy(`(d) => d.querySelector(".site-nav [aria-current]")?.textContent.trim() === "About"`)],
+    ["Projects opened from the left list", inCopy(`(d) => d.querySelector(".site-nav [aria-current]")?.textContent.trim() === "Projects"`)],
     ["project card detail opened", inCopy(`(d) => d.querySelector("#popup")?.open === true`)],
     ["dust skin picked", inCopy(`(d) => d.querySelector('button[data-look="dust"]')?.matches('[aria-pressed="true"], [aria-current]')`)],
     ["a palette other than the opening one picked", inCopy(`(d) => d.querySelector("#palette-current")?.textContent !== ${JSON.stringify(openingPalette)}`)],
@@ -75,7 +71,7 @@ if (want(1)) {
     seen.push([name, ok]);
     await page.screenshot({ path: `${out}/desktop-shot-${seen.length}.png` });
   }
-  check("shots: section, return, level, card, skin, palette, year and lookup each happened in the copy, in order", seen.every(([, g]) => g), JSON.stringify(seen));
+  check("shots: section, return, level, card, skin, palette, cloud, year and lookup each happened in the copy, in order", seen.every(([, g]) => g), JSON.stringify(seen));
   await page.waitForFunction(() => document.querySelector(".montage-cursor")?.hidden, { timeout: 15000 }).catch(() => {});
   check("finished: the montage stays with its controls, the cursor is gone", (await has(page, ".montage .m-replay")) && await page.evaluate(() => document.querySelector(".montage-cursor").hidden));
   check("isolation: storage unchanged by the copy's clicks", (await storage(page)) === before, before.slice(0, 120));
@@ -199,23 +195,22 @@ if (want(6)) {
   check("phone: every control is at least 44 px and borderless with no fill", targets.length === 4 && targets.every(([w, h, bg, bw]) => w >= 44 && h >= 44 && bg === "rgba(0, 0, 0, 0)" && bw === "0px"), JSON.stringify(targets));
   check("phone: no sideways scroll", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.screenshot({ path: `${out}/phone-panel.png` });
-  // the phone copy opens like the desktop one (wire sphere, sphere navigation, a bottom section row), so the same presses play:
-  // Home shows, About opens, Home returns, Projects opens, a project's detail opens
+  // the phone copy has the same left section list as its bottom row: Books opens, About returns, Projects opens, a project's detail opens
   const seq = await page.evaluate(() => new Promise((done) => {
     const log = [], t0 = Date.now();
     const iv = setInterval(() => {
       const d = document.querySelector(".montage-copy")?.contentDocument;
       if (d) {
-        const cur = d.querySelector(".names-sub [aria-current]")?.textContent.trim(), landing = d.body.classList.contains("sphere-landing");
-        const k = d.querySelector("#popup")?.open ? "popup" : landing ? "home" : cur === "About" ? "about" : cur === "Projects" ? "projects" : "";
+        const cur = d.querySelector(".site-nav [aria-current]")?.textContent.trim();
+        const k = d.querySelector("#popup")?.open ? "popup" : cur ? cur.toLowerCase() : "";
         if (k && log[log.length - 1] !== k) log.push(k);
       }
       if (log.includes("popup") || Date.now() - t0 > 25000) { clearInterval(iv); done(log); }
     }, 50);
   }));
-  const want = ["home", "about", "home", "projects", "popup"];   // the copy opens on About behind the peeled sphere, so About counts only after it has reached Home
+  const want = ["books", "about", "projects", "popup"];
   let at = 0; for (const k of seq) if (k === want[at]) at++;
-  check("phone replay: Home shows, About opens, Home returns, Projects opens and a project's detail opens in the copy", at === want.length, JSON.stringify(seq));
+  check("phone replay: Books opens, About returns, Projects opens and a project's detail opens in the copy", at === want.length, JSON.stringify(seq));
   const cov = await page.evaluate(() => { const c = document.querySelector(".montage-cover"); return c && [getComputedStyle(c).display, getComputedStyle(c).backgroundColor !== "rgba(0, 0, 0, 0)"]; });
   check("phone: a cover in the page's colour hides the reading text behind the panel", cov && cov[0] === "block" && cov[1], JSON.stringify(cov));
   const href = await page.evaluate(() => location.href);
@@ -242,46 +237,28 @@ if (want(6)) {
   await page.close();
 }
 
-// ---- phone replay, year shot: the cursor stays inside the panel through the shots and 2020 gets chosen, on a tall and a short phone
+// ---- phone replay: the year shot is skipped (the clock jumps over it), the cursor stays inside the panel and the last shot still plays, on a tall and a short phone
 if (want(7)) for (const [vw, vh] of [[390, 844], [375, 667]].filter((_, i) => !process.env.VP || Number(process.env.VP) === i)) {
   const page = await open({ viewport: { width: vw, height: vh, deviceScaleFactor: 1, isMobile: true, hasTouch: true } });
   await sleep(3000);
   await page.tap(".montage-entry");
   const res = await page.evaluate(() => new Promise((done) => {
     const t0 = Date.now();
-    let outside = 0, year = false, samples = 0;
+    let outside = 0, year = false, typed = false, samples = 0;
     const iv = setInterval(() => {
       const f = document.querySelector(".montage-frame")?.getBoundingClientRect(), c = document.querySelector(".montage-cursor");
       const d = document.querySelector(".montage-copy")?.contentDocument;
       if (f && c && !c.hidden) {
         const k = c.getBoundingClientRect(), x = k.left, y = k.top;
         samples++;
-        if (x < f.left - 1 || x > f.right + 1 || y < f.top - 1 || y > f.bottom + 1) outside++;
+        if (!typed && (x < f.left - 1 || x > f.right + 1 || y < f.top - 1 || y > f.bottom + 1)) outside++;   // once the lookup is typed the cursor leaves the panel by design
       }
       if ([...(d?.querySelectorAll(".things-tabs button") ?? [])].some((b) => b.getAttribute("aria-pressed") === "true" && b.textContent.trim() === "2020")) year = true;
-      if (Date.now() - t0 > 33000) { clearInterval(iv); done({ outside, year, samples }); }
+      if (d?.querySelector(".keys-palette input")?.value === "conan") typed = true;
+      if (Date.now() - t0 > 30000) { clearInterval(iv); done({ outside, year, typed, samples }); }
     }, 100);
   }));
-  check(`phone ${vw}x${vh} replay: the cursor stays inside the panel through the shots and 2020 is chosen`, res.samples > 100 && res.outside === 0 && res.year, JSON.stringify(res));
-  await page.close();
-}
-
-// ---- a slow first visit: the shots wait for the copy's sphere, so the section shot still goes Home, then opens About
-if (want(8)) {
-  const page = await open({ slowScene: 4000 });
-  await page.evaluate(() => {
-    window.__log = [];
-    setInterval(() => {
-      const d = document.querySelector(".montage-copy")?.contentDocument;
-      if (!d) return;
-      const landing = d.body.classList.contains("sphere-landing"), cur = d.querySelector(".names-sub [aria-current]")?.textContent.trim();
-      const k = landing ? "home" : cur === "About" ? "about" : "";
-      if (k && window.__log[window.__log.length - 1] !== k) window.__log.push(k);
-    }, 50);
-  });
-  await sleep(26000);
-  const log = await page.evaluate(() => window.__log);
-  check("slow scene: About appears twice: the site's own opening, then the press after the copy went Home", log.filter((k) => k === "about").length >= 2, JSON.stringify(log));
+  check(`phone ${vw}x${vh} replay: the cursor stays inside the panel, no year is opened, and the lookup shot after it still plays`, res.samples > 100 && res.outside === 0 && !res.year && res.typed, JSON.stringify(res));
   await page.close();
 }
 

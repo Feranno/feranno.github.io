@@ -14,7 +14,7 @@
 
 import { inMontage } from "./montage-frame.js";
 import { TEXT, VIDEO } from "./montage-text.js";
-import { SHOTS, shotAt, WAIT_S, DRAG_S, SETTLE_S, TOTAL_S, ease, isPhone, panelRect, dragAt, toViewport } from "./montage-plan.js";
+import { SHOTS, shotAt, skipPast, WAIT_S, DRAG_S, SETTLE_S, TOTAL_S, ease, isPhone, panelRect, dragAt, toViewport } from "./montage-plan.js";
 
 const SEEN = "montage-seen";
 const YT = "https://www.youtube.com";
@@ -140,9 +140,8 @@ export function initMontage() {
     // ---- the copy: no tabs, ready when its first button exists
     const win = () => copy.contentWindow;
     const doc = () => { try { return copy.contentDocument; } catch { return null; } };
-    // The shots press the copy's sphere, which is built after the names row (js/main.js lazyScene), so wait for its canvas, or for
-    // the layouts that never get one
-    const ready = () => { const d = doc(); return Boolean(d?.querySelector(".names-tabs button") && (d.querySelector(".scene-canvas") || d.body.matches(".boring, .no-webgl"))); };
+    // The shots click the copy's section list, which the copy builds right after load
+    const ready = () => Boolean(doc()?.querySelector(".site-nav button"));
     copy.addEventListener("load", () => {
       const w = win();
       if (!w) return;
@@ -209,7 +208,9 @@ export function initMontage() {
     }
 
     // ---- the clock, the cursor and the steps
-    const steps = SHOTS.flatMap((s) => s.steps.map((st) => ({ ...st, shot: s.id }))).sort((a, b) => a.at - b.at);
+    // a phone's replay skips the shots marked desktopOnly: no steps, and the clock jumps over them
+    const skipped = (id) => phone() && SHOTS.find((s) => s.id === id)?.desktopOnly;
+    const steps = SHOTS.filter((s) => !skipped(s.id)).flatMap((s) => s.steps.map((st) => ({ ...st, shot: s.id }))).sort((a, b) => a.at - b.at);
     const later = [];                                      // [time, fn]
     let next = 0, tween = null, pos = { x: 0, y: 0 }, shown = "";
     const setPaused = (on) => {
@@ -231,21 +232,13 @@ export function initMontage() {
     // A short copy (a phone's) shows only part of the page: scroll the copy's own window, never the visitor's (no scrollIntoView),
     // so the target sits above the copy's bottom section row (about 60 px) and the cursor never points at nothing.
     const bringIntoView = (n) => {
+      if (n.closest(".site-nav")) return;   // fixed to the copy's window, so scrolling would only move the page behind it
       const w = win(), b = n.getBoundingClientRect(), top = 8, bottom = r.rect.virtual.h - 64;
       const by = b.bottom > bottom ? b.bottom - bottom : b.top < top ? b.top - top : 0;
       if (by) w.scrollBy({ top: by, behavior: "instant" });
     };
     const rectOf = (n) => { const b = n.getBoundingClientRect(); return toViewport(r.rect, b.left + b.width / 2, b.top + b.height / 2); };
     const pulse = () => { cursor.classList.add("press"); setTimeout(() => cursor.classList.remove("press"), 220); };
-    // The scene reads window pointer events: a move lights the shell under the pointer, a press (down and up
-    // in place) opens it. They go to the copy's canvas, in the copy's own pixels.
-    const pointer = (x, y, press) => {
-      const w = win(), c = doc()?.querySelector(".scene-canvas");
-      if (!w || !c) return;
-      const o = { clientX: x, clientY: y, bubbles: true, pointerId: 1, isPrimary: true, pointerType: "mouse", button: 0 };
-      c.dispatchEvent(new w.PointerEvent("pointermove", o));
-      if (press) { c.dispatchEvent(new w.PointerEvent("pointerdown", o)); c.dispatchEvent(new w.PointerEvent("pointerup", o)); }
-    };
     const fire = (s) => {
       const d = s.dur ?? 0.8;
       if (s.leave) {
@@ -258,11 +251,6 @@ export function initMontage() {
         w?.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true, cancelable: true }));
         return;
       }
-      if (s.key === "h") {
-        const w = win();
-        w?.dispatchEvent(new w.KeyboardEvent("keydown", { key: "h", bubbles: true, cancelable: true }));
-        return;
-      }
       if (s.key === "escape") { doc()?.querySelector(".keys-palette")?.close?.(); return; }
       if (s.type) {
         [...s.type].forEach((_, i) => later.push([r.t + i * s.per, () => {
@@ -271,13 +259,6 @@ export function initMontage() {
           input.value = s.type.slice(0, i + 1);
           input.dispatchEvent(new (win().Event)("input", { bubbles: true }));
         }]));
-        return;
-      }
-      if (s.move?.sphere || s.press) {
-        const [fx, fy] = s.move?.sphere ?? s.press;
-        moveTo(toViewport(r.rect, fx * r.rect.virtual.w, fy * r.rect.virtual.h), d);
-        if (s.hover && tween) tween.hover = true;
-        if (s.press) later.push([r.t + d + 0.1, () => { pulse(); pointer(fx * r.rect.virtual.w, fy * r.rect.virtual.h, true); }]);
         return;
       }
       const target = find(s.click ?? s.move);
@@ -304,6 +285,7 @@ export function initMontage() {
       // the shots wait for the copy to finish loading (at most 9 s after the start), so a slow load never plays them to nobody
       const gate = r.t < 2.3 || ready() || now - r.began > 9000;
       if (!r.paused && !r.done && gate) r.t += dt;
+      r.t = skipPast(r.t, phone());
       const t = r.t, rect = r.rect;
       const opening = WAIT_S + DRAG_S + SETTLE_S;
       if (t < opening) {
@@ -326,7 +308,6 @@ export function initMontage() {
           const p = tween.dur === 0 ? 1 : (t - tween.t0) / tween.dur;
           const e = ease(p);
           place({ x: tween.from.x + (tween.to.x - tween.from.x) * e, y: tween.from.y + (tween.to.y - tween.from.y) * e });
-          if (tween.hover) { const k = rect.w / rect.virtual.w; pointer((pos.x - rect.x) / k, (pos.y - rect.y) / k, false); }
           if (p >= 1) tween = null;
         }
         if (t >= TOTAL_S && !later.length && !r.done) {

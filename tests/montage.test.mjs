@@ -3,7 +3,7 @@
 // get no autoplay; the player and its panel meet the plan's sizes.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SHOTS, TOTAL_S, WAIT_S, DRAG_S, SETTLE_S, shotAt, dragAt, panelRect, isPhone, toViewport, ease } from "../js/montage-plan.js";
+import { SHOTS, TOTAL_S, WAIT_S, DRAG_S, SETTLE_S, shotAt, skipPast, dragAt, panelRect, isPhone, toViewport, ease } from "../js/montage-plan.js";
 
 test("six shots in the approved order, contiguous, ending at 36 s", () => {
   assert.deepEqual(SHOTS.map((s) => [s.id, s.from, s.to]), [["draw", 0, 5], ["section", 5, 11], ["level", 11, 17], ["look", 17, 23], ["year", 23, 30], ["search", 30, 36]]);
@@ -15,6 +15,21 @@ test("six shots in the approved order, contiguous, ending at 36 s", () => {
 
 test("every step of a shot happens inside that shot", () => {
   for (const s of SHOTS) for (const st of s.steps) assert.ok(st.at >= s.from && st.at < s.to, `${s.id} at ${st.at}`);
+});
+
+// Captain's answer to the montage review: the copy shows the site's own default look and opens sections from the left list; phones skip the year shot
+test("only the year shot is desktop-only, and every section shot clicks the left section list", () => {
+  assert.deepEqual(SHOTS.filter((s) => s.desktopOnly).map((s) => s.id), ["year"]);
+  const nav = SHOTS.filter((s) => ["section", "level"].includes(s.id)).flatMap((s) => s.steps.filter((st) => st.click?.find === ".site-nav button").map((st) => st.click.text));
+  assert.deepEqual(nav, ["Books", "About", "Projects"]);
+});
+
+test("a phone's clock jumps from the start of the year shot to its end; a desktop's does not move", () => {
+  assert.equal(skipPast(23, true), 30);
+  assert.equal(skipPast(27.5, true), 30);
+  assert.equal(skipPast(22.9, true), 22.9);
+  assert.equal(skipPast(30, true), 30);
+  assert.equal(skipPast(27.5, false), 27.5);
 });
 
 test("the drag takes 1.4 s from the panel's top-left to its bottom-right, after a 0.5 s wait", () => {
