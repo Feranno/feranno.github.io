@@ -2180,6 +2180,7 @@ nav button:focus-visible, #looks-toggle:focus-visible, .looks-panel button:focus
 .site-nav button:hover::before, .site-nav button[aria-current="true"]::before { opacity: 1; }
 .site-nav button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
 body.cloud-navigation .names { display: none; }   /* phones too: the bottom row replaces Home, Inspiration, Resume and their subtabs */
+@media (max-width: 640px) { body:not(.boring) .names { display: none; } }   /* every shape but the plain index (arcs, no shape): bottom row only on phones, as with the clouds */
 @media (max-width: 640px) {
   .site-nav { position: fixed; left: 0; right: 0; bottom: env(safe-area-inset-bottom, 0px); z-index: 100; display: flex; flex-direction: row; align-items: center; gap: 0; margin: 0; font-size: 13px; }
   .site-nav button { flex: 1; min-width: 44px; min-height: 56px; padding: 0 2px; white-space: nowrap; text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg); }
