@@ -73,7 +73,7 @@ const SECTION_LIST = [
     items: [
       {
         tone: "serious", title: "beyond-tinygpu",
-        text: "beyond-tinygpu", tab: "3D", sortDate: "2026-12-28", hideDate: true, keepTitleCase: true,
+        text: "beyond-tinygpu", tab: "3D", sortDate: "2026-12-28", keepTitleCase: true, linkText: "Document",
         image: "projects/beyond-tinygpu/cover.jpg",
         noteHref: "projects/beyond-tinygpu/",
       },
