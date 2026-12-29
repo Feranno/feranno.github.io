@@ -42,13 +42,13 @@ export function initTimeFilter(scene) {
     scene.setRings(n === 0);                          // press 1 draws every orbit ring in; the restore spreads them back
     scene.peelShells(n > scene.layers().length ? 99 : shells);    // the press after the innermost shell clears every shell
     live.textContent = String(kept.length);
-    const text = n >= 1 && n <= shellSections.length ? headerOf(SECTIONS.find((x) => x.name === shellSections[n - 1])) : n > shellSections.length ? "beepboop" : "";   // the last peel says beepboop
+    const text = n >= 1 && n <= shellSections.length ? headerOf(SECTIONS.find((x) => x.name === shellSections[n - 1])) : n === shellSections.length + 1 ? "beepboop" : n > shellSections.length + 1 ? "press h" : "";   // the second-to-last step says beepboop; the empty step beyond it carries the press h hint
     caption.textContent = text;
     caption.hidden = !text;
   }
   function press() {
     if (!wire()) return;
-    n = n > scene.layers().length ? 0 : n + 1;   // the rings, then PEELS shells, then an empty sphere, then one more press restores
+    n = n > scene.layers().length + 1 ? 0 : n + 1;   // the rings, then PEELS shells, beepboop, then nothing at all, then one more press restores
     apply();
   }
   const cancel = () => { if (!n) return; n = 0; apply(); };
