@@ -14,6 +14,10 @@ async function open(opts = {}, url = base + "/index.html") {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900, ...opts.viewport });
   if (opts.reduced) await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  if (opts.slowScene) {   // a slow first visit: the copy's lazily loaded scene module arrives late
+    await page.setRequestInterception(true);
+    page.on("request", (rq) => (rq.url().includes("/js/scene.js") ? setTimeout(() => rq.continue(), opts.slowScene) : rq.continue()));
+  }
   await page.evaluateOnNewDocument(() => {
     window.__claims = []; window.__yt = [];
     addEventListener("sound-claim", (e) => window.__claims.push(e.detail));
@@ -221,6 +225,25 @@ for (const [vw, vh] of [[1280, 720], [1366, 650]]) {
   await page.screenshot({ path: `${out}/phone-shot.png` });
   await page.tap(".m-skip"); await sleep(300);
   check("phone: skip by touch closes it and the entry returns", !(await has(page, ".montage")) && await page.evaluate(() => !document.querySelector(".montage-entry").hidden));
+  await page.close();
+}
+
+// ---- a slow first visit: the shots wait for the copy's sphere, so the section shot still goes Home, then opens About
+{
+  const page = await open({ slowScene: 4000 });
+  await page.evaluate(() => {
+    window.__log = [];
+    setInterval(() => {
+      const d = document.querySelector(".montage-copy")?.contentDocument;
+      if (!d) return;
+      const landing = d.body.classList.contains("sphere-landing"), cur = d.querySelector(".names-sub [aria-current]")?.textContent.trim();
+      const k = landing ? "home" : cur === "About" ? "about" : "";
+      if (k && window.__log[window.__log.length - 1] !== k) window.__log.push(k);
+    }, 50);
+  });
+  await sleep(26000);
+  const log = await page.evaluate(() => window.__log);
+  check("slow scene: About appears twice: the site's own opening, then the press after the copy went Home", log.filter((k) => k === "about").length >= 2, JSON.stringify(log));
   await page.close();
 }
 

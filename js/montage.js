@@ -140,7 +140,9 @@ export function initMontage() {
     // ---- the copy: no tabs, ready when its first button exists
     const win = () => copy.contentWindow;
     const doc = () => { try { return copy.contentDocument; } catch { return null; } };
-    const ready = () => Boolean(doc()?.querySelector(".names-tabs button"));
+    // The shots press the copy's sphere, which is built after the names row (js/main.js lazyScene), so wait for its canvas, or for
+    // the layouts that never get one
+    const ready = () => { const d = doc(); return Boolean(d?.querySelector(".names-tabs button") && (d.querySelector(".scene-canvas") || d.body.matches(".boring, .no-webgl"))); };
     copy.addEventListener("load", () => {
       const w = win();
       if (!w) return;
@@ -289,7 +291,7 @@ export function initMontage() {
       const dt = Math.min(0.1, (now - r.last) / 1000);
       r.last = now;
       // the shots wait for the copy to finish loading (at most 9 s after the start), so a slow load never plays them to nobody
-      const gate = r.t < 2.5 || ready() || now - r.began > 9000;
+      const gate = r.t < 2.3 || ready() || now - r.began > 9000;
       if (!r.paused && !r.done && gate) r.t += dt;
       const t = r.t, rect = r.rect;
       const opening = WAIT_S + DRAG_S + SETTLE_S;
