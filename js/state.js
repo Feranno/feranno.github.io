@@ -6,7 +6,7 @@
 // properties on one shared object. So everything that changes lives here.
 
 // Wire and fractal reading sections, from the outermost shell to the center.
-export const shellSections = ["about", "projects", "resume", "books", "anime", "links", "thoughts"];
+export const shellSections = ["about", "projects", "books", "anime", "thoughts"];
 
 export const state = {
   current: null,          // the open section (null = home view)
