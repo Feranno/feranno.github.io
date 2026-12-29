@@ -1,0 +1,171 @@
+{
+ "die": [
+  1378.16,
+  225.76
+ ],
+ "scale": 4,
+ "parts": {
+  "icache": {
+   "kind": "storage",
+   "cells": 2965,
+   "area": 40467.6,
+   "tex": 0,
+   "ch": 0
+  },
+  "alu": {
+   "kind": "compute",
+   "cells": 2637,
+   "area": 23073.4,
+   "tex": 0,
+   "ch": 1
+  },
+  "registers.w1": {
+   "kind": "storage",
+   "cells": 1729,
+   "area": 25818.5,
+   "tex": 0,
+   "ch": 2
+  },
+  "registers.w0": {
+   "kind": "storage",
+   "cells": 1637,
+   "area": 25149.1,
+   "tex": 1,
+   "ch": 0
+  },
+  "memport": {
+   "kind": "memory",
+   "cells": 1414,
+   "area": 17135.2,
+   "tex": 1,
+   "ch": 1
+  },
+  "decoder.w0": {
+   "kind": "control",
+   "cells": 818,
+   "area": 7359.6,
+   "tex": 1,
+   "ch": 2
+  },
+  "lsu.w1": {
+   "kind": "memory",
+   "cells": 780,
+   "area": 8140.3,
+   "tex": 2,
+   "ch": 0
+  },
+  "pc.w1": {
+   "kind": "control",
+   "cells": 689,
+   "area": 7194.4,
+   "tex": 2,
+   "ch": 1
+  },
+  "io": {
+   "kind": "pins",
+   "cells": 584,
+   "area": 6971.7,
+   "tex": 2,
+   "ch": 2
+  },
+  "pc.w0": {
+   "kind": "control",
+   "cells": 524,
+   "area": 5698.0,
+   "tex": 3,
+   "ch": 0
+  },
+  "lsu.w0": {
+   "kind": "memory",
+   "cells": 515,
+   "area": 5549.1,
+   "tex": 3,
+   "ch": 1
+  },
+  "fetchahead.w0": {
+   "kind": "memory",
+   "cells": 509,
+   "area": 5012.3,
+   "tex": 3,
+   "ch": 2
+  },
+  "decoder.w1": {
+   "kind": "control",
+   "cells": 433,
+   "area": 4117.7,
+   "tex": 4,
+   "ch": 0
+  },
+  "core": {
+   "kind": "control",
+   "cells": 408,
+   "area": 3911.3,
+   "tex": 4,
+   "ch": 1
+  },
+  "dispatcher": {
+   "kind": "control",
+   "cells": 285,
+   "area": 2797.7,
+   "tex": 4,
+   "ch": 2
+  },
+  "datamem": {
+   "kind": "memory",
+   "cells": 250,
+   "area": 2267.2,
+   "tex": 5,
+   "ch": 0
+  },
+  "fetchahead.w1": {
+   "kind": "memory",
+   "cells": 227,
+   "area": 2529.9,
+   "tex": 5,
+   "ch": 1
+  },
+  "progmem": {
+   "kind": "memory",
+   "cells": 174,
+   "area": 1970.6,
+   "tex": 5,
+   "ch": 2
+  },
+  "fetcher.w1": {
+   "kind": "memory",
+   "cells": 136,
+   "area": 1442.6,
+   "tex": 6,
+   "ch": 0
+  },
+  "fetcher.w0": {
+   "kind": "memory",
+   "cells": 127,
+   "area": 1362.6,
+   "tex": 6,
+   "ch": 1
+  },
+  "scheduler.w0": {
+   "kind": "control",
+   "cells": 102,
+   "area": 987.2,
+   "tex": 6,
+   "ch": 2
+  },
+  "scheduler.w1": {
+   "kind": "control",
+   "cells": 72,
+   "area": 733.2,
+   "tex": 7,
+   "ch": 0
+  },
+  "arbiter": {
+   "kind": "control",
+   "cells": 37,
+   "area": 405.4,
+   "tex": 7,
+   "ch": 1
+  }
+ },
+ "logic_cells": 17052
+}
