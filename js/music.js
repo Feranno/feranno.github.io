@@ -4,7 +4,7 @@
 // The page is one document, so the music keeps playing between sections.
 // Separate from the look picker (js/looks.js).
 const SONGS = [
-  { id: "Bw-5Lka7gPE" },
+  { id: "X_AWZfj4CFE" },
 ];
 
 const btn = document.getElementById("music");
