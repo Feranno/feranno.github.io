@@ -49,16 +49,14 @@ const lightboxCaption = document.querySelector("#lightbox-caption");
 // A jump pushes ?open=<section>; scrolling only replaces it. The back button belongs to the
 // wall (concentric arcs) and returns to the reading position it left.
 
-export const ORDER = ["about", "projects", "photos", "thoughts", "books", "anime", "links"];
+export const ORDER = ["about", "projects", "photos", "thoughts", "books", "anime"];
 // Three tabs, each with its sections as a second row (the old section names keep their addresses)
 export const TABS = [
   { name: "home", label: "Home", sections: ["about", "projects", "thoughts"] },
-  { name: "inspiration", label: "Inspiration", sections: ["books", "anime", "links"] },
+  { name: "inspiration", label: "Inspiration", sections: ["books", "anime"] },
 ];
 const tabOf = (section) => TABS.find((t) => t.sections.includes(section?.name)) ?? TABS[0];
-// The links section after Fiction: its own reading block, not a sphere (it borrows Fiction's color)
-const THINGS = { ...SECTIONS.find((s) => s.name === "anime"), name: "links", label: "Links", thing: true, items: [], tabs: [] };
-export const readingSections = () => [...ORDER.map((n) => (n === "links" ? THINGS : SECTIONS.find((s) => s.name === n))).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name))];
+export const readingSections = () => [...ORDER.map((n) => SECTIONS.find((s) => s.name === n)).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name))];
 
 const blocks = [];                                 // one per section: its elements and its own state
 let cx = null;                                     // the block the module variables below belong to
@@ -241,7 +239,7 @@ function markNames(section) {
 }
 const urlFor = (section) => { const u = new URL(location.href); u.searchParams.set("open", section.name); u.hash = section.name; return u; };
 // the old address of Links still lands there; a tab's name lands on its first section
-const OLD_NAMES = { things: "links", ...Object.fromEntries(TABS.map((t) => [t.name, t.sections[0]])) };
+const OLD_NAMES = { things: "about", links: "about", ...Object.fromEntries(TABS.map((t) => [t.name, t.sections[0]])) };
 const open_ = () => { const v = location.hash.slice(1) || new URLSearchParams(location.search).get("open"); return OLD_NAMES[v] ?? v; };
 // Page mode (the looks panel, js/looks.js): "single" shows one tab at a time, the others hidden; otherwise every block is in one scrolling page
 function layout(c) { for (const b of blocks) b.el.hidden = b.section.name === "photos" || (page.single ? b !== c : tabOf(b.section) !== tabOf(c.section)); }

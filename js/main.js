@@ -52,7 +52,7 @@ initGrid(scene);
 
 
 // 5. A link can open a section directly: feranno.github.io/?open=anime
-const asked = ({ things: "links", home: "about", inspiration: "books" })[location.hash.slice(1) || new URLSearchParams(location.search).get("open")] ?? (location.hash.slice(1) || new URLSearchParams(location.search).get("open") || "about");   // every load opens About, as a first visit does
+const asked = ({ things: "about", links: "about", home: "about", inspiration: "books" })[location.hash.slice(1) || new URLSearchParams(location.search).get("open")] ?? (location.hash.slice(1) || new URLSearchParams(location.search).get("open") || "about");   // every load opens About, as a first visit does
 const opening = panelApi.readingSections().find((section) => section.name === asked);   // (the reading page's sections, Things I like included)
 panelApi.initNames(looks);                                       // the names row: sections, then the two views
 if (opening) panelApi.land(opening, Boolean(location.hash.slice(1) || new URLSearchParams(location.search).get("open")));
