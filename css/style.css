@@ -2271,3 +2271,4 @@ body.boring .site-nav { display: none; }   /* the plain index has its own names 
 @keyframes entry-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .entry-nook.first-visit * { animation: none !important; } }
 @media (max-width: 800px) { .entry-nook { display: none; } }
+.search-hint { display: none !important; }   /* the ⌘K badge and search icon are not shown; the shortcut still works */
