@@ -29,9 +29,9 @@
   <script src="../js/page-theme.js" data-default="light"></script>
   <link rel="stylesheet" href="imagination.css">
   <style>
-    .abyss-spread { display:flex; margin: 22px 0 8px; padding: 5px 0; max-width: 100%; }
-    .abyss-spread img { width: min(150px, 32vw); height: auto; aspect-ratio: 150 / 85; object-fit:cover; flex: none; border-radius:6px; box-shadow:0 8px 18px #0004; margin-right: max(-55px, -12vw); }
-    .abyss-spread img:nth-child(1) { transform:rotate(-2deg); z-index:4; } .abyss-spread img:nth-child(2) { transform:rotate(-1deg); z-index:3; } .abyss-spread img:nth-child(3) { transform:rotate(1deg); z-index:2; } .abyss-spread img:nth-child(4) { transform:rotate(3deg); }
+    .abyss-spread { position:relative; margin: 22px 0 8px; padding: 5px 0; max-width: 100%; height: calc(min(150px, 32vw) * 85 / 150); }
+    .abyss-spread img { position:absolute; left:calc(var(--slot) * (min(150px, 32vw) + max(-55px, -12vw))); width:min(150px, 32vw); height:auto; aspect-ratio:150 / 85; object-fit:cover; border-radius:6px; box-shadow:0 8px 18px #0004; transform:rotate(var(--r)); transition:left .5s cubic-bezier(.2,.8,.2,1), transform .5s cubic-bezier(.2,.8,.2,1), opacity .5s; }
+    @media (prefers-reduced-motion: reduce) { .abyss-spread img { transition:none; } }
     .references { max-width:1352px; margin:0 auto; padding:0 24px 24px; } .references a { color:inherit; display:inline-flex; align-items:center; min-height:44px; } .references small { display:block; color:var(--muted); overflow-wrap:anywhere; }
     .views { display: inline-flex; margin: 24px 0 0 -3px; padding: 3px; border-radius: 999px; }   /* no outline: the filled button shows the view */
     .views button { padding: 5px 16px; border: none; border-radius: 999px; background: none; color: var(--muted); font: 13px var(--font-body); cursor: pointer; }
@@ -143,7 +143,7 @@
   <header class="top">
     <a class="home" href="../lists/index.html">lists</a>
     <h1>imagination</h1>
-    <div class="abyss-spread" aria-hidden="true"><img src="../images/imagination/made-in-abyss-flower-field.jpg"><img src="../images/imagination/curse-of-the-abyss-layer1.jpg"><img src="../images/imagination/curse-of-the-abyss-layer2.jpg"><img src="../images/imagination/made-in-abyss-nanachi-childhood.jpg"></div>
+    <div class="abyss-spread" aria-hidden="true"></div>
     <div class="views" role="group" aria-label="View">
       <!-- three slower ways to look: one or two pictures at a time -->
       <button type="button" data-view="closer">Look closer</button>
@@ -164,6 +164,7 @@
     <div class="study" id="study" hidden></div>
   </main>
 
+  <script src="../js/abyss-spread.js?v=2026-12-29h"></script>
   <script src="../js/imagination.js"></script>
   <script>
     (() => {
