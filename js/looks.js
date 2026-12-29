@@ -169,7 +169,7 @@ export function initLooks(scene) {
       tab = next;
       view.key = "section";
       scene.setShape(SKINS[next]);
-      if (CLOUD.has(next)) { scene.setWonder(true); dispatchEvent(new Event("wonder-opened")); }
+      if (CLOUD.has(next)) { scene.setWonder(true, true); dispatchEvent(new Event("wonder-opened")); }
     } else if (next) {
       tab = next;
       view.key = "section";
