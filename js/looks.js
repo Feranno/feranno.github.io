@@ -193,6 +193,7 @@ export function initLooks(scene) {
     const sphereNavigation = shellShape(now) && !inPlain();
     const wasSphereNavigation = document.body.classList.contains("sphere-navigation");
     document.body.classList.toggle("sphere-navigation", sphereNavigation);
+    document.body.classList.toggle("cloud-navigation", CLOUD.has(now) && !inPlain());
     if (sphereNavigation && !wasSphereNavigation) document.body.classList.add("sphere-landing");
     if (!sphereNavigation) document.body.classList.remove("sphere-landing");
     yearShapes(now);
