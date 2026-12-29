@@ -2,12 +2,15 @@
 <!--
   beyond-tinygpu, step by step: from the layout down to one transistor, back up to the GPU's parts,
   then the ball program running through them, clock by clock.
-  Right arrow or space: next. Left arrow: back. Home: start.
+  Back and Next on the bottom bar, or the arrow keys. Full screen on the bar.
 
   Sources (see ../film/SCRIPT.md for the process facts):
   - assets/die.jpg, hires*.jpg: the two-warps GDS rendered by render_vivid.py (real shapes, chosen colours)
   - assets/section.json: real polygons of a 16 x 9 um window, cut through one NMOS transistor (prep_section.py)
-  - assets/part-*.png, parts.json: every placed cell sorted by the part it drives (map.py; the shared ALUs traced)
+  - assets/parts.json: every placed cell sorted by the part it drives (map.py; the shared ALUs traced)
+  - assets/cells-*.png, cells.json: the same cells by finer part, kind and warp (tools/floorplan/part_masks.py)
+  - assets/traces.json, hdl-chip.json: the Design tab's clock windows and the chip's RTL (tools/floorplan/design_*.py);
+    design.js draws that tab, and assets/design-text.json holds Feranno's words for it
   - assets/run.json: every clock of the ball on the two-warps core, from the course's RTL (trace/ball_trace.py),
     one core, memory answering in 10 clocks
 -->
@@ -50,11 +53,6 @@
   #nav .bar i b { display: block; height: 100%; width: 0; background: #e8f4f6; }
   #nav #pause { min-width: 104px; }
   #nav button:disabled { opacity: .4; cursor: default; }
-  /* click the left half to go back, the right half to go on; an arrow at the edge says which */
-  .edge { position: absolute; top: 50%; width: 20px; height: 20px; margin-top: -10px; border: solid #e8f4f6; border-width: 3px 0 0 3px; opacity: 0; transition: opacity .2s; pointer-events: none; }
-  #edgeL { left: 40px; transform: rotate(-45deg); } #edgeR { right: 40px; transform: rotate(135deg); }
-  html.left #edgeL, html.right #edgeR { opacity: .8; }
-  html.left, html.right { cursor: pointer; }
   #nav .bar i.ch { margin-left: 10px; }
   #nav .num { font: 400 22px/1 "JetBrains Mono", monospace; color: var(--muted); min-width: 96px; text-align: right; }
   /* labels pinned to 3D points */
@@ -151,33 +149,79 @@
   html.phone #nav .num { font-size: 14px; min-width: 0; flex: 1; text-align: center; }
   html.phone #nav #next { margin-left: 0; }
 
-  /* the Design ladder and the HDL-to-cells frame: real-size text under a small stage, so the code reads on a 640 px column and a phone */
-  html.lad #chapter, html.lad #cap, html.lad #nav, html.lad #legend, html.lad #scale, html.lad #labels, html.lad #loading { display: none; }
-  html.lad #frame { top: 0; }
-  #lad { z-index: 5; position: fixed; left: 0; right: 0; bottom: 0; overflow-y: auto; padding: 4px 16px 12px; background: var(--bg); font: 400 15px/1.45 Inter, sans-serif; color: #d6e2e5; }
-  #lad[hidden] { display: none; }
-  #lad .rows { display: grid; grid-template-columns: max-content 1fr max-content; gap: 6px 12px; align-items: center; margin: 4px 0 12px; }
-  #lad .rows .l { color: var(--muted); } #lad .rows .n { font: 500 14px/1 "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
-  #lad .rows .b { height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; } #lad .rows .b i { display: block; height: 100%; background: #6f8c93; border-radius: 4px; }
-  #lad .rows .on { color: #fff; font-weight: 500; } #lad .rows .on.n { color: #fff; } #lad .rows .b.on i { background: #e8f4f6; }
-  #lad .src { font: 500 12px/1 "JetBrains Mono", monospace; color: var(--muted); margin: 6px 0 4px; }
-  #lad pre { margin: 0 0 12px; padding: 0; overflow-x: auto; font: 400 13px/1.5 "JetBrains Mono", monospace; color: #dbe7ea; tab-size: 2; font-variant-ligatures: none; }
-  #lad pre div { white-space: pre; } #lad pre .ln { display: inline-block; width: 3ch; margin-right: 1.5ch; text-align: right; color: #4f6168; user-select: none; }
-  #lad pre .cm { color: #7f9299; } #lad pre .kw { color: #7fd1e8; } #lad pre .sk { color: #4f6168; }
-  #lad .slot { margin: 0 0 10px; min-height: 44px; display: flex; align-items: center; }
-  #lad .gap { color: #7f9299; font-style: italic; }
-  #lad .meas { font: 500 15px/1.5 "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; color: #fff; margin: 0 0 8px; }
-  #lad .meas small { font: 400 13px/1.4 Inter, sans-serif; color: var(--muted); }
-  #lad .rows button { appearance: none; border: 0; background: none; color: #fff; font: 500 16px/1 "JetBrains Mono", monospace; min-width: 44px; min-height: 44px; margin: -18px 0; padding: 0; cursor: pointer; text-align: right; }
-  #lad .rows button:focus-visible { outline: 2px solid #00d1ff; outline-offset: 2px; }
-  #lad .lnav { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
-  #lad .lnav button { appearance: none; border: 0; background: none; color: var(--text); font: 500 16px/1 Inter, sans-serif; min-width: 44px; min-height: 44px; padding: 0 12px; cursor: pointer; }
-  #lad .lnav button:disabled { opacity: .4; cursor: default; }
-  #lad .lnav button:focus-visible { outline: 2px solid #00d1ff; outline-offset: 2px; }
-  #lad .lnav span { font: 400 14px/1 "JetBrains Mono", monospace; color: var(--muted); }
+  /* one way to move in every tab: the bar at the bottom, real size, outside the scaled stage */
+  html.phase #nav, html.phase #edgeL, html.phase #edgeR { display: none !important; }
+  #bar { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; height: 52px; display: flex; align-items: center; gap: 4px; padding: 0 6px; background: var(--bg); font: 500 15px/1 Inter, sans-serif; white-space: nowrap; }
+  #bar > * { flex-shrink: 0; }
+  #bar[hidden] { display: none; }
+  #bar button, #bar a { appearance: none; border: 0; background: none; color: var(--text); font: inherit; min-width: 44px; min-height: 44px; padding: 0 10px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  #bar button:disabled { opacity: .35; cursor: default; }
+  #bar button:focus-visible, #bar a:focus-visible, #dz a:focus-visible, #dz [data-mark]:focus-visible { outline: 2px solid #a8d8d8; outline-offset: 2px; }
+  #bar .prog { flex: 1 1 0; flex-shrink: 1; display: flex; gap: 3px; height: 4px; min-width: 24px; }
+  #bar .prog i { flex: 1; background: rgba(255,255,255,.14); border-radius: 2px; } #bar .prog i.on { background: #e8f4f6; } #bar .prog i.ch { margin-left: 6px; }
+  #bar .num { font: 400 13px/1 "JetBrains Mono", monospace; color: var(--muted); padding: 0 6px; }
+  html.dzon #chapter, html.dzon #cap, html.dzon #legend, html.dzon #scale, html.dzon #labels, html.dzon #shade { display: none; }
+  html.dzon #frame { top: 0; }
+  /* the Design tab and Fabrication's opening: real-size words, figures and code over the stage */
+  #dz { position: fixed; z-index: 5; left: 0; right: 0; top: 0; bottom: 52px; overflow-y: auto; padding: 0 14px 14px; background: var(--bg); color: #d6e2e5; font: 400 14px/1.45 Inter, sans-serif; }
+  #dz[hidden] { display: none !important; }
+  #dz.chip, #dz.pan { background: none; pointer-events: none; display: flex; flex-direction: column; overflow: hidden; }
+  #dz.chip > *, #dz.pan > * { pointer-events: auto; background: var(--bg); margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
+  #dz.chip .win, #dz.pan .win { flex: 1; min-height: 60px; background: none; pointer-events: none; }
+  #dz .foot { padding-top: 6px; overflow-y: auto; max-height: 48%; }
+  #dz .dh { display: flex; align-items: baseline; gap: 10px; padding: 12px 0 8px; position: sticky; top: 0; background: var(--bg); z-index: 1; }
+  #dz.chip > .dh, #dz.pan > .dh { padding: 12px 14px 8px; }
+  #dz .dh .ch { font: 500 17px/1.2 Inter, sans-serif; color: var(--text); } #dz .dh .vw { font: 400 13px/1.2 "JetBrains Mono", monospace; color: var(--muted); }
+  #dz .figs { display: grid; grid-template-columns: 2fr 3fr; gap: 14px 16px; align-items: start; max-width: min(100%, calc((100vh - 240px) * 1.45)); }
+  #dz .figs svg { width: 100%; }
+  @media (max-width: 520px) { #dz .figs { grid-template-columns: 1fr; max-width: none; } #dz .figs svg { width: auto; } }
+  #dz figure { margin: 0; min-width: 0; }
+  #dz svg { display: block; overflow: visible; font: 400 12.5px Inter, sans-serif; }
+  #dz svg text { fill: #e3ecee; } #dz svg text.sm { font-size: 11.5px; } #dz svg .ttl { font-weight: 500; fill: #f2f7f8; }
+  #dz svg .wl { font: 400 11px "JetBrains Mono", monospace; fill: #9fb3b9; } #dz svg .wh { font: 500 12px Inter, sans-serif; fill: #c9d6da; }
+  #dz svg .wl.dim, #dz svg .wire.dim { opacity: .35; }
+  #dz svg .frame { fill: none; stroke: #3a4a50; } #dz svg .wire { fill: none; stroke: #c9d6da; stroke-width: 1.2; }
+  #dz svg .mk { font: 600 10.5px "JetBrains Mono", monospace; fill: #fff; }
+  #dz svg .st { font: 500 10px "JetBrains Mono", monospace; fill: #e3ecee; } #dz svg .st.dk { fill: #05090e; }
+  #dz svg .ax { stroke: #4f6168; } #dz svg .ck { font: 400 10.5px "JetBrains Mono", monospace; fill: #7f9299; }
+  #dz .dkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 4px; font-size: 12.5px; color: #9fb3b9; }
+  #dz .dkey i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  #dz .dkey i.litkey { background: none; border: 2px solid #fff; width: 10px; height: 10px; }
+  #dz .slot { margin: 10px 0 0; color: #d6e2e5; font-size: 15px; } #dz .slot.gap { color: #7f9299; font-style: italic; font-size: 13px; }
+  #dz .big { font: 500 22px/1.2 "JetBrains Mono", monospace; color: #fff; font-variant-numeric: tabular-nums; margin: 2px 0 8px; }
+  #dz .big small { font: 400 13px/1.3 Inter, sans-serif; color: var(--muted); }
+  #dz .scrollx { overflow-x: auto; } #dz .trow { margin: 0 0 10px; }
+  #dz .thead { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: #9fb3b9; margin: 0 0 2px; } #dz .thead b { font-weight: 500; color: #e3ecee; }
+  #dz .ports { border: 1px solid #3a4a50; border-radius: 6px; padding: 8px 10px; margin: 0 0 12px; }
+  #dz .pttl { font: 500 13px "JetBrains Mono", monospace; color: #fff; margin-bottom: 6px; }
+  #dz .pcols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } #dz .ph { font: 500 11px "JetBrains Mono", monospace; color: #7f9299; margin-bottom: 2px; }
+  #dz .prt { margin: 0 0 5px; font-size: 12px; line-height: 1.3; } #dz .prt code { font: 400 12px "JetBrains Mono", monospace; color: #e3ecee; overflow-wrap: anywhere; }
+  #dz .prt .w { font: 400 11px "JetBrains Mono", monospace; color: #7f9299; } #dz .prt small { display: block; color: #7f9299; font-size: 11px; }
+  #dz .sketch { overflow-x: auto; margin: 0 0 10px; } #dz .sketch svg { min-width: 560px; } #dz [data-mark] { cursor: pointer; }
+  #dz .src { font: 400 11.5px "JetBrains Mono", monospace; color: #7f9299; margin: 0 0 6px; }
+  #dz .hk { border-left: 3px solid var(--k); padding: 2px 0 2px 10px; margin: 0 0 10px; transition: background .2s; }
+  #dz .hk.on { background: rgba(255,255,255,.06); }
+  #dz .hh { font: 500 12.5px Inter, sans-serif; color: #e3ecee; margin: 0 0 4px; display: flex; gap: 8px; align-items: center; }
+  #dz .hh .mk { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #fff; font: 600 10.5px "JetBrains Mono", monospace; }
+  #dz pre { margin: 0; overflow-x: auto; font: 400 12px/1.5 "JetBrains Mono", monospace; color: #dbe7ea; tab-size: 2; font-variant-ligatures: none; }
+  #dz pre div { white-space: pre; } #dz pre .ln { display: inline-block; width: 3.5ch; margin-right: 1.5ch; text-align: right; color: #4f6168; user-select: none; }
+  #dz pre .cm { color: #7f9299; } #dz pre .kw { color: #9fd8e6; } #dz pre .sk { color: #4f6168; }
+  #dz .parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 16px; font-size: 13px; }
+  #dz .parts li { display: flex; align-items: center; } #dz .parts i { width: 11px; height: 11px; border-radius: 2px; margin-right: 7px; flex: none; }
+  #dz .parts span { margin-left: auto; font: 400 12px "JetBrains Mono", monospace; color: #9fb3b9; padding-left: 8px; }
+  #dz .scalebar { display: flex; align-items: center; gap: 8px; font: 400 12px "JetBrains Mono", monospace; color: #9fb3b9; margin: 2px 0 6px; }
+  #dz .scalebar i { display: block; height: 2px; background: #c9d6da; }
+  #dz .gds { margin-top: 2px; display: flex; flex-wrap: wrap; gap: 0 22px; } #dz .gds div { display: flex; flex-wrap: wrap; gap: 0 4px; }
+  #dz .gds a { color: #d6e2e5; min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px 0 0; font-size: 13.5px; }
+  #dz .gds a small { color: #7f9299; margin-left: 6px; } #dz .gds a + a { color: #9fb3b9; margin-right: 10px; }
+  #dz .mini { display: block; max-width: 300px; margin: 4px 0 8px; font: 400 54px Inter, sans-serif; }
+  #dz .mini text { fill: #9fb3b9; } #dz .mini .die { fill: rgba(255,255,255,.06); stroke: #9fb3b9; stroke-width: 2; } #dz .mini .die.dim { opacity: .45; }
+  #dz .mini .vr { fill: rgba(255,255,255,.18); stroke: #fff; stroke-width: 3; }
+  #dz .scalebar .again { appearance: none; border: 0; background: none; color: #d6e2e5; font: 500 13.5px Inter, sans-serif; min-height: 44px; padding: 0 0 0 14px; cursor: pointer; }
 </style></head>
 <body>
-<div id="lad" hidden></div>
+<div id="dz" hidden></div>
+<nav id="bar" hidden aria-label="Steps"><button type="button" id="bprev">‹ Back</button><div class="prog"></div><span class="num"></span><button type="button" id="bfull">Full screen</button><button type="button" id="bnext">Next ›</button></nav>
 <div id="frame">
 <canvas id="gl" width="1920" height="1080"></canvas>
 <div id="shade"></div>
@@ -221,7 +265,6 @@
   </div>
   <div class="t" id="cmptab">
     <h2>The same program on both chips</h2>
-    <p>Each design shading the ball, simulated clock by clock from its RTL on the same bench: one core, memory answering in 10 clocks.</p>
     <table>
       <tr><th></th><th>tinygpu</th><th>beyond-tinygpu</th></tr>
       <tr><td>Blocks in the core at once</td><td>1</td><td>2, one per warp; the 4 ALUs are shared</td></tr>
@@ -248,7 +291,6 @@
 </div>
 <div class="t" id="loading">Loading the chip's images</div>
 <div class="t" id="cap"><div class="h"></div><div class="s"></div></div>
-<i class="edge" id="edgeL"></i><i class="edge" id="edgeR"></i>
 <div class="t" id="nav"><button id="prev">Back</button><button id="pause">Pause</button><div class="bar"></div><span class="num"></span><button id="next">Next</button></div>
 </div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
@@ -265,15 +307,23 @@ const fitFrame = () => {
     for (const id of ["chapter", "cap", "nav"]) document.body.appendChild($(id));    // out of the scaled stage
     if (!phone) for (const id of ["chapter", "cap", "nav"]) $("frame").appendChild($(id));
   }
-  const lad = root.classList.contains("lad");
-  const s = lad ? Math.min(innerWidth / FW, innerHeight * 0.4 / FH) : phone ? innerWidth / FW : Math.min(innerWidth / FW, innerHeight / FH);
-  $("frame").style.transform = phone || lad ? `scale(${s}) translate(-50%, 0)` : `scale(${s}) translate(-50%, -50%)`;
-  $("lad").style.top = Math.round(FH * s * 0.78) + "px";
+  const barH = root.classList.contains("phase") ? 52 : 0, f = $("frame").style;
+  const win = root.classList.contains("dzon") ? $("dz").querySelector(".win") : null;
+  if (win) {                                      // the die across the whole width, centred on the overlay's window
+    const r = win.getBoundingClientRect(), s = innerWidth / FW;
+    f.top = Math.round(r.top + r.height / 2) + "px"; f.transform = `scale(${s}) translate(-50%, -50%)`;
+  } else if (phone) {
+    f.top = "0px"; f.transform = `scale(${innerWidth / FW}) translate(-50%, 0)`;
+  } else {
+    const s = Math.min(innerWidth / FW, (innerHeight - barH) / FH);
+    f.top = (innerHeight - barH) / 2 + "px"; f.transform = `scale(${s}) translate(-50%, -50%)`;
+  }
 };
 fitFrame(); addEventListener("resize", fitFrame);
 const J = async (u) => (await fetch(u)).json();
-const [SEC, REGS, PARTS, HI, HI2, RUN, PBOX, TINY, HDL, LT] = await Promise.all(["section", "regs", "parts", "hires", "hires2", "run", "partbox", "run_tiny", "hdl", "ladder-text"].map((n) => J(`assets/${n}.json`)));
-const BREAK = await J("../rtl/breakdown.json");               // the one-core clock counts, one bar per feature added
+const V = new URLSearchParams(location.search).get("v") ?? "";
+const [SEC, REGS, PARTS, HI, HI2, RUN, PBOX, TINY, CELLS, TR, HDLC, DT] = await Promise.all(["section", "regs", "parts", "hires", "hires2", "run", "partbox", "run_tiny", "cells", "traces", "hdl-chip", "design-text"].map((n) => J(`assets/${n}.json?v=${V}`)));
+const D = await import(`./design.js?v=${V}`);
 const W = 1378.16, H = 225.76;
 const [wx0, wy0, wx1, wy1] = SEC.window, WW = wx1 - wx0, WH = wy1 - wy0, YC = SEC.ycut;
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
@@ -303,7 +353,7 @@ const tex = (src, srgb = true) => {
   loads.push(() => loader.loadAsync(src).then(async (l) => { await l.image.decode?.(); t.image = l.image; t.needsUpdate = true; t.userData.ready = true; }));
   return t;
 };
-const here = (o) => o.material.map?.userData.ready ?? true;
+const here = (o) => (o.material.map ?? o.material.userData.tex)?.userData.ready ?? true;
 
 // ---------- 2D ----------
 const flat = (map, x0, y0, x1, y1, z, order, opts = {}) => {
@@ -320,10 +370,30 @@ const dieTiny = flat(tex("assets/die-tiny.jpg"), 0, TY0, TW, TY0 + H, 0, 0);
 const hires = flat(tex("assets/hires.jpg"), ...HI.region, 0.002, 1);
 const hires2 = flat(tex("assets/hires2.jpg"), ...HI2.region, 0.003, 2);
 const dim = flat(null, -2000, -2000, W + 2000, H + 2000, 0.004, 3, { color: 0x05090e });
-const PCOL = { regfile: "#00d1ff", alu: "#ffd400", icache: "#4d7dff", fetch: "#ff2e9a", thread: "#b45cff", control: "#5cff8a", mem: "#ff6a3d" };
+// The chip's cells by part (assets/cells.json, tools/floorplan/part_masks.py), three parts to an image, one per colour
+// channel. Each part is drawn in the colour of what it does (D.KINDS), the same key the Design figures use.
+const GROUP = { regfile: ["registers.w0", "registers.w1"], alu: ["alu"], icache: ["icache"],
+  fetch: ["fetcher.w0", "fetcher.w1", "fetchahead.w0", "fetchahead.w1", "decoder.w0", "decoder.w1"],
+  thread: ["pc.w0", "pc.w1", "lsu.w0", "lsu.w1"], control: ["scheduler.w0", "scheduler.w1", "arbiter", "core"],
+  mem: ["progmem", "datamem", "memport", "dispatcher", "io"] };
 const PNAME = { regfile: "Register files", alu: "ALUs", icache: "Instruction cache", fetch: "Fetchers and decoders", thread: "Program counters and load-store units", control: "Scheduler and control", mem: "Memory controllers, dispatcher, pins" };
+const ofWarp = (g, w) => GROUP[g].filter((p) => !/\.w\d$/.test(p) || p.endsWith(".w" + w));
+const allOf = (g) => Object.fromEntries(GROUP[g].map((p) => [p, 1]));
+const cellTex = [...new Set(Object.values(CELLS.parts).map((p) => p.tex))].map((k) => tex(`assets/cells-${k}.png`, false));
 const parts = {};
-for (const [g, c] of Object.entries(PCOL)) parts[g] = flat(tex(`assets/part-${g}.png`, false), 0, 0, W, H, 0.006, 4, { color: c });
+for (const [p, m] of Object.entries(CELLS.parts)) {
+  const ch = [0, 0, 0, 0]; ch[m.ch] = 1;
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, toneMapped: false,
+    uniforms: { map: { value: cellTex[m.tex] }, ch: { value: new THREE.Vector4(...ch) }, color: { value: new THREE.Color(D.KINDS[m.kind].color) }, op: { value: 0 } },
+    vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "uniform sampler2D map; uniform vec4 ch; uniform vec3 color; uniform float op; varying vec2 vUv;\n" +
+      "void main() { gl_FragColor = vec4(color, dot(texture2D(map, vUv), ch) * op);\n#include <colorspace_fragment>\n}" });
+  mat.userData.tex = cellTex[m.tex];
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat);
+  mesh.position.set(W / 2, H / 2, 0.006); mesh.renderOrder = 4; mesh.visible = false;
+  mesh.onBeforeRender = () => { mat.uniforms.op.value = mat.opacity; };
+  scene.add(mesh); parts[p] = mesh;
+}
 function boxes(list, color) {
   const g = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, opacity: 0 }), list.length);
   const m = new THREE.Matrix4();
@@ -428,16 +498,21 @@ const P = PARTS;
 const lab = (text, at, dx, dy) => ({ text, at, dx, dy });
 const cutAt = (x, z) => [x, TY - 0.006, z];
 const partCam = (g) => { const [a, b, c, d] = PBOX[g], w = Math.min(1500, Math.max(520, (c - a) * 1.12, (d - b) * 1.778 * 1.9)); return top((a + c) / 2, (b + d) / 2 - w / 1.778 * 0.13, w); };
-const partStep = (g, s) => ({ ch: "The GPU's parts", cam: partCam(g), set: { die: 1, dim: 0.95, r5: 0, t0: 0, rest: 0, parts: { [g]: 1 } }, legend: g, dur: 0.8,
+const partStep = (g, s) => ({ ch: "The GPU's parts", cam: partCam(g), set: { die: 1, dim: 0.95, r5: 0, t0: 0, rest: 0, parts: allOf(g) }, legend: g, dur: 0.8,
   h: PNAME[g], s });
-const CLK = ["gpu_one_core", "gpu_one_divergence", "gpu_one_cache", "gpu_one_pipeline", "gpu_one_warps"].map((k) => BREAK[k].reduce((a, b) => a + b, 0));
-const LADDER = [   // g: the part of the die that holds the feature's cells; hdl: its key in assets/hdl.json
-  { label: "tiny-gpu's design", hdl: "tiny", wrong: TINY.wrong.length, cells: 7174, cellsOf: "the whole tiny-gpu design" },
-  { label: "+ divergence", hdl: "divergence", g: "thread", wrong: 0 },
-  { label: "+ instruction cache", hdl: "cache", g: "icache", wrong: 0 },
-  { label: "+ fetch ahead", hdl: "pipeline", g: "fetch", wrong: 0 },
-  { label: "+ 2 warps", hdl: "warps", all: true, wrong: 0, cells: PARTS.logic_cells, cellsOf: "the whole two-warp core" },
-];
+// the Design tab and Fabrication's opening: real-size overlays (design.js) over the stage
+const chipView = top(W / 2, H / 2, W * 1.03);
+const PAN_W = 300, PAN_SPEED = 120;                // the pans' view, µm across, and how fast they move, µm a second
+const panAlong = (y, x0, x1) => ({ from: top(x0 + PAN_W / 2, y, PAN_W), to: top(x1 - PAN_W / 2, y, PAN_W), secs: (x1 - x0 - PAN_W) / PAN_SPEED });
+const DZSET = { next: 0, cmp: 0, open: 0, run: 0, play: 0, strip: 0, r5: 0, t0: 0, rest: 0, hires: 0, hires2: 0, k3: 0 };
+const dzStep = (sl) => {
+  const base = { ch: sl.ch, dz: sl, panel: 1, h: "", s: "", dur: 0.8 };
+  if (sl.kind === "chip") return { ...base, cam: chipView, set: { ...DZSET, die: 1, tiny: 0, dim: 0.8, parts: Object.fromEntries(sl.parts.map((p) => [p, 1])) } };
+  if (sl.kind === "pan" && sl.die === "tiny") return { ...base, pan: panAlong(TY0 + H / 2, 0, TW), cam: top(PAN_W / 2, TY0 + H / 2, PAN_W), set: { ...DZSET, die: 0, tiny: 1, dim: 0, parts: {} } };
+  if (sl.kind === "pan" && sl.die === "beyond") return { ...base, pan: panAlong(H / 2, 0, W), cam: top(PAN_W / 2, H / 2, PAN_W), set: { ...DZSET, die: 1, tiny: 0, dim: 0, parts: {} } };
+  if (sl.kind === "pan") return { ...base, cam: top(W / 2, (TY0 + H) / 2, W * 1.06), set: { ...DZSET, die: 1, tiny: 1, dim: 0, parts: {} } };
+  return { ...base, set: { ...DZSET, die: 0, tiny: 0, dim: 0, parts: {} } };                   // figures and code: the stage is covered
+};
 const STEPS = [
   { ch: "The result", cam: dieView, set: { open: 1 }, panel: 1, race: 4000, h: "", s: "" },
   { ch: "The layout", cam: dieView, set: { open: 0, die: 1 }, dur: 1.0, scale: 1, h: "beyond-tinygpu, laid out as a chip",
@@ -504,18 +579,12 @@ const STEPS = [
     s: "ALUs used in 18.3% of their slots. tiny-gpu's design, one block at a time and no cache, took 30,849 clocks with them busy 2.9% of the time. Simulation, with memory answering in 10 clocks; the chip's pins would be slower." },
   { ch: "Side by side", race: 3000, cam: cmpView, set: { run: 0, play: 0, dim: 0, cmp: 1, tiny: 1 }, panel: 1, dur: 1.0, h: "", s: "" },
   { ch: "What's next", cam: cmpView, set: { cmp: 0, die: 0, tiny: 0, next: 1 }, panel: 1, h: "", s: "" },
-  // Design: one step per feature added to tiny-gpu's design, each with its HDL, a prediction slot and the measured result.
-  // The words in the slots are Feranno's (assets/ladder-text.json); everything else here is code, numbers and the figure.
-  ...LADDER.map((f, i) => ({ ch: "Design", ladder: i, cam: f.g ? partCam(f.g) : f.all ? dieView : top(TW / 2, TY0 + H / 2, 560), dur: 0.8, panel: 1, h: "", s: "",
-    set: { next: 0, cmp: 0, open: 0, run: 0, play: 0, strip: 0, r5: 0, t0: 0, rest: 0, die: f.g || f.all ? 1 : 0, tiny: f.g || f.all ? 0 : 1, dim: f.g ? 0.95 : f.all ? 0.6 : 0,
-      parts: f.all ? Object.fromEntries(Object.keys(PCOL).map((g) => [g, 1])) : f.g ? { [f.g]: 1 } : {} } })),
-  // Fabrication opens here: the HDL of one part, and the cells the synthesis tool made from it, placed on the die.
-  { ch: "HDL to cells", cells: "alu", cam: partCam("alu"), dur: 0.8, panel: 1, h: "", s: "",
-    set: { next: 0, cmp: 0, open: 0, run: 0, play: 0, strip: 0, r5: 0, t0: 0, rest: 0, die: 1, tiny: 0, dim: 0.95, parts: { alu: 1 } } },
+  ...D.SLIDES.map(dzStep),
+  ...D.PANS.map(dzStep),
 ];
 // resolve each step's full state from the ones before it
 const ZERO = { k3: 0, front: 1, L: Object.fromEntries(NAMES.map((n) => [n, 0])), glass: 0, glassO: 0, nk: 0, beol: 1, channel: 0, flop: 0,
-  die: 0, tiny: 0, cmp: 0, next: 0, open: 0, hires: 0, hires2: 0, dim: 0, parts: Object.fromEntries(Object.keys(PCOL).map((g) => [g, 0])), r5: 0, t0: 0, rest: 0, run: 0, clock: 1, strip: 0, play: 0 };
+  die: 0, tiny: 0, cmp: 0, next: 0, open: 0, hires: 0, hires2: 0, dim: 0, parts: Object.fromEntries(Object.keys(parts).map((p) => [p, 0])), r5: 0, t0: 0, rest: 0, run: 0, clock: 1, strip: 0, play: 0 };
 const STATES = [];
 let cur = structuredClone(ZERO), cam = STEPS[0].cam;
 for (const s of STEPS) {
@@ -563,7 +632,7 @@ function using(c, w) {
 // activity, smoothed over the last few clocks while playing so the parts don't strobe
 function activity(c, span) {
   const a = {};
-  for (let i = Math.max(1, c - span + 1); i <= c; i++) for (const w of [0, 1]) for (const [g, v] of Object.entries(using(i, w))) a[g] = (a[g] ?? 0) + v / span;
+  for (let i = Math.max(1, c - span + 1); i <= c; i++) for (const w of [0, 1]) for (const [g, v] of Object.entries(using(i, w))) for (const p of ofWarp(g, w)) a[p] = (a[p] ?? 0) + v / span;
   for (const g in a) a[g] = Math.min(1, span > 1 ? a[g] * 2.2 : a[g] / (a[g] > 1 ? a[g] : 1));
   return a;
 }
@@ -571,12 +640,12 @@ function activity(c, span) {
 $("src").innerHTML = RUN.src.map((l, i) => `<div data-pc="${i}"><span class="m w0">W0</span><span class="m w1">W1</span><span class="pc">${String(i).padStart(2, " ")}</span>${l}</div>`).join("");
 const srcRows = [...$("src").children];
 for (const w of [0, 1]) $("w" + w).innerHTML = `<span style="color:${w ? "#ff8a3d" : "#00d1ff"}">warp ${w}</span>` + STAGES.map((s) => `<span class="st" data-s="${s}">${SNAME[s]}</span>`).join("");
-$("used").innerHTML = Object.keys(PCOL).map((g) => `<span data-g="${g}"><i style="background:${PCOL[g]}"></i>${PNAME[g].replace("Program counters and load-store units", "PCs and load-store units").replace("Memory controllers, dispatcher, pins", "Memory controllers, pins")}</span>`).join("");
+$("used").innerHTML = Object.keys(GROUP).map((g) => `<span data-g="${g}">${[...new Set(GROUP[g].map((p) => CELLS.parts[p].kind))].map((k) => `<i style="background:${D.KINDS[k].color}"></i>`).join("")}${PNAME[g].replace("Program counters and load-store units", "PCs and load-store units").replace("Memory controllers, dispatcher, pins", "Memory controllers, pins")}</span>`).join("");
 const ballCtx = $("ball").getContext("2d");
 function drawRun(c, playing) {
   c = Math.max(1, Math.min(RUN.clocks, Math.round(c)));
   const act = activity(c, playing ? 24 : 1);
-  $("used").querySelectorAll("span").forEach((el) => el.classList.toggle("on", (act[el.dataset.g] ?? 0) > 0.3));
+  $("used").querySelectorAll("span").forEach((el) => el.classList.toggle("on", GROUP[el.dataset.g].some((p) => (act[p] ?? 0) > 0.3)));
   for (const w of [0, 1]) {
     const [st, pc, act] = RUN.w[c - 1][w];
     const L = STAGES[st - 1];
@@ -675,7 +744,7 @@ function draw(s, step, k, tNow) {
     const clk = step.playStep || (STEPS[stepIdx].playStep) ? playClock : s.clock;
     act = activity(Math.round(clk), playing ? 24 : 1);
   }
-  for (const g in parts) show(parts[g], Math.max(s.parts[g] * 0.98, act ? (act[g] ?? 0) * s.run * 0.98 : 0));
+  for (const p in parts) show(parts[p], Math.max(s.parts[p] * 0.98, act ? (act[p] ?? 0) * s.run * 0.98 : 0));
   show(bR5, s.r5 * 0.85); show(bT0, s.t0 * 0.95); show(bRest, s.rest * 0.9);
   // 3D
   for (const v of ["full", "cut"]) {
@@ -728,63 +797,45 @@ function draw(s, step, k, tNow) {
 // ---------- step control ----------
 const Q = new URLSearchParams(location.search);
 if (Q.has("phase")) document.documentElement.classList.add("phase");
-// Phase order is independent of the original walkthrough order: Design is the feature ladder (the steps appended
-// after "What's next"), Fabrication opens on the HDL-to-cells frame.
+// Each tab is its own order of steps: Design is design.js's slides (after "What's next" in STEPS), Fabrication opens
+// on the two layouts at one scale, then goes from the layout down to a transistor and back up to the register files.
+const DZ0 = STEPS.findIndex((x) => x.dz), dzIdx = (list) => list.map((sl) => STEPS.findIndex((x) => x.dz === sl));
 const phases = {
-  design: [40, 41, 42, 43, 44],
-  fabrication: [45, ...Array.from({length: 21}, (_, i) => i + 1)],
+  design: dzIdx(D.SLIDES),
+  fabrication: [...dzIdx(D.PANS), ...Array.from({length: 21}, (_, i) => i + 1)],
   run: Array.from({length: 11}, (_, i) => i + 29),
 };
-const sequence = phases[Q.get("phase")] ?? STEPS.map((_, i) => i).filter((i) => i < 40);   // the tour as it was; the ladder and the HDL-to-cells frame sit in their tabs
+const sequence = phases[Q.get("phase")] ?? STEPS.map((_, i) => i).filter((i) => i < DZ0);   // the tour as it was
 let stepIdx = sequence[0], from = STATES[sequence[0]], fromT = 0, dur = 0.01, labelEls = [];
 const bar = $("nav").querySelector(".bar");
 bar.innerHTML = sequence.map((n, i) => `<i class="${i && STEPS[n].ch !== STEPS[sequence[i - 1]].ch ? "ch" : ""}"><b></b></i>`).join("");
 const fills = [...bar.querySelectorAll("b")];
 const first = () => stepIdx === sequence[0], last = () => stepIdx === sequence[sequence.length - 1];
-const move = (d) => { const i = sequence.indexOf(stepIdx) + d; if (i >= 0 && i < sequence.length) go(sequence[i]); };
-// ---------- the Design ladder and the HDL-to-cells frame ----------
-const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const KW = /\b(module|endmodule|input|output|logic|assign|always_ff|always_comb|begin|end|if|else|case|endcase|default|for|int|localparam|function|endfunction|genvar|posedge)\b/g;
-const hdlHtml = (key) => {
-  const h = HDL[key], rows = [];
-  h.lines.forEach((chunk, ci) => {
-    if (ci) rows.push(`<div class="sk"><span class="ln"></span>…</div>`);
-    const lines = chunk.code.split("\n"), pad = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
-    lines.forEach((l, i) => {
-      l = l.slice(pad);
-      const [code, ...c] = esc(l).split("//");
-      rows.push(`<div><span class="ln">${chunk.from + i}</span>${code.replace(KW, '<span class="kw">$1</span>')}${c.length ? `<span class="cm">//${c.join("//")}</span>` : ""}</div>`);
-    });
-  });
-  return `<div class="src">${h.module}.sv</div><pre>${rows.join("")}</pre>`;
+// the one way to move: Back and Next at the bottom (and the arrow keys); a press on the slide itself does nothing
+$("bar").hidden = !Q.has("phase");
+$("bar").querySelector(".prog").innerHTML = sequence.map((n, i) => `<i class="${i && STEPS[n].ch !== STEPS[sequence[i - 1]].ch ? "ch" : ""}"></i>`).join("");
+const progs = [...$("bar").querySelectorAll(".prog i")];
+$("bprev").onclick = () => move(-1); $("bnext").onclick = () => move(1);
+// Full screen: the whole stage on the screen; where a page in a frame can't go full screen (phones), this step opens in a tab of its own
+const canFull = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+$("bfull").onclick = () => {
+  if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
+  else if (canFull) (document.documentElement.requestFullscreen ?? document.documentElement.webkitRequestFullscreen).call(document.documentElement);
+  else { const u = new URL(location.href); u.searchParams.set("step", stepIdx + 1); open(u.href, "_blank", "noopener"); }
 };
-const slot = (what, text) => `<div class="slot">${text ? `<span>${esc(text)}</span>` : `<span class="gap">[${what}]</span>`}</div>`;
-const revealed = new Set();   // ladder steps whose measured result has been shown
-function renderLad(s) {
-  const root = document.documentElement, on = s.ladder !== undefined || !!s.cells;
-  if (root.classList.contains("lad") !== on) { root.classList.toggle("lad", on); fitFrame(); }
-  $("lad").hidden = !on;
-  if (!on) return;
-  const n = sequence.indexOf(stepIdx) + 1, N = sequence.length;
-  let body;
-  if (s.cells) {
-    const g = s.cells, t = LT.cells;
-    body = hdlHtml("alu") + slot("prompt", t.prompt) +
-      `<div class="meas">${fmt(P[g].cells)} cells · ${P[g].share}%<br><small>${PNAME[g]}, 4 ALUs · of ${fmt(P.logic_cells)} logic cells</small></div>` + slot("answer", t.answer) + slot("caption", t.caption);
-  } else {
-    const i = s.ladder, f = LADDER[i], t = LT.steps[i], max = Math.max(...CLK);
-    const shown = (j) => j < i || (j === i && revealed.has(i));
-    const rows = LADDER.map((r, j) => { const c = j === i ? "on" : "";
-      const num = shown(j) ? fmt(CLK[j]) : j === i ? `<button type="button" id="reveal" aria-label="Show the measured result">?</button>` : "?";
-      return `<span class="l ${c}">${r.label}</span><span class="b ${c}"><i style="width:${shown(j) ? (100 * CLK[j] / max).toFixed(1) : 0}%"></i></span><span class="n ${c}">${num}</span>`; }).join("");
-    const cells = f.g ? `${fmt(P[f.g].cells)} cells<br><small>${PNAME[f.g]}</small>` : `${fmt(f.cells)} cells<br><small>${f.cellsOf}</small>`;
-    body = `<div class="rows">${rows}</div>` + slot("prompt", t.prompt) + hdlHtml(f.hdl) +
-      (revealed.has(i) ? `<div class="meas">${fmt(CLK[i])} clocks · ${f.wrong} of 255 pixels wrong<br>${cells}</div>` + slot("answer", t.answer) + slot("caption", t.caption) : "");
+const fullLabel = () => { $("bfull").textContent = document.fullscreenElement || document.webkitFullscreenElement ? "Exit full screen" : "Full screen"; fitFrame(); };
+document.addEventListener("fullscreenchange", fullLabel); document.addEventListener("webkitfullscreenchange", fullLabel);
+const move = (d) => { const i = sequence.indexOf(stepIdx) + d; if (i >= 0 && i < sequence.length) go(sequence[i]); };
+// ---------- the Design tab and Fabrication's opening: design.js draws them, real size, over the stage ----------
+function renderDz(s) {
+  const root = document.documentElement, on = !!s.dz;
+  root.classList.toggle("dzon", on); $("dz").hidden = !on;
+  if (on) {
+    D.render($("dz"), s.dz, { TR, H: HDLC, CELLS, T: DT, TOTAL: PARTS.logic_cells });
+    $("dz").scrollTop = 0;
+    $("dz").querySelector(".again")?.addEventListener("click", () => { fromT = performance.now() / 1000 - dur; });
   }
-  $("lad").innerHTML = body + `<div class="lnav"><button type="button" id="lprev"${n === 1 ? " disabled" : ""} aria-label="Back">‹ Back</button><span>${n} / ${N}</span><button type="button" id="lnext"${n === N ? " disabled" : ""} aria-label="Next">Next ›</button></div>`;
-  $("lprev").onclick = () => move(-1); $("lnext").onclick = () => move(1);
-  if ($("reveal")) $("reveal").onclick = () => { revealed.add(s.ladder); renderLad(s); };
-  $("lad").scrollTop = 0;
+  fitFrame();
 }
 function words() {
   const s = STEPS[stepIdx];
@@ -800,12 +851,15 @@ function words() {
   if (runOn) { const description = s.s; $("note").innerHTML = `<b style="font-weight:500">${s.h}</b><br>${description}`; $("cap").style.opacity = document.documentElement.classList.contains("phone") ? 1 : 0; }
   const g = s.legend;
   if (g) {
-    $("legend").innerHTML = `<div class="n" style="color:${PCOL[g]}">${P[g].share}%</div><div class="l">of the logic area · ${fmt(P[g].cells)} cells</div>`;
+    $("legend").innerHTML = `<div class="n">${P[g].share}%</div><div class="l">of the logic area · ${fmt(P[g].cells)} cells</div>`;
     $("legend").style.opacity = 1;
   } else $("legend").style.opacity = 0;
   $("nav").querySelector(".num").textContent = `${sequence.indexOf(stepIdx) + 1} / ${sequence.length}`;
   $("prev").disabled = first(); $("next").disabled = last();
-  renderLad(s);
+  $("bprev").disabled = first(); $("bnext").disabled = last();
+  $("bar").querySelector(".num").textContent = `${sequence.indexOf(stepIdx) + 1} / ${sequence.length}`;
+  progs.forEach((el, i) => el.classList.toggle("on", i <= sequence.indexOf(stepIdx)));
+  renderDz(s);
   $("labels").innerHTML = ""; labelEls = [];
   for (const l of s.labels ?? []) {
     const el = document.createElement("div"); el.className = "lab"; el.style.opacity = 0;
@@ -852,7 +906,7 @@ function togglePlayer() {
 }
 // the images a step shows
 const needs = (s) => [...(s.die ? [dieL, dieR] : []), ...(s.tiny ? [dieTiny] : []), ...(s.hires ? [hires] : []), ...(s.hires2 ? [hires2] : []),
-  ...Object.keys(parts).filter((g) => s.run || s.parts[g]).map((g) => parts[g])];
+  ...Object.keys(parts).filter((p) => s.run || s.parts[p]).map((p) => parts[p])];
 function tick(dt, settled) {
   const wait = !window.ready && needs(STATES[stepIdx]).some((o) => !here(o));
   $("loading").style.opacity = wait ? 1 : 0;
@@ -864,17 +918,6 @@ function tick(dt, settled) {
   fills.forEach((el, i) => { el.style.width = i < p || last() ? "100%" : i > p ? "0" : `${Math.min(1, held / HOLD[stepIdx]) * 100}%`; });
 }
 $("pause").onclick = togglePlayer;
-const CONTROL = "button, input, a, #lad";
-const side = (e) => e.target.closest?.(CONTROL) ? "" : e.clientX < innerWidth / 2 ? "left" : "right";
-const showSide = (v) => { document.documentElement.classList.toggle("left", v === "left" && !first()); document.documentElement.classList.toggle("right", v === "right" && !last()); };
-addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") showSide(side(e)); });
-document.documentElement.addEventListener("pointerleave", () => showSide(""));
-addEventListener("click", (e) => {
-  const v = side(e);
-  if (!v || String(getSelection())) return;                      // a control, or text just selected
-  move(v === "left" ? -1 : 1);
-  if (e.pointerType === "mouse") showSide(v);
-});
 function current(now) { const k = ease((now - fromT) / dur); return mixState(from, STATES[stepIdx], k); }
 $("next").onclick = () => move(1); $("prev").onclick = () => move(-1);
 addEventListener("keydown", (e) => {
@@ -895,7 +938,13 @@ function frame() {
   lastT = now;
   tick(dt, now - fromT >= dur);
   const k = Math.min(1, (now - fromT) / dur);
-  draw(current(now), STEPS[stepIdx], k, now);
+  const st = current(now), pan = STEPS[stepIdx].pan;
+  if (pan && k >= 1) {                                           // a pan: the camera moves along the die at PAN_SPEED
+    const t = ease(Math.min(1, (now - fromT - dur) / pan.secs));
+    st.cam = { ...pan.from, at: pan.from.at.map((v, j) => lerp(v, pan.to.at[j], t)) };
+  }
+  draw(st, STEPS[stepIdx], k, now);
+  if (STEPS[stepIdx].dz?.kind === "pan") D.panHud($("dz"), st.cam, (innerWidth / FW) * FH / (2 * st.cam.d * Math.tan(15 * Math.PI / 180)), { W, H, TW, TY0 });
   requestAnimationFrame(frame);
 }
 frame();

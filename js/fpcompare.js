@@ -100,9 +100,9 @@ function raceFrame(ctx, chips, t, out) {
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, RH);
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   ctx.fillStyle = INK; ctx.font = `700 24px ${FONT}`;
-  ctx.fillText("One kernel, two designs, counted in cycles", X, 46);
+  ctx.fillText("comparing the performance of two gpu designs", X, 46);
   ctx.fillStyle = GREY; ctx.font = `15px ${FONT}`;
-  ctx.fillText("A block of four pixels appears on the cycle it is stored. Outlined in red: a wrong pixel.", X, 76);
+  ctx.fillText("A block of four pixels are stored for every instruction cycle.", X, 76);
   const gap = W - 2 * X - 2 * BALL;
   const pixels = [out.tiny, out.ref];
   const cells = ["7,442", "15,568"];
