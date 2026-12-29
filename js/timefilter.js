@@ -15,25 +15,8 @@ export function initTimeFilter(scene) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "peel-h";
-  button.setAttribute("aria-label", "press h");
-  button.textContent = "press h";
+  button.setAttribute("aria-label", "Feranno L., press h to peel the sphere");
   document.querySelector("header").append(button);
-  let scrambleFrame;
-  button.addEventListener("mouseenter", () => {
-    cancelAnimationFrame(scrambleFrame);
-    const start = performance.now();
-    const text = "press h", chars = "abcdefghijklmnopqrstuvwxyz";
-    const animate = (now) => {
-      const progress = Math.min(1, (now - start) / 600);
-      button.textContent = [...text].map((c, i) => c === " " || i < progress * text.length ? c : chars[Math.floor(Math.random() * chars.length)]).join("");
-      if (progress < 1) scrambleFrame = requestAnimationFrame(animate);
-    };
-    scrambleFrame = requestAnimationFrame(animate);
-  });
-  button.addEventListener("mouseleave", () => {
-    cancelAnimationFrame(scrambleFrame);
-    button.textContent = "press h";
-  });
   const live = document.createElement("div");         // a screen reader hears the count; nothing shows it
   live.className = "sr-only"; live.setAttribute("aria-live", "polite");
   document.body.append(live);
@@ -83,6 +66,9 @@ export function initTimeFilter(scene) {
     requestAnimationFrame(place);
     if (n && !wire()) cancel();
     button.hidden = !wire();
+    const where = (state.current?.label ?? "Home");   // the breadcrumb: Feranno L. / the section in view
+    const crumb = `Feranno L. / ${where}`;
+    if (button.textContent !== crumb) button.textContent = crumb;
   }
   requestAnimationFrame(place);
 }

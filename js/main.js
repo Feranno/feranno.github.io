@@ -22,6 +22,7 @@ import { initInput } from "./input.js";
 import { initTheme } from "./theme.js";
 import { initLogo } from "./logo.js";
 import { initTimeFilter } from "./timefilter.js";
+import { initSiteNav } from "./sitenav.js";
 
 
 // 1. The menu, panel and popup. Plain HTML, works on every browser.
@@ -167,6 +168,7 @@ function lazyScene() {
   maybeLoad();                      // any address that opens on spheres loads at once
   return stand;
 }
+initSiteNav();
 initTimeFilter(scene);   // H peels the sphere's shells and the links they hold (js/timefilter.js)
 
 // Name only the shell under the pointer; the sphere itself stays free of tags.

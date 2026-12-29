@@ -2173,3 +2173,13 @@ nav button:focus-visible, #looks-toggle:focus-visible, .looks-panel button:focus
   text-shadow: 0 0 8px var(--bg), 0 0 4px var(--bg);
 }
 .peel-caption[hidden] { display: none; }
+
+/* ---------- Site nav (js/sitenav.js): About, Projects, Books, Fiction, Thoughts ---------- */
+.site-nav { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 2px; order: 2; font-size: 13px; }
+.site-nav button { padding: 0; border: 0; background: none; box-shadow: none; color: var(--muted); font: inherit; cursor: pointer; text-shadow: 0 0 8px var(--bg); }
+.site-nav button::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; vertical-align: middle; border-radius: 50%; background: color-mix(in srgb, var(--dot) 80%, var(--text)); opacity: .45; }
+.site-nav button:hover, .site-nav button[aria-current="true"] { color: var(--text); }
+.site-nav button:hover::before, .site-nav button[aria-current="true"]::before { opacity: 1; }
+.site-nav button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
+@media (max-width: 800px) { .site-nav { display: none; } }   /* phone: the names row already carries the sections, so the column would sit on it */
+body.boring .site-nav { display: none; }   /* the plain index has its own names row */
