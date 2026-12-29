@@ -329,6 +329,7 @@ let wall = null;                                   // where the reading page was
 export function goHome() {
   if (!document.body.classList.contains("sphere-navigation")) return;
   document.body.classList.add("sphere-landing");
+  dispatchEvent(new Event("filter-cancel"));   // Home shows the whole sphere again
   const url = new URL(location.href);
   url.searchParams.delete("open");
   url.hash = "";

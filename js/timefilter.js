@@ -42,15 +42,16 @@ export function initTimeFilter(scene) {
     scene.setRings(n === 0);                          // press 1 draws every orbit ring in; the restore spreads them back
     scene.peelShells(n > scene.layers().length ? 99 : shells);    // the press after the innermost shell clears every shell
     live.textContent = String(kept.length);
-    const text = n >= 1 && n <= shellSections.length ? headerOf(SECTIONS.find((x) => x.name === shellSections[n - 1])) : n === shellSections.length + 1 ? "beepboop" : n > shellSections.length + 1 ? "press h" : "";   // the second-to-last step says beepboop; the empty step beyond it carries the press h hint
+    const text = n >= 1 && n <= shellSections.length ? headerOf(SECTIONS.find((x) => x.name === shellSections[n - 1])) : n === shellSections.length + 1 ? "beepboop" : "";   // the second-to-last step says beepboop; the step beyond it is empty
     caption.textContent = text;
     caption.hidden = !text;
   }
   function press() {
     if (!wire()) return;
-    n = n > scene.layers().length + 1 ? 0 : n + 1;   // the rings, then PEELS shells, beepboop, then nothing at all, then one more press restores
+    n = n > shellSections.length + 1 ? 0 : n + 1;   // the rings, then PEELS shells, beepboop, then nothing at all, then one more press restores
     apply();
   }
+  let opened = false;
   const cancel = () => { if (!n) return; n = 0; apply(); };
   addEventListener("filter-cancel", cancel);
   button.addEventListener("click", press);
@@ -65,9 +66,14 @@ export function initTimeFilter(scene) {
   function place() {
     requestAnimationFrame(place);
     if (n && !wire()) cancel();
+    if (!opened && wire() && scene.canvas) {   // a load with no address opens on the empty step, About behind it; going Home restores the sphere
+      opened = true;
+      const asked = location.hash.slice(1) || new URLSearchParams(location.search).get("open");
+      if (!asked) { document.body.classList.remove("sphere-landing"); n = scene.layers().length + 2; apply(); }
+    }
     button.hidden = !wire();
     const where = (state.current?.label ?? "Home");   // the breadcrumb: Feranno L. / the section in view
-    const crumb = `Feranno L. / ${where}`;
+    const crumb = document.body.classList.contains("sphere-landing") ? "Feranno L." : `Feranno L. / ${where}`;   // Home is just the name
     if (button.textContent !== crumb) button.textContent = crumb;
   }
   requestAnimationFrame(place);
