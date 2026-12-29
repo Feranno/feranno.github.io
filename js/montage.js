@@ -175,9 +175,16 @@ export function initMontage() {
       const w = win();
       if (!w) return;
       w.open = () => null;
-      w.addEventListener("click", (e) => { if (e.target.closest?.("a[target=_blank]")) e.preventDefault(); }, true);
+      // A link that would open a new tab stays in the copy: a page of this site (the Imagination card) loads in the copy itself, another site's link does nothing
+      w.addEventListener("click", (e) => {
+        const a = e.target.closest?.("a[target=_blank]");
+        if (!a) return;
+        e.preventDefault();
+        if (new URL(a.href).origin === w.location.origin) w.location.href = a.href;
+      }, true);
       // The copy is a page of its own, so the sound slot is per window: its screen's claim goes out to the visitor's page as "montage-copy" (no other source claims under that label),
       // and the page's claims and M go into the copy. r.bridging marks an event this code is passing on, so it never comes back round.
+      removeEventListener("sound-claim", r.pageClaim); removeEventListener("sound-mute", r.pageMute);   // a navigation inside the copy loads a new window: its listeners replace the old ones
       const pass = (win, event) => { r.bridging = true; try { win.dispatchEvent(event); } finally { r.bridging = false; } };
       r.copyClaim = (e) => { if (!r.bridging) pass(window, new CustomEvent("sound-claim", { detail: "montage-copy" })); };
       r.pageClaim = (e) => { if (!r.bridging) pass(w, new w.CustomEvent("sound-claim", { detail: e.detail })); };
@@ -190,7 +197,32 @@ export function initMontage() {
     const find = ({ find: sel, text, has }) => {
       const d = doc();
       if (!d) return null;
-      return [...d.querySelectorAll(sel)].find((n) => visible(n) && (text == null || n.textContent.trim() === text) && (has == null || n.textContent.toLowerCase().includes(has))) ?? null;
+      // A page the copy opens (a project's Document link, the Imagination card) shows in a dialog holding an iframe of that page: look there too
+      const inner = [...d.querySelectorAll("dialog[open] iframe")].map((f) => { try { return f.contentDocument; } catch { return null; } }).filter(Boolean);
+      for (const x of [d, ...inner]) {
+        const n = [...x.querySelectorAll(sel)].find((n) => visible(n) && (text == null || n.textContent.trim() === text) && (has == null || n.textContent.toLowerCase().includes(has)));
+        if (n) return n;
+      }
+      return null;
+    };
+    // where a node's window sits inside the copy's own window
+    const offsetOf = (n) => {
+      let x = 0, y = 0, w = n.ownerDocument.defaultView;
+      while (w && w !== win() && w.frameElement) { const b = w.frameElement.getBoundingClientRect(); x += b.left; y += b.top; w = w.parent; }
+      return { x, y };
+    };
+    // the element a point of the copy (its own pixels) lands on, going down through iframes
+    const hitIn = (px, py) => {
+      let d = doc(), el = d?.elementFromPoint(px, py);
+      while (el && el.tagName === "IFRAME") {
+        const b = el.getBoundingClientRect(), inner = (() => { try { return el.contentDocument; } catch { return null; } })();
+        if (!inner) break;
+        px -= b.left; py -= b.top;
+        const next = inner.elementFromPoint(px, py);
+        if (!next) break;
+        el = next;
+      }
+      return el;
     };
 
     // ---- stopping: a real press, wheel or key outside the montage's own controls
@@ -224,23 +256,26 @@ export function initMontage() {
     const place = (p) => { pos = p; cursor.style.transform = `translate(${p.x}px, ${p.y}px)`; };
     const moveTo = (target, dur) => {
       const d = reduced.matches ? 0 : dur;
-      tween = { from: { ...pos }, to: target, t0: r.t, dur: d };
-      if (d === 0) { place(target); tween = null; }
+      tween = { from: { ...pos }, to: target, t0: r.t, dur: d };   // `to` is a function: the cursor aims at where the control is now, not where it was when the step began
+      if (d === 0) { place(target()); tween = null; }
     };
     // A short copy (a phone's) shows only part of the page: scroll the copy's own window, never the visitor's (no scrollIntoView),
     // so the target sits above the copy's bottom section row (about 60 px) and the cursor never points at nothing.
     const bringIntoView = (n) => {
+      if (n.ownerDocument !== doc()) return;   // inside a page's dialog: that page lays itself out
       if (n.closest(".site-nav, .keys-palette, .yui-screens, #looks")) return;   // fixed to the copy's window (or in its top layer), so scrolling would only move the page behind it
       const w = win(), b = n.getBoundingClientRect(), top = 8, bottom = r.rect.virtual.h - 64;
       const by = b.bottom > bottom ? b.bottom - bottom : b.top < top ? b.top - top : 0;
       if (by) w.scrollBy({ top: by, behavior: "instant" });
     };
-    const rectOf = (n) => { const b = n.getBoundingClientRect(); return toViewport(r.rect, b.left + b.width / 2, b.top + b.height / 2); };
+    const rectOf = (n) => { const b = n.getClientRects()[0] ?? n.getBoundingClientRect(), o = offsetOf(n); return toViewport(r.rect, o.x + b.left + b.width / 2, o.y + b.top + b.height / 2); };
     const pulse = () => { cursor.classList.add("press"); setTimeout(() => cursor.classList.remove("press"), 220); };
     const fire = (s) => {
+      r.waited = 0;
       const d = s.dur ?? 0.8;
       if (s.leave) {
-        moveTo({ x: r.rect.x + r.rect.w + 40, y: r.rect.y + r.rect.h * 0.5 }, d);
+        const away = { x: r.rect.x + r.rect.w + 40, y: r.rect.y + r.rect.h * 0.5 };
+        moveTo(() => away, d);
         later.push([r.t + d, () => { cursor.hidden = true; }]);
         return;
       }
@@ -261,10 +296,21 @@ export function initMontage() {
       const target = find(s.click ?? s.move);
       if (!target) return;
       bringIntoView(target);
-      moveTo(rectOf(target), d);
+      const spec = s.click ?? s.move;
+      moveTo(() => rectOf(find(spec) ?? target), d);
       if (s.click) later.push([clickAt(s), () => {
         pulse();
-        (find(s.click) ?? target).click();
+        // Press what is under the cursor: the control only counts if the cursor really is on it. A miss is counted (root.dataset.misses) and still presses the control.
+        const live = find(s.click) ?? target, k = r.rect.w / r.rect.virtual.w;
+        const hit = hitIn((pos.x - r.rect.x) / k, (pos.y - r.rect.y) / k);
+        const landed = Boolean(hit) && live.contains(hit), on = landed ? hit : live;
+        if (!landed) root.dataset.misses = String(Number(root.dataset.misses ?? 0) + 1);
+        // A whole press, not a bare click: the page's first landing holds the opening section (and undoes a section pressed within its first
+        // 4 s) until it sees a pointer press, so a click with no pointerdown before it was lost (the missed Projects press).
+        const W = on.ownerDocument.defaultView, o = offsetOf(on), at = { bubbles: true, cancelable: true, view: W, button: 0, clientX: (pos.x - r.rect.x) / k - o.x, clientY: (pos.y - r.rect.y) / k - o.y };
+        for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"]) on.dispatchEvent(new (type[0] === "p" ? W.PointerEvent : W.MouseEvent)(type, at));
+        on.click();
+        r.waited = 0;
       }]);
     };
     const setShot = (id) => {
@@ -281,7 +327,10 @@ export function initMontage() {
       r.last = now;
       // the shots wait for the copy to finish loading (at most 9 s after the start), so a slow load never plays them to nobody
       const gate = r.t < 2.3 || ready() || now - r.began > 9000;
-      if (!r.paused && !r.done && gate) r.t += dt;
+      // A step whose control is not on screen yet (the copy is loading another page) holds the clock, at most 5 s, so no press is skipped
+      const due = steps[next], spec = due && (due.click ?? due.move);
+      const waiting = Boolean(spec) && due.at <= r.t && !find(spec) && (r.waited = (r.waited ?? 0) + dt) < 5;
+      if (!r.paused && !r.done && gate && !waiting) r.t += dt;
       r.t = skipPast(r.t, phone());
       const t = r.t, rect = r.home;
       if (r.cpGone) { cursor.hidden = true; r.raf = requestAnimationFrame(frame); return; }   // the copy is closed: nothing left to show
@@ -302,8 +351,8 @@ export function initMontage() {
         for (let i = later.length - 1; i >= 0; i--) if (later[i][0] <= t) { const [, fn] = later.splice(i, 1)[0]; fn(); }
         if (tween) {
           const p = tween.dur === 0 ? 1 : (t - tween.t0) / tween.dur;
-          const e = ease(p);
-          place({ x: tween.from.x + (tween.to.x - tween.from.x) * e, y: tween.from.y + (tween.to.y - tween.from.y) * e });
+          const e = ease(p), to = tween.to();
+          place({ x: tween.from.x + (to.x - tween.from.x) * e, y: tween.from.y + (to.y - tween.from.y) * e });
           if (p >= 1) tween = null;
         }
         if (t >= TOTAL_S && !later.length && !r.done) {

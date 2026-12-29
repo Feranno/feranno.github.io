@@ -5,7 +5,7 @@
 // js/montage.js plays it. Words live in js/montage-text.js, never here.
 // ================================================================
 
-export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 43;
+export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 21.5;
 
 // How long the cursor rests on a target before it presses: long enough for a first-time viewer to see where it is going (0.4 to 0.5 s)
 export const DWELL_S = 0.45;
@@ -20,36 +20,20 @@ export const DWELL_S = 0.45;
 // Lists, home) are other pages, so the montage ends on Fiction's Imagination card without opening it.
 const nav = (text) => ({ find: ".site-nav button", text });
 export const SHOTS = [
-  { id: "sections", from: 0, to: 4.5, steps: [
+  { id: "sections", from: 0, to: 4.6, steps: [
     { beat: "projects", at: 2.45, click: nav("Projects"), dur: 0.6 } ] },
-  // Desktop only: a phone has no Links section (as in the tour), so its clock jumps from the start of this shot to its end
-  { id: "links", from: 4.5, to: 15.5, desktopOnly: true, steps: [
-    { beat: "links", at: 4.55, click: nav("Links"), dur: 0.6 },
-    { beat: "year", at: 6.65, click: { find: "#read-links button", text: "2017" }, dur: 0.6 },
-    { beat: "page2", at: 8.75, click: { find: "#read-links button", text: "2" }, dur: 0.6 },
-    { beat: "open", at: 10.85, click: { find: ".link-row[role=button]" }, dur: 0.6 },
-    { beat: "close", at: 12.95, click: { find: ".ys-closeall" }, dur: 0.6 } ] },
-  { id: "look", from: 15.5, to: 21.9, steps: [
-    { at: 15.95, click: { find: "#looks-toggle" }, dur: 0.6 },
-    { at: 17.95, click: { find: "button[data-palette=\"forest\"]" }, dur: 0.6 },
-    { at: 20.35, click: { find: "#looks-toggle" }, dur: 0.6 } ] },
-  // the lookup opens from the search control (a phone's tap works the same), the word is typed and Enter opens what it finds
-  { id: "lookup", from: 21.9, to: 26.5, steps: [
-    { beat: "lookup", at: 21.95, click: { find: "#search-hint" }, dur: 0.6 },
-    { beat: "lookup", at: 23.6, type: "conan", per: 0.2 },
-    { beat: "lookup", at: 25.6, key: "enter" } ] },
-  // the video the lookup opened carries its own buttons: enlarge, sound, close
-  { id: "video", from: 26.5, to: 34, steps: [
-    { beat: "enlarge", at: 26.95, click: { find: ".yui-screen.chosen .ys-big[aria-pressed=false]" }, dur: 0.6 },
-    { beat: "sound", at: 29.35, click: { find: ".yui-screen.chosen .ys-snd[aria-pressed=false]" }, dur: 0.6 },
-    { beat: "closevideo", at: 31.75, click: { find: ".yui-screen.chosen .ys-x" }, dur: 0.6 } ] },
-  { id: "onward", from: 34, to: 43, steps: [
-    { beat: "thoughts", at: 34.15, click: nav("Thoughts"), dur: 0.6 },
-    { beat: "fiction", at: 36.35, click: nav("Fiction"), dur: 0.6 },
-    { beat: "fiction", at: 38.55, click: { find: "#read-anime button", text: "2026" }, dur: 0.6 },
-    // a card that links to its own page is only pointed at: pressing it would navigate the copy away
-    { beat: "fiction", at: 40.4, move: { find: "#read-anime a.card", has: "imagination" }, dur: 0.6 },
-    { at: 41.8, leave: true, dur: 1.0 } ] },
+  // a project's Document link opens its real page in the copy; that page's own "← Projects" link comes back
+  { id: "project", from: 4.6, to: 9.8, steps: [
+    { at: 5.0, click: { find: "a[href^=\"projects/\"]", has: "document" }, dur: 0.6 },
+    { at: 8.4, click: { find: "a.back" }, dur: 0.6 } ] },
+  { id: "thoughts", from: 9.8, to: 12.8, steps: [
+    { beat: "thoughts", at: 9.9, click: nav("Thoughts"), dur: 0.6 } ] },
+  // Fiction's 2026 tab holds the Imagination card; pressing it loads Imagination's own page in the copy
+  { id: "imagination", from: 12.8, to: 21.5, steps: [
+    { beat: "fiction", at: 13.0, click: nav("Fiction"), dur: 0.6 },
+    { beat: "fiction", at: 15.0, click: { find: "#read-anime button", text: "2026" }, dur: 0.6 },
+    { beat: "imagination", at: 17.0, click: { find: "#read-anime a.card", has: "imagination" }, dur: 0.6 },
+    { at: 20.2, leave: true, dur: 1.0 } ] },
 ];
 
 // The second a click step presses: the cursor moves for `dur`, then rests
