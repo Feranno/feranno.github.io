@@ -2261,3 +2261,14 @@ body.boring .site-nav { display: none; }   /* the plain index has its own names 
 @media (max-width: 640px), (pointer: coarse) {
   #music, .music, #search-hint, .search-hint, .montage-entry, .tour-entry { display: none !important; }
 }
+
+/* ---------- Tour entries ----------
+   The montage's play glyph and the tour's route glyph sit together under the section list, with the word "tour" beside them.
+   First visit: accent color and a slow breathing of the opacity (no box); a press on either entry ends it. */
+.entry-nook { order: 3; display: flex; align-items: center; margin: 14px 0 0 -10px; }
+.entry-nook .montage-entry, .entry-nook .tour-entry { position: static; }
+.entry-word { margin-left: 2px; color: var(--muted); font-size: 15px; letter-spacing: 0.01em; }
+.entry-nook.first-visit .montage-entry, .entry-nook.first-visit .tour-entry, .entry-nook.first-visit .entry-word { color: var(--accent, var(--text)); opacity: 1; animation: entry-breathe 2.4s ease-in-out infinite; }
+@keyframes entry-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .entry-nook.first-visit * { animation: none !important; } }
+@media (max-width: 800px) { .entry-nook { display: none; } }
