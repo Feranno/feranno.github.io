@@ -710,7 +710,7 @@ function words() {
   $("cap").style.bottom = runOn ? "132px" : "132px";
   $("cap").style.width = runOn ? "1180px" : "1180px";
   if (s.panel) $("cap").style.opacity = 0;
-  if (runOn) { $("note").innerHTML = `<b style="font-weight:500">${s.h}</b><br>${s.s}`; $("cap").style.opacity = document.documentElement.classList.contains("phone") ? 1 : 0; }
+  if (runOn) { const description = Q.get("phase") === "design" && stepIdx === 29 ? s.s.replace(" Every step from here is a clock of the RTL simulation.", "") : s.s; $("note").innerHTML = `<b style="font-weight:500">${s.h}</b><br>${description}`; $("cap").style.opacity = document.documentElement.classList.contains("phone") ? 1 : 0; }
   const g = s.legend;
   if (g) {
     $("legend").innerHTML = `<div class="n" style="color:${PCOL[g]}">${P[g].share}%</div><div class="l">of the logic area · ${fmt(P[g].cells)} cells</div>`;
