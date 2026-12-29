@@ -5,10 +5,10 @@
 // js/montage.js plays it. Words live in js/montage-text.js, never here.
 // ================================================================
 
-export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 43;
+export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 27.5;
 
 // How long the cursor rests on a target before it presses: long enough for a first-time viewer to see where it is going (0.4 to 0.5 s)
-export const DWELL_S = 0.45;
+export const DWELL_S = 0.4;
 
 // Where the pretend visitor acts inside the copy of the site. `find` is a CSS selector, `text` the exact label of the
 // button and `has` text it contains, when several share the selector. A step whose target is missing is skipped, never an error.
@@ -19,37 +19,32 @@ export const DWELL_S = 0.45;
 // panel and the opened link and video closing, which only dismiss what a beat opened. The tour's later pages (Imagination,
 // Lists, home) are other pages, so the montage ends on Fiction's Imagination card without opening it.
 const nav = (text) => ({ find: ".site-nav button", text });
+const computer = { find: "#read-projects img[alt^=\"building a computer\"]" };
+const play = { find: ".sap-controls [data-act=play]" };
 export const SHOTS = [
-  { id: "sections", from: 0, to: 4.5, steps: [
-    { beat: "projects", at: 2.45, click: nav("Projects"), dur: 0.6 } ] },
-  // Desktop only: a phone has no Links section (as in the tour), so its clock jumps from the start of this shot to its end
-  { id: "links", from: 4.5, to: 15.5, desktopOnly: true, steps: [
-    { beat: "links", at: 4.55, click: nav("Links"), dur: 0.6 },
-    { beat: "year", at: 6.65, click: { find: "#read-links button", text: "2017" }, dur: 0.6 },
-    { beat: "page2", at: 8.75, click: { find: "#read-links button", text: "2" }, dur: 0.6 },
-    { beat: "open", at: 10.85, click: { find: ".link-row[role=button]" }, dur: 0.6 },
-    { beat: "close", at: 12.95, click: { find: ".ys-closeall" }, dur: 0.6 } ] },
-  { id: "look", from: 15.5, to: 21.9, steps: [
-    { at: 15.95, click: { find: "#looks-toggle" }, dur: 0.6 },
-    { at: 17.95, click: { find: "button[data-palette=\"forest\"]" }, dur: 0.6 },
-    { at: 20.35, click: { find: "#looks-toggle" }, dur: 0.6 } ] },
-  // the lookup opens from the search control (a phone's tap works the same), the word is typed and Enter opens what it finds
-  { id: "lookup", from: 21.9, to: 26.5, steps: [
-    { beat: "lookup", at: 21.95, click: { find: "#search-hint" }, dur: 0.6 },
-    { beat: "lookup", at: 23.6, type: "conan", per: 0.2 },
-    { beat: "lookup", at: 25.6, key: "enter" } ] },
-  // the video the lookup opened carries its own buttons: enlarge, sound, close
-  { id: "video", from: 26.5, to: 34, steps: [
-    { beat: "enlarge", at: 26.95, click: { find: ".yui-screen.chosen .ys-big[aria-pressed=false]" }, dur: 0.6 },
-    { beat: "sound", at: 29.35, click: { find: ".yui-screen.chosen .ys-snd[aria-pressed=false]" }, dur: 0.6 },
-    { beat: "closevideo", at: 31.75, click: { find: ".yui-screen.chosen .ys-x" }, dur: 0.6 } ] },
-  { id: "onward", from: 34, to: 43, steps: [
-    { beat: "thoughts", at: 34.15, click: nav("Thoughts"), dur: 0.6 },
-    { beat: "fiction", at: 36.35, click: nav("Fiction"), dur: 0.6 },
-    { beat: "fiction", at: 38.55, click: { find: "#read-anime button", text: "2026" }, dur: 0.6 },
-    // a card that links to its own page is only pointed at: pressing it would navigate the copy away
-    { beat: "fiction", at: 40.4, move: { find: "#read-anime a.card", has: "imagination" }, dur: 0.6 },
-    { at: 41.8, leave: true, dur: 1.0 } ] },
+  { id: "sections", from: 0, to: 3.5, steps: [
+    { beat: "projects", at: 2.3, click: nav("Projects"), dur: 0.45 } ] },
+  // a project's Document link opens its real page in the copy; that page's own "← Projects" link comes back
+  { id: "project", from: 3.5, to: 7, steps: [
+    { at: 3.6, click: { find: "a[href^=\"projects/\"]", has: "document" }, dur: 0.45 },
+    { at: 5.8, click: { find: "a.back" }, dur: 0.45 } ] },
+  // the computer project: its card opens the page, the page scrolls down to the SAP-1 diagram, ▶ runs it, and the clock speed (a number) is dragged left to slow it
+  { id: "computer", from: 7, to: 15.6, steps: [
+    { at: 7, click: computer, dur: 0.45 },
+    { at: 8.3, scroll: play, dur: 1.6 },
+    { at: 10.1, click: play, dur: 0.45 },
+    { at: 12.2, drag: { find: ".sap-speed" }, dx: -42, span: 0.7, dur: 0.45 },
+    { at: 14.4, click: { find: "dialog[open] button.detail-back" }, dur: 0.45 } ] },
+  { id: "thoughts", from: 15.6, to: 17.2, steps: [
+    { beat: "thoughts", at: 15.7, click: nav("Thoughts"), dur: 0.45 } ] },
+  // Fiction's 2026 tab holds the Imagination card; pressing it loads Imagination's own page in the copy, whose "lists" link leads to Lists, whose "← home" link returns to the home page
+  { id: "pages", from: 17.2, to: 27.5, steps: [
+    { beat: "fiction", at: 17.3, click: nav("Fiction"), dur: 0.45 },
+    { beat: "fiction", at: 18.7, click: { find: "#read-anime button", text: "2026" }, dur: 0.45 },
+    { beat: "imagination", at: 20.0, click: { find: "#read-anime a.card", has: "imagination" }, dur: 0.45 },
+    { beat: "lists", at: 22.1, click: { find: "header a.home" }, dur: 0.45 },
+    { beat: "home", at: 24.2, click: { find: "a.home" }, dur: 0.45 },
+    { at: 26.4, leave: true, dur: 1.0 } ] },
 ];
 
 // The second a click step presses: the cursor moves for `dur`, then rests
