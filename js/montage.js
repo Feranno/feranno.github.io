@@ -1,14 +1,16 @@
 // ================================================================
 // MONTAGE: the opening. A pretend cursor drags out a panel in the left column; inside it an inert copy of this
 // site (an iframe of index.html) is driven through six shots (js/montage-plan.js); under it the requested YouTube
-// video plays muted, with sound only when the visitor turns it on.
+// video plays muted. The copy and the video are two panels in the look of the cloud's screens (js/screens.js,
+// css ".yui-screen"): each drags by its bar, resizes by its corner and closes on its own; the montage has no sound
+// button (the video's own player has one).
 //
 // The copy is its own page: the pretend cursor clicks inside it and never touches the visitor's page, and the copy
 // writes nothing to storage (js/montage-frame.js). Any real pointer press, wheel or key outside the montage's
-// own controls stops it (the panel and the player are removed, so the video's sound ends with them); replay
+// own panels stops it (the panels are removed, so the video's sound ends with them); replay
 // brings it back. It never restarts by itself within a visit. Phones and reduced-motion visitors get only the
 // replay entry. Words: js/montage-text.js. Styles: css/style.css, "Opening montage".
-// Sound: the video claims the site's one sound slot ("sound-claim", as js/music.js and js/screens.js do) only
+// Sound: if the visitor turns it on in the player, the video claims the site's one sound slot ("sound-claim", as js/music.js and js/screens.js do) only
 // when it is audible, goes quiet when another source claims, and M mutes it without reviving a displaced one.
 // ================================================================
 
@@ -28,10 +30,7 @@ const svg = (d) => { const s = document.createElementNS("http://www.w3.org/2000/
 const G = {
   play: '<path d="M8 5l11 7-11 7z"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
-  sound: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9c1.5 1.5 1.5 4.500 0 6M18.500 6.500c3 3 3 8 0 11"/>',
-  mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/>',
   replay: '<path d="M5 12a7 7 0 1 0 2.200-5.100"/><path d="M5 4v4h4"/>',
-  skip: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 const CURSOR = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 3l14 8-6.200 1.800L9.500 19z" fill="#fff" stroke="#000" stroke-width="1.400" stroke-linejoin="round"/></svg>';
 
@@ -71,64 +70,114 @@ export function initMontage() {
 
     // ---- the pieces
     const marquee = el("div", { class: "montage-marquee" });
-    const frameWrap = el("div", { class: "montage-frame", "aria-hidden": "true" });
-    frameWrap.inert = true;
+    // A panel is the cloud screens' markup (js/screens.js): a bar to drag by with its buttons, a body, a corner grip.
+    const panel = (cls, ...buttons) => {
+      const box = el("div", { class: `yui-screen montage-panel ${cls}` });
+      const bar = el("div", { class: "ys-bar" }, el("span"));
+      const body = el("div", { class: "ys-body" });
+      const grip = el("div", { class: "ys-grip" });
+      for (const [c, glyph, name, fn] of buttons) {
+        const b = el("button", { type: "button", class: c, "aria-label": name, title: name }, glyph);
+        b.addEventListener("click", fn);
+        bar.append(b);
+      }
+      box.append(bar, body, grip);
+      for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click"]) box.addEventListener(type, (e) => e.stopPropagation());   // a press on a panel is not a press on the page
+      return { box, bar, body, grip };
+    };
+    const P = {
+      cp: panel("montage-copy-panel", ["m-pause", "⏸", TEXT.pause, () => setPaused(!r.paused)], ["m-replay", "↻", TEXT.replay, () => start({ drag: !reduced.matches && !phone() })], ["ys-x m-close", "×", TEXT.close, () => closePanel("cp")]),
+      vp: panel("montage-video-panel", ["ys-x m-close", "×", TEXT.close, () => closePanel("vp")]),
+    };
+    P.cp.bar.querySelector(".m-pause").setAttribute("aria-pressed", "false");
+    const bPause = P.cp.bar.querySelector(".m-pause");
+    const frameWrap = P.cp.box;
     const copy = el("iframe", { class: "montage-copy", src: `${location.pathname}?montage=1`, tabindex: "-1", title: "" });
     copy.setAttribute("data-montage", "1");
-    frameWrap.append(copy);
+    P.cp.body.inert = true;
+    P.cp.body.append(copy);
+    // swallows presses, wheel and swipes over the copy, so the pretend visitor's page is not the visitor's
+    const shield = el("div", { class: "montage-shield" });
+    shield.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
+    P.cp.body.append(shield);
     const cap = el("p", { class: "montage-caption" });
-    const bar = el("div", { class: "montage-bar", role: "group", "aria-label": TEXT.region });
-    const mk = (cls, glyph, name, fn) => {
-      const b = el("button", { type: "button", class: `montage-btn ${cls}`, "aria-label": name, title: name });
-      b.append(svg(glyph));
-      b.addEventListener("click", fn);
-      return b;
-    };
-    const bPause = mk("m-pause", G.pause, TEXT.pause, () => setPaused(!r.paused));
-    const bSound = mk("m-sound", G.mute, TEXT.sound, () => (r.heard ? hush() : listen()));
-    bSound.setAttribute("aria-pressed", "false");
-    const bReplay = mk("m-replay", G.replay, TEXT.replay, () => start({ drag: !reduced.matches && !phone() }));
-    const bSkip = mk("m-skip", G.skip, TEXT.skip, () => { stop(); entry.focus(); });
-    bar.append(bPause, bSound, bReplay, bSkip);
     const yt = el("iframe", { class: "montage-video", title: TEXT.playerTitle, allow: "autoplay; encrypted-media; fullscreen", allowfullscreen: "" });
     const q = new URLSearchParams({ autoplay: "1", mute: "1", enablejsapi: "1", playsinline: "1", origin: location.origin });
     yt.src = `${YT}/embed/${VIDEO.id}?${q}`;
+    P.vp.body.append(yt);
     const link = el("a", { class: "montage-link", href: VIDEO.url, target: "_blank", rel: "noopener" }, TEXT.playerTitle);
     link.hidden = true;
     const cursor = el("div", { class: "montage-cursor", "aria-hidden": "true" });
     cursor.innerHTML = CURSOR;
     cursor.hidden = true;
-    // A press on the panel only closes the montage: the cover takes it and stops it before the page's own press
-    // handlers on window (js/input.js opens whichever section's sphere is under the pointer). At 800 px and below
-    // the page's reading column is full width and would show around the panel, so there the cover fills the
-    // viewport in the page's colour (css "Opening montage").
+    // At 800 px and below the page's reading column is full width and would show around the panels, so there a
+    // cover fills the viewport in the page's colour behind them (css "Opening montage"); a press on it only closes the montage.
     const cover = el("div", { class: "montage-cover", "aria-hidden": "true" });
     for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"]) cover.addEventListener(type, (e) => e.stopPropagation());
     cover.addEventListener("click", (e) => { e.stopPropagation(); stop(); entry.focus(); });
     // a wheel, or a swipe the browser takes for scrolling (pointercancel), is the visitor scrolling the page: it stops the montage too. A touchmove alone does not, since a tap that slips a few pixels still has to reach the cover's click
     cover.addEventListener("wheel", (e) => { if (e.isTrusted) stop(); }, { passive: true });
     cover.addEventListener("pointercancel", (e) => { if (e.isTrusted) stop(); });
-    const root = el("section", { class: "montage", "aria-label": TEXT.region }, cover, marquee, frameWrap, cap, bar, yt, link, cursor);
+    const root = el("section", { class: "montage", "aria-label": TEXT.region }, cover, marquee, P.cp.box, cap, P.vp.box, link, cursor);
     r.root = root;
     document.body.prepend(root);   // first in the page's order, and the focus starting point (the page's own scripts focus a heading), so the first Tab reaches the controls
     root.tabIndex = -1;
     root.focus({ preventScroll: true });
     root.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); stop(); entry.focus(); } });
 
-    // ---- layout
+    // ---- layout, moving and sizing (the cloud screens' way: drag the bar, drag the corner)
+    const MIN = { cp: 320, vp: 356 };   // the video's embed needs at least 200 tall
+    const fit = (k, p) => {
+      const ratio = k === "vp" ? 9 / 16 : r.rect.virtual.h / r.rect.virtual.w;
+      let w = Math.max(Math.min(p.w, MIN[k]), Math.min(p.w, innerWidth - 8));
+      w = Math.min(w, (innerHeight - 8) / ratio);
+      const h = w * ratio;
+      return { x: Math.max(4, Math.min(innerWidth - 4 - w, p.x)), y: Math.max(4, Math.min(innerHeight - 4 - h, p.y)), w, h };
+    };
+    const apply = () => {
+      const { cp, vp } = r;
+      Object.assign(frameWrap.style, { left: `${cp.x}px`, top: `${cp.y}px`, width: `${cp.w}px`, height: `${cp.h}px` });
+      Object.assign(copy.style, { width: `${r.rect.virtual.w}px`, height: `${r.rect.virtual.h}px`, transform: `scale(${cp.w / r.rect.virtual.w})` });
+      Object.assign(P.vp.box.style, { left: `${vp.x}px`, top: `${vp.y}px`, width: `${vp.w}px`, height: `${vp.h}px` });
+      Object.assign(link.style, { left: `${vp.x}px`, top: `${vp.y + vp.h + 2}px` });
+      Object.assign(cap.style, { left: `${cp.x}px`, top: `${cp.y + cp.h - 40}px`, width: `${cp.w}px` });
+      r.rect = { ...r.rect, x: cp.x, y: cp.y, w: cp.w, h: cp.h };   // the pretend cursor follows the copy wherever it is
+    };
     const layout = () => {
-      // the fixed header (logo and the section nav column under it) stays visible, so the panel keeps clear of it
+      // the fixed header (logo and the section nav column under it) stays visible, so the panels start clear of it
       const hb = document.querySelector("header")?.getBoundingClientRect();
       const rect = panelRect(innerWidth, innerHeight, phone(), innerWidth > 800 && hb ? { bottom: Math.ceil(hb.bottom), right: hb.right } : null);
-      r.rect = rect;
-      const k = rect.w / rect.virtual.w;
-      Object.assign(cover.style, innerWidth <= 800 ? { left: "", top: "", width: "", height: "" } : { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
-      Object.assign(frameWrap.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
-      Object.assign(copy.style, { width: `${rect.virtual.w}px`, height: `${rect.virtual.h}px`, transform: `scale(${k})` });
-      Object.assign(bar.style, { left: `${rect.x}px`, top: `${rect.y - 44}px` });
-      Object.assign(yt.style, { left: `${rect.x}px`, top: `${rect.y + rect.h + 12}px`, width: `${rect.player.w}px`, height: `${rect.player.h}px` });
-      Object.assign(link.style, { left: `${rect.x}px`, top: `${rect.y + rect.h + 12 + rect.player.h + 2}px` });
-      Object.assign(cap.style, { left: `${rect.x}px`, top: `${rect.y + rect.h - 40}px`, width: `${rect.w}px` });
+      r.rect = { ...r.rect, virtual: rect.virtual };
+      r.home = { x: rect.x, y: rect.y, w: rect.w, h: rect.h };   // where the drag draws the panel
+      r.cp = r.cpUser ? fit("cp", r.cp) : { ...r.home };
+      r.vp = r.vpUser ? fit("vp", r.vp) : { x: rect.x, y: rect.y + rect.h + 12, w: rect.player.w, h: rect.player.h };
+      apply();
+    };
+    const gesture = (k, handle, mode) => handle.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest("button")) return;
+      e.preventDefault(); e.stopPropagation();
+      handle.setPointerCapture(e.pointerId);
+      const start = { ...r[k] }, px = e.clientX, py = e.clientY;
+      root.classList.add("dragging"); P[k].box.classList.add("moving");
+      const move = (ev) => {
+        const dx = ev.clientX - px, dy = ev.clientY - py;
+        r[k] = mode === "move" ? fit(k, { ...start, x: start.x + dx, y: start.y + dy }) : fit(k, { ...start, w: Math.max(MIN[k], start.w + dx) });
+        r[k + "User"] = true;
+        apply();
+      };
+      const end = () => {
+        handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", end); handle.removeEventListener("pointercancel", end);
+        root.classList.remove("dragging"); P[k].box.classList.remove("moving");
+      };
+      handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", end);
+    });
+    for (const k of ["cp", "vp"]) { gesture(k, P[k].bar, "move"); gesture(k, P[k].grip, "size"); }
+    // closing a panel ends only what it holds; the last one closed ends the montage
+    const closePanel = (k) => {
+      P[k].box.hidden = true;
+      if (k === "vp") { yt.remove(); link.hidden = true; clearTimeout(r.linkTimer); r.vpGone = true; }
+      else { r.cpGone = true; cursor.hidden = true; cap.hidden = true; marquee.style.display = "none"; copy.remove(); }
+      if (r.cpGone && r.vpGone) { stop(); entry.focus(); }
     };
     r.onResize = layout;
     // the header's breadcrumb and section nav can still be settling at the first layout, and its width decides where a short window's panel starts
@@ -158,17 +207,10 @@ export function initMontage() {
     // ---- the video
     const post = (msg) => yt.contentWindow?.postMessage(JSON.stringify(msg), YT);
     const command = (func) => post({ event: "command", func, args: "" });
-    const paintSound = () => {
-      bSound.setAttribute("aria-pressed", String(r.heard));
-      bSound.replaceChildren(svg(r.heard ? G.sound : G.mute));
-      const name = r.heard ? TEXT.soundOff : TEXT.sound;
-      bSound.setAttribute("aria-label", name); bSound.title = name;
-    };
+    const listen = () => { told(); r.displaced = false; r.mutedByM = false; r.heard = true; claim(); command("unMute"); command("playVideo"); };
     const claim = () => { dispatchEvent(new CustomEvent("sound-claim", { detail: "montage" })); };
     // The player reports its state a little behind a command; a report right after ours would undo it, so reports are ignored for a moment.
     const told = () => { r.quietUntil = performance.now() + 1500; };
-    const listen = () => { told(); r.displaced = false; r.mutedByM = false; r.heard = true; claim(); command("unMute"); command("playVideo"); paintSound(); };
-    const hush = () => { told(); r.heard = false; r.mutedByM = false; command("mute"); paintSound(); };
     yt.addEventListener("load", () => post({ event: "listening", id: 1 }));
     r.onMessage = (e) => {
       if (e.origin !== YT || e.source !== yt.contentWindow) return;
@@ -179,16 +221,16 @@ export function initMontage() {
       // the player's own sound button counts too: audible means the site's sound slot is ours
       if (d.event === "infoDelivery" && typeof d.info?.muted === "boolean" && performance.now() > (r.quietUntil ?? 0)) {
         const audible = !d.info.muted;
-        if (audible && !r.heard) { r.displaced = false; r.heard = true; claim(); paintSound(); }
-        else if (!audible && r.heard) { r.heard = false; paintSound(); }
+        if (audible && !r.heard) { r.displaced = false; r.heard = true; claim(); }
+        else if (!audible && r.heard) { r.heard = false; }
       }
     };
     addEventListener("message", r.onMessage);
     const showLink = () => { link.hidden = false; };
     r.linkTimer = setTimeout(showLink, 8000);          // no word from the player: blocked or offline, so the link stands in
-    r.onClaim = (e) => { if (e.detail !== "montage" && r.heard) { told(); r.displaced = true; r.mutedByM = false; r.heard = false; command("mute"); paintSound(); } };
+    r.onClaim = (e) => { if (e.detail !== "montage" && r.heard) { told(); r.displaced = true; r.mutedByM = false; r.heard = false; command("mute"); } };
     r.onMute = () => {
-      if (r.heard) { told(); r.mutedByM = true; r.heard = false; command("mute"); paintSound(); }
+      if (r.heard) { told(); r.mutedByM = true; r.heard = false; command("mute"); }
       else if (r.mutedByM && !r.displaced) listen();   // M again; a source that took the sound since is not revived
     };
     addEventListener("sound-claim", r.onClaim);
@@ -216,7 +258,7 @@ export function initMontage() {
     const setPaused = (on) => {
       r.paused = on;
       const b = bPause;
-      b.replaceChildren(svg(on ? G.play : G.pause));
+      b.textContent = on ? "▶" : "⏸";
       const name = on ? TEXT.resume : TEXT.pause;
       b.setAttribute("aria-label", name); b.title = name;
       b.setAttribute("aria-pressed", String(on));
@@ -286,7 +328,8 @@ export function initMontage() {
       const gate = r.t < 2.3 || ready() || now - r.began > 9000;
       if (!r.paused && !r.done && gate) r.t += dt;
       r.t = skipPast(r.t, phone());
-      const t = r.t, rect = r.rect;
+      const t = r.t, rect = r.home;
+      if (r.cpGone) { cursor.hidden = true; r.raf = requestAnimationFrame(frame); return; }   // the copy is closed: nothing left to show
       const opening = WAIT_S + DRAG_S + SETTLE_S;
       if (t < opening) {
         const m = dragAt(t, rect);
@@ -294,15 +337,14 @@ export function initMontage() {
         place(m.cursor);
         marquee.style.cssText = m.marquee ? `left:${m.marquee.x}px;top:${m.marquee.y}px;width:${m.marquee.w}px;height:${m.marquee.h}px` : "display:none";
         const shows = m.phase === "settle";
-        frameWrap.classList.toggle("in", shows);
-        bar.classList.toggle("in", shows);
-        yt.classList.toggle("in", shows);
+        P.cp.box.classList.toggle("in", shows);
+        P.vp.box.classList.toggle("in", shows);
       } else {
         marquee.style.display = "none";
-        frameWrap.classList.add("in"); bar.classList.add("in"); yt.classList.add("in");
+        P.cp.box.classList.add("in"); P.vp.box.classList.add("in");
         if (!r.begun) { r.begun = true; cursor.hidden = false; place(drag ? { x: rect.x + rect.w, y: rect.y + rect.h } : { x: rect.x + rect.w * 0.5, y: rect.y + rect.h * 0.5 }); }
         setShot(shotAt(t)?.id ?? "");
-        while (next < steps.length && steps[next].at <= t) fire(steps[next++]);
+        while (!r.cpGone && next < steps.length && steps[next].at <= t) fire(steps[next++]);
         for (let i = later.length - 1; i >= 0; i--) if (later[i][0] <= t) { const [, fn] = later.splice(i, 1)[0]; fn(); }
         if (tween) {
           const p = tween.dur === 0 ? 1 : (t - tween.t0) / tween.dur;
