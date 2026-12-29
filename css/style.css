@@ -2200,58 +2200,34 @@ body.cloud-navigation .names { display: none; }   /* phones too: the bottom row 
 }
 body.boring .site-nav { display: none; }   /* the plain index has its own names row */
 
-/* ---------- Opening montage (js/montage.js) ----------
-   A fixed layer over the page: one panel (the site's copy) in the cloud screens' look, the
-   pretend cursor. Controls are borderless with no background box; only the replay entry, the panels and the
-   video link take presses, so the layer never blocks the page (on narrow screens the cover does). */
-.montage { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
-.montage:focus { outline: none; }
-.montage-cover { position: absolute; inset: 0; display: none; background: var(--bg); pointer-events: auto; }   /* narrow screens only: behind the panels */
-@media (max-width: 800px) { .montage-cover { display: block; } }
-.montage-marquee { position: absolute; border: 1px solid var(--accent, #7fd6d0); }
-/* The two panels are the cloud's screens (.yui-screen, .ys-bar, .ys-grip in "Screens over the concentric arcs"): drag the bar, drag the corner, close with the cross */
-.montage-panel { opacity: 0; transition: opacity .3s ease; z-index: 1; --c: var(--muted); }
-.montage-panel.in { opacity: 1; }
-.montage-panel.moving { transition: none; z-index: 2; }
-.montage-panel .ys-bar button.m-pause, .montage-panel .ys-bar button.m-replay { font-size: 14px; }
-.montage-copy-panel .ys-body { overflow: hidden; background: var(--bg); }
-.montage-copy, .ys-body .montage-copy { border: 0; transform-origin: 0 0; display: block; inset: auto; left: 0; top: 0; }
-.montage-shield { position: absolute; inset: 0; touch-action: none; }
-.montage.dragging iframe { pointer-events: none; }
-/* touch and other coarse pointers: 44 px bar buttons and corner */
-@media (pointer: coarse) {
-  .montage-panel .ys-bar { height: 44px; }
-  .montage-panel .ys-bar button { min-width: 44px; height: 44px; line-height: 44px; font-size: 20px; }
-  .montage-panel .ys-bar button.m-pause, .montage-panel .ys-bar button.m-replay { font-size: 18px; }
-  .montage-panel .ys-grip { width: 44px; height: 44px; }
-}
-/* About: the Conan video card under the photos (js/about-video.js). Borderless, 44 px target, no autoplay */
-.about-video { margin: 18px 0 0; }
-.about-video-play { display: flex; align-items: center; gap: 10px; min-height: 44px; min-width: 44px; padding: 0; background: none; border: none; color: var(--text); opacity: .8; cursor: pointer; font: inherit; text-align: left; }
-.about-video-play:hover { opacity: 1; color: var(--accent, var(--text)); }
-.about-video-play:focus-visible { outline: 2px dashed var(--accent, var(--text)); outline-offset: 2px; }
-.about-video-play svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
-.about-video iframe { display: block; width: 100%; max-width: 560px; aspect-ratio: 16 / 9; border: 0; background: #000; }
-.montage-entry, .montage-btn {
+/* ---------- Guided tour (js/tour.js) ----------
+   A fixed layer over the page: one ring on the live control the beat names, and a bar (caption, key hint, Back / Next / Skip).
+   Controls are borderless glyphs with no background box and 44 px targets; only the bar's buttons and the replay entry take
+   presses, so the layer never blocks the page. An empty caption or key hint draws nothing. */
+.tour { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.tour:focus { outline: none; }
+.tour-ring { position: fixed; left: 0; top: 0; opacity: 0; box-sizing: border-box; border: 2px solid var(--accent, #7fd6d0); border-radius: 10px; box-shadow: 0 0 0 2px var(--shadow, rgba(0,0,0,.35)), 0 0 14px var(--accent, #7fd6d0); transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease, opacity .2s ease; }
+.tour-bar { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; max-width: min(520px, calc(100vw - 16px)); pointer-events: none; }
+.tour-caption, .tour-keys { margin: 0; padding: 0 12px; text-align: center; color: var(--text); text-shadow: 0 1px 6px var(--shadow); font-size: 14px; }
+.tour-keys { color: var(--soft); font-size: 12.5px; }
+.tour-caption[hidden], .tour-keys[hidden] { display: none; }
+.tour-row { display: flex; align-items: center; pointer-events: auto; }
+.tour-count { min-width: 48px; text-align: center; color: var(--soft); font-size: 12.5px; text-shadow: 0 1px 6px var(--shadow); }
+.tour-btn, .tour-entry {
   width: 44px; height: 44px; padding: 0; margin: 0;
   display: grid; place-items: center;
   background: none; border: none; border-radius: 0;
-  color: var(--text); opacity: .85; cursor: pointer;
+  color: var(--text); opacity: .9; cursor: pointer; font: inherit; font-size: 24px; line-height: 1; text-shadow: 0 1px 6px var(--shadow);
 }
-.montage-entry:hover { opacity: 1; color: var(--accent, var(--text)); }
-.montage-entry:focus-visible, .montage-link:focus-visible { outline: 2px dashed var(--accent, var(--text)); outline-offset: -4px; }
-.montage-entry svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.montage-entry { position: fixed; left: 8px; bottom: 8px; z-index: 60; }
-@media (max-width: 800px) { .montage-entry { position: static; } }   /* in the header row, beside the music button */
-.montage-entry[hidden] { display: none; }
-.montage-link { position: absolute; display: flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 14px; pointer-events: auto; }
-.montage-link[hidden] { display: none; }
-.montage-caption { position: absolute; margin: 0; padding: 0 12px; text-align: center; color: var(--text); text-shadow: 0 1px 6px var(--shadow); font-size: 14px; }
-.montage-caption[hidden] { display: none; }
-.montage-cursor { position: absolute; left: 0; top: 0; z-index: 2; will-change: transform; }
-.montage-cursor[hidden] { display: none; }
-.montage-cursor svg { display: block; transition: transform .12s ease; transform-origin: 5px 3px; filter: drop-shadow(0 2px 4px var(--shadow)); }
-.montage-cursor.press svg { transform: scale(.82); }
+.tour-btn[disabled] { opacity: .3; cursor: default; }
+.tour-btn:hover:not([disabled]), .tour-entry:hover { opacity: 1; color: var(--accent, var(--text)); }
+.tour-btn:focus-visible, .tour-entry:focus-visible { outline: 2px dashed var(--accent, var(--text)); outline-offset: -4px; }
+.tour-skip { font-size: 18px; }
+.tour-entry svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tour-entry { position: fixed; left: 8px; bottom: 8px; z-index: 60; }
+@media (max-width: 800px) { .tour-entry { position: static; } }   /* in the header row, beside the music button */
+.tour-entry[hidden] { display: none; }
+@media (max-width: 640px) { .tour-bar { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); } }   /* above the phone's bottom section row (56 px) */
 @media (prefers-reduced-motion: reduce) {
-  .montage *, .montage-entry { transition: none !important; animation: none !important; }
+  .tour-ring, .tour-entry { transition: none !important; animation: none !important; }
 }
