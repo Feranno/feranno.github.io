@@ -1,44 +1,59 @@
 // ================================================================
 // MONTAGE PLAN: the opening montage's timing, layout and shots, as plain data and pure functions.
-// From the plan the captain approved (FEGI-309): 0.5 s wait, 1.4 s drag, 0.3 s settle, then six shots
-// that end at 36 s. The module imports nothing, so tests/montage.test.mjs loads it under node;
+// From the plan the captain approved (FEGI-309): 0.5 s wait, 1.4 s drag, 0.3 s settle, then the beats
+// of SHOTS below (the guided tour's home-page order), which end at TOTAL_S. The module imports nothing, so tests/montage.test.mjs loads it under node;
 // js/montage.js plays it. Words live in js/montage-text.js, never here.
 // ================================================================
 
-export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 36;
+export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 43;
 
-// Where the pretend visitor acts inside the copy of the site. `find` is a CSS selector, `text` the exact label
-// of the button when several share the selector. A step whose target is missing is skipped, never an error. The copy opens on the
-// site's default look and the shots use the left section list, which the default look and the phone's bottom row both show.
+// How long the cursor rests on a target before it presses: long enough for a first-time viewer to see where it is going (0.4 to 0.5 s)
+export const DWELL_S = 0.45;
+
+// Where the pretend visitor acts inside the copy of the site. `find` is a CSS selector, `text` the exact label of the
+// button and `has` text it contains, when several share the selector. A step whose target is missing is skipped, never an error.
+// A step's `beat` is the guided tour beat (js/tour-plan.js) it plays; the looks steps have none, since the tour has no color step.
+// Each press step starts moving at `at`, takes `dur` to arrive, rests DWELL_S and presses (see clickAt). The beats are the
+// guided tour's order (js/tour-plan.js) on the home page, only going forward: sections, Links, one color that stays, the
+// lookup and the video it opens with that video's own buttons, then Thoughts and Fiction. Nothing is undone except the looks
+// panel and the opened link and video closing, which only dismiss what a beat opened. The tour's later pages (Imagination,
+// Lists, home) are other pages, so the montage ends on Fiction's Imagination card without opening it.
+const nav = (text) => ({ find: ".site-nav button", text });
 export const SHOTS = [
-  { id: "draw",    from: 0,  to: 5,  steps: [
-    { at: 3.0, move: { find: ".site-nav button", text: "About" }, dur: 0.9 } ] },    // the copy shows the site's own default look; the section list is what it teaches
-  { id: "section", from: 5,  to: 11, steps: [
-    { at: 5.4, click: { find: ".site-nav button", text: "Books" }, dur: 0.9 },
-    { at: 8.6, click: { find: ".site-nav button", text: "About" }, dur: 0.9 } ] },
-  { id: "level",   from: 11, to: 17, steps: [
-    { at: 11.3, click: { find: ".site-nav button", text: "Projects" }, dur: 0.9 },
-    // a project with a Documentation popup: an image whose card links to its own page would navigate the copy away
-    { at: 13.2, click: { find: "#read-projects .card, .profile-grid:has(.profile-links a[href=\"#\"]) img" }, dur: 0.9 },
-    { at: 15.6, click: { find: "#popup-close" }, dur: 0.7 } ] },
-  { id: "look",    from: 17, to: 23, steps: [
-    { at: 17.2, click: { find: "#looks-toggle" }, dur: 0.7 },
-    // each press picks a skin or palette the copy is not already showing, so it changes the picture whatever the site's defaults are
-    { at: 18.4, click: { find: "button[data-look=\"dust\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
-    { at: 19.8, click: { find: "button[data-palette]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
-    { at: 21.0, click: { find: "button[data-look=\"cloud\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
-    { at: 22.1, click: { find: "#looks-toggle" }, dur: 0.5 } ] },
-  // Desktop only: a phone's bottom row has no Links and phones hide the names row, so the shot is skipped there (the clock jumps past it)
-  { id: "year",    from: 23, to: 30, desktopOnly: true, steps: [
-    { at: 24.6, click: { find: ".site-nav button", text: "Links" }, dur: 0.8 },
-    { at: 26.2, click: { find: ".things-tabs button", text: "2020" }, dur: 0.9 },
-    { at: 28.2, move: { find: ".link-row" }, dur: 0.9 } ] },
-  { id: "search",  from: 30, to: 36, steps: [
-    { at: 30.4, key: "palette" },
-    { at: 31.4, type: "conan", per: 0.22 },
-    { at: 33.2, key: "enter" },
-    { at: 34.6, leave: true, dur: 1.0 } ] },
+  { id: "sections", from: 0, to: 4.5, steps: [
+    { beat: "projects", at: 2.45, click: nav("Projects"), dur: 0.6 } ] },
+  // Desktop only: a phone has no Links section (as in the tour), so its clock jumps from the start of this shot to its end
+  { id: "links", from: 4.5, to: 15.5, desktopOnly: true, steps: [
+    { beat: "links", at: 4.55, click: nav("Links"), dur: 0.6 },
+    { beat: "year", at: 6.65, click: { find: "#read-links button", text: "2017" }, dur: 0.6 },
+    { beat: "page2", at: 8.75, click: { find: "#read-links button", text: "2" }, dur: 0.6 },
+    { beat: "open", at: 10.85, click: { find: ".link-row[role=button]" }, dur: 0.6 },
+    { beat: "close", at: 12.95, click: { find: ".ys-closeall" }, dur: 0.6 } ] },
+  { id: "look", from: 15.5, to: 21.9, steps: [
+    { at: 15.95, click: { find: "#looks-toggle" }, dur: 0.6 },
+    { at: 17.95, click: { find: "button[data-palette=\"forest\"]" }, dur: 0.6 },
+    { at: 20.35, click: { find: "#looks-toggle" }, dur: 0.6 } ] },
+  // the lookup opens from the search control (a phone's tap works the same), the word is typed and Enter opens what it finds
+  { id: "lookup", from: 21.9, to: 26.5, steps: [
+    { beat: "lookup", at: 21.95, click: { find: "#search-hint" }, dur: 0.6 },
+    { beat: "lookup", at: 23.6, type: "conan", per: 0.2 },
+    { beat: "lookup", at: 25.6, key: "enter" } ] },
+  // the video the lookup opened carries its own buttons: enlarge, sound, close
+  { id: "video", from: 26.5, to: 34, steps: [
+    { beat: "enlarge", at: 26.95, click: { find: ".yui-screen.chosen .ys-big[aria-pressed=false]" }, dur: 0.6 },
+    { beat: "sound", at: 29.35, click: { find: ".yui-screen.chosen .ys-snd[aria-pressed=false]" }, dur: 0.6 },
+    { beat: "closevideo", at: 31.75, click: { find: ".yui-screen.chosen .ys-x" }, dur: 0.6 } ] },
+  { id: "onward", from: 34, to: 43, steps: [
+    { beat: "thoughts", at: 34.15, click: nav("Thoughts"), dur: 0.6 },
+    { beat: "fiction", at: 36.35, click: nav("Fiction"), dur: 0.6 },
+    { beat: "fiction", at: 38.55, click: { find: "#read-anime button", text: "2026" }, dur: 0.6 },
+    // a card that links to its own page is only pointed at: pressing it would navigate the copy away
+    { beat: "fiction", at: 40.4, move: { find: "#read-anime a.card", has: "imagination" }, dur: 0.6 },
+    { at: 41.8, leave: true, dur: 1.0 } ] },
 ];
+
+// The second a click step presses: the cursor moves for `dur`, then rests
+export const clickAt = (st) => st.at + (st.dur ?? 0.8) + (st.dwell ?? DWELL_S);
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -51,7 +66,7 @@ export const shotAt = (t) => SHOTS.find((s) => t >= s.from && t < s.to) ?? null;
 // Cubic ease in and out, 0 to 1
 export const ease = (p) => { p = clamp(p, 0, 1); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
 
-// A phone or a coarse pointer gets the replay entry and no autoplay; so does reduced motion
+// A phone or a coarse pointer gets the phone layout, a start with no drag-out and no Links beats (the montage itself starts only from a press on its entry)
 export const isPhone = (vw, coarse) => vw <= 640 || coarse;
 
 // The montage panel's rectangle {x, y, w, h} in viewport pixels, and the virtual size of the site copy inside it.

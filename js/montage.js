@@ -1,24 +1,22 @@
 // ================================================================
 // MONTAGE: the opening. A pretend cursor drags out a panel in the left column; inside it an inert copy of this
-// site (an iframe of index.html) is driven through six shots (js/montage-plan.js); under it the requested YouTube
+// site (an iframe of index.html) is driven through the forward-only beats of js/montage-plan.js; under it the requested YouTube
 // video plays muted. The copy and the video are two panels in the look of the cloud's screens (js/screens.js,
 // css ".yui-screen"): each drags by its bar, resizes by its corner and closes on its own; the montage has no sound
-// button (the video's own player has one).
+// button of its own (the video's player has one; the copy's screen has its own, which the cursor presses).
 //
 // The copy is its own page: the pretend cursor clicks inside it and never touches the visitor's page, and the copy
 // writes nothing to storage (js/montage-frame.js). Any real pointer press, wheel or key outside the montage's
 // own panels stops it (the panels are removed, so the video's sound ends with them); replay
-// brings it back. It never restarts by itself within a visit. Phones and reduced-motion visitors get only the
-// replay entry. Words: js/montage-text.js. Styles: css/style.css, "Opening montage".
+// brings it back. It starts only from a press on its entry, on every device, so the copy's sound button is allowed to turn sound on. Words: js/montage-text.js. Styles: css/style.css, "Opening montage".
 // Sound: if the visitor turns it on in the player, the video claims the site's one sound slot ("sound-claim", as js/music.js and js/screens.js do) only
 // when it is audible, goes quiet when another source claims, and M mutes it without reviving a displaced one.
 // ================================================================
 
 import { inMontage } from "./montage-frame.js";
 import { TEXT, VIDEO } from "./montage-text.js";
-import { SHOTS, shotAt, skipPast, WAIT_S, DRAG_S, SETTLE_S, TOTAL_S, ease, isPhone, panelRect, dragAt, toViewport } from "./montage-plan.js";
+import { SHOTS, shotAt, skipPast, clickAt, WAIT_S, DRAG_S, SETTLE_S, TOTAL_S, ease, isPhone, panelRect, dragAt, toViewport } from "./montage-plan.js";
 
-const SEEN = "montage-seen";
 const YT = "https://www.youtube.com";
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -52,6 +50,8 @@ export function initMontage() {
     cancelAnimationFrame(r.raf);
     removeEventListener("sound-claim", r.onClaim);
     removeEventListener("sound-mute", r.onMute);
+    removeEventListener("sound-claim", r.pageClaim);
+    removeEventListener("sound-mute", r.pageMute);
     removeEventListener("message", r.onMessage);
     removeEventListener("resize", r.onResize);
     r.headerWatch?.disconnect();
@@ -64,7 +64,6 @@ export function initMontage() {
   function start({ drag }) {
     stop();
     entry.hidden = true;
-    try { sessionStorage.setItem(SEEN, "1"); } catch {}
     const r = { t: drag ? 0 : WAIT_S + DRAG_S + SETTLE_S, paused: false, last: performance.now(), began: performance.now(), done: false, rect: null, heard: false, displaced: false, mutedByM: false, failed: false, stoppers: [] };
     run = r;
 
@@ -196,12 +195,21 @@ export function initMontage() {
       if (!w) return;
       w.open = () => null;
       w.addEventListener("click", (e) => { if (e.target.closest?.("a[target=_blank]")) e.preventDefault(); }, true);
+      // The copy is a page of its own, so the sound slot is per window: its screen's claim goes out to the visitor's page as "montage-copy" ("montage" is the lower player's own label, which its handler skips, so that player would stay audible),
+      // and the page's claims and M go into the copy. r.bridging marks an event this code is passing on, so it never comes back round.
+      const pass = (win, event) => { r.bridging = true; try { win.dispatchEvent(event); } finally { r.bridging = false; } };
+      r.copyClaim = (e) => { if (!r.bridging) pass(window, new CustomEvent("sound-claim", { detail: "montage-copy" })); };
+      r.pageClaim = (e) => { if (!r.bridging) pass(w, new w.CustomEvent("sound-claim", { detail: e.detail })); };
+      r.pageMute = () => { if (!r.bridging) pass(w, new w.CustomEvent("sound-mute")); };
+      w.addEventListener("sound-claim", r.copyClaim);
+      addEventListener("sound-claim", r.pageClaim);
+      addEventListener("sound-mute", r.pageMute);
     });
     const visible = (n) => { const b = n.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
-    const find = ({ find: sel, text }) => {
+    const find = ({ find: sel, text, has }) => {
       const d = doc();
       if (!d) return null;
-      return [...d.querySelectorAll(sel)].find((n) => visible(n) && (text == null || n.textContent.trim() === text)) ?? null;
+      return [...d.querySelectorAll(sel)].find((n) => visible(n) && (text == null || n.textContent.trim() === text) && (has == null || n.textContent.toLowerCase().includes(has))) ?? null;
     };
 
     // ---- the video
@@ -274,7 +282,7 @@ export function initMontage() {
     // A short copy (a phone's) shows only part of the page: scroll the copy's own window, never the visitor's (no scrollIntoView),
     // so the target sits above the copy's bottom section row (about 60 px) and the cursor never points at nothing.
     const bringIntoView = (n) => {
-      if (n.closest(".site-nav")) return;   // fixed to the copy's window, so scrolling would only move the page behind it
+      if (n.closest(".site-nav, .keys-palette, .yui-screens, #looks")) return;   // fixed to the copy's window (or in its top layer), so scrolling would only move the page behind it
       const w = win(), b = n.getBoundingClientRect(), top = 8, bottom = r.rect.virtual.h - 64;
       const by = b.bottom > bottom ? b.bottom - bottom : b.top < top ? b.top - top : 0;
       if (by) w.scrollBy({ top: by, behavior: "instant" });
@@ -288,13 +296,11 @@ export function initMontage() {
         later.push([r.t + d, () => { cursor.hidden = true; }]);
         return;
       }
-      if (s.key === "palette") {
-        const w = win();
-        w?.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true, cancelable: true }));
+      if (s.key === "enter") {
+        const i = doc()?.querySelector(".keys-palette[open] input");
+        i?.dispatchEvent(new (win().KeyboardEvent)("keydown", { key: "Enter", bubbles: true, cancelable: true }));
         return;
       }
-      if (s.key === "enter") { const i = doc()?.querySelector(".keys-palette input"); i?.dispatchEvent(new (win().KeyboardEvent)("keydown", { key: "Enter", bubbles: true, cancelable: true })); return; }
-      if (s.key === "escape") { doc()?.querySelector(".keys-palette")?.close?.(); return; }
       if (s.type) {
         [...s.type].forEach((_, i) => later.push([r.t + i * s.per, () => {
           const input = doc()?.querySelector(".keys-palette input");
@@ -308,7 +314,7 @@ export function initMontage() {
       if (!target) return;
       bringIntoView(target);
       moveTo(rectOf(target), d);
-      if (s.click) later.push([r.t + d + 0.1, () => {
+      if (s.click) later.push([clickAt(s), () => {
         pulse();
         (find(s.click) ?? target).click();
       }]);
@@ -364,12 +370,7 @@ export function initMontage() {
     r.raf = requestAnimationFrame(frame);
   }
 
+  // The montage starts only from a press on this entry, which is also what lets the copy's sound button turn sound on: browsers allow
+  // sound only on a page the visitor has pressed. Nothing opens by itself, on any device.
   entry.addEventListener("click", () => start({ drag: !reduced.matches && !phone() }));
-
-  // Opens by itself only on a desktop first visit to the plain address; a link to a page, a phone, reduced motion
-  // or a reload within the visit leaves the replay entry alone.
-  const deepLinked = location.hash.length > 1 || [...new URLSearchParams(location.search).keys()].length > 0;
-  let seen = false;
-  try { seen = Boolean(sessionStorage.getItem(SEEN)) || sessionStorage.getItem("tour-at") != null; } catch {}   // "tour-at": the guided tour (js/tour.js) is picking up on this page
-  if (!phone() && !reduced.matches && !deepLinked && !seen) start({ drag: true });
 }
