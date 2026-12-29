@@ -1,7 +1,7 @@
 // Site nav: About, Projects, Books, Fiction, Thoughts, each with its tab's dot (the Home and Inspiration colors of the names row).
 // The section in view is lit by aria-current; a press jumps there like the names row does.
 import { SECTIONS } from "./content.js";
-import { state } from "./state.js";
+import { state, shellSections } from "./state.js";
 import { sectionColor, onThemeChange } from "./theme.js";
 import { openSection, readingSections } from "./panel.js";
 
@@ -19,11 +19,16 @@ export function initSiteNav() {
     nav.append(b);
     return [name, b];
   });
-  const paint = () => { for (const [name, b] of buttons) b.style.setProperty("--dot", sectionColor(SECTIONS.find((s) => s.name === name), SECTIONS)); };
+  // In sphere navigation the sphere shows five layers, SECTIONS[0..4] outermost first, one per shellSections name
+  // (js/scene.js: desktopShells). So Books is the third layer (Photos' color), not the Books sphere's color.
+  let shells = null;
+  const layerOf = (name) => { const i = shellSections.indexOf(name); return shells && i >= 0 ? SECTIONS[i] : SECTIONS.find((s) => s.name === name); };
+  const paint = () => { shells = document.body.classList.contains("sphere-navigation"); for (const [name, b] of buttons) b.style.setProperty("--dot", sectionColor(layerOf(name), SECTIONS)); };
   paint(); onThemeChange(paint);
   document.querySelector("header").append(nav);        // below the logo and the breadcrumb
   (function tick() {
     requestAnimationFrame(tick);
+    if (shells !== document.body.classList.contains("sphere-navigation")) paint();
     for (const [name, b] of buttons) { if (state.current?.name === name) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }
   })();
 }
