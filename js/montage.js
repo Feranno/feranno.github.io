@@ -243,7 +243,7 @@ export function initMontage() {
     const skipped = (id) => phone() && SHOTS.find((s) => s.id === id)?.desktopOnly;
     const steps = SHOTS.filter((s) => !skipped(s.id)).flatMap((s) => s.steps.map((st) => ({ ...st, shot: s.id }))).sort((a, b) => a.at - b.at);
     const later = [];                                      // [time, fn]
-    let next = 0, tween = null, pos = { x: 0, y: 0 }, shown = "";
+    let next = 0, tween = null, scrolling = null, pos = { x: 0, y: 0 }, shown = "";
     const setPaused = (on) => {
       r.paused = on;
       const b = bPause;
@@ -293,11 +293,33 @@ export function initMontage() {
         }]));
         return;
       }
-      const target = find(s.click ?? s.move);
+      const target = find(s.click ?? s.move ?? s.drag ?? s.scroll);
       if (!target) return;
+      if (s.scroll) {
+        // the page the copy shows (a project's popup) scrolls its own scroller until the control sits in the upper half of the copy; the cursor stays where it is
+        let sc = target.parentElement;
+        while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(target.ownerDocument.defaultView.getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+        const by = target.getBoundingClientRect().top - r.rect.virtual.h * 0.45;
+        scrolling = { sc: sc ?? target.ownerDocument.scrollingElement, from: sc ? sc.scrollTop : 0, by, t0: r.t, dur: s.dur ?? 1 };
+        return;
+      }
       bringIntoView(target);
-      const spec = s.click ?? s.move;
+      const spec = s.click ?? s.move ?? s.drag;
       moveTo(() => rectOf(find(spec) ?? target), d);
+      if (s.drag) {
+        // press the control, drag the cursor sideways by dx (the copy's pixels) over `span`, let go: the speed number takes the drag as a mouse's
+        later.push([clickAt(s), () => {
+          pulse();
+          const live = find(s.drag) ?? target, k = r.rect.w / r.rect.virtual.w, W = live.ownerDocument.defaultView, o = offsetOf(live);
+          const ev = (type, cx) => live.dispatchEvent(new (type[0] === "p" ? W.PointerEvent : W.MouseEvent)(type, { bubbles: true, cancelable: true, view: W, button: 0, pointerId: 1, clientX: cx, clientY: (pos.y - r.rect.y) / k - o.y }));
+          const x0 = pos.x;
+          ev("pointerdown", (x0 - r.rect.x) / k - o.x);
+          moveTo(() => ({ x: x0 + s.dx * k, y: pos.y }), s.span);
+          for (let i = 1; i <= 14; i++) later.push([r.t + s.span * i / 14, () => ev("pointermove", (x0 + s.dx * k * i / 14 - r.rect.x) / k - o.x)]);
+          later.push([r.t + s.span + 0.05, () => ev("pointerup", (x0 + s.dx * k - r.rect.x) / k - o.x)]);
+        }]);
+        return;
+      }
       if (s.click) later.push([clickAt(s), () => {
         pulse();
         // Press what is under the cursor: the control only counts if the cursor really is on it. A miss is counted (root.dataset.misses) and still presses the control.
@@ -328,7 +350,7 @@ export function initMontage() {
       // the shots wait for the copy to finish loading (at most 9 s after the start), so a slow load never plays them to nobody
       const gate = r.t < 2.3 || ready() || now - r.began > 9000;
       // A step whose control is not on screen yet (the copy is loading another page) holds the clock, at most 5 s, so no press is skipped
-      const due = steps[next], spec = due && (due.click ?? due.move);
+      const due = steps[next], spec = due && (due.click ?? due.move ?? due.drag ?? due.scroll);
       const waiting = Boolean(spec) && due.at <= r.t && !find(spec) && (r.waited = (r.waited ?? 0) + dt) < 5;
       if (!r.paused && !r.done && gate && !waiting) r.t += dt;
       r.t = skipPast(r.t, phone());
@@ -349,6 +371,11 @@ export function initMontage() {
         setShot(shotAt(t)?.id ?? "");
         while (!r.cpGone && next < steps.length && steps[next].at <= t) fire(steps[next++]);
         for (let i = later.length - 1; i >= 0; i--) if (later[i][0] <= t) { const [, fn] = later.splice(i, 1)[0]; fn(); }
+        if (scrolling) {
+          const p = Math.min(1, (t - scrolling.t0) / scrolling.dur);
+          scrolling.sc.scrollTop = scrolling.from + scrolling.by * ease(p);
+          if (p >= 1) scrolling = null;
+        }
         if (tween) {
           const p = tween.dur === 0 ? 1 : (t - tween.t0) / tween.dur;
           const e = ease(p), to = tween.to();
