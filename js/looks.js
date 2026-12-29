@@ -47,7 +47,7 @@ const nameOf = (look) => {
   return VIEWS.includes(n) || SKINS[n] || n === "none" ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
 };
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
-const wanted = () => matchMedia("(max-width: 640px)").matches ? "wire" : "cloud";   // desktop opens on the cloud, phones on wire
+const wanted = () => "wire";   // every load opens on the wire sphere, phones included
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
 // else wire
