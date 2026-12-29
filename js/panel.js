@@ -816,7 +816,7 @@ function buildProfile(section) {
     const links = el("p", "profile-links");
     links.appendChild(el("strong", "", "Links: "));
     const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-    const open = el("a", "", item.noteHref ? (item.keepTitleCase ? item.title : cap(item.title)) : "Documentation");
+    const open = el("a", "", item.noteHref ? (item.linkText ?? (item.keepTitleCase ? item.title : cap(item.title))) : "Documentation");
     if (item.noteHref) {
       open.href = item.noteHref;
       if (item.title === "beyond-tinygpu") open.addEventListener("click", (e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); openProjectPage(item.noteHref); } });
@@ -1338,7 +1338,6 @@ async function goSlide(k, dir) {
     popupVideo.src = slide.video;
     popupVideo.setAttribute("aria-label", slide.caption);
     fitSlideVideo();
-    if (!REDUCED_MOTION) popupVideo.play().catch(() => {});
     entering = popupFrame;
   } else {
     stopSlideVideo();
@@ -1576,8 +1575,6 @@ async function openPopup(item, card) {
 
   popIn(media);
 
-  // Autoplay (muted) unless the visitor prefers reduced motion; then it waits for play
-  if (hasVideo && !REDUCED_MOTION) popupVideo.play().catch(() => {});
 }
 
 // The detail view opens on the card's small copy (thumbs/…webp, see thumbOf)
