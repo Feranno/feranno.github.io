@@ -243,7 +243,7 @@ if (want(6)) {
 }
 
 // ---- phone replay, year shot: the cursor stays inside the panel through the shots and 2020 gets chosen, on a tall and a short phone
-if (want(7)) for (const [vw, vh] of [[390, 844], [375, 667]]) {
+if (want(7)) for (const [vw, vh] of [[390, 844], [375, 667]].filter((_, i) => !process.env.VP || Number(process.env.VP) === i)) {
   const page = await open({ viewport: { width: vw, height: vh, deviceScaleFactor: 1, isMobile: true, hasTouch: true } });
   await sleep(3000);
   await page.tap(".montage-entry");
