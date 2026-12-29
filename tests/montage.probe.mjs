@@ -46,6 +46,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   const clearOfHeader = (rects) => rects.header && rects.bar && rects.frame && rects.header.bottom <= rects.bar.top && rects.header.bottom <= rects.frame.top;
   const headerRects = (pg) => pg.evaluate(() => { const g = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && { top: r.top, bottom: r.bottom }; }; return { header: g("header"), bar: g(".montage-bar"), frame: g(".montage-frame") }; });
   check("desktop 1440x900: the controls and the panel start below the header and its section nav", clearOfHeader(await headerRects(page)), JSON.stringify(await headerRects(page)));
+  const openingPalette = await page.evaluate(() => document.querySelector(".montage-copy").contentDocument.querySelector("#palette-current").textContent);
   const seen = [];
   const inCopy = (body) => `(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d ? (${body})(d) : null; })()`;
   const probes = [
@@ -54,7 +55,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
     ["Projects opened by pressing its shell", inCopy(`(d) => !d.body.classList.contains("sphere-landing") && d.querySelector(".names-sub [aria-current]")?.textContent.trim() === "Projects"`)],
     ["project card detail opened", inCopy(`(d) => d.querySelector("#popup")?.open === true`)],
     ["dust skin picked", inCopy(`(d) => d.querySelector('button[data-look="dust"]')?.matches('[aria-pressed="true"], [aria-current]')`)],
-    ["forest palette picked", inCopy(`(d) => d.querySelector("#palette-current")?.textContent === "forest"`)],
+    ["a palette other than the opening one picked", inCopy(`(d) => d.querySelector("#palette-current")?.textContent !== ${JSON.stringify(openingPalette)}`)],
     ["cloud skin picked", inCopy(`(d) => d.querySelector('button[data-look="cloud"]')?.matches('[aria-pressed="true"], [aria-current]')`)],
     ["2020 chosen", inCopy(`(d) => [...d.querySelectorAll(".things-tabs button")].some((b) => b.getAttribute("aria-pressed") === "true" && b.textContent.trim() === "2020")`)],
     ["lookup typed", inCopy(`(d) => d.querySelector(".keys-palette input")?.value === "conan"`)],

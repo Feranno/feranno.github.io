@@ -22,9 +22,10 @@ export const SHOTS = [
     { at: 15.6, click: { find: "#popup-close" }, dur: 0.7 } ] },
   { id: "look",    from: 17, to: 23, steps: [
     { at: 17.2, click: { find: "#looks-toggle" }, dur: 0.7 },
-    { at: 18.4, click: { find: "button[data-look=\"dust\"]" }, dur: 0.6 },   // the site opens on wire: each press changes the skin
-    { at: 19.8, click: { find: "button[data-palette=\"forest\"]" }, dur: 0.6 },
-    { at: 21.0, click: { find: "button[data-look=\"cloud\"]" }, dur: 0.6 },
+    // each press picks a skin or palette the copy is not already showing, so it changes the picture whatever the site's defaults are
+    { at: 18.4, click: { find: "button[data-look=\"dust\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
+    { at: 19.8, click: { find: "button[data-palette]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
+    { at: 21.0, click: { find: "button[data-look=\"cloud\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
     { at: 22.1, click: { find: "#looks-toggle" }, dur: 0.5 } ] },
   { id: "year",    from: 23, to: 30, steps: [
     { at: 23.3, click: { find: ".names-tabs button", text: "Inspiration" }, plain: { click: { find: ".b-tabs button", text: "Inspiration" } }, dur: 0.8 },
@@ -53,7 +54,7 @@ export const isPhone = (vw, coarse) => vw <= 640 || coarse;
 // Desktop: about 40% of the width in the left column, 16:9, shrunk until it and the player under it fit the height.
 // header: {bottom, right}, the page's fixed header with its section nav column (null on a phone and on windows with no header
 // to clear). The controls and panel start below it; when even the smallest panel and the player would not fit below it, they
-// start at the 96 px top, right of the header, so the player never leaves the window.
+// start at the 96 px top, right of the header, which keeps the player inside windows at least about 548 px tall.
 // Phone: nearly the full width, as tall as the height allows (the copy then lays out as the phone layout does).
 export function panelRect(vw, vh, phone, header = null) {
   const gap = 12, bar = 44, playerMin = 200, playerMinW = 356;   // YouTube's embed needs a viewport of at least 200x200
