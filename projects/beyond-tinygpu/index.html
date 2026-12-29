@@ -79,13 +79,13 @@ for (const button of buttons) button.addEventListener('click', () => {
   const intro = button.dataset.phase === "introduction";
   document.querySelector(".intro").hidden = !intro;
   frame.hidden = intro;
-  if (!intro) frame.src = "step/?v=2027-01-13a&phase=" + button.dataset.phase;
+  if (!intro) frame.src = "step/?v=2027-01-15a&phase=" + button.dataset.phase;
 });
 // Preserve the previous site state for direct page visits; embedded views close their dialog instead.
 document.querySelector('a.back')?.addEventListener('click', (e) => {
   if (window.parent === window && history.length > 1 && document.referrer.startsWith(location.origin + '/') && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); history.back(); }
 });
 </script><script type="module">
-import { attach } from "../../js/fpcompare.js?v=2027-01-13a";
+import { attach } from "../../js/fpcompare.js?v=2027-01-15a";
 attach(null, document.querySelector("#cycle-breakdown"), ["floorplan.json", "floorplan-warps.json"]);
 </script></body></html>
