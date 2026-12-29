@@ -20,7 +20,8 @@ export const SHOTS = [
     { at: 8.6, press: [0.04, 0.53], dur: 0.9 } ] },
   { id: "level",   from: 11, to: 17, steps: [
     { at: 11.3, press: [0.477, 0.302], dur: 0.9 },   // the next shell in opens Projects
-    { at: 13.2, click: { find: "#read-projects .card, #project-0 .profile-grid img" }, dur: 0.9 },
+    // a project with a Documentation popup: an image whose card links to its own page would navigate the copy away
+    { at: 13.2, click: { find: "#read-projects .card, .profile-grid:has(.profile-links a[href=\"#\"]) img" }, dur: 0.9 },
     { at: 15.6, click: { find: "#popup-close" }, dur: 0.7 } ] },
   { id: "look",    from: 17, to: 23, steps: [
     { at: 17.2, click: { find: "#looks-toggle" }, dur: 0.7 },
