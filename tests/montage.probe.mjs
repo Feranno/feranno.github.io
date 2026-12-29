@@ -9,6 +9,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const browser = await puppeteer.launch({ pipe: true, executablePath: process.env.CHROME, headless: "new", args: ["--mute-audio", "--use-angle=metal", "--ignore-gpu-blocklist", "--no-first-run"] });
 // BLOCK=<n> runs one block of this file in its own browser, so a run can be split and a block retried (a long run on a shared machine can lose its browser)
 const want = (n) => !process.env.BLOCK || Number(process.env.BLOCK) === n;
+await browser.newPage();   // headless Chrome quits when its last page closes, so one blank page stays open between the probe's own pages
 let bad = 0;
 const check = (name, ok, detail = "") => { if (!ok) bad++; console.log(`${ok ? "pass" : "FAIL"}  ${name}${detail ? "  " + detail : ""}`); };
 
