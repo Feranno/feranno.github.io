@@ -324,6 +324,7 @@ fitFrame(); addEventListener("resize", fitFrame);
 const J = async (u) => (await fetch(u)).json();
 const V = new URLSearchParams(location.search).get("v") ?? "";
 const [SEC, REGS, PARTS, HI, HI2, RUN, PBOX, TINY, CELLS, TR, HDLC, DT] = await Promise.all(["section", "regs", "parts", "hires", "hires2", "run", "partbox", "run_tiny", "cells", "traces", "hdl-chip", "design-text"].map((n) => J(`assets/${n}.json?v=${V}`)));
+const BD = await J(`../rtl/breakdown.json?v=${V}`);
 const D = await import(`./design.js?v=${V}`);
 const W = 1378.16, H = 225.76;
 const [wx0, wy0, wx1, wy1] = SEC.window, WW = wx1 - wx0, WH = wy1 - wy0, YC = SEC.ycut;
@@ -832,7 +833,7 @@ function renderDz(s) {
   const root = document.documentElement, on = !!s.dz;
   root.classList.toggle("dzon", on); $("dz").hidden = !on;
   if (on) {
-    D.render($("dz"), s.dz, { TR, H: HDLC, CELLS, T: DT, TOTAL: PARTS.logic_cells });
+    D.render($("dz"), s.dz, { TR, BD, H: HDLC, CELLS, T: DT, TOTAL: PARTS.logic_cells });
     $("dz").scrollTop = 0;
     $("dz").querySelector(".again")?.addEventListener("click", () => { fromT = performance.now() / 1000 - dur; });
   }
