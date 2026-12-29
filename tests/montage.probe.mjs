@@ -7,6 +7,9 @@
 const puppeteer = (await import(process.env.PUPPETEER_CORE ?? "puppeteer-core")).default;
 const [base, out = "."] = process.argv.slice(2);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const got = new Map();
+const { createServer } = await import("node:http");
+createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { try { got.set(req.url.slice(1), JSON.parse(b)); } catch {} res.end(); }); }).listen(8899);
 const launch = () => puppeteer.launch({ pipe: true, executablePath: process.env.CHROME, headless: "new", args: ["--mute-audio", "--use-angle=metal", "--ignore-gpu-blocklist", "--no-first-run"] });
 let bad = 0;
 const check = (name, ok, detail = "") => { if (!ok) bad++; console.log(`${ok ? "pass" : "FAIL"}  ${name}${detail ? "  " + detail : ""}`); };
@@ -32,7 +35,7 @@ async function run(label, { viewport, phone, bridge = false }) {
   if (phone) await entry.tap(); else await entry.click();
   // The samples are taken inside the page every 100 ms and read back once at the end: a puppeteer call per sample loses the page
   // whenever Chrome swaps the main frame, and a swap in the middle of the run then costs the whole run.
-  await page.evaluate((bridge) => {
+  await page.evaluate((bridge, label) => {
     const t0 = performance.now(), log = (window.__log = []);
     const sample = () => {
       const d = document.querySelector(".montage-copy")?.contentDocument;
@@ -64,13 +67,12 @@ async function run(label, { viewport, phone, bridge = false }) {
       log.push({ t: (performance.now() - t0) / 1000, ...s });
       if (bridge && s.sound && !log.bridged) { log.bridged = log.length; dispatchEvent(new CustomEvent("sound-claim", { detail: "music" })); }
     }, 100);
-  }, bridge);
-  await sleep(45500);
+    // handed over by the page itself at the end: the page's own request needs no puppeteer handle, which Chrome can swap mid-run
+    setTimeout(() => { clearInterval(window.__timer); fetch(`http://localhost:8899/${label}`, { method: "POST", mode: "no-cors", body: JSON.stringify({ log, bridged: log.bridged }) }); }, 45000);
+  }, bridge, label);
   let log = [];
-  for (let k = 0; k < 6; k++) {
-    try { const r = await page.evaluate(() => ({ log: window.__log, bridged: window.__log.bridged })); log = r.log; log.bridged = r.bridged; break; }
-    catch (e) { log.errs = e.message; const now = (await browser.pages().catch(() => [])).find((x) => x.url().startsWith(base)); if (now) page = now; await sleep(500); }
-  }
+  for (let k = 0; k < 160 && !got.has(label); k++) await sleep(500);
+  if (got.has(label)) { const r = got.get(label); log = r.log; log.bridged = r.bridged; got.delete(label); }
   await import("node:fs").then((fs) => fs.writeFileSync(`${out}/${label}-samples.json`, JSON.stringify(log)));
   if (log.errs) console.log(`info  ${label}: a sample failed once: ${log.errs}`);
   const first = (f) => log.find(f)?.t ?? null;
@@ -122,5 +124,6 @@ for (const [label, opts] of [["desktop", { viewport: { width: 1440, height: 900 
     bad = before;
   }
 }
+if (!process.env.KEEP) setTimeout(() => process.exit(bad ? 1 : 0), 0);
 console.log(bad ? `${bad} FAILED` : "all passed");
 process.exit(bad ? 1 : 0);
