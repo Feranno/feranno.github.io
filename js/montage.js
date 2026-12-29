@@ -1,23 +1,19 @@
 // ================================================================
 // MONTAGE: the opening. A pretend cursor drags out a panel in the left column; inside it an inert copy of this
-// site (an iframe of index.html) is driven through the forward-only beats of js/montage-plan.js; under it the requested YouTube
-// video plays muted. The copy and the video are two panels in the look of the cloud's screens (js/screens.js,
-// css ".yui-screen"): each drags by its bar, resizes by its corner and closes on its own; the montage has no sound
-// button of its own (the video's player has one; the copy's screen has its own, which the cursor presses).
+// site (an iframe of index.html) is driven through the forward-only beats of js/montage-plan.js. Conan O'Brien
+// appears only inside the copy, through its lookup. The copy is a panel in the look of the cloud's screens
+// (js/screens.js, css ".yui-screen"): it drags by its bar, resizes by its corner and closes with its cross, which ends the montage.
 //
 // The copy is its own page: the pretend cursor clicks inside it and never touches the visitor's page, and the copy
 // writes nothing to storage (js/montage-frame.js). Any real pointer press, wheel or key outside the montage's
-// own panels stops it (the panels are removed, so the video's sound ends with them); replay
-// brings it back. It starts only from a press on its entry, on every device, so the copy's sound button is allowed to turn sound on. Words: js/montage-text.js. Styles: css/style.css, "Opening montage".
-// Sound: if the visitor turns it on in the player, the video claims the site's one sound slot ("sound-claim", as js/music.js and js/screens.js do) only
-// when it is audible, goes quiet when another source claims, and M mutes it without reviving a displaced one.
+// own panel stops it; replay brings it back. It starts only from a press on its entry, so the copy's
+// sound button is allowed to turn sound on. Words: js/montage-text.js. Styles: css/style.css, "Opening montage".
 // ================================================================
 
 import { inMontage } from "./montage-frame.js";
-import { TEXT, VIDEO } from "./montage-text.js";
+import { TEXT } from "./montage-text.js";
 import { SHOTS, shotAt, skipPast, clickAt, WAIT_S, DRAG_S, SETTLE_S, TOTAL_S, ease, isPhone, panelRect, dragAt, toViewport } from "./montage-plan.js";
 
-const YT = "https://www.youtube.com";
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
@@ -48,15 +44,11 @@ export function initMontage() {
     const r = run;
     run = null;
     cancelAnimationFrame(r.raf);
-    removeEventListener("sound-claim", r.onClaim);
-    removeEventListener("sound-mute", r.onMute);
     removeEventListener("sound-claim", r.pageClaim);
     removeEventListener("sound-mute", r.pageMute);
-    removeEventListener("message", r.onMessage);
     removeEventListener("resize", r.onResize);
     r.headerWatch?.disconnect();
     for (const [type, fn] of r.stoppers) document.removeEventListener(type, fn, true);
-    clearTimeout(r.linkTimer);
     r.root.remove();           // the frames go with it: the copy and the video end here
     entry.hidden = false;
   };
@@ -86,7 +78,6 @@ export function initMontage() {
     };
     const P = {
       cp: panel("montage-copy-panel", ["m-pause", "⏸", TEXT.pause, () => setPaused(!r.paused)], ["m-replay", "↻", TEXT.replay, () => start({ drag: !reduced.matches && !phone() })], ["ys-x m-close", "×", TEXT.close, () => closePanel("cp")]),
-      vp: panel("montage-video-panel", ["ys-x m-close", "×", TEXT.close, () => closePanel("vp")]),
     };
     P.cp.bar.querySelector(".m-pause").setAttribute("aria-pressed", "false");
     const bPause = P.cp.bar.querySelector(".m-pause");
@@ -100,12 +91,6 @@ export function initMontage() {
     shield.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
     P.cp.body.append(shield);
     const cap = el("p", { class: "montage-caption" });
-    const yt = el("iframe", { class: "montage-video", title: TEXT.playerTitle, allow: "autoplay; encrypted-media; fullscreen", allowfullscreen: "" });
-    const q = new URLSearchParams({ autoplay: "1", mute: "1", enablejsapi: "1", playsinline: "1", origin: location.origin });
-    yt.src = `${YT}/embed/${VIDEO.id}?${q}`;
-    P.vp.body.append(yt);
-    const link = el("a", { class: "montage-link", href: VIDEO.url, target: "_blank", rel: "noopener" }, TEXT.playerTitle);
-    link.hidden = true;
     const cursor = el("div", { class: "montage-cursor", "aria-hidden": "true" });
     cursor.innerHTML = CURSOR;
     cursor.hidden = true;
@@ -117,7 +102,7 @@ export function initMontage() {
     // a wheel, or a swipe the browser takes for scrolling (pointercancel), is the visitor scrolling the page: it stops the montage too. A touchmove alone does not, since a tap that slips a few pixels still has to reach the cover's click
     cover.addEventListener("wheel", (e) => { if (e.isTrusted) stop(); }, { passive: true });
     cover.addEventListener("pointercancel", (e) => { if (e.isTrusted) stop(); });
-    const root = el("section", { class: "montage", "aria-label": TEXT.region }, cover, marquee, P.cp.box, cap, P.vp.box, link, cursor);
+    const root = el("section", { class: "montage", "aria-label": TEXT.region }, cover, marquee, P.cp.box, cap, cursor);
     r.root = root;
     document.body.prepend(root);   // first in the page's order, and the focus starting point (the page's own scripts focus a heading), so the first Tab reaches the controls
     root.tabIndex = -1;
@@ -125,20 +110,18 @@ export function initMontage() {
     root.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); stop(); entry.focus(); } });
 
     // ---- layout, moving and sizing (the cloud screens' way: drag the bar, drag the corner)
-    const MIN = { cp: 320, vp: 356 };   // the video's embed needs at least 200 tall
+    const MIN = { cp: 320 };
     const fit = (k, p) => {
-      const ratio = k === "vp" ? 9 / 16 : r.rect.virtual.h / r.rect.virtual.w;
+      const ratio = r.rect.virtual.h / r.rect.virtual.w;
       let w = Math.max(Math.min(p.w, MIN[k]), Math.min(p.w, innerWidth - 8));
       w = Math.min(w, (innerHeight - 8) / ratio);
       const h = w * ratio;
       return { x: Math.max(4, Math.min(innerWidth - 4 - w, p.x)), y: Math.max(4, Math.min(innerHeight - 4 - h, p.y)), w, h };
     };
     const apply = () => {
-      const { cp, vp } = r;
+      const { cp } = r;
       Object.assign(frameWrap.style, { left: `${cp.x}px`, top: `${cp.y}px`, width: `${cp.w}px`, height: `${cp.h}px` });
       Object.assign(copy.style, { width: `${r.rect.virtual.w}px`, height: `${r.rect.virtual.h}px`, transform: `scale(${cp.w / r.rect.virtual.w})` });
-      Object.assign(P.vp.box.style, { left: `${vp.x}px`, top: `${vp.y}px`, width: `${vp.w}px`, height: `${vp.h}px` });
-      Object.assign(link.style, { left: `${vp.x}px`, top: `${vp.y + vp.h + 2}px` });
       Object.assign(cap.style, { left: `${cp.x}px`, top: `${cp.y + cp.h - 40}px`, width: `${cp.w}px` });
       r.rect = { ...r.rect, x: cp.x, y: cp.y, w: cp.w, h: cp.h };   // the pretend cursor follows the copy wherever it is
     };
@@ -149,7 +132,6 @@ export function initMontage() {
       r.rect = { ...r.rect, virtual: rect.virtual };
       r.home = { x: rect.x, y: rect.y, w: rect.w, h: rect.h };   // where the drag draws the panel
       r.cp = r.cpUser ? fit("cp", r.cp) : { ...r.home };
-      r.vp = r.vpUser ? fit("vp", r.vp) : { x: rect.x, y: rect.y + rect.h + 12, w: rect.player.w, h: rect.player.h };
       apply();
     };
     const gesture = (k, handle, mode) => handle.addEventListener("pointerdown", (e) => {
@@ -170,13 +152,12 @@ export function initMontage() {
       };
       handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", end);
     });
-    for (const k of ["cp", "vp"]) { gesture(k, P[k].bar, "move"); gesture(k, P[k].grip, "size"); }
+    for (const k of ["cp"]) { gesture(k, P[k].bar, "move"); gesture(k, P[k].grip, "size"); }
     // closing a panel ends only what it holds; the last one closed ends the montage
     const closePanel = (k) => {
       P[k].box.hidden = true;
-      if (k === "vp") { yt.remove(); link.hidden = true; clearTimeout(r.linkTimer); r.vpGone = true; }
-      else { r.cpGone = true; cursor.hidden = true; cap.hidden = true; marquee.style.display = "none"; copy.remove(); }
-      if (r.cpGone && r.vpGone) { stop(); entry.focus(); }
+      { r.cpGone = true; cursor.hidden = true; cap.hidden = true; marquee.style.display = "none"; copy.remove(); }
+      stop(); entry.focus();
     };
     r.onResize = layout;
     // the header's breadcrumb and section nav can still be settling at the first layout, and its width decides where a short window's panel starts
@@ -195,7 +176,7 @@ export function initMontage() {
       if (!w) return;
       w.open = () => null;
       w.addEventListener("click", (e) => { if (e.target.closest?.("a[target=_blank]")) e.preventDefault(); }, true);
-      // The copy is a page of its own, so the sound slot is per window: its screen's claim goes out to the visitor's page as "montage-copy" ("montage" is the lower player's own label, which its handler skips, so that player would stay audible),
+      // The copy is a page of its own, so the sound slot is per window: its screen's claim goes out to the visitor's page as "montage-copy" (no other source claims under that label),
       // and the page's claims and M go into the copy. r.bridging marks an event this code is passing on, so it never comes back round.
       const pass = (win, event) => { r.bridging = true; try { win.dispatchEvent(event); } finally { r.bridging = false; } };
       r.copyClaim = (e) => { if (!r.bridging) pass(window, new CustomEvent("sound-claim", { detail: "montage-copy" })); };
@@ -211,38 +192,6 @@ export function initMontage() {
       if (!d) return null;
       return [...d.querySelectorAll(sel)].find((n) => visible(n) && (text == null || n.textContent.trim() === text) && (has == null || n.textContent.toLowerCase().includes(has))) ?? null;
     };
-
-    // ---- the video
-    const post = (msg) => yt.contentWindow?.postMessage(JSON.stringify(msg), YT);
-    const command = (func) => post({ event: "command", func, args: "" });
-    const listen = () => { told(); r.displaced = false; r.mutedByM = false; r.heard = true; claim(); command("unMute"); command("playVideo"); };
-    const claim = () => { dispatchEvent(new CustomEvent("sound-claim", { detail: "montage" })); };
-    // The player reports its state a little behind a command; a report right after ours would undo it, so reports are ignored for a moment.
-    const told = () => { r.quietUntil = performance.now() + 1500; };
-    yt.addEventListener("load", () => post({ event: "listening", id: 1 }));
-    r.onMessage = (e) => {
-      if (e.origin !== YT || e.source !== yt.contentWindow) return;
-      let d;
-      try { d = JSON.parse(e.data); } catch { return; }
-      if (d.event === "onError") showLink();
-      if (d.event === "onReady" || d.event === "initialDelivery" || d.event === "infoDelivery") clearTimeout(r.linkTimer);
-      // the player's own sound button counts too: audible means the site's sound slot is ours
-      if (d.event === "infoDelivery" && typeof d.info?.muted === "boolean" && performance.now() > (r.quietUntil ?? 0)) {
-        const audible = !d.info.muted;
-        if (audible && !r.heard) { r.displaced = false; r.heard = true; claim(); }
-        else if (!audible && r.heard) { r.heard = false; }
-      }
-    };
-    addEventListener("message", r.onMessage);
-    const showLink = () => { link.hidden = false; };
-    r.linkTimer = setTimeout(showLink, 8000);          // no word from the player: blocked or offline, so the link stands in
-    r.onClaim = (e) => { if (e.detail !== "montage" && r.heard) { told(); r.displaced = true; r.mutedByM = false; r.heard = false; command("mute"); } };
-    r.onMute = () => {
-      if (r.heard) { told(); r.mutedByM = true; r.heard = false; command("mute"); }
-      else if (r.mutedByM && !r.displaced) listen();   // M again; a source that took the sound since is not revived
-    };
-    addEventListener("sound-claim", r.onClaim);
-    addEventListener("sound-mute", r.onMute);
 
     // ---- stopping: a real press, wheel or key outside the montage's own controls
     const inside = (e) => e.target instanceof Node && e.target !== root && root.contains(e.target);   // the root holds focus after it opens: a key there still counts as the visitor's
@@ -270,7 +219,6 @@ export function initMontage() {
       const name = on ? TEXT.resume : TEXT.pause;
       b.setAttribute("aria-label", name); b.title = name;
       b.setAttribute("aria-pressed", String(on));
-      command(on ? "pauseVideo" : "playVideo");
     };
     bPause.setAttribute("aria-pressed", "false");
     const place = (p) => { pos = p; cursor.style.transform = `translate(${p.x}px, ${p.y}px)`; };
@@ -345,10 +293,9 @@ export function initMontage() {
         marquee.style.cssText = m.marquee ? `left:${m.marquee.x}px;top:${m.marquee.y}px;width:${m.marquee.w}px;height:${m.marquee.h}px` : "display:none";
         const shows = m.phase === "settle";
         P.cp.box.classList.toggle("in", shows);
-        P.vp.box.classList.toggle("in", shows);
       } else {
         marquee.style.display = "none";
-        P.cp.box.classList.add("in"); P.vp.box.classList.add("in");
+        P.cp.box.classList.add("in");
         if (!r.begun) { r.begun = true; cursor.hidden = false; place(drag ? { x: rect.x + rect.w, y: rect.y + rect.h } : { x: rect.x + rect.w * 0.5, y: rect.y + rect.h * 0.5 }); }
         setShot(shotAt(t)?.id ?? "");
         while (!r.cpGone && next < steps.length && steps[next].at <= t) fire(steps[next++]);
