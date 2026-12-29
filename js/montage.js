@@ -195,10 +195,10 @@ export function initMontage() {
       if (!w) return;
       w.open = () => null;
       w.addEventListener("click", (e) => { if (e.target.closest?.("a[target=_blank]")) e.preventDefault(); }, true);
-      // The copy is a page of its own, so the sound slot is per window: its screen's claim goes out to the visitor's page as the montage's,
+      // The copy is a page of its own, so the sound slot is per window: its screen's claim goes out to the visitor's page as "montage-copy" ("montage" is the lower player's own label, which its handler skips, so that player would stay audible),
       // and the page's claims and M go into the copy. r.bridging marks an event this code is passing on, so it never comes back round.
       const pass = (win, event) => { r.bridging = true; try { win.dispatchEvent(event); } finally { r.bridging = false; } };
-      r.copyClaim = (e) => { if (!r.bridging) pass(window, new CustomEvent("sound-claim", { detail: "montage" })); };
+      r.copyClaim = (e) => { if (!r.bridging) pass(window, new CustomEvent("sound-claim", { detail: "montage-copy" })); };
       r.pageClaim = (e) => { if (!r.bridging) pass(w, new w.CustomEvent("sound-claim", { detail: e.detail })); };
       r.pageMute = () => { if (!r.bridging) pass(w, new w.CustomEvent("sound-mute")); };
       w.addEventListener("sound-claim", r.copyClaim);
