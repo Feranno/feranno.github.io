@@ -1,17 +1,20 @@
 // Dev-only probe, not loaded by the site and not part of the node test gate: needs a browser and the network (the video is live).
 // Run: node tests/montage.probe.mjs <base-url> [evidence-folder]   (PUPPETEER_CORE=<puppeteer-core module path or name>, CHROME=<Chrome executable>;
 //   serve the repo root with any static server)
-// Intent: the captain's montage remake (FEGI-356): nothing opens by itself, a press on the Play entry starts the montage, the copy
-// goes forward through three sections, one kept color, the lookup and the Conan screen's enlarge, sound and remove, and the
-// cursor rests 0.4 to 0.5 s before each press. Runs on a desktop window and on a phone.
+// Intent: the captain's montage remake (FEGI-356), in the guided tour's order: nothing opens by itself, a press on the Play entry starts the
+// montage, the copy goes forward through Projects, Links (desktop only), one kept color, the lookup and the Conan screen's enlarge, sound
+// and close, then Thoughts and Fiction, and the cursor rests 0.4 to 0.5 s before each press. Runs on a desktop window and on a phone.
 const puppeteer = (await import(process.env.PUPPETEER_CORE ?? "puppeteer-core")).default;
 const [base, out = "."] = process.argv.slice(2);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const browser = await puppeteer.launch({ pipe: true, executablePath: process.env.CHROME, headless: "new", args: ["--mute-audio", "--use-angle=metal", "--ignore-gpu-blocklist", "--no-first-run"] });
+const launch = () => puppeteer.launch({ pipe: true, executablePath: process.env.CHROME, headless: "new", args: ["--mute-audio", "--use-angle=metal", "--ignore-gpu-blocklist", "--no-first-run"] });
 let bad = 0;
 const check = (name, ok, detail = "") => { if (!ok) bad++; console.log(`${ok ? "pass" : "FAIL"}  ${name}${detail ? "  " + detail : ""}`); };
 
 async function run(label, { viewport, phone }) {
+  const browser = await launch();   // a browser per run: a page opened after another closed can come up with a stale main frame
+  await browser.newPage();   // headless Chrome quits when its last page closes
+  const expectSections = phone ? ["projects", "thoughts", "anime"] : ["projects", "links", "thoughts", "anime"];
   const page = await browser.newPage();
   await page.setViewport(phone ? { ...viewport, hasTouch: true, isMobile: true } : viewport);
   await page.evaluateOnNewDocument(() => {
@@ -20,8 +23,10 @@ async function run(label, { viewport, phone }) {
   });
   await page.goto(base + "/index.html", { waitUntil: "load" });
   await sleep(4000);
-  check(`${label}: nothing opens by itself`, !(await page.$(".montage")));
-  const entry = await page.$(".montage-entry");
+  // mobile emulation can swap the page's main frame once after the load; a lookup against the stale frame is retried
+  const again = async (f) => { for (let k = 0; ; k++) try { return await f(); } catch (e) { if (k > 4) throw e; await sleep(1000); } };
+  check(`${label}: nothing opens by itself`, !(await again(() => page.$(".montage"))));
+  const entry = await again(() => page.$(".montage-entry"));
   check(`${label}: the Play entry is visible`, Boolean(entry) && await entry.isVisible());
   if (phone) await entry.tap(); else await entry.click();
   const log = [];
@@ -43,20 +48,20 @@ async function run(label, { viewport, phone }) {
       press: document.querySelector(".montage-cursor")?.classList.contains("press") ?? false,
     };
   });
-  while (Date.now() - t0 < 38500) { const s = await sample().catch((e) => { if (!log.errs) log.errs = e.message; return null; }); if (s) log.push({ t: (Date.now() - t0) / 1000, ...s }); await sleep(100); }
+  while (Date.now() - t0 < 45500) { const s = await sample().catch((e) => { if (!log.errs) log.errs = e.message; return null; }); if (s) log.push({ t: (Date.now() - t0) / 1000, ...s }); await sleep(100); }
   await import("node:fs").then((fs) => fs.writeFileSync(`${out}/${label}-samples.json`, JSON.stringify(log)));
   if (log.errs) console.log(`info  ${label}: a sample failed once: ${log.errs}`);
   const first = (f) => log.find(f)?.t ?? null;
   const sections = [];
   for (const s of log) if (s.section && sections.at(-1) !== s.section) sections.push(s.section);
-  check(`${label}: sections open in order projects, books, anime (Fiction) and none is revisited`, JSON.stringify(sections.filter((s) => ["projects", "books", "anime"].includes(s)).slice(-3)) === '["projects","books","anime"]' && new Set(sections).size === sections.length, JSON.stringify(sections));
+  check(`${label}: sections open in the tour's order (projects, links on desktop, thoughts, anime = Fiction) and none is revisited`, JSON.stringify(sections.filter((s) => ["projects", "links", "thoughts", "anime"].includes(s))) === JSON.stringify(expectSections) && new Set(sections).size === sections.length, JSON.stringify(sections));
   const palettes = [];
   for (const s of log) if (s.palette && palettes.at(-1) !== s.palette) palettes.push(s.palette);
   check(`${label}: one color change, kept to the end`, palettes.length === 2 && log.at(-1).palette === "forest", JSON.stringify(palettes));
   const opened = first((s) => s.panel), closed = log.find((s) => s.t > (opened ?? 1e9) && !s.panel)?.t;
   check(`${label}: the looks panel opens and then closes`, opened != null && closed != null, `open ${opened}, closed ${closed}`);
   check(`${label}: the lookup opens, types conan and closes by choosing a result`, log.some((s) => s.typed === "conan") && first((s) => s.lookup) != null && log.some((s) => s.screen), `lookup at ${first((s) => s.lookup)}`);
-  check(`${label}: the Conan screen is enlarged, then its sound is on, then it is removed`, first((s) => s.big) != null && first((s) => s.sound) > first((s) => s.big) && !log.at(-1).screen, `big ${first((s) => s.big)} sound ${first((s) => s.sound)} gone ${log.find((s) => s.sound && false)?.t ?? ""}`);
+  check(`${label}: the Conan screen is enlarged, then its sound is on, then it is closed before Thoughts`, first((s) => s.big) != null && first((s) => s.sound) > first((s) => s.big) && !log.at(-1).screen, `big ${first((s) => s.big)} sound ${first((s) => s.sound)} gone ${log.find((s) => s.sound && false)?.t ?? ""}`);
   const ytMuted = await page.evaluate(() => window.__yt.filter((m) => m.event === "infoDelivery" && m.info && "muted" in m.info).map((m) => m.info.muted)).catch(() => []);
   console.log(`info  ${label}: lower player muted reports ${JSON.stringify(ytMuted.slice(-3))}`);
   // press times: the cursor rests before each press
@@ -64,14 +69,13 @@ async function run(label, { viewport, phone }) {
   for (const s of log) if (s.press && !presses.at(-1)?.open) presses.push({ t: s.t, open: true }); else if (!s.press && presses.at(-1)?.open) presses.at(-1).open = false;
   const rests = presses.map((p) => { let k = log.findIndex((s) => s.t === p.t); const at = log[k].cursor; while (k > 0 && log[k - 1].cursor === at) k--; return +(p.t - log[k].t).toFixed(2); });
   console.log(`info  ${label}: presses at ${presses.map((p) => p.t.toFixed(1)).join(", ")}; cursor still before each press for ${rests.join(", ")} s`);
-  check(`${label}: the cursor is still 0.3 to 0.7 s before each press (100 ms sampling)`, rests.length >= 8 && rests.every((r) => r >= 0.3 && r <= 0.7), JSON.stringify(rests));
+  check(`${label}: the cursor is still 0.3 to 0.7 s before each press (100 ms sampling)`, rests.length >= (phone ? 10 : 14) && rests.every((r) => r >= 0.3 && r <= 0.7), JSON.stringify(rests));
   await page.screenshot({ path: `${out}/${label}-end.png` }).catch(() => {});
-  await page.close().catch(() => {});
+  await browser.close().catch(() => {});
   return log;
 }
 
 await run("desktop", { viewport: { width: 1440, height: 900 }, phone: false });
 await run("phone", { viewport: { width: 390, height: 844 }, phone: true });
-await browser.close();
 console.log(bad ? `${bad} FAILED` : "all passed");
 process.exit(bad ? 1 : 0);

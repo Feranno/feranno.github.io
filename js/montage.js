@@ -15,7 +15,7 @@
 
 import { inMontage } from "./montage-frame.js";
 import { TEXT, VIDEO } from "./montage-text.js";
-import { SHOTS, shotAt, clickAt, WAIT_S, DRAG_S, SETTLE_S, TOTAL_S, ease, isPhone, panelRect, dragAt, toViewport } from "./montage-plan.js";
+import { SHOTS, shotAt, skipPast, clickAt, WAIT_S, DRAG_S, SETTLE_S, TOTAL_S, ease, isPhone, panelRect, dragAt, toViewport } from "./montage-plan.js";
 
 const YT = "https://www.youtube.com";
 const el = (tag, attrs = {}, ...kids) => {
@@ -195,10 +195,10 @@ export function initMontage() {
       w.addEventListener("click", (e) => { if (e.target.closest?.("a[target=_blank]")) e.preventDefault(); }, true);
     });
     const visible = (n) => { const b = n.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
-    const find = ({ find: sel, text }) => {
+    const find = ({ find: sel, text, has }) => {
       const d = doc();
       if (!d) return null;
-      return [...d.querySelectorAll(sel)].find((n) => visible(n) && (text == null || n.textContent.trim() === text)) ?? null;
+      return [...d.querySelectorAll(sel)].find((n) => visible(n) && (text == null || n.textContent.trim() === text) && (has == null || n.textContent.toLowerCase().includes(has))) ?? null;
     };
 
     // ---- the video
@@ -247,7 +247,9 @@ export function initMontage() {
     }
 
     // ---- the clock, the cursor and the steps
-    const steps = SHOTS.flatMap((s) => s.steps.map((st) => ({ ...st, shot: s.id }))).sort((a, b) => a.at - b.at);
+    // a phone's replay skips the shots marked desktopOnly: no steps, and the clock jumps over them
+    const skipped = (id) => phone() && SHOTS.find((s) => s.id === id)?.desktopOnly;
+    const steps = SHOTS.filter((s) => !skipped(s.id)).flatMap((s) => s.steps.map((st) => ({ ...st, shot: s.id }))).sort((a, b) => a.at - b.at);
     const later = [];                                      // [time, fn]
     let next = 0, tween = null, pos = { x: 0, y: 0 }, shown = "";
     const setPaused = (on) => {
@@ -283,6 +285,11 @@ export function initMontage() {
         later.push([r.t + d, () => { cursor.hidden = true; }]);
         return;
       }
+      if (s.key === "enter") {
+        const i = doc()?.querySelector(".keys-palette[open] input");
+        i?.dispatchEvent(new (win().KeyboardEvent)("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+        return;
+      }
       if (s.type) {
         [...s.type].forEach((_, i) => later.push([r.t + i * s.per, () => {
           const input = doc()?.querySelector(".keys-palette input");
@@ -316,6 +323,7 @@ export function initMontage() {
       // the shots wait for the copy to finish loading (at most 9 s after the start), so a slow load never plays them to nobody
       const gate = r.t < 2.3 || ready() || now - r.began > 9000;
       if (!r.paused && !r.done && gate) r.t += dt;
+      r.t = skipPast(r.t, phone());
       const t = r.t, rect = r.home;
       if (r.cpGone) { cursor.hidden = true; r.raf = requestAnimationFrame(frame); return; }   // the copy is closed: nothing left to show
       const opening = WAIT_S + DRAG_S + SETTLE_S;

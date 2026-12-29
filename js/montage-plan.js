@@ -5,43 +5,59 @@
 // js/montage.js plays it. Words live in js/montage-text.js, never here.
 // ================================================================
 
-export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 36;
+export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 43;
 
 // How long the cursor rests on a target before it presses: long enough for a first-time viewer to see where it is going (0.4 to 0.5 s)
 export const DWELL_S = 0.45;
 
 // Where the pretend visitor acts inside the copy of the site. `find` is a CSS selector, `text` the exact label of the
-// button when several share the selector. A step whose target is missing is skipped, never an error. Each step starts
-// moving at `at`, takes `dur` to arrive, rests DWELL_S and presses (see clickAt). The beats only go forward: three sections,
-// one color that stays, then the lookup opens a video's screen and the screen's own buttons are used. Nothing is undone
-// except the looks panel closing, which only dismisses what the beat opened.
+// button and `has` text it contains, when several share the selector. A step whose target is missing is skipped, never an error.
+// Each press step starts moving at `at`, takes `dur` to arrive, rests DWELL_S and presses (see clickAt). The beats are the
+// guided tour's order (js/tour-plan.js) on the home page, only going forward: sections, Links, one color that stays, the
+// lookup and the video it opens with that video's own buttons, then Thoughts and Fiction. Nothing is undone except the looks
+// panel and the opened link and video closing, which only dismiss what a beat opened. The tour's later pages (Imagination,
+// Lists, home) are other pages, so the montage ends on Fiction's Imagination card without opening it.
 const nav = (text) => ({ find: ".site-nav button", text });
 export const SHOTS = [
-  { id: "sections", from: 0, to: 11.5, steps: [
-    { at: 2.55, click: nav("Projects"), dur: 0.7 },
-    { at: 5.65, click: nav("Books"), dur: 0.7 },
-    { at: 8.75, click: nav("Fiction"), dur: 0.7 } ] },
-  { id: "look", from: 11.5, to: 18.5, steps: [
-    { at: 11.95, click: { find: "#looks-toggle" }, dur: 0.7 },
-    { at: 13.95, click: { find: "button[data-palette=\"forest\"]" }, dur: 0.7 },
-    { at: 16.95, click: { find: "#looks-toggle" }, dur: 0.7 } ] },
-  // the lookup opens from the search control (no keyboard shortcut, so a phone's tap works the same), the word is typed, the first result is pressed
-  { id: "lookup", from: 18.5, to: 25, steps: [
-    { at: 18.65, click: { find: "#search-hint" }, dur: 0.7 },
-    { at: 20.4, type: "conan", per: 0.2 },
-    { at: 22.45, click: { find: ".keys-palette li" }, dur: 0.7 } ] },
-  // the screen the lookup opened carries its own buttons: enlarge, sound, remove
-  { id: "screen", from: 25, to: 36, steps: [
-    { at: 25.45, click: { find: ".yui-screen.chosen .ys-big" }, dur: 0.7 },
-    { at: 28.35, click: { find: ".yui-screen.chosen .ys-snd" }, dur: 0.7 },
-    { at: 31.85, click: { find: ".yui-screen.chosen .ys-x" }, dur: 0.7 },
-    { at: 34.5, leave: true, dur: 1.0 } ] },
+  { id: "sections", from: 0, to: 4.5, steps: [
+    { at: 2.45, click: nav("Projects"), dur: 0.6 } ] },
+  // Desktop only: a phone has no Links section (as in the tour), so its clock jumps from the start of this shot to its end
+  { id: "links", from: 4.5, to: 15.5, desktopOnly: true, steps: [
+    { at: 4.55, click: nav("Links"), dur: 0.6 },
+    { at: 6.65, click: { find: "#read-links button", text: "2017" }, dur: 0.6 },
+    { at: 8.75, click: { find: "#read-links button", text: "2" }, dur: 0.6 },
+    { at: 10.85, click: { find: ".link-row[role=button]" }, dur: 0.6 },
+    { at: 12.95, click: { find: ".ys-closeall" }, dur: 0.6 } ] },
+  { id: "look", from: 15.5, to: 21.9, steps: [
+    { at: 15.95, click: { find: "#looks-toggle" }, dur: 0.6 },
+    { at: 17.95, click: { find: "button[data-palette=\"forest\"]" }, dur: 0.6 },
+    { at: 20.35, click: { find: "#looks-toggle" }, dur: 0.6 } ] },
+  // the lookup opens from the search control (a phone's tap works the same), the word is typed and Enter opens what it finds
+  { id: "lookup", from: 21.9, to: 26.5, steps: [
+    { at: 21.95, click: { find: "#search-hint" }, dur: 0.6 },
+    { at: 23.6, type: "conan", per: 0.2 },
+    { at: 25.6, key: "enter" } ] },
+  // the video the lookup opened carries its own buttons: enlarge, sound, close
+  { id: "video", from: 26.5, to: 34, steps: [
+    { at: 26.95, click: { find: ".yui-screen.chosen .ys-big[aria-pressed=false]" }, dur: 0.6 },
+    { at: 29.35, click: { find: ".yui-screen.chosen .ys-snd[aria-pressed=false]" }, dur: 0.6 },
+    { at: 31.75, click: { find: ".yui-screen.chosen .ys-x" }, dur: 0.6 } ] },
+  { id: "onward", from: 34, to: 43, steps: [
+    { at: 34.15, click: nav("Thoughts"), dur: 0.6 },
+    { at: 36.35, click: nav("Fiction"), dur: 0.6 },
+    { at: 38.55, click: { find: "#read-anime button", text: "2026" }, dur: 0.6 },
+    // a card that links to its own page is only pointed at: pressing it would navigate the copy away
+    { at: 40.4, move: { find: "#read-anime a.card", has: "imagination" }, dur: 0.6 },
+    { at: 41.8, leave: true, dur: 1.0 } ] },
 ];
 
 // The second a click step presses: the cursor moves for `dur`, then rests
 export const clickAt = (st) => st.at + (st.dur ?? 0.8) + (st.dwell ?? DWELL_S);
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// Where the clock stands after a skipped shot: a phone's replay jumps from the start of a desktopOnly shot to its end, so no time passes with nothing to show
+export const skipPast = (t, phone) => { const s = shotAt(t); return phone && s?.desktopOnly ? s.to : t; };
 
 // The shot playing at second t, or null before the first and after the last
 export const shotAt = (t) => SHOTS.find((s) => t >= s.from && t < s.to) ?? null;
