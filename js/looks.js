@@ -47,7 +47,8 @@ const nameOf = (look) => {
   return VIEWS.includes(n) || SKINS[n] || n === "none" ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
 };
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
-const wanted = () => "original cloud";   // every load opens on the original cloud, phones included
+// The opening montage's copy (js/montage.js, "?montage=1") always shows the wire sphere its shots press, whatever the site's default look is
+const wanted = () => new URLSearchParams(location.search).has("montage") ? "wire" : "original cloud";   // every load opens on the original cloud, phones included
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
 // else wire
