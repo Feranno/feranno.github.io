@@ -316,7 +316,7 @@ const SECTION_LIST = [
   },
   {
     name: "thoughts",
-    label: "Writing",               // the menu and the page title
+    label: "Thoughts",               // the menu and the page title
     radius: 0.3,
     color: "#f87171",
     columns: 2,                // wide cards, two per row (one per row on phones)
