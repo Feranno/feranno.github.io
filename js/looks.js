@@ -230,7 +230,7 @@ export function initLooks(scene) {
   }));
 
   // ?wonder=1 opens on the clouds
-  if (openingLook().wonder) scene.setWonder(true);
+  if (openingLook().wonder) scene.setWonder(true, true);   // snap: no wire shells closing at load
 
   refresh();
 

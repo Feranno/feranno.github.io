@@ -82,7 +82,7 @@ for (const button of buttons) button.addEventListener('click', () => {
   const intro = button.dataset.phase === "introduction";
   document.querySelector(".intro").hidden = !intro;
   frame.hidden = intro;
-  if (!intro) frame.src = "step/?v=2026-12-29a&phase=" + button.dataset.phase;
+  if (!intro) frame.src = "step/?v=2026-12-29y&phase=" + button.dataset.phase;
 });
 const scan = document.querySelector('#scan'), scanImg = scan.querySelector('img');
 const openScan = (src, alt) => { scanImg.src = src; scanImg.alt = alt; scan.showModal(); };
@@ -93,7 +93,7 @@ document.querySelector('a.back')?.addEventListener('click', (e) => {
   if (window.parent === window && history.length > 1 && document.referrer.startsWith(location.origin + '/') && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); history.back(); }
 });
 </script><script type="module">
-import { attach, attachPlayableRace } from "../../js/fpcompare.js?v=2026-12-29a";
+import { attach, attachPlayableRace } from "../../js/fpcompare.js?v=2026-12-29y";
 attach(null, document.querySelector("#cycle-breakdown"), ["floorplan.json", "floorplan-warps.json"]);
 attachPlayableRace(document.querySelector(".ball-wide"), ["floorplan-block-tiny.json", "floorplan-block-warps.json"]);
 </script></body></html>
