@@ -18,7 +18,7 @@
 // ================================================================
 
 import { SECTIONS } from "./content.js";
-import { openItem, TABS, readingSections } from "./panel.js";
+import { openItem, openProjectPage, TABS, readingSections } from "./panel.js";
 import { records, levelOf, byTone } from "./views.js";
 import { view } from "./state.js";
 
@@ -33,7 +33,12 @@ function row(item, section) {
   const title = item.title ?? item.caption ?? "untitled";
   const meta = [item.subtitle, section.tabs ? item.tab : null].filter(Boolean).join(" · ");
   const kids = [el("span", { class: "b-title" }, title), meta ? el("span", { class: "b-meta" }, meta) : null];
-  if (item.noteHref) return el("a", { class: "b-row", href: item.noteHref }, ...kids);
+  if (item.noteHref) {
+    const a = el("a", { class: "b-row", href: item.noteHref }, ...kids);
+    // a project's page opens over the index in the site's palette and translucent overlay, like the computer's popup
+    if (section.name === "projects") a.addEventListener("click", (e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); openProjectPage(item.noteHref, title); } });
+    return a;
+  }
   if (item.image || item.note || item.video) {
     const b = el("button", { type: "button", class: "b-row" }, ...kids);
     b.addEventListener("click", () => openItem(item));
