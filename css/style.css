@@ -2255,3 +2255,8 @@ body.boring .site-nav { display: none; }   /* the plain index has its own names 
 .detail-pdfs a { display: inline-flex; min-height: 44px; align-items: center; margin-right: 18px; }
 .detail-pdfs a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 .detail-pdfs a:hover { color: var(--accent); }
+
+/* Phones (800px and narrower header, touch): no music button, search, montage or tour entries */
+@media (max-width: 640px), (pointer: coarse) {
+  #music, .music, #search-hint, .search-hint, .montage-entry, .tour-entry { display: none !important; }
+}

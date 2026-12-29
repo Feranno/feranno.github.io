@@ -37,7 +37,7 @@ const keep = (i) => { try { if (i == null) sessionStorage.removeItem(AT); else s
 export const tourResuming = () => kept() != null;
 
 export function initTour({ entry: withEntry = true } = {}) {
-  if (window.top !== window) return;
+  if (window.top !== window || isPhone(innerWidth, matchMedia("(pointer: coarse)").matches)) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const coarse = matchMedia("(pointer: coarse)");
   const phone = () => isPhone(innerWidth, coarse.matches);
