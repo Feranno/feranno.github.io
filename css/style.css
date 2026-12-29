@@ -1952,11 +1952,6 @@ nav { display: none; }
 @media (prefers-reduced-motion: reduce) { .yui-screen { transition: none; } }
 /* Things I like (js/panel.js, buildThings): group tabs, the wall button, the rows */
 .things-tabs { margin: 8px 0 14px; }
-.things-tabs .tab-row button::before { border: 0; background: var(--dot); box-shadow: none; width: 9px; height: 9px; }
-.things-tabs .tab-row button[aria-pressed="false"]::before { opacity: .45; }
-.things-tabs .tab-row button.things-toggle::before { display: none; }   /* function view: plain text, no dot */
-.things-tabs .tab-row button { color: var(--muted); }
-.things-tabs .tab-row button[aria-pressed="true"] { color: var(--text); }
 .link-rows { list-style: none; margin: 0; padding: 0; max-width: 40em; }
 .link-row { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--text); }
 .link-row:hover .link-title { text-decoration: underline; }
@@ -1992,7 +1987,7 @@ main .section-blurb, main .prose { max-width: 38em; font-size: 17px; line-height
   main { padding-top: 124px; }
 }
 /* the year / function toggle sits at the end of the tab row, set apart by a gap */
-.things-toggle { margin-left: 18px; }
+
 
 /* Year screens (js/yearscreens.js): the wall's screens on the left of Links; a press on one gives it the sound */
 .ys-year[hidden] { display: none; }

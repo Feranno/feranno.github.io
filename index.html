@@ -43,7 +43,8 @@
 
   <!-- Fonts: the system sans stack, as on anniehu.com; nothing to load -->
 
-  <link rel="stylesheet" href="css/style.css?v=2026-12-29x">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-30a">
+  <link rel="stylesheet" href="css/things-tabs.css?v=2026-12-30a">
 
   <!-- The site opens on the sea glass palette, the cloud and the grid; the look picker
        in the top-right changes both until the page reloads (js/looks.js, js/theme.js). -->
@@ -55,44 +56,45 @@
        visitor fetch the new files at once instead of mixing old and new. -->
   <script type="importmap">
     { "imports": {
-      "three": "./js/vendor/three.js?v=2026-12-29x",
-      "./js/main.js": "./js/main.js?v=2026-12-29x",
-      "./js/panel.js": "./js/panel.js?v=2026-12-29x",
-      "./js/scene.js": "./js/scene.js?v=2026-12-29x",
-      "./js/input.js": "./js/input.js?v=2026-12-29x",
-      "./js/config.js": "./js/config.js?v=2026-12-29x",
-      "./js/content.js": "./js/content.js?v=2026-12-29x",
-      "./js/state.js": "./js/state.js?v=2026-12-29x",
-      "./js/theme.js": "./js/theme.js?v=2026-12-29x",
-      "./js/sap1.js": "./js/sap1.js?v=2026-12-29x",
-      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-29x",
-      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-29x",
-      "./js/logo.js": "./js/logo.js?v=2026-12-29x",
-      "./js/looks.js": "./js/looks.js?v=2026-12-29x",
-      "./js/walk.js": "./js/walk.js?v=2026-12-29x",
-      "./js/sitenav.js": "./js/sitenav.js?v=2026-12-29x",
-      "./js/timefilter.js": "./js/timefilter.js?v=2026-12-29x",
-      "./js/timebands.js": "./js/timebands.js?v=2026-12-29x",
-      "./js/boring.js": "./js/boring.js?v=2026-12-29x",
-      "./js/grid.js": "./js/grid.js?v=2026-12-29x",
-      "./js/environment.js": "./js/environment.js?v=2026-12-29x",
-      "./js/screens.js": "./js/screens.js?v=2026-12-29x",
-      "./js/yearlayout.js": "./js/yearlayout.js?v=2026-12-29x",
-      "./js/yearshapes.js": "./js/yearshapes.js?v=2026-12-29x",
-      "./js/yearscreens.js": "./js/yearscreens.js?v=2026-12-29x",
-      "./js/refused.js": "./js/refused.js?v=2026-12-29x",
-      "./js/lists.js": "./js/lists.js?v=2026-12-29x",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-29x",
-      "./js/percolate.js": "./js/percolate.js?v=2026-12-29x",
-      "./js/riddle.js": "./js/riddle.js?v=2026-12-29x",
-      "./js/views.js": "./js/views.js?v=2026-12-29x",
-      "./js/trail.js": "./js/trail.js?v=2026-12-29x",
-      "./js/forks.js": "./js/forks.js?v=2026-12-29x",
-      "./js/keys.js": "./js/keys.js?v=2026-12-29x"
+      "three": "./js/vendor/three.js?v=2026-12-30a",
+      "./js/main.js": "./js/main.js?v=2026-12-30a",
+      "./js/panel.js": "./js/panel.js?v=2026-12-30a",
+      "./js/things-tabs.js": "./js/things-tabs.js?v=2026-12-30a",
+      "./js/scene.js": "./js/scene.js?v=2026-12-30a",
+      "./js/input.js": "./js/input.js?v=2026-12-30a",
+      "./js/config.js": "./js/config.js?v=2026-12-30a",
+      "./js/content.js": "./js/content.js?v=2026-12-30a",
+      "./js/state.js": "./js/state.js?v=2026-12-30a",
+      "./js/theme.js": "./js/theme.js?v=2026-12-30a",
+      "./js/sap1.js": "./js/sap1.js?v=2026-12-30a",
+      "./js/floorplan.js": "./js/floorplan.js?v=2026-12-30a",
+      "./js/fpcompare.js": "./js/fpcompare.js?v=2026-12-30a",
+      "./js/logo.js": "./js/logo.js?v=2026-12-30a",
+      "./js/looks.js": "./js/looks.js?v=2026-12-30a",
+      "./js/walk.js": "./js/walk.js?v=2026-12-30a",
+      "./js/sitenav.js": "./js/sitenav.js?v=2026-12-30a",
+      "./js/timefilter.js": "./js/timefilter.js?v=2026-12-30a",
+      "./js/timebands.js": "./js/timebands.js?v=2026-12-30a",
+      "./js/boring.js": "./js/boring.js?v=2026-12-30a",
+      "./js/grid.js": "./js/grid.js?v=2026-12-30a",
+      "./js/environment.js": "./js/environment.js?v=2026-12-30a",
+      "./js/screens.js": "./js/screens.js?v=2026-12-30a",
+      "./js/yearlayout.js": "./js/yearlayout.js?v=2026-12-30a",
+      "./js/yearshapes.js": "./js/yearshapes.js?v=2026-12-30a",
+      "./js/yearscreens.js": "./js/yearscreens.js?v=2026-12-30a",
+      "./js/refused.js": "./js/refused.js?v=2026-12-30a",
+      "./js/lists.js": "./js/lists.js?v=2026-12-30a",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2026-12-30a",
+      "./js/percolate.js": "./js/percolate.js?v=2026-12-30a",
+      "./js/riddle.js": "./js/riddle.js?v=2026-12-30a",
+      "./js/views.js": "./js/views.js?v=2026-12-30a",
+      "./js/trail.js": "./js/trail.js?v=2026-12-30a",
+      "./js/forks.js": "./js/forks.js?v=2026-12-30a",
+      "./js/keys.js": "./js/keys.js?v=2026-12-30a"
     } }
   </script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2026-12-29x"></script>
+  <script type="module" src="js/main.js?v=2026-12-30a"></script>
 </head>
 
 <body>
@@ -184,8 +186,8 @@
     <p class="noscript">This site needs JavaScript to show its sections.</p>
   </noscript>
 
-<script type="module" src="js/yt-preview.js?v=2026-12-29x"></script>
-<script type="module" src="./js/music.js?v=2026-12-29x"></script>
+<script type="module" src="js/yt-preview.js?v=2026-12-30a"></script>
+<script type="module" src="./js/music.js?v=2026-12-30a"></script>
 </body>
 
 </html>
