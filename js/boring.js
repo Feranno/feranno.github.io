@@ -73,11 +73,8 @@ export function initBoring(scene) {
       if (!items.length) return [];
       return [sub(s.label ?? s.name), ...(s.tabs ?? [null]).flatMap((tab) => items.filter((it) => !s.tabs || it.tab === tab)).map((it) => row(it, s))];
     };
-    // the same three tabs as the page's names row (js/panel.js): Home, Inspiration, Resume; no trunk or roots
-    const plainOf = (x) => Array.isArray(x) ? x.map(plainOf).join("") : typeof x === "string" ? x : x?.mark ? plainOf(x.mark) : "";
-    const resumeRows = (readingSections().find((s) => s.name === "resume")?.body ?? []).flatMap((b) =>
-      b.heading ? [sub(b.heading)] : [b.text, ...(b.list ?? [])].filter(Boolean).map((t) => el("span", { class: "b-row" }, el("span", { class: "b-title" }, plainOf(t)))));
-    const rowsOf = (t) => t.name === "resume" ? resumeRows : [...t.sections, ...(t.name === "home" ? ["photos"] : [])].flatMap(sectionRows);
+    // the same three tabs as the page's names row (js/panel.js): Home, Inspiration; no trunk or roots
+    const rowsOf = (t) => [...t.sections, ...(t.name === "home" ? ["photos"] : [])].flatMap(sectionRows);
     return TABS.map((t) => ({ level: "leaves", name: t.label, id: t.name, rows: rowsOf(t) })).filter((g) => g.rows.length);
   };
   function build() {

@@ -2189,7 +2189,7 @@ nav button:focus-visible, #looks-toggle:focus-visible, .looks-panel button:focus
 .site-nav button:hover::before, .site-nav button[aria-current="true"]::before { opacity: 1; }
 .site-nav button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
 body.no-shape .site-nav { pointer-events: none; }   /* no shape: the section tags are plain text, no hover and no press */
-body.cloud-navigation .names, body.no-shape .names { display: none; }   /* phones too: the bottom row replaces Home, Inspiration, Resume and their subtabs */
+body.cloud-navigation .names, body.no-shape .names { display: none; }   /* phones too: the bottom row replaces Home and Inspiration and their subtabs */
 @media (max-width: 640px) { body:not(.boring) .names { display: none; } }   /* every shape but the plain index (arcs, no shape): bottom row only on phones, as with the clouds */
 @media (max-width: 640px) {
   .site-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; flex-direction: row; align-items: flex-start; gap: 0; margin: 0; font-size: 13px; }   /* flush to the edge: the tab boxes run down through the safe area, so a tap low on the screen still lands */
