@@ -7,7 +7,6 @@ import { SECTIONS } from "./content.js";
 import { REDUCED_MOTION } from "./config.js";
 import { state, page } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
-import { buildAboutVideo } from "./about-video.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
 import { openYearScreens, closeYearScreens, loadYearScreen, yearScreensOpen } from "./yearscreens.js";
@@ -1862,7 +1861,6 @@ export function initPanel() {
   // The photos card sits below the description on About; its own block stays hidden
   const aboutBlock = blocks.find((b) => b.section.name === "about"), photoBlock = blocks.find((b) => b.section.name === "photos");
   if (aboutBlock && photoBlock) aboutBlock.el.append(photoBlock.cardsEl);
-  if (aboutBlock) aboutBlock.el.append(buildAboutVideo());
   use(blocks[0]);
 
   // Ways to close things: the wall's back button returns to the reading page
