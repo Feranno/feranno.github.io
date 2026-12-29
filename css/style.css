@@ -2086,7 +2086,7 @@ body.no-shape canvas.scene-canvas { display: none !important; }   /* !important:
 
 /* Wire and fractal: name the shell under the pointer instead of labeling every shell. */
 body.sphere-navigation .names { display: none; }
-body.sphere-navigation.sphere-landing #reading { display: none; }
+body.sphere-navigation.sphere-landing #reading, body.cloud-landing #reading { display: none; }
 .shell-label {
   position: fixed;
   left: 0;
@@ -2182,8 +2182,8 @@ nav button:focus-visible, #looks-toggle:focus-visible, .looks-panel button:focus
 body.cloud-navigation .names { display: none; }   /* phones too: the bottom row replaces Home, Inspiration, Resume and their subtabs */
 @media (max-width: 640px) { body:not(.boring) .names { display: none; } }   /* every shape but the plain index (arcs, no shape): bottom row only on phones, as with the clouds */
 @media (max-width: 640px) {
-  .site-nav { position: fixed; left: 0; right: 0; bottom: env(safe-area-inset-bottom, 0px); z-index: 100; display: flex; flex-direction: row; align-items: center; gap: 0; margin: 0; font-size: 13px; }
-  .site-nav button { flex: 1; min-width: 44px; min-height: 56px; padding: 0 2px; white-space: nowrap; text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg); }
+  .site-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; flex-direction: row; align-items: flex-start; gap: 0; margin: 0; font-size: 13px; }   /* flush to the edge: the tab boxes run down through the safe area, so a tap low on the screen still lands */
+  .site-nav button { flex: 1; min-width: 44px; min-height: calc(56px + env(safe-area-inset-bottom, 0px)); padding: 0 2px env(safe-area-inset-bottom, 0px); box-sizing: border-box; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap; text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg); }
   .site-nav button.site-nav-desktop { display: none; }
   .site-nav button::before { width: 6px; height: 6px; margin-right: 4px; }
   body:not(.boring) main { clip-path: inset(0 0 var(--nav-clip, 0px) 0); }

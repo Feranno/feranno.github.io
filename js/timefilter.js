@@ -7,6 +7,7 @@ import { shellShape } from "./config.js";
 import { state, shellSections } from "./state.js";
 import { SECTIONS } from "./content.js";
 import { records } from "./views.js";
+import { goHome } from "./panel.js";
 
 export function initTimeFilter(scene) {
   const recs = records().filter((r) => r.url);
@@ -55,7 +56,12 @@ export function initTimeFilter(scene) {
   let opened = false;
   const cancel = () => { if (!n) return; n = 0; apply(); };
   addEventListener("filter-cancel", cancel);
-  button.addEventListener("click", press);
+  // On phones a press of "Feranno L." closes the open tab: Home, nothing after the name, no bottom tab lit.
+  const phone = () => matchMedia("(max-width: 640px)").matches && !document.body.classList.contains("boring");
+  button.addEventListener("click", () => {
+    if (!phone()) return press();
+    if (document.body.classList.contains("sphere-navigation")) goHome(); else document.body.classList.add("cloud-landing");
+  });
   addEventListener("keydown", (e) => {
     if (e.key !== "h" && e.key !== "H") return;
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
@@ -74,7 +80,7 @@ export function initTimeFilter(scene) {
     }
     button.hidden = !(wire() || (scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl, .no-shape")));   // the breadcrumb also shows in cloud and original cloud, where H does nothing
     const where = (state.current?.label ?? "Home");   // the breadcrumb: Feranno L. / the section in view
-    const crumb = document.body.classList.contains("sphere-landing") ? "Feranno L." : `Feranno L. / ${where}`;   // Home is just the name
+    const crumb = document.body.matches(".sphere-landing, .cloud-landing") ? "Feranno L." : `Feranno L. / ${where}`;   // Home is just the name
     if (button.textContent !== crumb) button.textContent = crumb;
   }
   requestAnimationFrame(place);
