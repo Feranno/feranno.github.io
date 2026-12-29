@@ -55,6 +55,7 @@ export function initMontage() {
     removeEventListener("sound-mute", r.onMute);
     removeEventListener("message", r.onMessage);
     removeEventListener("resize", r.onResize);
+    r.headerWatch?.disconnect();
     for (const [type, fn] of r.stoppers) document.removeEventListener(type, fn, true);
     clearTimeout(r.linkTimer);
     r.root.remove();           // the frames go with it: the copy and the video end here
@@ -116,9 +117,9 @@ export function initMontage() {
 
     // ---- layout
     const layout = () => {
-      // the fixed header (logo and the section nav column under it) is part of the page the visitor keeps seeing
-      const head = Math.max(0, ...[...document.querySelectorAll("header, .site-nav")].map((n) => Math.ceil(n.getBoundingClientRect().bottom)));
-      const rect = panelRect(innerWidth, innerHeight, phone(), innerWidth > 800 ? head + 8 : 0);
+      // the fixed header (logo and the section nav column under it) stays visible, so the panel keeps clear of it
+      const hb = document.querySelector("header")?.getBoundingClientRect();
+      const rect = panelRect(innerWidth, innerHeight, phone(), innerWidth > 800 && hb ? { bottom: Math.ceil(hb.bottom), right: hb.right } : null);
       r.rect = rect;
       const k = rect.w / rect.virtual.w;
       Object.assign(cover.style, innerWidth <= 800 ? { left: "", top: "", width: "", height: "" } : { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
@@ -130,6 +131,9 @@ export function initMontage() {
       Object.assign(cap.style, { left: `${rect.x}px`, top: `${rect.y + rect.h - 40}px`, width: `${rect.w}px` });
     };
     r.onResize = layout;
+    // the header's breadcrumb and section nav can still be settling at the first layout, and its width decides where a short window's panel starts
+    const headerEl = document.querySelector("header");
+    if (headerEl && typeof ResizeObserver === "function") { r.headerWatch = new ResizeObserver(layout); r.headerWatch.observe(headerEl); }
     addEventListener("resize", layout);
     layout();
 

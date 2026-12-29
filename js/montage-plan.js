@@ -51,22 +51,25 @@ export const isPhone = (vw, coarse) => vw <= 640 || coarse;
 
 // The montage panel's rectangle {x, y, w, h} in viewport pixels, and the virtual size of the site copy inside it.
 // Desktop: about 40% of the width in the left column, 16:9, shrunk until it and the player under it fit the height.
-// clearTop: the bottom edge of the page's fixed header (its section nav column included) in pixels; the desktop controls and panel start below it.
+// header: {bottom, right}, the page's fixed header with its section nav column (null on a phone and on windows with no header
+// to clear). The controls and panel start below it; when even the smallest panel and the player would not fit below it, they
+// start at the 96 px top, right of the header, so the player never leaves the window.
 // Phone: nearly the full width, as tall as the height allows (the copy then lays out as the phone layout does).
-export function panelRect(vw, vh, phone, clearTop = 0) {
-  const top = phone ? 104 : Math.max(96, clearTop), gap = 12, bar = 44, playerMin = 200, playerMinW = 356;   // YouTube's embed needs a viewport of at least 200x200
+export function panelRect(vw, vh, phone, header = null) {
+  const gap = 12, bar = 44, playerMin = 200, playerMinW = 356;   // YouTube's embed needs a viewport of at least 200x200
   if (phone) {
-    const w = vw - 16;
+    const top = 104, w = vw - 16;
     const playerH = Math.max(playerMin, Math.round(w * 9 / 16));
     const h = clamp(vh - top - bar - gap * 2 - playerH - bar, 200, Math.round(vh * 0.5));   // the last bar is the fallback link's row
     return { x: 8, y: top + bar, w, h, virtual: { w: 390, h: Math.round(390 * h / w) }, player: { w, h: playerH } };
   }
-  let w = Math.round(vw * 0.4);
   const playerW = (mw) => Math.max(playerMinW, Math.round(mw * 0.6));
-  const total = (mw) => top + bar + Math.round(mw * 9 / 16) + gap + Math.round(playerW(mw) * 9 / 16) + 16;
-  while (w > 320 && total(w) > vh) w -= 8;
-  const pw = playerW(w);
-  return { x: Math.round(vw * 0.04), y: top + bar, w, h: Math.round(w * 9 / 16), virtual: { w: 1000, h: 563 }, player: { w: pw, h: Math.round(pw * 9 / 16) } };
+  const total = (top, mw) => top + bar + Math.round(mw * 9 / 16) + gap + Math.round(playerW(mw) * 9 / 16) + 16;
+  const fit = (top) => { let w = Math.round(vw * 0.4); while (w > 320 && total(top, w) > vh) w -= 8; return w; };
+  let top = Math.max(96, header ? header.bottom + 8 : 0), x = Math.round(vw * 0.04);
+  if (total(top, fit(top)) > vh && header) { top = 96; x = Math.max(x, Math.ceil(header.right) + 16); }
+  const w = fit(top), pw = playerW(w);
+  return { x, y: top + bar, w, h: Math.round(w * 9 / 16), virtual: { w: 1000, h: 563 }, player: { w: pw, h: Math.round(pw * 9 / 16) } };
 }
 
 // The drag: the cursor goes from the rectangle's top-left to its bottom-right. At time t (seconds since the start)

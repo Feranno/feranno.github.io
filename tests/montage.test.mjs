@@ -42,13 +42,17 @@ test("desktop panel: 16:9, about 40% of the width, in the left column, the video
   assert.equal(panelRect(1440, 900, false).w, 576);   // 40% of 1440
 });
 
-test("desktop panel starts below the page header and still fits with the player", () => {
-  for (const [vw, vh, head] of [[1440, 900, 250], [1280, 720, 250]]) {
-    const r = panelRect(vw, vh, false, head);
-    assert.ok(r.y - 44 >= head, `bar clears the header at ${vw}x${vh}`);
-    assert.ok(r.y + r.h + 12 + r.player.h <= vh, `fits ${vw}x${vh}`);
+test("desktop panel keeps clear of the header and the player stays inside the window", () => {
+  const header = { bottom: 242, right: 110 };   // the logo and section nav column, as main lays them out
+  for (const [vw, vh] of [[1440, 900], [1280, 720], [1366, 650], [1280, 610]]) {
+    const r = panelRect(vw, vh, false, header);
+    assert.ok(r.y + r.h + 12 + r.player.h <= vh, `player inside ${vw}x${vh}`);
+    assert.ok(r.player.w >= 356 && r.player.h >= 200);
+    assert.ok(r.y - 44 >= header.bottom || r.x >= header.right, `clears the header at ${vw}x${vh}`);
   }
-  assert.equal(panelRect(1440, 900, false, 0).y, 140);   // no header to clear: the plan's 96 px top
+  assert.ok(panelRect(1440, 900, false, header).y - 44 >= 242, "tall windows start below the header");
+  assert.ok(panelRect(1366, 650, false, header).x >= 110, "short windows start right of it");
+  assert.equal(panelRect(1440, 900, false, null).y, 140);   // no header to clear: the plan's 96 px top
 });
 
 test("phone panel fits the viewport with the player at least 200 px wide", () => {

@@ -162,12 +162,13 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   await page.close();
 }
 
-// ---- a short desktop window: the panel still clears the header
-{
-  const page = await open({ viewport: { width: 1280, height: 720 } });
+// ---- short desktop windows: the panel clears the header (below it, or right of it) and the video stays inside the window
+for (const [vw, vh] of [[1280, 720], [1366, 650]]) {
+  const page = await open({ viewport: { width: vw, height: vh } });
   await sleep(3200);
-  const rr = await page.evaluate(() => { const g = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && { top: r.top, bottom: r.bottom }; }; const v = document.querySelector(".montage-video")?.getBoundingClientRect(); return { header: g("header"), bar: g(".montage-bar"), frame: g(".montage-frame"), videoBottom: v && v.bottom }; });
-  check("desktop 1280x720: the controls and the panel start below the header and its section nav, the video fits", rr.header && rr.bar && rr.frame && rr.header.bottom <= rr.bar.top && rr.header.bottom <= rr.frame.top && rr.videoBottom <= 720, JSON.stringify(rr));
+  const rr = await page.evaluate(() => { const g = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }; return { header: g("header"), bar: g(".montage-bar"), frame: g(".montage-frame"), video: g(".montage-video"), link: g(".montage-link") }; });
+  const apart = (a, b) => a.bottom <= b.top || a.right <= b.left || b.right <= a.left;
+  check(`desktop ${vw}x${vh}: the controls and the panel do not meet the header and its section nav, the video is inside the window`, rr.header && apart(rr.header, rr.bar) && apart(rr.header, rr.frame) && rr.video.bottom <= vh, JSON.stringify(rr));
   await page.close();
 }
 
