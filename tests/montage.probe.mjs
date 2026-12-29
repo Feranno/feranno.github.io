@@ -43,7 +43,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   check("desktop: the drag starts after the wait (marquee growing at 0.9 s)", early > 0 && early < 576, `width ${early}`);
   await sleep(1600);
   const r = await rect(page, ".montage-frame");
-  check("desktop: panel 16:9, 576 wide, in the left column", r && Math.abs(r.w - 576) < 2 && Math.abs(r.w / r.h - 16 / 9) < 0.02 && r.x + r.w < 720, JSON.stringify(r));
+  check("desktop: panel 16:9, at least 512 wide (it shrinks to clear the header's section nav), in the left column", r && r.w >= 512 && r.w <= 578 && Math.abs(r.w / r.h - 16 / 9) < 0.02 && r.x + r.w < 720, JSON.stringify(r));
   const v = await rect(page, ".montage-video");
   check("desktop: the video is visible under the panel, at least 200 px each way, not covered", v && v.w >= 356 && v.h >= 200 && v.y >= r.y + r.h, JSON.stringify(v));
   await page.screenshot({ path: `${out}/desktop-panel-drawn.png` });
@@ -63,7 +63,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
     ["project card detail opened", inCopy(`(d) => d.querySelector("#popup")?.open === true`)],
     ["dust skin picked", inCopy(`(d) => d.querySelector('button[data-look="dust"]')?.matches('[aria-pressed="true"], [aria-current]')`)],
     ["a palette other than the opening one picked", inCopy(`(d) => d.querySelector("#palette-current")?.textContent !== ${JSON.stringify(openingPalette)}`)],
-    ["cloud skin picked", inCopy(`(d) => d.querySelector('button[data-look="cloud"]')?.matches('[aria-pressed="true"], [aria-current]')`)],
+    ["wire skin picked again (the cloud skins hide the section tabs)", inCopy(`(d) => d.querySelector('button[data-look="wire"]')?.matches('[aria-pressed="true"], [aria-current]')`)],
     ["2020 chosen", inCopy(`(d) => [...d.querySelectorAll(".things-tabs button")].some((b) => b.getAttribute("aria-pressed") === "true" && b.textContent.trim() === "2020")`)],
     ["lookup typed", inCopy(`(d) => d.querySelector(".keys-palette input")?.value === "conan"`)],
   ];
