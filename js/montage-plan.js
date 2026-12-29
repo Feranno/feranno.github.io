@@ -1,49 +1,47 @@
 // ================================================================
 // MONTAGE PLAN: the opening montage's timing, layout and shots, as plain data and pure functions.
-// From the plan the captain approved (FEGI-309): 0.5 s wait, 1.4 s drag, 0.3 s settle, then six shots
-// that end at 36 s. The module imports nothing, so tests/montage.test.mjs loads it under node;
+// From the plan the captain approved (FEGI-309): 0.5 s wait, 1.4 s drag, 0.3 s settle, then the beats
+// of js/montage-plan.js's SHOTS, which end at 36 s. The module imports nothing, so tests/montage.test.mjs loads it under node;
 // js/montage.js plays it. Words live in js/montage-text.js, never here.
 // ================================================================
 
 export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 36;
 
-// Where the pretend visitor acts inside the copy of the site. `find` is a CSS selector, `text` the exact label
-// of the button when several share the selector. A step whose target is missing is skipped, never an error. The copy opens on the
-// site's default look and the shots use the left section list, which the default look and the phone's bottom row both show.
+// How long the cursor rests on a target before it presses: long enough for a first-time viewer to see where it is going (0.4 to 0.5 s)
+export const DWELL_S = 0.45;
+
+// Where the pretend visitor acts inside the copy of the site. `find` is a CSS selector, `text` the exact label of the
+// button when several share the selector. A step whose target is missing is skipped, never an error. Each step starts
+// moving at `at`, takes `dur` to arrive, rests DWELL_S and presses (see clickAt). The beats only go forward: three sections,
+// one color that stays, then the lookup opens a video's screen and the screen's own buttons are used. Nothing is undone
+// except the looks panel closing, which only dismisses what the beat opened.
+const nav = (text) => ({ find: ".site-nav button", text });
 export const SHOTS = [
-  { id: "draw",    from: 0,  to: 5,  steps: [
-    { at: 3.0, move: { find: ".site-nav button", text: "About" }, dur: 0.9 } ] },    // the copy shows the site's own default look; the section list is what it teaches
-  { id: "section", from: 5,  to: 11, steps: [
-    { at: 5.4, click: { find: ".site-nav button", text: "Books" }, dur: 0.9 },
-    { at: 8.6, click: { find: ".site-nav button", text: "About" }, dur: 0.9 } ] },
-  { id: "level",   from: 11, to: 17, steps: [
-    { at: 11.3, click: { find: ".site-nav button", text: "Projects" }, dur: 0.9 },
-    // a project with a Documentation popup: an image whose card links to its own page would navigate the copy away
-    { at: 13.2, click: { find: "#read-projects .card, .profile-grid:has(.profile-links a[href=\"#\"]) img" }, dur: 0.9 },
-    { at: 15.6, click: { find: "#popup-close" }, dur: 0.7 } ] },
-  { id: "look",    from: 17, to: 23, steps: [
-    { at: 17.2, click: { find: "#looks-toggle" }, dur: 0.7 },
-    // each press picks a skin or palette the copy is not already showing, so it changes the picture whatever the site's defaults are
-    { at: 18.4, click: { find: "button[data-look=\"dust\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
-    { at: 19.8, click: { find: "button[data-palette]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
-    { at: 21.0, click: { find: "button[data-look=\"cloud\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
-    { at: 22.1, click: { find: "#looks-toggle" }, dur: 0.5 } ] },
-  // Desktop only: a phone's bottom row has no Links and phones hide the names row, so the shot is skipped there (the clock jumps past it)
-  { id: "year",    from: 23, to: 30, desktopOnly: true, steps: [
-    { at: 24.6, click: { find: ".site-nav button", text: "Links" }, dur: 0.8 },
-    { at: 26.2, click: { find: ".things-tabs button", text: "2020" }, dur: 0.9 },
-    { at: 28.2, move: { find: ".link-row" }, dur: 0.9 } ] },
-  { id: "search",  from: 30, to: 36, steps: [
-    { at: 30.4, key: "palette" },
-    { at: 31.4, type: "conan", per: 0.22 },
-    { at: 33.2, key: "enter" },
-    { at: 34.6, leave: true, dur: 1.0 } ] },
+  { id: "sections", from: 0, to: 11.5, steps: [
+    { at: 2.55, click: nav("Projects"), dur: 0.7 },
+    { at: 5.65, click: nav("Books"), dur: 0.7 },
+    { at: 8.75, click: nav("Fiction"), dur: 0.7 } ] },
+  { id: "look", from: 11.5, to: 18.5, steps: [
+    { at: 11.95, click: { find: "#looks-toggle" }, dur: 0.7 },
+    { at: 13.95, click: { find: "button[data-palette=\"forest\"]" }, dur: 0.7 },
+    { at: 16.95, click: { find: "#looks-toggle" }, dur: 0.7 } ] },
+  // the lookup opens from the search control (no keyboard shortcut, so a phone's tap works the same), the word is typed, the first result is pressed
+  { id: "lookup", from: 18.5, to: 25, steps: [
+    { at: 18.65, click: { find: "#search-hint" }, dur: 0.7 },
+    { at: 20.4, type: "conan", per: 0.2 },
+    { at: 22.45, click: { find: ".keys-palette li" }, dur: 0.7 } ] },
+  // the screen the lookup opened carries its own buttons: enlarge, sound, remove
+  { id: "screen", from: 25, to: 36, steps: [
+    { at: 25.45, click: { find: ".yui-screen.chosen .ys-big" }, dur: 0.7 },
+    { at: 28.35, click: { find: ".yui-screen.chosen .ys-snd" }, dur: 0.7 },
+    { at: 31.85, click: { find: ".yui-screen.chosen .ys-x" }, dur: 0.7 },
+    { at: 34.5, leave: true, dur: 1.0 } ] },
 ];
 
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+// The second a click step presses: the cursor moves for `dur`, then rests
+export const clickAt = (st) => st.at + (st.dur ?? 0.8) + (st.dwell ?? DWELL_S);
 
-// Where the clock stands after a skipped shot: a phone's replay jumps from the start of a desktopOnly shot to its end, so no time passes with nothing to show
-export const skipPast = (t, phone) => { const s = shotAt(t); return phone && s?.desktopOnly ? s.to : t; };
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 // The shot playing at second t, or null before the first and after the last
 export const shotAt = (t) => SHOTS.find((s) => t >= s.from && t < s.to) ?? null;

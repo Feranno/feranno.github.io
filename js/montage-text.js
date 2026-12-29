@@ -9,6 +9,6 @@ export const TEXT = {
   close: "Close",
   replayEntry: "Replay the opening montage",
   playerTitle: "Conan’s Full Q&A At The Oxford Union",   // the video's own title on YouTube
-  captions: { draw: "", section: "", level: "", look: "", year: "", search: "" },
+  captions: { sections: "", look: "", lookup: "", screen: "" },
 };
 export const VIDEO = { id: "nMouIB-L8Nc", url: "https://www.youtube.com/watch?v=nMouIB-L8Nc" };

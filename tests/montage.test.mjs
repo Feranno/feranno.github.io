@@ -1,35 +1,68 @@
-// Intent: the captain's approved montage plan (FEGI-309): a 0.5 s wait, a 1.4 s drag and a 0.3 s settle, then six
-// ordered shots ending at 36 s; a 16:9 panel of about 40% of the width in the left column; phones and coarse pointers
-// get no autoplay; the player and its panel meet the plan's sizes.
+// Intent: the captain's montage remake (FEGI-356, approved): forward-only beats, three sections, one kept color, the lookup opening
+// a screen whose own buttons are used, the cursor resting 0.4 to 0.5 s before each click, 36 s total; and the earlier plan's
+// 0.5 s wait, 1.4 s drag and 0.3 s settle, a 16:9 panel of about 40% of the width in the left column, phones and coarse
+// pointers on the same replay entry.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SHOTS, TOTAL_S, WAIT_S, DRAG_S, SETTLE_S, shotAt, skipPast, dragAt, panelRect, isPhone, toViewport, ease } from "../js/montage-plan.js";
+import { SHOTS, TOTAL_S, WAIT_S, DRAG_S, SETTLE_S, DWELL_S, clickAt, shotAt, dragAt, panelRect, isPhone, toViewport, ease } from "../js/montage-plan.js";
 
-test("six shots in the approved order, contiguous, ending at 36 s", () => {
-  assert.deepEqual(SHOTS.map((s) => [s.id, s.from, s.to]), [["draw", 0, 5], ["section", 5, 11], ["level", 11, 17], ["look", 17, 23], ["year", 23, 30], ["search", 30, 36]]);
+const steps = SHOTS.flatMap((s) => s.steps);
+const clicks = steps.filter((st) => st.click);
+const label = (st) => `${st.click.find}${st.click.text ? ":" + st.click.text : ""}`;
+
+test("four shots, contiguous from 0, ending at 36 s", () => {
+  assert.deepEqual(SHOTS.map((s) => s.id), ["sections", "look", "lookup", "screen"]);
+  SHOTS.forEach((s, i) => assert.equal(s.from, i === 0 ? 0 : SHOTS[i - 1].to));
+  assert.equal(SHOTS.at(-1).to, 36);
   assert.equal(TOTAL_S, 36);
-  assert.equal(shotAt(10.99).id, "section");
-  assert.equal(shotAt(11).id, "level");
+  assert.equal(shotAt(11.49).id, "sections");
+  assert.equal(shotAt(11.5).id, "look");
   assert.equal(shotAt(36), null);
 });
 
-test("every step of a shot happens inside that shot", () => {
+test("every step of a shot starts inside that shot and no step is out of order", () => {
   for (const s of SHOTS) for (const st of s.steps) assert.ok(st.at >= s.from && st.at < s.to, `${s.id} at ${st.at}`);
+  const ats = steps.map((st) => st.at);
+  assert.deepEqual(ats, [...ats].sort((a, b) => a - b));
 });
 
-// Captain's answer to the montage review: the copy shows the site's own default look and opens sections from the left list; phones skip the year shot
-test("only the year shot is desktop-only, and every section shot clicks the left section list", () => {
-  assert.deepEqual(SHOTS.filter((s) => s.desktopOnly).map((s) => s.id), ["year"]);
-  const nav = SHOTS.filter((s) => ["section", "level"].includes(s.id)).flatMap((s) => s.steps.filter((st) => st.click?.find === ".site-nav button").map((st) => st.click.text));
-  assert.deepEqual(nav, ["Books", "About", "Projects"]);
+test("the beats go forward: Projects, Books, Fiction, the looks panel, forest, the lookup, then the screen's enlarge, sound and remove", () => {
+  assert.deepEqual(clicks.map(label), [
+    ".site-nav button:Projects", ".site-nav button:Books", ".site-nav button:Fiction",
+    "#looks-toggle", 'button[data-palette="forest"]', "#looks-toggle",
+    "#search-hint", ".keys-palette li",
+    ".yui-screen.chosen .ys-big", ".yui-screen.chosen .ys-snd", ".yui-screen.chosen .ys-x"]);
+  assert.deepEqual(steps.find((st) => st.type), { at: 20.4, type: "conan", per: 0.2 });
 });
 
-test("a phone's clock jumps from the start of the year shot to its end; a desktop's does not move", () => {
-  assert.equal(skipPast(23, true), 30);
-  assert.equal(skipPast(27.5, true), 30);
-  assert.equal(skipPast(22.9, true), 22.9);
-  assert.equal(skipPast(30, true), 30);
-  assert.equal(skipPast(27.5, false), 27.5);
+test("nothing is undone: every section and every color is pressed once, and the looks control is pressed only to open and to close the panel", () => {
+  const seen = clicks.map(label);
+  for (const l of seen.filter((l) => l !== "#looks-toggle")) assert.equal(seen.filter((x) => x === l).length, 1, l);
+  assert.equal(seen.filter((l) => l === "#looks-toggle").length, 2);
+  assert.equal(clicks.filter((st) => st.click.find.includes("data-palette")).length, 1);   // one color, kept
+  const lastToggle = seen.lastIndexOf("#looks-toggle");
+  assert.ok(lastToggle > seen.indexOf('button[data-palette="forest"]'), "the panel closes after the color is picked, not before");
+});
+
+test("the cursor rests 0.4 to 0.5 s on a target before each press", () => {
+  assert.ok(DWELL_S >= 0.4 && DWELL_S <= 0.5);
+  for (const st of clicks) {
+    const rest = clickAt(st) - (st.at + st.dur);
+    assert.ok(rest >= 0.4 - 1e-9 && rest <= 0.5 + 1e-9, `${label(st)} rests ${rest}`);
+  }
+  assert.ok(Math.abs(clickAt({ at: 2.55, dur: 0.7 }) - 3.7) < 1e-9);   // Projects presses at 3.7 s, as the approved plan lists
+});
+
+test("no stretch of more than 3 s with nothing happening between one press and the next move", () => {
+  const events = steps.map((st) => ({ start: st.at, end: st.click ? clickAt(st) : st.type ? st.at + st.type.length * st.per : st.at + (st.dur ?? 0) }));
+  for (let i = 1; i < events.length; i++) assert.ok(events[i].start - events[i - 1].end <= 3, `gap before step ${i}: ${events[i].start - events[i - 1].end}`);
+  assert.ok(events[0].start - (WAIT_S + DRAG_S + SETTLE_S) <= 3);
+});
+
+test("the last press and the cursor leaving finish by 36 s", () => {
+  assert.ok(Math.max(...clicks.map(clickAt)) < TOTAL_S);
+  const leave = steps.find((st) => st.leave);
+  assert.ok(leave.at + leave.dur <= TOTAL_S);
 });
 
 test("the drag takes 1.4 s from the panel's top-left to its bottom-right, after a 0.5 s wait", () => {
