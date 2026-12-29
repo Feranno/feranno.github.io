@@ -51,7 +51,7 @@ export function embedOf(url) {
 const clock = new WeakMap();
 addEventListener("message", (e) => {
   let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch { return; }
-  if (!e.source) return;   // a frame removed with its message still in flight: a WeakMap key must be an object
+  if (!e.source) return;   // a frame removed with its message still in flight (the opening montage drops its copy's year screens): a WeakMap key must be an object
   if (e.origin === "https://www.youtube-nocookie.com" && typeof d?.info?.currentTime === "number") clock.set(e.source, d.info.currentTime);
   else if (e.origin === "https://player.vimeo.com" && d?.event === "timeupdate" && typeof d.data?.seconds === "number") clock.set(e.source, d.data.seconds);
 });
