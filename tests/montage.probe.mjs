@@ -7,6 +7,8 @@ const puppeteer = (await import(process.env.PUPPETEER_CORE ?? "puppeteer-core"))
 const [base, out = "."] = process.argv.slice(2);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const browser = await puppeteer.launch({ pipe: true, executablePath: process.env.CHROME, headless: "new", args: ["--mute-audio", "--use-angle=metal", "--ignore-gpu-blocklist", "--no-first-run"] });
+// BLOCK=<n> runs one block of this file in its own browser, so a run can be split and a block retried (a long run on a shared machine can lose its browser)
+const want = (n) => !process.env.BLOCK || Number(process.env.BLOCK) === n;
 let bad = 0;
 const check = (name, ok, detail = "") => { if (!ok) bad++; console.log(`${ok ? "pass" : "FAIL"}  ${name}${detail ? "  " + detail : ""}`); };
 
@@ -33,7 +35,7 @@ const copyText = (page, sel) => page.evaluate((s) => document.querySelector(".mo
 const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m) => m.event === "infoDelivery" && m.info).map((m) => m.info); const last = (k) => [...l].reverse().find((i) => k in i)?.[k]; return { state: last("playerState"), muted: last("muted"), errors: window.__yt.filter((m) => m.event === "onError").length }; });
 
 // ---- desktop: the opening, the shots, isolation
-{
+if (want(1)) {
   const page = await open();
   const before = await storage(page);
   const hlen = await page.evaluate(() => history.length);
@@ -86,7 +88,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
 }
 
 // ---- stop, skip, replay, keyboard
-{
+if (want(2)) {
   const page = await open();
   await sleep(3200);
   await page.keyboard.press("Tab"); await sleep(100);
@@ -124,7 +126,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
 }
 
 // ---- the video, live: muted start, sound, competing source, M, stop
-{
+if (want(3)) {
   const page = await open();
   await sleep(2600);
   await page.waitForFunction(() => window.__yt.some((m) => m.event === "onReady" || m.event === "infoDelivery"), { timeout: 20000 }).catch(() => {});
@@ -155,7 +157,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
 }
 
 // ---- the video blocked: the montage stays usable and a link stands in
-{
+if (want(4)) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900 });
   await page.evaluateOnNewDocument(() => { window.__claims = []; addEventListener("sound-claim", (e) => window.__claims.push(e.detail)); });
@@ -171,7 +173,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
 }
 
 // ---- short desktop windows: the panel clears the header (below it, or right of it) and the video stays inside the window
-for (const [vw, vh] of [[1280, 720], [1366, 650]]) {
+if (want(5)) for (const [vw, vh] of [[1280, 720], [1366, 650]]) {
   const page = await open({ viewport: { width: vw, height: vh } });
   await sleep(3200);
   const rr = await page.evaluate(() => { const g = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }; return { header: g("header"), bar: g(".montage-bar"), frame: g(".montage-frame"), video: g(".montage-video"), link: g(".montage-link") }; });
@@ -181,7 +183,7 @@ for (const [vw, vh] of [[1280, 720], [1366, 650]]) {
 }
 
 // ---- phone: touch, replay entry only
-{
+if (want(6)) {
   const page = await open({ viewport: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } });
   await sleep(3000);
   check("phone: no drag, no player before the replay entry is tapped", !(await has(page, ".montage")));
@@ -240,7 +242,7 @@ for (const [vw, vh] of [[1280, 720], [1366, 650]]) {
 }
 
 // ---- phone replay, year shot: the cursor stays inside the panel through the shots and 2020 gets chosen, on a tall and a short phone
-for (const [vw, vh] of [[390, 844], [375, 667]]) {
+if (want(7)) for (const [vw, vh] of [[390, 844], [375, 667]]) {
   const page = await open({ viewport: { width: vw, height: vh, deviceScaleFactor: 1, isMobile: true, hasTouch: true } });
   await sleep(3000);
   await page.tap(".montage-entry");
@@ -264,7 +266,7 @@ for (const [vw, vh] of [[390, 844], [375, 667]]) {
 }
 
 // ---- a slow first visit: the shots wait for the copy's sphere, so the section shot still goes Home, then opens About
-{
+if (want(8)) {
   const page = await open({ slowScene: 4000 });
   await page.evaluate(() => {
     window.__log = [];
@@ -283,7 +285,7 @@ for (const [vw, vh] of [[390, 844], [375, 667]]) {
 }
 
 // ---- a narrow desktop window (641 to 800 px) autoplays and gets the same cover
-{
+if (want(9)) {
   const page = await open({ viewport: { width: 700, height: 900 } });
   await sleep(3500);
   const c = await page.evaluate(() => { const e = document.querySelector(".montage-cover"); return e && getComputedStyle(e).display; });
@@ -297,7 +299,7 @@ for (const [vw, vh] of [[390, 844], [375, 667]]) {
 }
 
 // ---- reduced motion
-{
+if (want(10)) {
   const page = await open({ reduced: true });
   await sleep(3000);
   check("reduced motion: no automatic drag or player", !(await has(page, ".montage")));
