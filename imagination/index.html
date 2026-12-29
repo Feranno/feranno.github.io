@@ -155,7 +155,7 @@
     <p class="hint" id="hint" aria-live="polite"></p>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Group by thread" hidden></nav>
-  <section class="references" id="references" hidden><h2>References</h2><p>[1] ARTEnet. <a href="https://www.youtube.com/watch?v=XqnBtquoBbw">Leonardo’s technique</a>. YouTube.<small>https://www.youtube.com/watch?v=XqnBtquoBbw</small></p></section>
+  <section class="references" id="references" hidden><h2>References</h2><p data-thread="leonardo">[1] ARTEnet. <a href="https://www.youtube.com/watch?v=XqnBtquoBbw">Leonardo’s technique</a>. YouTube.<small>https://www.youtube.com/watch?v=XqnBtquoBbw</small></p><p data-thread="sword art online">[1] Pause and Select. <a href="https://www.youtube.com/watch?v=Jkx5zJcVrIY">Isekai: Stepping into Another World</a>. YouTube.<small>https://www.youtube.com/watch?v=Jkx5zJcVrIY</small></p></section>
   <section class="idea-head" id="idea-head" hidden></section>
   <main>
     <div class="field" id="field"><svg aria-hidden="true"></svg></div>
@@ -164,7 +164,7 @@
     <div class="study" id="study" hidden></div>
   </main>
 
-  <script src="../js/abyss-spread.js?v=2026-12-29h"></script>
+  <script src="../js/abyss-spread.js?v=2026-12-29i"></script>
   <script src="../js/imagination.js"></script>
   <script>
     (() => {
@@ -228,7 +228,9 @@
     tabsEl.replaceChildren(...tabs);
     function showGroup(name) {
       group = name;
-      document.querySelector("#references").hidden = view !== "wall" || name !== "leonardo";
+      const refs = document.querySelector("#references");
+      for (const p of refs.querySelectorAll("p")) p.hidden = p.dataset.thread !== name;
+      refs.hidden = view !== "wall" || ![...refs.querySelectorAll("p")].some((p) => !p.hidden);
       for (const b of tabs) b.setAttribute("aria-selected", String(b.group === name));
       const inGroup = (piece) => by === "idea"
         ? (name === "unsorted" ? !ideasOf(piece).length : ideasOf(piece).some((idea) => idea.id === name))
