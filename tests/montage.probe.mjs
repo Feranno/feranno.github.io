@@ -9,8 +9,8 @@ const [base, out = "."] = process.argv.slice(2);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const got = new Map();
 const { createServer } = await import("node:http");
-createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { try { got.set(req.url.slice(1), JSON.parse(b)); } catch {} res.end(); }); }).listen(8899);
-const launch = () => puppeteer.launch({ pipe: true, executablePath: process.env.CHROME, headless: "new", args: ["--mute-audio", "--use-angle=metal", "--ignore-gpu-blocklist", "--no-first-run"] });
+createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { try { got.set(req.url.slice(1), JSON.parse(b)); } catch (e) { console.log("info  collector could not read a post:", e.message, b.length); } res.end(); }); }).listen(8899);
+const launch = () => puppeteer.launch({ pipe: true, executablePath: process.env.CHROME, headless: "new", args: ["--mute-audio", "--no-first-run"] });
 let bad = 0;
 const check = (name, ok, detail = "") => { if (!ok) bad++; console.log(`${ok ? "pass" : "FAIL"}  ${name}${detail ? "  " + detail : ""}`); };
 
@@ -25,6 +25,7 @@ async function run(label, { viewport, phone, bridge = false }) {
     addEventListener("sound-claim", (e) => window.__claims.push(e.detail));
     addEventListener("message", (e) => { if (e.origin === "https://www.youtube.com") try { window.__yt.push(JSON.parse(e.data)); } catch {} });
   });
+  page.on("framenavigated", (f) => { if (f === page.mainFrame()) console.log(`info  ${label}: main frame at ${f.url()}`); });
   await page.goto(base + "/index.html", { waitUntil: "load" });
   await sleep(4000);
   // mobile emulation can swap the page's main frame once after the load; a lookup against the stale frame is retried
@@ -62,18 +63,20 @@ async function run(label, { viewport, phone, bridge = false }) {
       };
     };
     window.__timer = setInterval(() => {
-      const s = sample();
+      let s;
+      try { s = sample(); } catch (e) { window.__err = String(e); return; }
       if (!s) return;
       log.push({ t: (performance.now() - t0) / 1000, ...s });
       if (bridge && s.sound && !log.bridged) { log.bridged = log.length; dispatchEvent(new CustomEvent("sound-claim", { detail: "music" })); }
     }, 100);
     // handed over by the page itself at the end: the page's own request needs no puppeteer handle, which Chrome can swap mid-run
-    setTimeout(() => { clearInterval(window.__timer); fetch(`http://localhost:8899/${label}`, { method: "POST", mode: "no-cors", body: JSON.stringify({ log, bridged: log.bridged }) }); }, 45000);
+    setTimeout(() => { clearInterval(window.__timer); fetch(`http://localhost:8899/${label}`, { method: "POST", mode: "no-cors", body: JSON.stringify({ log, bridged: log.bridged, err: window.__err }) }); }, 45000);
   }, bridge, label);
   let log = [];
   for (let k = 0; k < 160 && !got.has(label); k++) await sleep(500);
-  if (got.has(label)) { const r = got.get(label); log = r.log; log.bridged = r.bridged; got.delete(label); }
+  if (got.has(label)) { const r = got.get(label); log = r.log; log.bridged = r.bridged; if (r.err) log.errs = r.err; got.delete(label); }
   await import("node:fs").then((fs) => fs.writeFileSync(`${out}/${label}-samples.json`, JSON.stringify(log)));
+  console.log(`info  ${label}: ${log.length} samples`);
   if (log.errs) console.log(`info  ${label}: a sample failed once: ${log.errs}`);
   const first = (f) => log.find(f)?.t ?? null;
   const sections = [];
