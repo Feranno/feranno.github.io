@@ -4,7 +4,8 @@
 // ================================================================
 import { keptAfter } from "./timebands.js";
 import { shellShape } from "./config.js";
-import { state } from "./state.js";
+import { state, shellSections } from "./state.js";
+import { SECTIONS } from "./content.js";
 import { records } from "./views.js";
 
 export function initTimeFilter(scene) {
@@ -58,7 +59,7 @@ export function initTimeFilter(scene) {
     scene.setRings(n === 0);                          // press 1 draws every orbit ring in; the restore spreads them back
     scene.peelShells(n > scene.layers().length ? 99 : shells);    // the press after the innermost shell clears every shell
     live.textContent = String(kept.length);
-    const text = n >= 1 && n <= scene.layers().length ? headerOf(scene.layers()[n - 1]) : "";
+    const text = n >= 1 && n <= shellSections.length ? headerOf(SECTIONS.find((x) => x.name === shellSections[n - 1])) : "";
     caption.textContent = text;
     caption.hidden = !text;
   }
