@@ -86,6 +86,8 @@ const SECTION_LIST = [
         image: "projects/computer/cover.jpg",                // card cover
         video: "projects/computer/conditional-jump-1080p.mp4", // replaces the poster in the detail view
         poster: "projects/computer/video-poster-1080p.jpg", // still frame shown before the video loads
+        citations: { 1: "(Petzold, 2000)", 2: "(Eater, 2016)", 3: "(Wikipedia, 1960s)", 4: "(Shambaugh, 2018)" },
+        referenceUrls: { 1: "https://www.codehiddenlanguage.com/", 2: "https://eater.net/8bit", 3: "https://en.wikipedia.org/wiki/Margaret_Hamilton_(software_engineer)", 4: "https://theshamblog.com/programs-and-more-commands-for-the-ben-eater-8-bit-breadboard-computer/" },
         subtitle: "There Is No Magic: Building an 8-Bit Computer from TTL Logic",
         date: "November 30, 2026",                  // shown under the subtitle as "Date: …"
         diagram: "sap1",
@@ -155,8 +157,8 @@ const SECTION_LIST = [
           "• [linkedin.com/pulse/…-max-zhou](https://www.linkedin.com/pulse/what-i-learned-from-building-homemade-8-bit-breadboard-max-zhou/)\n• [theshamblog.com](https://theshamblog.com/all-projects/)\n• [turtlely.github.io](https://turtlely.github.io/projects/)",
           "## References",
           "[1] Charles Petzold. [Code: The Hidden Language of Computer Hardware and Software](https://www.codehiddenlanguage.com/). Microsoft Press, 2000.",
-          "[2] Ben Eater. [\"Build an 8-bit computer from scratch.\"](https://eater.net/8bit) eater.net.",
-          "[3] [\"Margaret Hamilton (software engineer).\"](https://en.wikipedia.org/wiki/Margaret_Hamilton_(software_engineer)) Wikipedia.",
+          "[2] Ben Eater. [\"Build an 8-bit computer from scratch.\"](https://eater.net/8bit) eater.net, 2016.",
+          "[3] [\"Margaret Hamilton (software engineer).\"](https://en.wikipedia.org/wiki/Margaret_Hamilton_(software_engineer)) Wikipedia, 1960s.",
           "[4] Scott Shambaugh. [\"Programs and more Commands for the Ben Eater 8-Bit Breadboard Computer.\"](https://theshamblog.com/programs-and-more-commands-for-the-ben-eater-8-bit-breadboard-computer/) The Shamblog, 2018.",
         ].join("\n\n"),
         facts: [

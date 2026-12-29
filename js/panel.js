@@ -764,6 +764,29 @@ function buildMarginList() {
   return wrap;
 }
 
+function openProjectPage(url) {
+  const dialog = document.createElement("dialog");
+  dialog.className = "project-page-dialog";
+  dialog.setAttribute("aria-label", "beyond-tinygpu");
+  const frame = document.createElement("iframe");
+  frame.title = "beyond-tinygpu";
+  frame.src = new URL(url, location.href).href;
+  dialog.append(frame);
+  document.body.append(dialog);
+  frame.addEventListener("load", () => {
+    const doc = frame.contentDocument;
+    if (!doc) return;
+    const theme = getComputedStyle(document.documentElement);
+    for (const name of ["--text", "--soft", "--muted", "--accent", "--line"]) doc.documentElement.style.setProperty(name, theme.getPropertyValue(name));
+    if (document.documentElement.dataset.theme === "light") doc.documentElement.dataset.theme = "light";
+    doc.documentElement.classList.add("embedded-project");
+    doc.querySelector(".back")?.addEventListener("click", (event) => { event.preventDefault(); dialog.close(); });
+    doc.addEventListener("keydown", (event) => { if (event.key === "Escape") dialog.close(); });
+  });
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  dialog.showModal();
+}
+
 // Projects page in the ekzhang.com/projects format: a dark contents band,
 // then one light section per project, text on the left and the picture on the right.
 function buildProfile(section) {
@@ -794,7 +817,10 @@ function buildProfile(section) {
     links.appendChild(el("strong", "", "Links: "));
     const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
     const open = el("a", "", item.noteHref ? (item.keepTitleCase ? item.title : cap(item.title)) : "Documentation");
-    if (item.noteHref) open.href = item.noteHref;
+    if (item.noteHref) {
+      open.href = item.noteHref;
+      if (item.title === "beyond-tinygpu") open.addEventListener("click", (e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); openProjectPage(item.noteHref); } });
+    }
     else { open.href = "#"; open.addEventListener("click", (e) => { e.preventDefault(); openPopup(item, img); }); }
     links.appendChild(open);
     for (const l of [item.link ?? []].flat()) {
@@ -810,7 +836,7 @@ function buildProfile(section) {
     if (item.image) setThumb(img, item.image);
     img.alt = item.title;
     img.loading = "lazy";
-    img.addEventListener("click", () => item.noteHref ? (location.href = item.noteHref) : openPopup(item, img));
+    img.addEventListener("click", () => item.title === "beyond-tinygpu" ? openProjectPage(item.noteHref) : item.noteHref ? (location.href = item.noteHref) : openPopup(item, img));
     grid.appendChild(img);
     sec.appendChild(grid);
     page.appendChild(sec);
@@ -930,7 +956,9 @@ function buildCard(raw, index) {
   // A card that is only a link to a page I wrote is a real link: it shows its address and opens in a new tab
   const link = Boolean(item.noteHref && !item.note);
   const card = document.createElement(link ? "a" : "button");   // a button, so keyboards can reach it too
-  if (link) { card.href = item.noteHref; card.target = "_blank"; card.rel = "noopener"; }
+  if (link) { card.href = item.noteHref; card.target = "_blank"; card.rel = "noopener";
+    if (item.title === "beyond-tinygpu") card.addEventListener("click", (e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); openProjectPage(item.noteHref); } });
+  }
   else card.type = "button";
   card.className = item.wide ? "card wide" : "card";
 
@@ -1110,8 +1138,8 @@ let closing = false;
 //   "[3]"                    a citation, linked to the reference paragraph "[3] …"
 const noteId = (s) => "note-" + s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-function noteInline(el, text) {
-  const re = /\*\*(.+?)\*\*|\[([^\]]+)\]\((https?:[^)\s]+)\)|\[(\d+)\]/gs;
+function noteInline(el, text, citations = {}) {
+  const re = /\*\*(.+?)\*\*|\[([^\]]+)\]\((https?:[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)\)|\[(\d+)\]/gs;
   let last = 0, m;
   while ((m = re.exec(text))) {
     el.append(text.slice(last, m.index));
@@ -1131,14 +1159,14 @@ function noteInline(el, text) {
       const a = document.createElement("a");
       a.href = "#note-ref-" + m[4];
       a.className = "note-cite";
-      a.textContent = `[${m[4]}]`;
+      a.textContent = citations[m[4]] ?? `[${m[4]}]`;
       el.append(a);
     }
   }
   el.append(text.slice(last));
 }
 
-function noteBlocks(note) {
+function noteBlocks(note, citations = {}, referenceUrls = {}) {
   if (!note) return [];
   const paras = note.split("\n\n");
   const headings = paras.filter((p) => p.startsWith("## ")).map((p) => p.slice(3));
@@ -1177,8 +1205,15 @@ function noteBlocks(note) {
       p.className = "note-ref";
       p.append(ref[0]);
       noteInline(p, para.slice(ref[0].length));
+      if (referenceUrls[ref[1]]) {
+        const url = document.createElement("small");
+        url.className = "note-ref-url";
+        url.textContent = referenceUrls[ref[1]];
+        p.append(url);
+        if (ref[1] === "1") p.querySelector("a")?.style.setProperty("font-style", "italic");
+      }
     } else {
-      noteInline(p, para);
+      noteInline(p, para, citations);
     }
     return p;
   });
@@ -1431,7 +1466,7 @@ async function openPopup(item, card) {
   dispatchEvent(new CustomEvent("thing-opened", { detail: item }));
   if (item.noteHref && !item.note) { location.href = item.noteHref; return; }   // a card that is only a link to a page I wrote
   popupTitle.textContent = item.title;
-  popupNote.replaceChildren(...noteBlocks(item.note)); // empty if there's no note
+  popupNote.replaceChildren(...noteBlocks(item.note, item.citations, item.referenceUrls)); // empty if there's no note
   if (item.note && item.noteHref) {               // a note can link to something I wrote
     const a = document.createElement("a");
     a.href = item.noteHref;
