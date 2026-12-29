@@ -25,6 +25,8 @@ import { initTimeFilter } from "./timefilter.js";
 import { initSiteNav } from "./sitenav.js";
 import { initMontage } from "./montage.js";
 import { initTour } from "./tour.js";
+import { isPhone } from "./tour-plan.js";
+const PHONE = isPhone(innerWidth, matchMedia("(pointer: coarse)").matches);   // phones: no tour, montage, search or music button
 
 
 // 1. The menu, panel and popup. Plain HTML, works on every browser.
@@ -57,7 +59,7 @@ panelApi.initNames(looks);                                       // the names ro
 if (opening) panelApi.land(opening, Boolean(location.hash.slice(1) || new URLSearchParams(location.search).get("open")));
 
 // The Cmd-K lookup over every page, card and saved link (js/keys.js)
-initKeys({ state, SECTIONS, panel: panelApi, looks, boring, theme: themeApi, records });
+if (!PHONE) initKeys({ state, SECTIONS, panel: panelApi, looks, boring, theme: themeApi, records });
 
 
 
@@ -193,5 +195,5 @@ function placeShellLabel() {
 }
 requestAnimationFrame(placeShellLabel);
 initLogo();   // press the logo for the next of three marks (js/logo.js)
-initMontage();   // the opening: a pretend cursor draws a panel and plays the site's montage, the video in a panel beside it (js/montage.js)
-initTour();   // the guided tour: never plays by itself, only from its entry (js/tour.js)
+if (!PHONE) initMontage();   // the opening: a pretend cursor draws a panel and plays the site's montage, the video in a panel beside it (js/montage.js)
+if (!PHONE) initTour();   // the guided tour: never plays by itself, only from its entry (js/tour.js)

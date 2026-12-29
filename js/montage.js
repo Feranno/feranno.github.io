@@ -29,7 +29,7 @@ const G = {
 const CURSOR = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 3l14 8-6.200 1.800L9.500 19z" fill="#fff" stroke="#000" stroke-width="1.400" stroke-linejoin="round"/></svg>';
 
 export function initMontage() {
-  if (inMontage || window.top !== window) return;
+  if (inMontage || window.top !== window || isPhone(innerWidth, matchMedia("(pointer: coarse)").matches)) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const coarse = matchMedia("(pointer: coarse)");
   const phone = () => isPhone(innerWidth, coarse.matches);

@@ -8,6 +8,8 @@ const SONGS = [
 ];
 
 const btn = document.getElementById("music");
+if (btn && (innerWidth <= 640 || matchMedia("(pointer: coarse)").matches)) btn.remove();   // phones: no music button
+else
 if (btn) {
   let frame = null;
   let playing = false;
