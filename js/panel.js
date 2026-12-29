@@ -765,12 +765,12 @@ function buildMarginList() {
   return wrap;
 }
 
-function openProjectPage(url) {
+export function openProjectPage(url, title = "beyond-tinygpu") {
   const dialog = document.createElement("dialog");
   dialog.className = "project-page-dialog";
-  dialog.setAttribute("aria-label", "beyond-tinygpu");
+  dialog.setAttribute("aria-label", title);
   const frame = document.createElement("iframe");
-  frame.title = "beyond-tinygpu";
+  frame.title = title;
   const page = new URL(url, location.href);
   page.search = new URL(import.meta.url).search;   // the site tag, so a new page version is not held back by the 10-minute cache
   frame.src = page.href;
