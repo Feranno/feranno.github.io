@@ -197,7 +197,7 @@ for (const [vw, vh] of [[1280, 720], [1366, 650]]) {
   check("phone: no sideways scroll", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.screenshot({ path: `${out}/phone-panel.png` });
   // the phone copy opens like the desktop one (wire sphere, sphere navigation, a bottom section row), so the same presses play:
-  // About opens, Home returns, Projects opens, a project's detail opens
+  // Home shows, About opens, Home returns, Projects opens, a project's detail opens
   const seq = await page.evaluate(() => new Promise((done) => {
     const log = [], t0 = Date.now();
     const iv = setInterval(() => {
@@ -210,9 +210,9 @@ for (const [vw, vh] of [[1280, 720], [1366, 650]]) {
       if (log.includes("popup") || Date.now() - t0 > 25000) { clearInterval(iv); done(log); }
     }, 50);
   }));
-  const want = ["about", "home", "projects", "popup"];
+  const want = ["home", "about", "home", "projects", "popup"];   // the copy opens on About behind the peeled sphere, so About counts only after it has reached Home
   let at = 0; for (const k of seq) if (k === want[at]) at++;
-  check("phone replay: About opens, Home returns, Projects opens and a project's detail opens in the copy", at === want.length, JSON.stringify(seq));
+  check("phone replay: Home shows, About opens, Home returns, Projects opens and a project's detail opens in the copy", at === want.length, JSON.stringify(seq));
   const cov = await page.evaluate(() => { const c = document.querySelector(".montage-cover"); return c && [getComputedStyle(c).display, getComputedStyle(c).backgroundColor !== "rgba(0, 0, 0, 0)"]; });
   check("phone: a cover in the page's colour hides the reading text behind the panel", cov && cov[0] === "block" && cov[1], JSON.stringify(cov));
   const href = await page.evaluate(() => location.href);
