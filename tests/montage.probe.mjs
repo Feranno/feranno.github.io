@@ -30,35 +30,47 @@ async function run(label, { viewport, phone, bridge = false }) {
   const entry = await again(() => page.$(".montage-entry"));
   check(`${label}: the Play entry is visible`, Boolean(entry) && await entry.isVisible());
   if (phone) await entry.tap(); else await entry.click();
-  const log = [];
-  const t0 = Date.now();
-  const sample = () => page.evaluate(() => {
-    const d = document.querySelector(".montage-copy")?.contentDocument;
-    if (!d) return null;
-    const chosen = d.querySelector(".yui-screen.chosen");
-    const pressed = (t) => [...d.querySelectorAll("#read-links button")].some((b) => b.textContent.trim() === t && b.getAttribute("aria-pressed") === "true");
-    const card = d.querySelector("#read-anime a.card");
-    return {
-      path: d.defaultView.location.pathname,
-      year: pressed("2017"), page2: pressed("2"),
-      screens: [...d.querySelectorAll(".yui-screen")].filter((x) => !x.hidden && x.getBoundingClientRect().width > 0).length,
-      claims: window.__claims.slice(),
-      cardShown: Boolean(card) && card.getBoundingClientRect().width > 0 && d.querySelector("#read-anime button[aria-pressed=true]")?.textContent.trim() === "2026",
-      section: new URLSearchParams(d.defaultView.location.search).get("open"),
-      palette: d.querySelector("#palette-current")?.textContent ?? null,
-      lookup: Boolean(d.querySelector(".keys-palette[open]")),
-      typed: d.querySelector(".keys-palette input")?.value ?? "",
-      panel: Boolean(d.querySelector("#looks-panel:not([hidden])")) && d.querySelector("#looks-toggle")?.getAttribute("aria-expanded") === "true",
-      screen: chosen && !chosen.hidden && chosen.getBoundingClientRect().width > 0,
-      big: chosen?.classList.contains("big") ?? false,
-      sound: chosen?.querySelector(".ys-snd")?.getAttribute("aria-pressed") === "true",
-      cursor: document.querySelector(".montage-cursor")?.style.transform ?? "",
-      press: document.querySelector(".montage-cursor")?.classList.contains("press") ?? false,
+  // The samples are taken inside the page every 100 ms and read back once at the end: a puppeteer call per sample loses the page
+  // whenever Chrome swaps the main frame, and a swap in the middle of the run then costs the whole run.
+  await page.evaluate((bridge) => {
+    const t0 = performance.now(), log = (window.__log = []);
+    const sample = () => {
+      const d = document.querySelector(".montage-copy")?.contentDocument;
+      if (!d) return null;
+      const chosen = d.querySelector(".yui-screen.chosen");
+      const pressed = (t) => [...d.querySelectorAll("#read-links button")].some((b) => b.textContent.trim() === t && b.getAttribute("aria-pressed") === "true");
+      const card = d.querySelector("#read-anime a.card");
+      return {
+        path: d.defaultView.location.pathname,
+        year: pressed("2017"), page2: pressed("2"),
+        screens: [...d.querySelectorAll(".yui-screen")].filter((x) => !x.hidden && x.getBoundingClientRect().width > 0).length,
+        claims: window.__claims.slice(),
+        cardShown: Boolean(card) && card.getBoundingClientRect().width > 0 && d.querySelector("#read-anime button[aria-pressed=true]")?.textContent.trim() === "2026",
+        section: new URLSearchParams(d.defaultView.location.search).get("open"),
+        palette: d.querySelector("#palette-current")?.textContent ?? null,
+        lookup: Boolean(d.querySelector(".keys-palette[open]")),
+        typed: d.querySelector(".keys-palette input")?.value ?? "",
+        panel: Boolean(d.querySelector("#looks-panel:not([hidden])")) && d.querySelector("#looks-toggle")?.getAttribute("aria-expanded") === "true",
+        screen: chosen && !chosen.hidden && chosen.getBoundingClientRect().width > 0,
+        big: chosen?.classList.contains("big") ?? false,
+        sound: chosen?.querySelector(".ys-snd")?.getAttribute("aria-pressed") === "true",
+        cursor: document.querySelector(".montage-cursor")?.style.transform ?? "",
+        press: document.querySelector(".montage-cursor")?.classList.contains("press") ?? false,
+      };
     };
-  });
-  while (Date.now() - t0 < 45500) { const s = await sample().catch((e) => { if (!log.errs) log.errs = e.message; return null; }); if (s) log.push({ t: (Date.now() - t0) / 1000, ...s });
-    if (bridge && s?.sound && !log.bridged) { log.bridged = log.length; await page.evaluate(() => dispatchEvent(new CustomEvent("sound-claim", { detail: "music" }))).catch(() => {}); }
-    await sleep(100); }
+    window.__timer = setInterval(() => {
+      const s = sample();
+      if (!s) return;
+      log.push({ t: (performance.now() - t0) / 1000, ...s });
+      if (bridge && s.sound && !log.bridged) { log.bridged = log.length; dispatchEvent(new CustomEvent("sound-claim", { detail: "music" })); }
+    }, 100);
+  }, bridge);
+  await sleep(45500);
+  let log = [];
+  for (let k = 0; k < 6; k++) {
+    try { const r = await page.evaluate(() => ({ log: window.__log, bridged: window.__log.bridged })); log = r.log; log.bridged = r.bridged; break; }
+    catch (e) { log.errs = e.message; const now = (await browser.pages().catch(() => [])).find((x) => x.url().startsWith(base)); if (now) page = now; await sleep(500); }
+  }
   await import("node:fs").then((fs) => fs.writeFileSync(`${out}/${label}-samples.json`, JSON.stringify(log)));
   if (log.errs) console.log(`info  ${label}: a sample failed once: ${log.errs}`);
   const first = (f) => log.find(f)?.t ?? null;
