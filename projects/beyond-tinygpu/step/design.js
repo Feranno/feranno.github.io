@@ -37,32 +37,27 @@ const col = (k) => KINDS[k].color;
 // the whole GPU, tiny-gpu's core, the ALU, then each feature beyond-tinygpu added, in the order it was built.
 const W1 = ["registers.w1", "lsu.w1", "pc.w1", "decoder.w1", "fetchahead.w1", "fetcher.w1", "scheduler.w1", "arbiter"];
 export const SLIDES = [
-  { id: "gpu-arch", ch: "The whole GPU", view: "Architecture", kind: "arch", gpu: ["all"], core: ["all"] },
-  { id: "gpu-run", ch: "The whole GPU", view: "In practice", kind: "blocks" },
-  { id: "gpu-hdl", ch: "The whole GPU", view: "HDL", kind: "hdl", file: "dispatcher" },
-  { id: "gpu-chip", ch: "The whole GPU", view: "On the chip", kind: "chip", parts: ["dispatcher", "progmem", "datamem", "memport", "io"] },
-  { id: "core-arch", ch: "One core", view: "Architecture", kind: "arch", gpu: ["core"], tiny: true },
-  { id: "core-run", ch: "One core", view: "In practice", kind: "trace", one: "core", names: ["tiny-gpu, one warp"] },
-  { id: "core-hdl", ch: "One core", view: "HDL", kind: "hdl", file: "warps", spec: "core" },
-  { id: "alu-arch", ch: "The ALU", view: "Architecture", kind: "arch", gpu: ["core"], core: ["alu"] },
-  { id: "alu-hdl", ch: "The ALU", view: "HDL", kind: "hdl", file: "alu" },
-  { id: "alu-chip", ch: "The ALU", view: "On the chip", kind: "chip", parts: ["alu"] },
-  { id: "div-arch", ch: "Divergence", view: "Architecture", kind: "arch", gpu: ["core"], core: ["pc", "stage"] },
-  { id: "div-run", ch: "Divergence", view: "In practice", kind: "trace", feat: "divergence", names: ["tiny-gpu", "divergence"], lanes: true },
-  { id: "div-hdl", ch: "Divergence", view: "HDL", kind: "hdl", file: "warps", spec: "divergence" },
-  { id: "div-chip", ch: "Divergence", view: "On the chip", kind: "chip", parts: ["pc.w0", "pc.w1"] },
+  // tiny-gpu, as it was before anything was added
+  { id: "core-arch", ch: "tiny-gpu", view: "Architecture", kind: "arch", gpu: ["core"], tiny: true },
+  { id: "core-run", ch: "tiny-gpu", view: "In practice", kind: "trace", one: "core", names: ["tiny-gpu, one warp"] },
+  { id: "core-hdl", ch: "tiny-gpu", view: "HDL", kind: "hdl", file: "warps", spec: "core" },
+  { id: "alu-hdl", ch: "tiny-gpu", view: "HDL", kind: "hdl", file: "alu" },
+  { id: "gpu-hdl", ch: "tiny-gpu", view: "HDL", kind: "hdl", file: "dispatcher" },
+  // where tiny-gpu's 30,849 clocks go, and what each feature below takes out of them (rtl/breakdown.json)
+  { id: "clocks", ch: "Clocks", view: "The ball", kind: "clocks" },
+  // each speed feature, in the order of the clock bucket it cuts: diagram, run, HDL
   { id: "cache-arch", ch: "Instruction cache", view: "Architecture", kind: "arch", gpu: ["core"], core: ["cache"] },
-  { id: "cache-run", ch: "Instruction cache", view: "In practice", kind: "trace", feat: "cache", names: ["divergence", "instruction cache"] },
+  { id: "cache-run", ch: "Instruction cache", view: "In practice", kind: "trace", feat: "cache", names: ["divergence", "instruction cache"], cut: ["gpu_one_divergence", "gpu_one_cache", 1], cells: ["icache"] },
   { id: "cache-hdl", ch: "Instruction cache", view: "HDL", kind: "hdl", file: "warps", spec: "cache" },
-  { id: "cache-chip", ch: "Instruction cache", view: "On the chip", kind: "chip", parts: ["icache"] },
   { id: "fa-arch", ch: "Fetch ahead", view: "Architecture", kind: "arch", gpu: ["core"], core: ["fetchahead"] },
-  { id: "fa-run", ch: "Fetch ahead", view: "In practice", kind: "trace", feat: "pipeline", names: ["instruction cache", "fetch ahead"] },
+  { id: "fa-run", ch: "Fetch ahead", view: "In practice", kind: "trace", feat: "pipeline", names: ["instruction cache", "fetch ahead"], cut: ["gpu_one_cache", "gpu_one_pipeline", 1], cells: ["fetchahead.w0", "fetchahead.w1"] },
   { id: "fa-hdl", ch: "Fetch ahead", view: "HDL", kind: "hdl", file: "warps", spec: "fetchahead" },
-  { id: "fa-chip", ch: "Fetch ahead", view: "On the chip", kind: "chip", parts: ["fetchahead.w0", "fetchahead.w1"] },
   { id: "warps-arch", ch: "Two warps", view: "Architecture", kind: "arch", gpu: ["core"], core: ["w1", "arbiter"] },
-  { id: "warps-run", ch: "Two warps", view: "In practice", kind: "trace", feat: "warps", names: ["one warp", "two warps"] },
+  { id: "warps-run", ch: "Two warps", view: "In practice", kind: "trace", feat: "warps", names: ["one warp", "two warps"], cut: ["gpu_one_pipeline", "gpu_one_warps", 3], cells: W1 },
   { id: "warps-hdl", ch: "Two warps", view: "HDL", kind: "hdl", file: "warps", spec: "warps" },
-  { id: "warps-chip", ch: "Two warps", view: "On the chip", kind: "chip", parts: W1 },
+  // divergence last: it fixes wrong pixels and costs clocks
+  { id: "div-run", ch: "Divergence", view: "In practice", kind: "trace", feat: "divergence", names: ["tiny-gpu", "divergence"], lanes: true, wrong: true, cells: ["pc.w0", "pc.w1"] },
+  { id: "div-hdl", ch: "Divergence", view: "HDL", kind: "hdl", file: "warps", spec: "divergence" },
   { id: "all-chip", ch: "All together", view: "On the chip", kind: "chip", parts: Object.keys(PART), byKind: true },
 ];
 // Fabrication's opening: the two layouts at one scale (camera pans in index.html)
@@ -225,6 +220,57 @@ function strip(win, title, lanes) {
 }
 function stageKey(lanes, noAhead) {
   return `<div class="dkey">${Object.entries(STAGE).map(([L, [n, k, a]]) => `<span><i style="background:${a ? col(k) : "transparent"};opacity:${a ? Math.max(0.5, a) : 1};border:1px solid ${col(k)}"></i>${L} ${n}</span>`).join("")}${noAhead ? "" : `<span><i style="height:3px;background:${col("memory")}"></i>fetch ahead out</span>`}${lanes ? `<span><i style="height:8px;background:repeating-linear-gradient(#c9d6da 0 2px,transparent 2px 3px)"></i>active threads</span>` : ""}</div>`;
+}
+
+
+
+// the lines under a feature's number: the clock bucket it cuts (rtl/breakdown.json), the wrong pixels it removes, its cells
+function featureLines(s, ctx) {
+  const P = ctx.CELLS.parts, out = [];
+  if (s.cut) {
+    const [from, to, i] = s.cut, n = ctx.BD.order[i];
+    out.push(`<div class="cut"><i style="background:${col(CLOCK_KINDS[i])}"></i>${esc(n)} <b>${fmt(ctx.BD[from][i])} → ${fmt(ctx.BD[to][i])}</b></div>`);
+  }
+  if (s.wrong) out.push(`<div class="cut">Wrong pixels <b>${ctx.WRONG.length} → 0</b>${wrongGrid(ctx.WRONG)}</div>`);
+  if (s.cells) out.push(`<div class="cut">Logic cells <b>${fmt(s.cells.reduce((a, p) => a + P[p].cells, 0))}</b> of ${fmt(ctx.TOTAL ?? ctx.CELLS.logic_cells)}</div>`);
+  return out.join("");
+}
+// the ball's 16 × 16 pixels as tiny-gpu drew them, the wrong ones outlined (assets/run_tiny.json)
+function wrongGrid(wrong) {
+  const W = new Set(wrong), k = 9;
+  let g = "";
+  for (let i = 0; i < 256; i++) g += `<rect x="${(i % 16) * k}" y="${Math.floor(i / 16) * k}" width="${k - 1}" height="${k - 1}" fill="${W.has(i) ? "none" : "#2c373c"}" stroke="${W.has(i) ? "#ff3b30" : "none"}" stroke-width="1.2"/>`;
+  return svg(16 * k, 16 * k, g, `The ball's 16 by 16 pixels; ${wrong.length} are wrong on tiny-gpu's design`).replace('style="max-width:100%', 'style="margin-top:6px;max-width:100%');
+}
+
+// ---------- where the clocks go: one bar per design, split by what the core waits on (rtl/breakdown.json) ----------
+const CLOCK_ROWS = [["gpu_one_core", "tiny-gpu"], ["gpu_one_divergence", "divergence"], ["gpu_one_cache", "instruction cache"],
+  ["gpu_one_pipeline", "fetch ahead"], ["gpu_one_warps", "two warps"]];
+const CLOCK_KINDS = ["compute", "memory", "offchip", "control"];   // ALUs working, fetching, waiting on data memory, fixed steps
+function clocksFigure(BD) {
+  const lw = 118, w = 450, rh = 46, gap = 22, top = 18;
+  const sum = (v) => v.reduce((a, b) => a + b, 0);
+  const mx = Math.max(...CLOCK_ROWS.map(([k]) => sum(BD[k]))), base = sum(BD.gpu_one_core), sc = w / mx;
+  let g = `<line x1="${lw + base * sc}" y1="4" x2="${lw + base * sc}" y2="${top + CLOCK_ROWS.length * (rh + gap) - gap + 6}" stroke="#7f9299" stroke-dasharray="3 3"/>` +
+    `<text x="${lw + base * sc}" y="-4" text-anchor="middle" class="ck">tiny-gpu</text>`;
+  CLOCK_ROWS.forEach(([k, name], r) => {
+    const y = top + r * (rh + gap), v = BD[k];
+    g += `<text x="${lw - 12}" y="${y + rh / 2 + 4}" text-anchor="end" class="wh">${esc(name)}</text>`;
+    let x = lw;
+    v.forEach((n, i) => {
+      const ww = n * sc;
+      g += `<rect x="${x + 0.5}" y="${y + 0.5}" width="${Math.max(0, ww - 2)}" height="${rh - 1}" rx="4" fill="${col(CLOCK_KINDS[i])}" fill-opacity="0.16" stroke="${col(CLOCK_KINDS[i])}"/>`;
+      if (ww > 56) g += `<text x="${x + ww / 2}" y="${y + rh / 2 + 4}" text-anchor="middle" class="sm">${fmt(n)}</text>`;
+      x += ww;
+    });
+    g += `<text x="${x + 10}" y="${y + rh / 2 + 5}" class="wh">${fmt(sum(v))}</text>`;
+  });
+  const H = top + CLOCK_ROWS.length * (rh + gap);
+  const key = `<div class="dkey">${BD.order.map((n, i) => `<span><i style="background:${col(CLOCK_KINDS[i])}"></i>${esc(n)}</span>`).join("")}</div>`;
+  const tbl = `<table class="ctab"><tr><th></th>${BD.order.map((n, i) => `<th><i style="background:${col(CLOCK_KINDS[i])}"></i>${esc(n)}</th>`).join("")}</tr>` +
+    CLOCK_ROWS.map(([k, name]) => `<tr><td>${esc(name)}</td>${BD[k].map((n) => `<td>${fmt(n)}</td>`).join("")}</tr>`).join("") + `</table>`;
+  return `<div class="big">${fmt(base)} <small>clocks for the ball</small></div>` +
+    `<figure class="clk">${svg(lw + w + 70, H, g, "Clocks for the ball by design, split into ALUs working, fetching instructions, waiting on data memory and fixed steps")}</figure>` + tbl;
 }
 
 // ---------- the dispatcher at work: which block each warp holds, over the whole run ----------
@@ -494,8 +540,11 @@ export function render(el, s, ctx) {
     } else {
       const t = ctx.TR[s.feat];
       el.innerHTML = head + `<div class="big">${fmt(t.before.clocks)} → ${fmt(t.after.clocks)} <small>clocks for the ball</small></div>` +
+        featureLines(s, ctx) +
         `<div class="scrollx">${strip(t.before, s.names[0], s.lanes)}${strip(t.after, s.names[1], s.lanes)}</div>` + stageKey(s.lanes) + slot(ctx.T, s.id);
     }
+  } else if (s.kind === "clocks") {
+    el.innerHTML = head + clocksFigure(ctx.BD) + slot(ctx.T, s.id);
   } else if (s.kind === "blocks") {
     el.innerHTML = head + blocksFigure(ctx.TR.blocks) + slot(ctx.T, s.id);
   } else if (s.kind === "hdl") {
@@ -509,6 +558,7 @@ export function render(el, s, ctx) {
     const P = ctx.CELLS.parts, tot = s.parts.reduce((a, p) => a + (P[p]?.cells ?? 0), 0);
     el.innerHTML = head + `<div class="win"></div><div class="foot">` +
       `<div class="big">${fmt(tot)} <small>of ${fmt(ctx.TOTAL ?? ctx.CELLS.logic_cells)} logic cells</small></div>` +
+      (s.byKind ? `<div class="cut">tiny-gpu's design <b>${fmt(PANS[0].cells)}</b> logic cells</div>` : "") +
       (s.byKind ? `<ul class="parts">${["control", "compute", "storage", "memory", "pins"].map((k) => `<li><i style="background:${col(k)}"></i>${KINDS[k].name}<span>${fmt(s.parts.filter((p) => P[p].kind === k).reduce((a, p) => a + P[p].cells, 0))}</span></li>`).join("")}</ul>`
         : `<ul class="parts">${s.parts.map((p) => `<li><i style="background:${col(P[p].kind)}"></i>${esc(PART[p])}<span>${fmt(P[p].cells)}</span></li>`).join("")}</ul>`) +
       `<div class="dkey">${["control", "compute", "storage", "memory", "pins"].map((k) => `<span><i style="background:${col(k)}"></i>${KINDS[k].name}</span>`).join("")}<span><i style="background:#3a4449"></i>the rest of the die</span></div>` +

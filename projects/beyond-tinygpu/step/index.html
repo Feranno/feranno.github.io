@@ -190,6 +190,8 @@
   #dz .dkey i.litkey { background: none; border: 2px solid #fff; width: 10px; height: 10px; }
   #dz .slot { margin: 10px 0 0; color: #d6e2e5; font-size: 15px; } #dz .slot.gap { color: #7f9299; font-style: italic; font-size: 13px; }
   #dz .big { font: 500 22px/1.2 "JetBrains Mono", monospace; color: #fff; font-variant-numeric: tabular-nums; margin: 2px 0 8px; }
+  #dz .cut { font-size: 14px; color: #d6e2e5; margin: 0 0 8px; } #dz .cut b { font: 500 15px "JetBrains Mono", monospace; color: #fff; margin-left: 6px; } #dz .cut i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  #dz .ctab { border-collapse: collapse; margin: 12px 0 4px; font: 400 12px "JetBrains Mono", monospace; color: #d6e2e5; } #dz .ctab th { font: 400 12px Inter, sans-serif; color: #9fb3b9; text-align: right; padding: 3px 12px 3px 0; } #dz .ctab td { text-align: right; padding: 3px 12px 3px 0; font-variant-numeric: tabular-nums; } #dz .ctab td:first-child { text-align: left; font-family: Inter, sans-serif; color: #e3ecee; } #dz .ctab th i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
   #dz .big small { font: 400 13px/1.3 Inter, sans-serif; color: var(--muted); }
   #dz .scrollx { overflow-x: auto; } #dz .trow { margin: 0 0 10px; }
   #dz .thead { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: #9fb3b9; margin: 0 0 2px; } #dz .thead b { font-weight: 500; color: #e3ecee; }
@@ -324,6 +326,7 @@ fitFrame(); addEventListener("resize", fitFrame);
 const J = async (u) => (await fetch(u)).json();
 const V = new URLSearchParams(location.search).get("v") ?? "";
 const [SEC, REGS, PARTS, HI, HI2, RUN, PBOX, TINY, CELLS, TR, HDLC, DT] = await Promise.all(["section", "regs", "parts", "hires", "hires2", "run", "partbox", "run_tiny", "cells", "traces", "hdl-chip", "design-text"].map((n) => J(`assets/${n}.json?v=${V}`)));
+const BD = await J(`../rtl/breakdown.json?v=${V}`);
 const D = await import(`./design.js?v=${V}`);
 const W = 1378.16, H = 225.76;
 const [wx0, wy0, wx1, wy1] = SEC.window, WW = wx1 - wx0, WH = wy1 - wy0, YC = SEC.ycut;
@@ -832,7 +835,7 @@ function renderDz(s) {
   const root = document.documentElement, on = !!s.dz;
   root.classList.toggle("dzon", on); $("dz").hidden = !on;
   if (on) {
-    D.render($("dz"), s.dz, { TR, H: HDLC, CELLS, T: DT, TOTAL: PARTS.logic_cells });
+    D.render($("dz"), s.dz, { TR, BD, WRONG: TINY.wrong, H: HDLC, CELLS, T: DT, TOTAL: PARTS.logic_cells });
     $("dz").scrollTop = 0;
     $("dz").querySelector(".again")?.addEventListener("click", () => { fromT = performance.now() / 1000 - dur; });
   }
