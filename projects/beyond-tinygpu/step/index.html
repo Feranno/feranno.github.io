@@ -246,7 +246,7 @@
     <div class="stat"><b id="salu">0%</b>of ALU slots used so far</div>
   </div>
 </div>
-<script>if (!new URLSearchParams(location.search).has("step")) document.documentElement.classList.add("early");
+<script>if (!new URLSearchParams(location.search).has("step") && !new URLSearchParams(location.search).has("phase")) document.documentElement.classList.add("early");
 { const ph = innerWidth < 700 && innerHeight > innerWidth, s = ph ? innerWidth / 1920 : Math.min(innerWidth / 1920, innerHeight / 1080); document.getElementById("frame").style.transform = ph ? `scale(${s}) translate(-50%, 0)` : `scale(${s}) translate(-50%, -50%)`; }</script>
 <div class="t" id="open">
   <div><h1>Two GPUs draw the same ball</h1>
