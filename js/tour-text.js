@@ -9,7 +9,12 @@ export const TEXT = {
   entry: "Take the tour",
   // one caption per beat (js/tour-plan.js lists the beat ids)
   captions: {
-    projects: "", links: "", year: "", page2: "", open: "", close: "",
+    projects: "Projects is one of the sections listed on the left. Here are the things I have built. I open it so you can see what is inside.",
+    links: "Links is a long list of web pages I saved because I liked them. It opens next.",
+    year: "The saved links are sorted by year. I pick 2017 to see the ones I saved that year.",
+    page2: "There are too many links for one page. This button goes to page 2.",
+    open: "Pressing a link opens it in a small window on the page. You do not have to leave the site.",
+    close: "This X closes the small window. Then we can go on.",
     lookup: "This is the search box. I type the word \u201cconan\u201d and press Enter. The site finds a video and opens it.",
     enlarge: "The video opened small. This button makes it bigger so it is easy to see.",
     sound: "Videos start with the sound off. This button turns the sound on.",
