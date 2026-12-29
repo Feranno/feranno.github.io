@@ -15,7 +15,7 @@ async function run(label, { viewport, phone, bridge = false }) {
   const browser = await launch();   // a browser per run: a page opened after another closed can come up with a stale main frame
   await browser.newPage();   // headless Chrome quits when its last page closes
   const expectSections = phone ? ["projects", "thoughts", "anime"] : ["projects", "links", "thoughts", "anime"];
-  const page = await browser.newPage();
+  let page = await browser.newPage();
   await page.setViewport(phone ? { ...viewport, hasTouch: true, isMobile: true } : viewport);
   await page.evaluateOnNewDocument(() => {
     window.__yt = []; window.__claims = [];
