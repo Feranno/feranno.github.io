@@ -23,6 +23,7 @@ import { initTheme } from "./theme.js";
 import { initLogo } from "./logo.js";
 import { initTimeFilter } from "./timefilter.js";
 import { initSiteNav } from "./sitenav.js";
+import { initMontage } from "./montage.js";
 
 
 // 1. The menu, panel and popup. Plain HTML, works on every browser.
@@ -191,3 +192,4 @@ function placeShellLabel() {
 }
 requestAnimationFrame(placeShellLabel);
 initLogo();   // press the logo for the next of three marks (js/logo.js)
+initMontage();   // the opening: a pretend cursor draws a panel and plays the site's montage (js/montage.js)

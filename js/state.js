@@ -5,6 +5,8 @@
 // Modules can't reassign each other's variables, but they can all change
 // properties on one shared object. So everything that changes lives here.
 
+import { inMontage } from "./montage-frame.js";
+
 // Wire and fractal reading sections, from the outermost shell to the center.
 export const shellSections = ["about", "projects", "books", "anime", "thoughts"];
 
@@ -29,6 +31,6 @@ const kept = (() => { try { return localStorage.getItem(KEY); } catch { return n
 export const page = { single: kept !== "scroll" };
 export function setPageMode(single) {
   page.single = single;
-  try { localStorage.setItem(KEY, single ? "single" : "scroll"); } catch {}
+  try { if (!inMontage) localStorage.setItem(KEY, single ? "single" : "scroll"); } catch {}
   dispatchEvent(new Event("pagemode"));
 }

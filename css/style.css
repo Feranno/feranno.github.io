@@ -2190,3 +2190,39 @@ body.cloud-navigation .names { display: none; }   /* phones too: the bottom row 
   body:not(.boring) #reading { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
 }
 body.boring .site-nav { display: none; }   /* the plain index has its own names row */
+
+/* ---------- Opening montage (js/montage.js) ----------
+   A fixed layer over the page: the panel with the site's copy, the video under it, a row of glyph controls,
+   the pretend cursor. Controls are borderless with no background box; only the replay entry and the
+   controls take presses, so the layer never blocks the page. */
+.montage { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.montage:focus { outline: none; }
+.montage-marquee { position: absolute; border: 1px solid var(--accent, #7fd6d0); }
+.montage-frame, .montage-video, .montage-bar { position: absolute; opacity: 0; }
+.montage-frame.in, .montage-video.in, .montage-bar.in { opacity: 1; transition: opacity .3s ease; }
+.montage-frame { overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 1px var(--line), 0 8px 40px var(--shadow); background: var(--bg); }
+.montage-copy { border: 0; transform-origin: 0 0; display: block; }
+.montage-video { border: 0; border-radius: 6px; background: #000; pointer-events: auto; box-shadow: 0 8px 40px var(--shadow); }
+.montage-bar { display: flex; height: 44px; pointer-events: none; }
+.montage-btn, .montage-entry {
+  width: 44px; height: 44px; padding: 0; margin: 0;
+  display: grid; place-items: center;
+  background: none; border: none; border-radius: 0;
+  color: var(--text); opacity: .85; cursor: pointer; pointer-events: auto;
+}
+.montage-btn:hover, .montage-entry:hover, .montage-btn[aria-pressed="true"].m-sound { opacity: 1; color: var(--accent, var(--text)); }
+.montage-btn:focus-visible, .montage-entry:focus-visible, .montage-link:focus-visible { outline: 2px dashed var(--accent, var(--text)); outline-offset: -4px; }
+.montage-btn svg, .montage-entry svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.montage-entry { position: fixed; left: 8px; bottom: 8px; z-index: 60; }
+.montage-entry[hidden] { display: none; }
+.montage-link { position: absolute; display: flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 14px; pointer-events: auto; }
+.montage-link[hidden] { display: none; }
+.montage-caption { position: absolute; margin: 0; padding: 0 12px; text-align: center; color: var(--text); text-shadow: 0 1px 6px var(--shadow); font-size: 14px; }
+.montage-caption[hidden] { display: none; }
+.montage-cursor { position: absolute; left: 0; top: 0; z-index: 2; will-change: transform; }
+.montage-cursor[hidden] { display: none; }
+.montage-cursor svg { display: block; transition: transform .12s ease; transform-origin: 5px 3px; filter: drop-shadow(0 2px 4px var(--shadow)); }
+.montage-cursor.press svg { transform: scale(.82); }
+@media (prefers-reduced-motion: reduce) {
+  .montage *, .montage-entry { transition: none !important; animation: none !important; }
+}
