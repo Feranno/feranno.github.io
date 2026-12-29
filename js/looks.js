@@ -79,27 +79,29 @@ export function initLooks(scene) {
   const panel = root.querySelector("#looks-panel");
   const dots = root.querySelector(".looks-dots");
   const colorGroup = root.querySelector(".looks-colors");
-  const skinGroup = el("div", { class: "looks-skins", role: "group", "aria-label": "skins" });
-  colorGroup.after(skinGroup);
-  const overlayGroup = el("div", { class: "looks-skins", role: "group", "aria-label": "overlays" });
-  skinGroup.after(overlayGroup);
+  // Three slot-named groups (color, shape, layout) and six rarely used choices under "more"
+  const group = (name) => el("div", { class: "looks-skins", role: "group", "aria-label": name });
+  const shapeGroup = group("shape");
+  const layoutGroup = group("layout");
+  const more = el("details", { class: "looks-more" }, el("summary", {}, "more"));
+  const moreGroup = group("more");
+  more.append(moreGroup);
+  colorGroup.after(el("p", { class: "looks-label" }, "shape"), shapeGroup, el("p", { class: "looks-label" }, "layout"), layoutGroup, more);
   const overlays = openingOverlays();
   const overlayButtons = OVERLAYS.map((o) => {
     const b = el("button", { type: "button", "aria-pressed": String(overlays[o]) }, o);
     b.dataset.overlay = o;
     b.addEventListener("click", () => { if (look() === ARCS) return;   // arcs allows no overlay: the visitor's choices wait, untouched, until they leave
       overlays[o] = !overlays[o]; b.setAttribute("aria-pressed", String(overlays[o])); dispatchEvent(new CustomEvent("overlays", { detail: { ...overlays } })); });
-    overlayGroup.append(b);
+    moreGroup.append(b);
     return b;
   });
 
   // The reading page: one tab at a time, or one scrolling page. The labels are placeholders for Feranno to write.
-  const pageGroup = el("div", { class: "looks-skins", role: "group", "aria-label": "page" });
-  overlayGroup.after(pageGroup);
   const pageButtons = [["one tab", true], ["scroll", false]].map(([label, single]) => {
     const b = el("button", { type: "button", "aria-pressed": String(page.single === single) }, label);
     b.addEventListener("click", () => { setPageMode(single); pageButtons.forEach(([x, v]) => x.setAttribute("aria-pressed", String(page.single === v))); });
-    pageGroup.append(b);
+    layoutGroup.append(b);
     return [b, single];
   });
 
@@ -130,11 +132,12 @@ export function initLooks(scene) {
   });
 
   const LABELS = { [ARCS]: "arcs", list: "plain index", none: "no shape" };   // plain index: js/boring.js; no shape: no scene, only the grid and mycelium overlays
+  const COMMON = new Set(["original cloud", "wire", "fractal", "list"]);   // the rest sit under "more"
   const skinButtons = [ARCS, ...Object.keys(SKINS), "list", "none"].map((s) => {
     const b = el("button", { type: "button", "aria-pressed": "false" }, LABELS[s] ?? s);
     b.dataset.look = s;
     b.addEventListener("click", () => open_(s));
-    skinGroup.append(b);
+    (COMMON.has(s) ? shapeGroup : moreGroup).append(b);
     return b;
   });
   initWalk({ look });

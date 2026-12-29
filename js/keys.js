@@ -72,6 +72,7 @@ export function initKeys(d) {
   }
 
   const palette = buildPalette();
+  document.querySelector("#search-hint")?.addEventListener("click", () => { if (!palette.dialog.open && !document.querySelector("#lightbox[open]")) palette.open(); });   // the visible way to ⌘K
   addEventListener("keydown", (e) => {
     if (e.isComposing || !isPaletteKey(e)) return;
     e.preventDefault();                                              // ⌘K / Ctrl K opens, and closes, from anywhere
