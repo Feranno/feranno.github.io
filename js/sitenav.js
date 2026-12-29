@@ -5,7 +5,7 @@ import { state, shellSections } from "./state.js";
 import { sectionColor, onThemeChange } from "./theme.js";
 import { openSection, readingSections } from "./panel.js";
 
-const NAV = ["about", "projects", "books", "anime", "thoughts", "links", "resume"];   // each dot takes its sphere layer's color (sectionColor, so it follows the palette)
+const NAV = ["about", "projects", "books", "anime", "thoughts", "links"];   // each dot takes its sphere layer's color (sectionColor, so it follows the palette)
 
 export function initSiteNav() {
   const nav = document.createElement("div");
@@ -15,7 +15,7 @@ export function initSiteNav() {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = readingSections().find((s) => s.name === name).label;
-    if (name === "links" || name === "resume") b.className = "site-nav-desktop";
+    if (name === "links") b.className = "site-nav-desktop";
     b.addEventListener("click", () => openSection(readingSections().find((s) => s.name === name)));
     nav.append(b);
     return [name, b];
@@ -23,7 +23,7 @@ export function initSiteNav() {
   // In sphere navigation the sphere shows five layers, SECTIONS[0..4] outermost first, one per shellSections name
   // (js/scene.js: desktopShells). So Books is the third layer (Photos' color), not the Books sphere's color.
   let shells = null;
-  const layerOf = (name) => { const i = shellSections.indexOf(name); return shells && i >= 0 ? SECTIONS[i] : SECTIONS.find((s) => s.name === ({ links: "anime", resume: "about" }[name] ?? name)); };
+  const layerOf = (name) => { const i = shellSections.indexOf(name); return shells && i >= 0 ? SECTIONS[i] : SECTIONS.find((s) => s.name === ({ links: "anime" }[name] ?? name)); };
   const paint = () => { shells = document.body.classList.contains("sphere-navigation"); for (const [name, b] of buttons) b.style.setProperty("--dot", sectionColor(layerOf(name), SECTIONS)); };
   paint(); onThemeChange(paint);
   document.querySelector("header").append(nav);        // below the logo and the breadcrumb

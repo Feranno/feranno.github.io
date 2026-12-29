@@ -49,25 +49,16 @@ const lightboxCaption = document.querySelector("#lightbox-caption");
 // A jump pushes ?open=<section>; scrolling only replaces it. The back button belongs to the
 // wall (concentric arcs) and returns to the reading position it left.
 
-export const ORDER = ["about", "projects", "photos", "thoughts", "books", "anime", "links", "resume"];
+export const ORDER = ["about", "projects", "photos", "thoughts", "books", "anime", "links"];
 // Three tabs, each with its sections as a second row (the old section names keep their addresses)
 export const TABS = [
   { name: "home", label: "Home", sections: ["about", "projects", "thoughts"] },
   { name: "inspiration", label: "Inspiration", sections: ["books", "anime", "links"] },
-  { name: "resume", label: "Resume", sections: ["resume"] },
 ];
 const tabOf = (section) => TABS.find((t) => t.sections.includes(section?.name)) ?? TABS[0];
-// The resume: the A.B. in mathematics course list from the old Letter to Yvonne courses page (2026/courses.html), word for word
-const RESUME = { ...SECTIONS.find((s) => s.name === "about"), name: "resume", label: "Resume", items: [], blurb: undefined, body: [
-  { text: ["These are the classes I took as an undergrad. Formally, these comprise my AB in mathematics. Personal favorites are ", { mark: "italicized" }, "."] },
-  { heading: "Technical" },
-  { label: "Math", list: ["Math 225: Linear Algebra and Differential Equations", "Math 226: Multivariable Calculus", [{ mark: "MATH 395: Seminar in Problem Solving" }], "Math 430: Number Theory"] },
-  { heading: "Nontechnical" },
-  { list: [[{ mark: "THTR 197: Comedy and Performance" }], "THTR 122: Improv and Theatre Games", "WRIT-340: Advanced Writing for Engineers", "COLT-101: Classical and Modern Literature"] },
-] };
 // The links section after Fiction: its own reading block, not a sphere (it borrows Fiction's color)
 const THINGS = { ...SECTIONS.find((s) => s.name === "anime"), name: "links", label: "Links", thing: true, items: [], tabs: [] };
-export const readingSections = () => [...ORDER.map((n) => (n === "links" ? THINGS : n === "resume" ? RESUME : SECTIONS.find((s) => s.name === n))).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name))];
+export const readingSections = () => [...ORDER.map((n) => (n === "links" ? THINGS : SECTIONS.find((s) => s.name === n))).filter(Boolean), ...SECTIONS.filter((s) => !ORDER.includes(s.name))];
 
 const blocks = [];                                 // one per section: its elements and its own state
 let cx = null;                                     // the block the module variables below belong to
