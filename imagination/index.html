@@ -29,6 +29,10 @@
   <script src="../js/page-theme.js" data-default="light"></script>
   <link rel="stylesheet" href="imagination.css">
   <style>
+    .abyss-spread { display:flex; margin: 22px 0 8px; padding: 5px 0; max-width: 100%; }
+    .abyss-spread img { width: min(150px, 32vw); height: auto; aspect-ratio: 150 / 85; object-fit:cover; flex: none; border-radius:6px; box-shadow:0 8px 18px #0004; margin-right: max(-55px, -12vw); }
+    .abyss-spread img:nth-child(1) { transform:rotate(-2deg); z-index:4; } .abyss-spread img:nth-child(2) { transform:rotate(-1deg); z-index:3; } .abyss-spread img:nth-child(3) { transform:rotate(1deg); z-index:2; } .abyss-spread img:nth-child(4) { transform:rotate(3deg); }
+    .references { max-width:1352px; margin:0 auto; padding:0 24px 24px; } .references a { color:inherit; display:inline-flex; align-items:center; min-height:44px; } .references small { display:block; color:var(--muted); overflow-wrap:anywhere; }
     .views { display: inline-flex; margin: 24px 0 0 -3px; padding: 3px; border-radius: 999px; }   /* no outline: the filled button shows the view */
     .views button { padding: 5px 16px; border: none; border-radius: 999px; background: none; color: var(--muted); font: 13px var(--font-body); cursor: pointer; }
     .views button[aria-pressed="true"] { background: var(--pressed); color: var(--text); }
@@ -132,13 +136,14 @@
     .chapter .card img { display: block; width: 100%; height: auto; }
     .leftover { margin-top: 72px; color: var(--faint); font: 13px/1.6 var(--font-body); }
     [hidden] { display: none !important; }
-    @media (max-width: 760px) { .idea-title { font-size: 32px; } .chapter .grid { columns: 2 120px; } .wall { columns: 2 140px; column-gap: 8px; padding: 24px 16px 80px; } .wall .card { margin-bottom: 8px; } .place { font-size: 17px; } }
+    @media (max-width: 760px) { .views button { min-height:44px; } .views button[aria-pressed="true"] { background:none; text-decoration:underline; text-underline-offset:4px; } .tabs button { min-height:44px; } .idea-title { font-size: 32px; } .chapter .grid { columns: 2 120px; } .wall { columns: 2 140px; column-gap: 8px; padding: 24px 16px 80px; } .wall .card { margin-bottom: 8px; } .place { font-size: 17px; } }
   </style>
 </head>
 <body>
   <header class="top">
     <a class="home" href="../lists/index.html">lists</a>
     <h1>imagination</h1>
+    <div class="abyss-spread" aria-hidden="true"><img src="../images/imagination/made-in-abyss-flower-field.jpg"><img src="../images/imagination/curse-of-the-abyss-layer1.jpg"><img src="../images/imagination/curse-of-the-abyss-layer2.jpg"><img src="../images/imagination/made-in-abyss-nanachi-childhood.jpg"></div>
     <div class="views" role="group" aria-label="View">
       <!-- three slower ways to look: one or two pictures at a time -->
       <button type="button" data-view="closer">Look closer</button>
@@ -150,6 +155,7 @@
     <p class="hint" id="hint" aria-live="polite"></p>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Group by thread" hidden></nav>
+  <section class="references" id="references" hidden><h2>References</h2><p>[1] ARTEnet. <a href="https://www.youtube.com/watch?v=XqnBtquoBbw">Leonardo’s technique</a>. YouTube.<small>https://www.youtube.com/watch?v=XqnBtquoBbw</small></p></section>
   <section class="idea-head" id="idea-head" hidden></section>
   <main>
     <div class="field" id="field"><svg aria-hidden="true"></svg></div>
@@ -204,7 +210,8 @@
          { name: "unsorted", label: "Not in an idea yet", count: unsorted.length }]
       : threads.map((t) => ({ name: t.name, label: nameOf(t.name), count: t.count }));
     let group = params.get("group");
-    if (!groups.some((t) => t.name === group)) group = null;
+    if (!params.has("group")) group = "hunter x hunter";
+    else if (!groups.some((t) => t.name === group)) group = null;
     const tabs = [{ name: null, label: "All", count: pieces.length }, ...groups]
       .map((t) => {
         const b = document.createElement("button");
@@ -220,6 +227,7 @@
     tabsEl.replaceChildren(...tabs);
     function showGroup(name) {
       group = name;
+      document.querySelector("#references").hidden = view !== "wall" || name !== "leonardo";
       for (const b of tabs) b.setAttribute("aria-selected", String(b.group === name));
       const inGroup = (piece) => by === "idea"
         ? (name === "unsorted" ? !ideasOf(piece).length : ideasOf(piece).some((idea) => idea.id === name))
@@ -236,7 +244,7 @@
         ideaHead.querySelector(".thesis").hidden = !idea.thesis;   // not written yet
       }
       const url = new URL(location.href);
-      name ? url.searchParams.set("group", name) : url.searchParams.delete("group");
+      url.searchParams.set("group", name ?? "all");
       history.replaceState(null, "", url);
     }
 
@@ -656,9 +664,9 @@
     const STUDY = { pairs: drawPair, closer: drawCloser, ask: drawAsk };
 
     // ---- Views ----
-    // The page opens on Look closer; ?view=wall|field|pairs|ask opens another
+    // The page opens on the wall; ?view=field|pairs|closer|ask opens another
     const askedView = new URLSearchParams(location.search).get("view");
-    let view = ["wall", "field", "pairs", "closer", "ask"].includes(askedView) ? askedView : "closer";
+    let view = ["wall", "field", "pairs", "closer", "ask"].includes(askedView) ? askedView : "wall";
     function setView(v) {
       view = v;
       field.hidden = v !== "field";
