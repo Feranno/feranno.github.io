@@ -4,7 +4,7 @@
 // The page is one document, so the music keeps playing between sections.
 // Separate from the look picker (js/looks.js).
 const SONGS = [
-  { id: "dQw4w9WgXcQ", title: "Rick Astley - Never Gonna Give You Up (Official Music Video)" },
+  { id: "Bw-5Lka7gPE" },
 ];
 
 const btn = document.getElementById("music");
