@@ -11,15 +11,16 @@ export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 36;
 // of the button when several share the selector. A step whose target is missing is skipped, never an error.
 export const SHOTS = [
   { id: "draw",    from: 0,  to: 5,  steps: [
-    { at: 2.4, press: [0.04, 0.53], dur: 0.5 },    // the site opens on About with every shell peeled; a press outside it goes Home and brings the sphere back
-    { at: 3.4, move: { sphere: [0.36, 0.5] }, dur: 0.8, hover: true },
-    { at: 4.3, move: { sphere: [0.56, 0.4] }, dur: 0.6, hover: true } ] },
+    { at: 2.4, press: [0.04, 0.53], dur: 0.5 },    // the site opens on About with every shell peeled; a press outside it goes Home, still peeled
+    { at: 3.4, key: "h" },                          // and H brings the sphere back, as it does for a visitor
+    { at: 4.0, move: { sphere: [0.36, 0.5] }, dur: 0.7, hover: true },
+    { at: 4.8, move: { sphere: [0.56, 0.4] }, dur: 0.5, hover: true } ] },
   { id: "section", from: 5,  to: 11, steps: [
-    { at: 5.4, press: [0.477, 0.195], plain: { click: { find: ".b-tabs button", text: "Inspiration" } }, dur: 0.9 },    // the outer shell opens About; a press outside the sphere goes home
-    { at: 8.6, press: [0.04, 0.53], plain: { click: { find: ".b-tabs button", text: "Home" } }, dur: 0.9 } ] },
+    { at: 5.4, press: [0.477, 0.195], dur: 0.9 },    // the outer shell opens About; a press outside the sphere goes home
+    { at: 8.6, press: [0.04, 0.53], dur: 0.9 } ] },
   { id: "level",   from: 11, to: 17, steps: [
-    { at: 11.3, press: [0.477, 0.302], plain: { move: { find: ".b-sub", text: "Projects" } }, dur: 0.9 },   // the next shell in opens Projects
-    { at: 13.2, click: { find: "#read-projects .card, #project-0 .profile-grid img" }, plain: { click: { find: "#b-home .b-row" } }, dur: 0.9 },
+    { at: 11.3, press: [0.477, 0.302], dur: 0.9 },   // the next shell in opens Projects
+    { at: 13.2, click: { find: "#read-projects .card, #project-0 .profile-grid img" }, dur: 0.9 },
     { at: 15.6, click: { find: "#popup-close" }, dur: 0.7 } ] },
   { id: "look",    from: 17, to: 23, steps: [
     { at: 17.2, click: { find: "#looks-toggle" }, dur: 0.7 },
@@ -29,7 +30,7 @@ export const SHOTS = [
     { at: 21.0, click: { find: "button[data-look=\"cloud\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
     { at: 22.1, click: { find: "#looks-toggle" }, dur: 0.5 } ] },
   { id: "year",    from: 23, to: 30, steps: [
-    { at: 23.3, click: { find: ".names-tabs button", text: "Inspiration" }, plain: { click: { find: ".b-tabs button", text: "Inspiration" } }, dur: 0.8 },
+    { at: 23.3, click: { find: ".names-tabs button", text: "Inspiration" }, dur: 0.8 },
     { at: 24.6, click: { find: ".names-sub button", text: "Links" }, dur: 0.8 },
     { at: 26.2, click: { find: ".things-tabs button", text: "2020" }, dur: 0.9 },
     { at: 28.2, move: { find: ".link-row" }, dur: 0.9 } ] },

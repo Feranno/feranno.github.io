@@ -239,9 +239,7 @@ export function initMontage() {
       c.dispatchEvent(new w.PointerEvent("pointermove", o));
       if (press) { c.dispatchEvent(new w.PointerEvent("pointerdown", o)); c.dispatchEvent(new w.PointerEvent("pointerup", o)); }
     };
-    const fire = (step) => {
-      // a phone-width copy shows the plain index with no sphere or names row, so a step that names a `plain` action does that instead
-      const s = step.plain && doc()?.body.classList.contains("boring") ? { dur: step.dur, ...step.plain } : step;
+    const fire = (s) => {
       const d = s.dur ?? 0.8;
       if (s.leave) {
         moveTo({ x: r.rect.x + r.rect.w + 40, y: r.rect.y + r.rect.h * 0.5 }, d);
@@ -251,6 +249,11 @@ export function initMontage() {
       if (s.key === "palette") {
         const w = win();
         w?.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true, cancelable: true }));
+        return;
+      }
+      if (s.key === "h") {
+        const w = win();
+        w?.dispatchEvent(new w.KeyboardEvent("keydown", { key: "h", bubbles: true, cancelable: true }));
         return;
       }
       if (s.key === "escape") { doc()?.querySelector(".keys-palette")?.close?.(); return; }

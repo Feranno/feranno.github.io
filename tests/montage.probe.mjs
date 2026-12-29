@@ -54,8 +54,8 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   const seen = [];
   const inCopy = (body) => `(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d ? (${body})(d) : null; })()`;
   // the site opens on About with every shell peeled: the draw shot must bring the sphere back before the section shot's press at 5.4 s
-  const atHome = await page.waitForFunction(`(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d && d.body.classList.contains("sphere-landing"); })()`, { timeout: 2300, polling: 50 }).then(() => true, () => false);
-  check("draw shot: the copy is at Home with the sphere showing before the first section press", atHome);
+  const atHome = await page.waitForFunction(`(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d && d.body.classList.contains("sphere-landing") && !d.body.classList.contains("peel-empty"); })()`, { timeout: 2300, polling: 50 }).then(() => true, () => false);
+  check("draw shot: the copy is at Home with the sphere back (not peeled away) before the first section press", atHome);
   const probes = [
     ["About opened by pressing the outer shell", inCopy(`(d) => !d.body.classList.contains("sphere-landing") && d.querySelector(".names-sub [aria-current]")?.textContent.trim() === "About"`)],
     ["back at the sphere after a press outside it", inCopy(`(d) => d.body.classList.contains("sphere-landing")`)],
@@ -196,12 +196,23 @@ for (const [vw, vh] of [[1280, 720], [1366, 650]]) {
   check("phone: every control is at least 44 px and borderless with no fill", targets.length === 4 && targets.every(([w, h, bg, bw]) => w >= 44 && h >= 44 && bg === "rgba(0, 0, 0, 0)" && bw === "0px"), JSON.stringify(targets));
   check("phone: no sideways scroll", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.screenshot({ path: `${out}/phone-panel.png` });
-  // the copy is 390 px wide, so it shows the plain index: the shots click its group tabs and its first project row
-  const inPlain = (body) => `(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d && d.body.classList.contains("boring") && (${body})(d); })()`;
-  const wait = (expr) => page.waitForFunction(expr, { timeout: 20000, polling: 100 }).then(() => true, () => false);
-  check("phone replay: the section shot opens Inspiration in the copy's plain index", await wait(inPlain(`(d) => d.querySelector('.b-tabs [aria-selected="true"]')?.textContent.trim() === "Inspiration"`)));
-  check("phone replay: it returns to Home", await wait(inPlain(`(d) => d.querySelector('.b-tabs [aria-selected="true"]')?.textContent.trim() === "Home"`)));
-  check("phone replay: the level shot opens a project's detail", await wait(inPlain(`(d) => d.querySelector("#popup")?.open === true`)));
+  // the phone copy opens like the desktop one (wire sphere, sphere navigation, a bottom section row), so the same presses play:
+  // About opens, Home returns, Projects opens, a project's detail opens
+  const seq = await page.evaluate(() => new Promise((done) => {
+    const log = [], t0 = Date.now();
+    const iv = setInterval(() => {
+      const d = document.querySelector(".montage-copy")?.contentDocument;
+      if (d) {
+        const cur = d.querySelector(".names-sub [aria-current]")?.textContent.trim(), landing = d.body.classList.contains("sphere-landing");
+        const k = d.querySelector("#popup")?.open ? "popup" : landing ? "home" : cur === "About" ? "about" : cur === "Projects" ? "projects" : "";
+        if (k && log[log.length - 1] !== k) log.push(k);
+      }
+      if (log.includes("popup") || Date.now() - t0 > 25000) { clearInterval(iv); done(log); }
+    }, 50);
+  }));
+  const want = ["about", "home", "projects", "popup"];
+  let at = 0; for (const k of seq) if (k === want[at]) at++;
+  check("phone replay: About opens, Home returns, Projects opens and a project's detail opens in the copy", at === want.length, JSON.stringify(seq));
   const cov = await page.evaluate(() => { const c = document.querySelector(".montage-cover"); return c && [getComputedStyle(c).display, getComputedStyle(c).backgroundColor !== "rgba(0, 0, 0, 0)"]; });
   check("phone: a cover in the page's colour hides the reading text behind the panel", cov && cov[0] === "block" && cov[1], JSON.stringify(cov));
   const href = await page.evaluate(() => location.href);
