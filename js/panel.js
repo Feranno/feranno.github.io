@@ -11,6 +11,7 @@ import { textColor, onThemeChange } from "./theme.js";
 import { percolate } from "./percolate.js";
 import { openYearScreens, closeYearScreens, loadYearScreen, yearScreensOpen } from "./yearscreens.js";
 import { thingsGroups, thingsView, records } from "./views.js";
+import { DOTS, thingsToggle } from "./things-tabs.js";
 import { LINKS, WORDS_PER_MINUTE, isVideo, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage, lengthOf, isEstimate } from "./lists.js";
 
 // Page elements, looked up once
@@ -81,8 +82,6 @@ const ctxOf = (tile) => blocks.find((c) => (c === cx ? tiles : c.tiles).includes
 // ---------- Things I like: the saved links in five groups ----------
 // A tab per group (the list is the group's links, newest first, ten rows a page, numbered pages between the tab row and the first row).
 const ROWS = 10;
-// One dot color per tab, as on anniehu.com; the css mixes each with the page text color so it reads in every palette
-const DOTS = ["oklch(0.72 0.14 350)", "oklch(0.72 0.12 250)", "oklch(0.74 0.14 150)", "oklch(0.78 0.14 65)", "oklch(0.72 0.12 300)", "oklch(0.74 0.12 195)"];
 // A row per link: its name and its date, no picture. A video opens in a box on the left; a text link opens in a new tab.
 function buildRows(links, open, withLength = false) {
   const list = document.createElement("ol");
@@ -167,12 +166,8 @@ function buildThings(section) {
     row.replaceChildren(...buttons, toggle);
   };
   // the toggle: year view (the default) or the function view (five groups)
-  const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "things-toggle";
-  toggle.textContent = "function view"; toggle.setAttribute("aria-pressed", String(thingsView.by === "function"));
-  toggle.addEventListener("click", (e) => {
-    if (e.detail > 0) toggle.blur();
-    thingsView.by = thingsView.by === "year" ? "function" : "year";
-    toggle.setAttribute("aria-pressed", String(thingsView.by === "function"));
+  const toggle = thingsToggle(() => thingsView.by, (by) => {
+    thingsView.by = by;
     closeYearScreens(); groups = newest(thingsGroups(all)); at = 0; page = 0; tabs(); mark(); show();
     dispatchEvent(new CustomEvent("things-view"));
   });

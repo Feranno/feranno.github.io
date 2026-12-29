@@ -16,6 +16,7 @@
   <meta name="description" content="Links Feranno keeps coming back to.">
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../css/things-tabs.css?v=2026-12-30a">
   <style>
     /* White paper, near-black ink, warm gray lines, one blue. Light only. */
     :root {
@@ -92,6 +93,7 @@
     .home { display: inline-flex; align-items: center; min-height: 44px; margin: -10px -8px 18px; padding: 0 8px; color: var(--muted); font-size: 13px; line-height: normal; text-decoration: none; }
     .home:hover { color: var(--text); text-decoration: underline; }
     h1 { margin: 0 0 24px; font-size: 64px; line-height: 1; }
+    .things-tabs { margin: 0 0 18px; }
     .filters { gap: 0 22px; border-bottom: 1px solid var(--line); }
     .filters button { min-width: 44px; min-height: 44px; padding: 10px 0 12px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: 0; color: var(--muted); font-size: 14px; }
     .filters button:hover { color: var(--text); }
@@ -118,6 +120,7 @@
   <main>
     <a class="home" href="../?open=thoughts&amp;palette=seaglass&amp;grid=flat">← home</a>
     <h1>lists</h1>
+    <div class="things-tabs" role="group" aria-label="Group"><div class="tab-row" id="groups"></div></div>
     <div class="filters" id="filters" role="group" aria-label="Filter the list"></div>
     <div class="find"><input id="q" type="search" placeholder="search by title, author…" aria-label="Search the list" autocomplete="off"><output id="count"></output></div>
     <table>
@@ -133,6 +136,8 @@
 
   <script type="module">
     import { oldestFirst, dateOf, formatDate, formatMinutes, lengthOf, isEstimate, KINDS, kindOf, isVideo, dailyLink, dailyPool, DAILY } from "../js/lists.js?v=2026-12-18a";
+
+    import { DOTS, thingsToggle } from "../js/things-tabs.js?v=2026-12-30a";
 
     // ---- Today's link ----
     // The same pick for everyone each day. This browser remembers which links
@@ -184,7 +189,13 @@
     const labelOf = (link) => KINDS.find((k) => k.id === kindOf(link)).label.toLowerCase();
     const all = oldestFirst();
     const params = new URLSearchParams(location.search);
+    const yearGroup = (date) => {
+      const year = String(date ?? "").slice(0, 4);
+      return /^\d{4}$/.test(year) ? (Number(year) < 2015 ? "earlier" : year) : null;
+    };
     const state = {
+      by: params.get("by") === "function" || params.has("kind") ? "function" : "year",
+      year: params.get("year") === "earlier" ? "earlier" : yearGroup(params.get("year")),
       kind: KINDS.some((k) => k.id === params.get("kind")) ? params.get("kind") : null,
       format: ["videos", "reading"].includes(params.get("format")) ? params.get("format") : null,
       q: params.get("q") ?? "",
@@ -194,7 +205,8 @@
     const $ = (id) => document.getElementById(id);
     const make = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; };
     const plain = (s) => (s ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    const fits = (link) => (!state.kind || kindOf(link) === state.kind)
+    const fits = (link) => (!state.year || yearGroup(dateOf(link)) === state.year)
+      && (!state.kind || kindOf(link) === state.kind)
       && (!state.format || (state.format === "videos") === isVideo(link))
       && plain(state.q).split(/\s+/).every((word) => plain(`${link.title} ${link.by} ${labelOf(link)}`).includes(word));
 
@@ -204,12 +216,30 @@
       b.onclick = () => { pick(); render(); [...$("filters").children].find((x) => x.textContent === label)?.focus(); };
       return b;
     }
+    const years = [...new Set(all.map((link) => yearGroup(dateOf(link))).filter(Boolean))].sort((a, b) => a === "earlier" ? -1 : b === "earlier" ? 1 : a.localeCompare(b));
+    const toggle = thingsToggle(() => state.by, (by) => {
+      state.by = by; state.year = null; state.kind = null; render();
+    });
     function render() {
-      $("filters").replaceChildren(
-        filter("all", !state.kind && !state.format, () => { state.kind = state.format = null; }),
-        ...KINDS.map((k) => filter(k.label.toLowerCase(), state.kind === k.id, () => { state.kind = state.kind === k.id ? null : k.id; })),
-        make("span", "gap"),
-        ...["videos", "reading"].map((f) => filter(f, state.format === f, () => { state.format = state.format === f ? null : f; })));
+      const groups = state.by === "year"
+        ? [["all", null], ...years.map((year) => [year, year])]
+        : [["all", null], ...KINDS.map((k) => [k.label.toLowerCase(), k.id])];
+      $("groups").replaceChildren(...groups.map(([label, value], i) => {
+        const on = state.by === "year" ? state.year === value : state.kind === value && (value !== null || !state.format);
+        const button = make("button", "", label);
+        button.type = "button"; button.setAttribute("aria-pressed", String(on));
+        button.style.setProperty("--dot", DOTS[i % DOTS.length]);
+        button.onclick = () => {
+          if (state.by === "year") state.year = value;
+          else if (value === null) state.kind = state.format = null;
+          else state.kind = state.kind === value ? null : value;
+          render(); [...$("groups").children].find((x) => x.textContent === label)?.focus();
+        };
+        return button;
+      }), toggle);
+      $("filters").replaceChildren(...["videos", "reading"].map((f) =>
+        filter(f, state.format === f, () => { state.format = state.format === f ? null : f; })));
+
 
       $("head").replaceChildren(...COLUMNS.map((c) => {
         const on = state.sort === c.id, th = make("th", c.cls), b = make("button", "", c.label + (on ? (state.desc ? " ↓" : " ↑") : ""));
@@ -225,7 +255,7 @@
       $("links").replaceChildren(...(links.length ? links.map(rowFor) : [none]));
 
       const url = new URL(location.href);
-      for (const [k, v] of [["kind", state.kind], ["format", state.format], ["q", state.q.trim()], ["sort", state.sort === "published" ? null : state.sort], ["desc", state.desc ? "1" : null], ["page", null]])
+      for (const [k, v] of [["by", state.by === "function" ? "function" : null], ["year", state.year], ["kind", state.kind], ["format", state.format], ["q", state.q.trim()], ["sort", state.sort === "published" ? null : state.sort], ["desc", state.desc ? "1" : null], ["page", null]])
         v ? url.searchParams.set(k, v) : url.searchParams.delete(k);
       history.replaceState(null, "", url);
     }

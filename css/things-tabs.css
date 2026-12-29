@@ -1,0 +1,9 @@
+/* The shared Things I like and Lists grouping tabs. */
+.things-tabs .tab-row { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.things-tabs .tab-row button { display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: var(--text); min-width: 44px; min-height: 44px; font: 16px/1 var(--font-body); letter-spacing: .04em; cursor: pointer; }
+.things-tabs .tab-row button::before { content: ""; display: block; flex: none; width: 9px; height: 9px; border: 0; border-radius: 50%; background: var(--dot); box-shadow: none; }
+.things-tabs .tab-row button[aria-pressed="false"]::before { opacity: .45; }
+.things-tabs .tab-row button[aria-pressed="true"] { color: var(--text); }
+.things-tabs .tab-row button.things-toggle::before { display: none; }
+.things-tabs .tab-row .things-toggle { margin-left: 18px; }
+@media (max-width: 800px) { .things-tabs .tab-row button { min-width: 44px; min-height: 44px; } }
