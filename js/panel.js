@@ -771,7 +771,9 @@ function openProjectPage(url) {
   dialog.setAttribute("aria-label", "beyond-tinygpu");
   const frame = document.createElement("iframe");
   frame.title = "beyond-tinygpu";
-  frame.src = new URL(url, location.href).href;
+  const page = new URL(url, location.href);
+  page.search = new URL(import.meta.url).search;   // the site tag, so a new page version is not held back by the 10-minute cache
+  frame.src = page.href;
   dialog.append(frame);
   document.body.append(dialog);
   frame.addEventListener("load", () => {
