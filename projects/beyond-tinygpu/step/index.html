@@ -139,6 +139,7 @@
   html.phone #chapter small { font-size: 12px; margin-bottom: 6px; }
   html.phone #cap { position: fixed; left: 16px; right: 16px; width: auto !important; top: calc(100vw * 0.5625 + 84px); bottom: 150px; overflow-y: auto; }
   html.phase.phone #cap { bottom: 76px !important; }
+  html.phone #pp { position: relative; } html.phone #pp::after { content: ""; position: absolute; inset: -92px -16px -92px -120px; } /* 44 px tap target at stage scale ~0.2 */
   html.phone #cap .h { font-size: 24px; }
   html.phone #cap .s { font-size: 17px; margin-top: 8px; }
   html.phone #nav { position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); flex-wrap: wrap; gap: 0 4px; }
@@ -843,12 +844,12 @@ function words() {
   // the old counter counted a 40-slide tour no tab shows whole; inside a tab the bar and "n / N" below say where you are
   $("chapter").innerHTML = Q.has("phase") ? s.ch : `<small>${CH.indexOf(s.ch) + 1} of ${CH.length}</small>${s.ch}`;
   $("cap").querySelector(".h").textContent = s.h; $("cap").querySelector(".s").textContent = s.s;
-  $("cap").style.opacity = 1; $("chapter").style.opacity = 1;
+  $("cap").style.opacity = 1; $("cap").style.pointerEvents = ""; $("chapter").style.opacity = 1;
   const runOn = STATES[stepIdx].run > 0.5;
   $("cap").style.bottom = runOn ? "132px" : "132px";
   $("cap").style.width = runOn ? "1180px" : "1180px";
   if (s.panel) $("cap").style.opacity = 0;
-  if (runOn) { const description = s.s; $("note").innerHTML = `<b style="font-weight:500">${s.h}</b><br>${description}`; $("cap").style.opacity = document.documentElement.classList.contains("phone") ? 1 : 0; }
+  if (runOn) { const description = s.s; $("note").innerHTML = `<b style="font-weight:500">${s.h}</b><br>${description}`; const ph = document.documentElement.classList.contains("phone"); $("cap").style.opacity = ph ? 1 : 0; $("cap").style.pointerEvents = ph ? "" : "none"; }
   const g = s.legend;
   if (g) {
     $("legend").innerHTML = `<div class="n">${P[g].share}%</div><div class="l">of the logic area · ${fmt(P[g].cells)} cells</div>`;
