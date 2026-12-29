@@ -49,3 +49,6 @@
 @media (prefers-reduced-motion: reduce) {
   .tour-ring, .tour-entry { transition: none !important; animation: none !important; }
 }
+
+/* a video screen's buttons show only on hover; while the tour rings one of them it must be seen */
+body.touring .yui-screen .ys-bar { opacity: 1; }

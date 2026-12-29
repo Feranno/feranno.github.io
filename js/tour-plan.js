@@ -23,13 +23,18 @@ export const BEATS = [
   { id: "page2", name: "page 2", page: "home", desktopOnly: true, ring: { find: "#read-links button", text: "2" }, do: [{ click: { find: "#read-links button", text: "2" } }] },
   { id: "open", name: "open a link", page: "home", desktopOnly: true, ring: { find: ".link-row[role=button]" }, do: [{ click: { find: ".link-row[role=button]" } }] },
   { id: "close", name: "close with the X", page: "home", desktopOnly: true, keepScreens: true, ring: { find: ".ys-closeall" }, do: [{ click: { find: ".ys-closeall" }, after: 1800 }] },
-  { id: "lookup", name: "⌘K lookup", namePhone: "search", page: "home", ring: [{ find: ".keys-palette[open] input" }, { find: "#search-hint" }], do: [{ click: { find: "#search-hint" } }, { type: "thoughts" }] },
-  { id: "thoughts", name: "Thoughts", page: "home", keepPalette: true, ring: nav("Thoughts"), do: [{ enter: true }, { click: nav("Thoughts") }] },
-  // Imagination: the "imagination" card in Fiction's 2026 tab opens the page (in this tab, so the tour goes on there)
-  { id: "imagination", name: "Imagination", page: "imagination", ring: { find: "h1" },
-    via: { before: [{ click: nav("Fiction") }, { click: tab("anime", "2026") }], ring: { find: "#read-anime a.card", has: "imagination" } }, do: [] },
-  // its ways to look at the pictures: the tour picks Field
-  { id: "views", name: "Imagination views", page: "imagination", ring: { find: ".views" }, do: [{ click: { find: ".views button", text: "Field" } }] },
+  // the lookup is really used: it opens, types "conan", and Enter opens the video it finds (as a screen in the corner)
+  { id: "lookup", name: "⌘K lookup", namePhone: "search", page: "home", ring: [{ find: ".keys-palette[open] input" }, { find: "#search-hint" }], do: [{ click: { find: "#search-hint" } }, { type: "conan" }, { wait: 900 }, { enter: true, after: 1800 }] },
+  // the video's own buttons, one step each, so each caption can say why
+  { id: "enlarge", name: "enlarge the video", page: "home", keepScreens: true, ring: { find: ".yui-screen.chosen .ys-big" }, do: [{ click: { find: ".yui-screen.chosen .ys-big[aria-pressed=false]" }, after: 900 }] },
+  { id: "sound", name: "sound on", page: "home", keepScreens: true, ring: { find: ".yui-screen.chosen .ys-snd" }, do: [{ click: { find: ".yui-screen.chosen .ys-snd[aria-pressed=false]" }, after: 900 }] },
+  { id: "closevideo", name: "close the video", page: "home", keepScreens: true, ring: { find: ".yui-screen.chosen .ys-x" }, do: [{ click: { find: ".yui-screen.chosen .ys-x" }, after: 1800 }] },
+  { id: "thoughts", name: "Thoughts", page: "home", ring: nav("Thoughts"), do: [{ click: nav("Thoughts") }] },
+  // Fiction's 2026 tab holds the "imagination" card; the next step follows it to its own page
+  { id: "fiction", name: "Fiction", page: "home", ring: { find: "#read-anime a.card", has: "imagination" }, do: [{ click: nav("Fiction") }, { click: tab("anime", "2026") }] },
+  // the page opens (the tour rings the card for a moment first), then the tour picks Field among its views
+  { id: "imagination", name: "Imagination", page: "imagination", ring: { find: ".views" },
+    via: { ring: { find: "#read-anime a.card", has: "imagination" } }, do: [{ wait: 800 }, { click: { find: ".views button", text: "Field" }, after: 1400 }] },
   // the link at the top of Imagination goes to Lists
   { id: "lists", name: "Lists", page: "lists", ring: { find: "h1" }, via: { ring: { find: "header a.home" } }, do: [] },
   // Lists' "← home" ring; the tour then loads the site's plain address, the home a first visit sees
