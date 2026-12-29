@@ -61,7 +61,8 @@ async function run(label, { viewport, phone }) {
   const opened = first((s) => s.panel), closed = log.find((s) => s.t > (opened ?? 1e9) && !s.panel)?.t;
   check(`${label}: the looks panel opens and then closes`, opened != null && closed != null, `open ${opened}, closed ${closed}`);
   check(`${label}: the lookup opens, types conan and closes by choosing a result`, log.some((s) => s.typed === "conan") && first((s) => s.lookup) != null && log.some((s) => s.screen), `lookup at ${first((s) => s.lookup)}`);
-  check(`${label}: the Conan screen is enlarged, then its sound is on, then it is closed before Thoughts`, first((s) => s.big) != null && first((s) => s.sound) > first((s) => s.big) && !log.at(-1).screen, `big ${first((s) => s.big)} sound ${first((s) => s.sound)} gone ${log.find((s) => s.sound && false)?.t ?? ""}`);
+  const soundT = first((s) => s.sound), goneT = log.find((s) => s.t > (soundT ?? 1e9) && !s.screen)?.t, thoughtsT = first((s) => s.section === "thoughts");
+  check(`${label}: the Conan screen is enlarged, then its sound is on, then it is closed before Thoughts`, first((s) => s.big) != null && soundT > first((s) => s.big) && goneT != null && goneT < thoughtsT, `big ${first((s) => s.big)} sound ${soundT} gone ${goneT} thoughts ${thoughtsT}`);
   const ytMuted = await page.evaluate(() => window.__yt.filter((m) => m.event === "infoDelivery" && m.info && "muted" in m.info).map((m) => m.info.muted)).catch(() => []);
   console.log(`info  ${label}: lower player muted reports ${JSON.stringify(ytMuted.slice(-3))}`);
   // press times: the cursor rests before each press

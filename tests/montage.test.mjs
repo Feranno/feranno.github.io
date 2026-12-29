@@ -34,16 +34,20 @@ test("the beats keep the tour's order on the home page, with forest picked just 
     "#search-hint",
     ".yui-screen.chosen .ys-big[aria-pressed=false]", ".yui-screen.chosen .ys-snd[aria-pressed=false]", ".yui-screen.chosen .ys-x",
     ".site-nav button:Thoughts", ".site-nav button:Fiction", "#read-anime button:2026"]);
-  assert.deepEqual(steps.find((st) => st.type), { at: 23.6, type: "conan", per: 0.2 });
+  assert.equal(steps.find((st) => st.type).type, "conan");
   assert.equal(steps.find((st) => st.key).key, "enter");   // the lookup is used for real: Enter opens the first result, as the tour does
   assert.equal(steps.filter((st) => st.move).at(-1).move.has, "imagination");   // the last beat points at the Imagination card without opening its page
 });
 
-test("the montage's tour beats appear in the tour's own order", () => {
+test("each step names the tour beat it plays, and those beats keep the tour's order, covering the tour's home beats up to Fiction", () => {
+  const ids = steps.filter((st) => st.beat).map((st) => st.beat).filter((id, i, all) => id !== all[i - 1]);
   const tour = BEATS.map((b) => b.id);
-  const mine = ["projects", "links", "year", "page2", "open", "close", "lookup", "enlarge", "sound", "closevideo", "thoughts", "fiction"];
-  assert.deepEqual(mine.map((id) => tour.indexOf(id)), [...mine.map((id) => tour.indexOf(id))].sort((a, b) => a - b));
-  assert.ok(mine.every((id) => tour.includes(id)));
+  assert.ok(ids.every((id) => tour.includes(id)), "every named beat exists in the tour");
+  const at = ids.map((id) => tour.indexOf(id));
+  assert.deepEqual(at, [...at].sort((a, b) => a - b), "in the tour's order");
+  assert.equal(new Set(ids).size, ids.length, "each beat once, in one stretch");
+  const homeBeforeImagination = BEATS.slice(0, tour.indexOf("imagination")).map((b) => b.id);
+  assert.deepEqual(ids, homeBeforeImagination, "all of the tour's home-page beats before its first other page");
 });
 
 test("a phone skips what the tour skips there: only the Links shot is desktop-only, and its clock jumps over it", () => {

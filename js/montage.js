@@ -3,7 +3,7 @@
 // site (an iframe of index.html) is driven through the forward-only beats of js/montage-plan.js; under it the requested YouTube
 // video plays muted. The copy and the video are two panels in the look of the cloud's screens (js/screens.js,
 // css ".yui-screen"): each drags by its bar, resizes by its corner and closes on its own; the montage has no sound
-// button (the video's own player has one).
+// button of its own (the video's player has one; the copy's screen has its own, which the cursor presses).
 //
 // The copy is its own page: the pretend cursor clicks inside it and never touches the visitor's page, and the copy
 // writes nothing to storage (js/montage-frame.js). Any real pointer press, wheel or key outside the montage's
@@ -50,6 +50,8 @@ export function initMontage() {
     cancelAnimationFrame(r.raf);
     removeEventListener("sound-claim", r.onClaim);
     removeEventListener("sound-mute", r.onMute);
+    removeEventListener("sound-claim", r.pageClaim);
+    removeEventListener("sound-mute", r.pageMute);
     removeEventListener("message", r.onMessage);
     removeEventListener("resize", r.onResize);
     r.headerWatch?.disconnect();
@@ -193,6 +195,15 @@ export function initMontage() {
       if (!w) return;
       w.open = () => null;
       w.addEventListener("click", (e) => { if (e.target.closest?.("a[target=_blank]")) e.preventDefault(); }, true);
+      // The copy is a page of its own, so the sound slot is per window: its screen's claim goes out to the visitor's page as the montage's,
+      // and the page's claims and M go into the copy. r.bridging marks an event this code is passing on, so it never comes back round.
+      const pass = (win, event) => { r.bridging = true; try { win.dispatchEvent(event); } finally { r.bridging = false; } };
+      r.copyClaim = (e) => { if (!r.bridging) pass(window, new CustomEvent("sound-claim", { detail: "montage" })); };
+      r.pageClaim = (e) => { if (!r.bridging) pass(w, new w.CustomEvent("sound-claim", { detail: e.detail })); };
+      r.pageMute = () => { if (!r.bridging) pass(w, new w.CustomEvent("sound-mute")); };
+      w.addEventListener("sound-claim", r.copyClaim);
+      addEventListener("sound-claim", r.pageClaim);
+      addEventListener("sound-mute", r.pageMute);
     });
     const visible = (n) => { const b = n.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
     const find = ({ find: sel, text, has }) => {

@@ -1,7 +1,7 @@
 // ================================================================
 // MONTAGE PLAN: the opening montage's timing, layout and shots, as plain data and pure functions.
 // From the plan the captain approved (FEGI-309): 0.5 s wait, 1.4 s drag, 0.3 s settle, then the beats
-// of js/montage-plan.js's SHOTS, which end at 36 s. The module imports nothing, so tests/montage.test.mjs loads it under node;
+// of SHOTS below (the guided tour's home-page order), which end at TOTAL_S. The module imports nothing, so tests/montage.test.mjs loads it under node;
 // js/montage.js plays it. Words live in js/montage-text.js, never here.
 // ================================================================
 
@@ -12,6 +12,7 @@ export const DWELL_S = 0.45;
 
 // Where the pretend visitor acts inside the copy of the site. `find` is a CSS selector, `text` the exact label of the
 // button and `has` text it contains, when several share the selector. A step whose target is missing is skipped, never an error.
+// A step's `beat` is the guided tour beat (js/tour-plan.js) it plays; the looks steps have none, since the tour has no color step.
 // Each press step starts moving at `at`, takes `dur` to arrive, rests DWELL_S and presses (see clickAt). The beats are the
 // guided tour's order (js/tour-plan.js) on the home page, only going forward: sections, Links, one color that stays, the
 // lookup and the video it opens with that video's own buttons, then Thoughts and Fiction. Nothing is undone except the looks
@@ -20,34 +21,34 @@ export const DWELL_S = 0.45;
 const nav = (text) => ({ find: ".site-nav button", text });
 export const SHOTS = [
   { id: "sections", from: 0, to: 4.5, steps: [
-    { at: 2.45, click: nav("Projects"), dur: 0.6 } ] },
+    { beat: "projects", at: 2.45, click: nav("Projects"), dur: 0.6 } ] },
   // Desktop only: a phone has no Links section (as in the tour), so its clock jumps from the start of this shot to its end
   { id: "links", from: 4.5, to: 15.5, desktopOnly: true, steps: [
-    { at: 4.55, click: nav("Links"), dur: 0.6 },
-    { at: 6.65, click: { find: "#read-links button", text: "2017" }, dur: 0.6 },
-    { at: 8.75, click: { find: "#read-links button", text: "2" }, dur: 0.6 },
-    { at: 10.85, click: { find: ".link-row[role=button]" }, dur: 0.6 },
-    { at: 12.95, click: { find: ".ys-closeall" }, dur: 0.6 } ] },
+    { beat: "links", at: 4.55, click: nav("Links"), dur: 0.6 },
+    { beat: "year", at: 6.65, click: { find: "#read-links button", text: "2017" }, dur: 0.6 },
+    { beat: "page2", at: 8.75, click: { find: "#read-links button", text: "2" }, dur: 0.6 },
+    { beat: "open", at: 10.85, click: { find: ".link-row[role=button]" }, dur: 0.6 },
+    { beat: "close", at: 12.95, click: { find: ".ys-closeall" }, dur: 0.6 } ] },
   { id: "look", from: 15.5, to: 21.9, steps: [
     { at: 15.95, click: { find: "#looks-toggle" }, dur: 0.6 },
     { at: 17.95, click: { find: "button[data-palette=\"forest\"]" }, dur: 0.6 },
     { at: 20.35, click: { find: "#looks-toggle" }, dur: 0.6 } ] },
   // the lookup opens from the search control (a phone's tap works the same), the word is typed and Enter opens what it finds
   { id: "lookup", from: 21.9, to: 26.5, steps: [
-    { at: 21.95, click: { find: "#search-hint" }, dur: 0.6 },
-    { at: 23.6, type: "conan", per: 0.2 },
-    { at: 25.6, key: "enter" } ] },
+    { beat: "lookup", at: 21.95, click: { find: "#search-hint" }, dur: 0.6 },
+    { beat: "lookup", at: 23.6, type: "conan", per: 0.2 },
+    { beat: "lookup", at: 25.6, key: "enter" } ] },
   // the video the lookup opened carries its own buttons: enlarge, sound, close
   { id: "video", from: 26.5, to: 34, steps: [
-    { at: 26.95, click: { find: ".yui-screen.chosen .ys-big[aria-pressed=false]" }, dur: 0.6 },
-    { at: 29.35, click: { find: ".yui-screen.chosen .ys-snd[aria-pressed=false]" }, dur: 0.6 },
-    { at: 31.75, click: { find: ".yui-screen.chosen .ys-x" }, dur: 0.6 } ] },
+    { beat: "enlarge", at: 26.95, click: { find: ".yui-screen.chosen .ys-big[aria-pressed=false]" }, dur: 0.6 },
+    { beat: "sound", at: 29.35, click: { find: ".yui-screen.chosen .ys-snd[aria-pressed=false]" }, dur: 0.6 },
+    { beat: "closevideo", at: 31.75, click: { find: ".yui-screen.chosen .ys-x" }, dur: 0.6 } ] },
   { id: "onward", from: 34, to: 43, steps: [
-    { at: 34.15, click: nav("Thoughts"), dur: 0.6 },
-    { at: 36.35, click: nav("Fiction"), dur: 0.6 },
-    { at: 38.55, click: { find: "#read-anime button", text: "2026" }, dur: 0.6 },
+    { beat: "thoughts", at: 34.15, click: nav("Thoughts"), dur: 0.6 },
+    { beat: "fiction", at: 36.35, click: nav("Fiction"), dur: 0.6 },
+    { beat: "fiction", at: 38.55, click: { find: "#read-anime button", text: "2026" }, dur: 0.6 },
     // a card that links to its own page is only pointed at: pressing it would navigate the copy away
-    { at: 40.4, move: { find: "#read-anime a.card", has: "imagination" }, dur: 0.6 },
+    { beat: "fiction", at: 40.4, move: { find: "#read-anime a.card", has: "imagination" }, dur: 0.6 },
     { at: 41.8, leave: true, dur: 1.0 } ] },
 ];
 
@@ -65,7 +66,7 @@ export const shotAt = (t) => SHOTS.find((s) => t >= s.from && t < s.to) ?? null;
 // Cubic ease in and out, 0 to 1
 export const ease = (p) => { p = clamp(p, 0, 1); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
 
-// A phone or a coarse pointer gets the replay entry and no autoplay; so does reduced motion
+// A phone or a coarse pointer gets the phone layout, a start with no drag-out and no Links beats (the montage itself starts only from a press on its entry)
 export const isPhone = (vw, coarse) => vw <= 640 || coarse;
 
 // The montage panel's rectangle {x, y, w, h} in viewport pixels, and the virtual size of the site copy inside it.
