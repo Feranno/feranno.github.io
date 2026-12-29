@@ -24,9 +24,8 @@ import { initLogo } from "./logo.js";
 import { initTimeFilter } from "./timefilter.js";
 import { initSiteNav } from "./sitenav.js";
 import { initMontage } from "./montage.js";
-import { initTour } from "./tour.js";
-import { isPhone } from "./tour-plan.js";
-const PHONE = isPhone(innerWidth, matchMedia("(pointer: coarse)").matches);   // phones: no tour, montage, search or music button
+import { isPhone } from "./montage-plan.js";
+const PHONE = isPhone(innerWidth, matchMedia("(pointer: coarse)").matches);   // phones: no montage, search or music button
 
 
 // 1. The menu, panel and popup. Plain HTML, works on every browser.
@@ -196,22 +195,16 @@ function placeShellLabel() {
 requestAnimationFrame(placeShellLabel);
 initLogo();   // press the logo for the next of three marks (js/logo.js)
 if (!PHONE) initMontage();   // the opening: a pretend cursor draws a panel and plays the site's montage, the video in a panel beside it (js/montage.js)
-if (!PHONE) initTour();   // the guided tour: never plays by itself, only from its entry (js/tour.js)
 
-// The two tours' entries sit together under the section list, with the word "tour" beside them; until a visitor has been here once,
-// the word and glyphs are in the accent color and breathe (styles: css/style.css, "Tour entries").
+// The montage entry sits under the section list; until a visitor has been here once, it is in the accent color and breathes
+// (styles: css/style.css, "Montage entry").
 if (!PHONE) {
   const header = document.querySelector("header");
-  const tourEntry = document.querySelector(".tour-entry");
   const playEntry = document.querySelector(".montage-entry");
-  if (header && tourEntry && playEntry) {
+  if (header && playEntry) {
     const nook = document.createElement("div");
     nook.className = "entry-nook";
-    const word = document.createElement("span");
-    word.className = "entry-word";
-    word.textContent = "tour";
-    word.setAttribute("aria-hidden", "true");
-    nook.append(playEntry, tourEntry, word);
+    nook.append(playEntry);
     header.append(nook);
     let seen = false;
     try { seen = localStorage.getItem("entries-seen") === "1"; } catch {}
