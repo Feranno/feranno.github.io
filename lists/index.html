@@ -61,7 +61,7 @@
     .empty { color: var(--muted); font-style: italic; }
 
     /* Under the list */
-    .after { margin-top: 72px; }
+    .after { margin: 0 0 8px; }
     .elsewhere { margin: 0 0 34px; font-size: 20px; }
     .elsewhere a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
@@ -120,6 +120,10 @@
   <main>
     <a class="home" href="../?open=thoughts&amp;palette=seaglass&amp;grid=flat">← home</a>
     <h1>lists</h1>
+    <div class="after">
+    <p class="elsewhere"><a href="../imagination/index.html">imagination</a>
+      <a class="abyss" id="abyss" href="../imagination/index.html?view=wall&amp;by=idea&amp;group=abyss" aria-label="Made in Abyss pictures in imagination"></a></p>
+    </div>
     <div class="things-tabs" role="group" aria-label="Group"><div class="tab-row" id="groups"></div></div>
     <div class="filters" id="filters" role="group" aria-label="Filter the list"></div>
     <div class="find"><input id="q" type="search" placeholder="search by title, author…" aria-label="Search the list" autocomplete="off"><output id="count"></output></div>
@@ -127,11 +131,6 @@
       <thead><tr id="head"></tr></thead>
       <tbody id="links"></tbody>
     </table>
-    <div class="after">
-    <section class="today" id="today" aria-label="Today's pick from the list"></section>
-    <p class="elsewhere"><a href="../imagination/index.html">imagination</a>
-      <a class="abyss" id="abyss" href="../imagination/index.html?view=wall&amp;by=idea&amp;group=abyss" aria-label="Made in Abyss pictures in imagination"></a></p>
-    </div>
   </main>
 
   <script type="module">
@@ -147,34 +146,6 @@
     const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]")); } catch { return new Set(); } };
     const markRead = (url) => { try { const r = readSet(); r.add(url); localStorage.setItem(READ_KEY, JSON.stringify([...r])); } catch {} };
     document.addEventListener("click", (e) => { const a = e.target.closest("a[data-url]"); if (a) markRead(a.dataset.url); });
-
-    // Today's pick, or a random unread one after "Random". The first Random
-    // of a visit is always Conan's Oxford Union Q&A (unless it's already showing).
-    const FIRST_RANDOM = "https://www.youtube.com/watch?v=nMouIB-L8Nc";
-    let picked = null, randomed = false;
-    function renderToday() {
-      const read = readSet();
-      const link = picked ?? dailyLink({ skip: (l) => read.has(l.url) }).link;
-      const note = DAILY[link.url];
-      const kind = KINDS.find((k) => k.id === kindOf(link))?.label;
-      const el = document.querySelector("#today");
-      el.innerHTML = `<a class="pic" target="_blank" rel="noopener noreferrer"><img alt="" loading="eager"></a>
-        <div><blockquote></blockquote><a class="title" target="_blank" rel="noopener noreferrer"></a>
-        <p class="meta"></p><button class="random" type="button">Random</button></div>`;
-      for (const a of el.querySelectorAll("a")) { a.href = link.url; a.dataset.url = link.url; }
-      el.querySelector("img").src = note.image;
-      el.querySelector("blockquote").textContent = note.snippet;   // the creator's own words
-      el.querySelector(".title").textContent = link.title;
-      el.querySelector(".meta").textContent = [link.by, kind, formatDate(dateOf(link)), formatMinutes(lengthOf(link)) + (isEstimate(link) ? " read" : "")].filter(Boolean).join(" · ");
-      el.querySelector(".random").onclick = () => {
-        const unread = dailyPool().filter((l) => !readSet().has(l.url) && l.url !== link.url);
-        const from = unread.length ? unread : dailyPool().filter((l) => l.url !== link.url);
-        const first = !randomed && link.url !== FIRST_RANDOM && all.find((l) => l.url === FIRST_RANDOM);
-        randomed = true;
-        picked = first || from[Math.floor(Math.random() * from.length)];
-        renderToday();
-      };
-    }
 
     // ---- The list ----
     // One kind at a time, videos or reading, a search, and a sort. All of it
@@ -193,11 +164,12 @@
       const year = String(date ?? "").slice(0, 4);
       return /^\d{4}$/.test(year) ? (Number(year) < 2015 ? "earlier" : year) : null;
     };
+    const fresh = ![...params.keys()].length;   // no address: open on reading, 2026
     const state = {
       by: params.get("by") === "function" || params.has("kind") ? "function" : "year",
-      year: params.get("year") === "earlier" ? "earlier" : yearGroup(params.get("year")),
+      year: fresh ? "2026" : params.get("year") === "earlier" ? "earlier" : yearGroup(params.get("year")),
       kind: KINDS.some((k) => k.id === params.get("kind")) ? params.get("kind") : null,
-      format: ["videos", "reading"].includes(params.get("format")) ? params.get("format") : null,
+      format: fresh ? "reading" : ["videos", "reading"].includes(params.get("format")) ? params.get("format") : null,
       q: params.get("q") ?? "",
       sort: COLUMNS.some((c) => c.id === params.get("sort")) ? params.get("sort") : "published",
       desc: params.has("desc"),
@@ -280,7 +252,6 @@
     }
 
     render();
-    renderToday();
 
   </script>
 <script src="../js/abyss-spread.js?v=2026-12-29l"></script>
