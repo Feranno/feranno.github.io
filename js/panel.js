@@ -785,7 +785,7 @@ function buildProfile(section) {
     sec.id = id;
     const head = el("h3", "", item.title);
     const when = item.date ? item.date.replace(/ \d+, /, " ") : new Date(item.sortDate + "T12:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
-    head.appendChild(el("small", "", when));
+    if (!item.hideDate) head.appendChild(el("small", "", when));
     sec.appendChild(head);
 
     const grid = el("div", "profile-grid");
@@ -798,7 +798,7 @@ function buildProfile(section) {
     const links = el("p", "profile-links");
     links.appendChild(el("strong", "", "Links: "));
     const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-    const open = el("a", "", item.noteHref ? cap(item.title) : "Documentation");
+    const open = el("a", "", item.noteHref ? (item.keepTitleCase ? item.title : cap(item.title)) : "Documentation");
     if (item.noteHref) open.href = item.noteHref;
     else { open.href = "#"; open.addEventListener("click", (e) => { e.preventDefault(); openPopup(item, img); }); }
     links.appendChild(open);
