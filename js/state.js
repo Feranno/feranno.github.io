@@ -23,10 +23,10 @@ export const view = {
 };
 
 // How the reading page is laid out: one tab at a time (single) or one scrolling page (js/looks.js sets it, js/panel.js reads it)
-// The choice is kept in this browser; a visitor who has not chosen opens on the scrolling page.
+// The choice is kept in this browser; a visitor who has not chosen opens on one tab.
 const KEY = "page-mode-2";   // new key: an older saved "scroll" no longer keeps the page scrolling
 const kept = (() => { try { return localStorage.getItem(KEY); } catch { return null; } })();
-export const page = { single: kept === "single" || (kept !== "scroll" && typeof matchMedia === "function" && matchMedia("(max-width: 640px)").matches) };
+export const page = { single: kept !== "scroll" };
 export function setPageMode(single) {
   page.single = single;
   try { localStorage.setItem(KEY, single ? "single" : "scroll"); } catch {}
