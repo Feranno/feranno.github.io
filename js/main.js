@@ -197,3 +197,29 @@ requestAnimationFrame(placeShellLabel);
 initLogo();   // press the logo for the next of three marks (js/logo.js)
 if (!PHONE) initMontage();   // the opening: a pretend cursor draws a panel and plays the site's montage, the video in a panel beside it (js/montage.js)
 if (!PHONE) initTour();   // the guided tour: never plays by itself, only from its entry (js/tour.js)
+
+// The two tours' entries sit together under the section list, with the word "tour" beside them; until a visitor has been here once,
+// the word and glyphs are in the accent color and breathe (styles: css/style.css, "Tour entries").
+if (!PHONE) {
+  const header = document.querySelector("header");
+  const tourEntry = document.querySelector(".tour-entry");
+  const playEntry = document.querySelector(".montage-entry");
+  if (header && tourEntry && playEntry) {
+    const nook = document.createElement("div");
+    nook.className = "entry-nook";
+    const word = document.createElement("span");
+    word.className = "entry-word";
+    word.textContent = "tour";
+    word.setAttribute("aria-hidden", "true");
+    nook.append(playEntry, tourEntry, word);
+    header.append(nook);
+    let seen = false;
+    try { seen = localStorage.getItem("entries-seen") === "1"; } catch {}
+    if (!seen) {
+      nook.classList.add("first-visit");
+      const settle = () => { try { localStorage.setItem("entries-seen", "1"); } catch {} nook.classList.remove("first-visit"); };
+      nook.addEventListener("click", settle);
+      addEventListener("pagehide", () => { try { localStorage.setItem("entries-seen", "1"); } catch {} });
+    }
+  }
+}
