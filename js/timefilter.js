@@ -70,7 +70,7 @@ export function initTimeFilter(scene) {
     if (!opened && wire() && scene.canvas) {   // a load with no address opens on the empty step, About behind it; going Home restores the sphere
       opened = true;
       const asked = location.hash.slice(1) || new URLSearchParams(location.search).get("open");
-      if (!asked) { document.body.classList.remove("sphere-landing"); n = scene.layers().length + 2; apply(); }
+      if (!asked) { if (!history.state?.sphereLanding) document.body.classList.remove("sphere-landing"); n = scene.layers().length + 2; apply(); }
     }
     button.hidden = !(wire() || (scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl, .no-shape")));   // the breadcrumb also shows in cloud and original cloud, where H does nothing
     const where = (state.current?.label ?? "Home");   // the breadcrumb: Feranno L. / the section in view

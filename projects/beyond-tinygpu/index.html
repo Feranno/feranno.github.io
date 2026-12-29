@@ -23,4 +23,8 @@ for (const button of buttons) button.addEventListener('click', () => {
   for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
   frame.src = 'step/?phase=' + button.dataset.phase;
 });
+// Back link: when the visitor came from this site, go back one step so Home returns as it was (no sphere), not a fresh load of the Projects section.
+document.querySelector('a.back')?.addEventListener('click', (e) => {
+  if (history.length > 1 && document.referrer.startsWith(location.origin + '/') && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); history.back(); }
+});
 </script></body></html>
