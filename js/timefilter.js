@@ -45,6 +45,7 @@ export function initTimeFilter(scene) {
     const text = n >= 1 && n <= shellSections.length ? headerOf(SECTIONS.find((x) => x.name === shellSections[n - 1])) : n === shellSections.length + 1 ? "beepboop" : "";   // the second-to-last step says beepboop; the step beyond it is empty
     caption.textContent = text;
     caption.hidden = !text;
+    document.body.classList.toggle("peel-empty", n > shellSections.length + 1);   // the empty step: nothing of the sphere shows
   }
   function press() {
     if (!wire()) return;

@@ -326,10 +326,11 @@ export function filterLinks(links) {
 
 // The wall: the concentric arcs with no reading page over them
 let wall = null;                                   // where the reading page was left: { y, focus }
-export function goHome() {
+export function goHome(keepPeel = false) {   // keepPeel: leaving an empty About by a click outside keeps the sphere out
+
   if (!document.body.classList.contains("sphere-navigation")) return;
   document.body.classList.add("sphere-landing");
-  dispatchEvent(new Event("filter-cancel"));   // Home shows the whole sphere again
+  if (!keepPeel) dispatchEvent(new Event("filter-cancel"));   // Home shows the whole sphere again
   const url = new URL(location.href);
   url.searchParams.delete("open");
   url.hash = "";
