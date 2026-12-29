@@ -11,14 +11,15 @@ const launch = () => puppeteer.launch({ pipe: true, executablePath: process.env.
 let bad = 0;
 const check = (name, ok, detail = "") => { if (!ok) bad++; console.log(`${ok ? "pass" : "FAIL"}  ${name}${detail ? "  " + detail : ""}`); };
 
-async function run(label, { viewport, phone }) {
+async function run(label, { viewport, phone, bridge = false }) {
   const browser = await launch();   // a browser per run: a page opened after another closed can come up with a stale main frame
   await browser.newPage();   // headless Chrome quits when its last page closes
   const expectSections = phone ? ["projects", "thoughts", "anime"] : ["projects", "links", "thoughts", "anime"];
   const page = await browser.newPage();
   await page.setViewport(phone ? { ...viewport, hasTouch: true, isMobile: true } : viewport);
   await page.evaluateOnNewDocument(() => {
-    window.__yt = [];
+    window.__yt = []; window.__claims = [];
+    addEventListener("sound-claim", (e) => window.__claims.push(e.detail));
     addEventListener("message", (e) => { if (e.origin === "https://www.youtube.com") try { window.__yt.push(JSON.parse(e.data)); } catch {} });
   });
   await page.goto(base + "/index.html", { waitUntil: "load" });
@@ -35,7 +36,14 @@ async function run(label, { viewport, phone }) {
     const d = document.querySelector(".montage-copy")?.contentDocument;
     if (!d) return null;
     const chosen = d.querySelector(".yui-screen.chosen");
+    const pressed = (t) => [...d.querySelectorAll("#read-links button")].some((b) => b.textContent.trim() === t && b.getAttribute("aria-pressed") === "true");
+    const card = d.querySelector("#read-anime a.card");
     return {
+      path: d.defaultView.location.pathname,
+      year: pressed("2017"), page2: pressed("2"),
+      screens: [...d.querySelectorAll(".yui-screen")].filter((x) => !x.hidden && x.getBoundingClientRect().width > 0).length,
+      claims: window.__claims.slice(),
+      cardShown: Boolean(card) && card.getBoundingClientRect().width > 0 && d.querySelector("#read-anime button[aria-pressed=true]")?.textContent.trim() === "2026",
       section: new URLSearchParams(d.defaultView.location.search).get("open"),
       palette: d.querySelector("#palette-current")?.textContent ?? null,
       lookup: Boolean(d.querySelector(".keys-palette[open]")),
@@ -48,7 +56,9 @@ async function run(label, { viewport, phone }) {
       press: document.querySelector(".montage-cursor")?.classList.contains("press") ?? false,
     };
   });
-  while (Date.now() - t0 < 45500) { const s = await sample().catch((e) => { if (!log.errs) log.errs = e.message; return null; }); if (s) log.push({ t: (Date.now() - t0) / 1000, ...s }); await sleep(100); }
+  while (Date.now() - t0 < 45500) { const s = await sample().catch((e) => { if (!log.errs) log.errs = e.message; return null; }); if (s) log.push({ t: (Date.now() - t0) / 1000, ...s });
+    if (bridge && s?.sound && !log.bridged) { log.bridged = log.length; await page.evaluate(() => dispatchEvent(new CustomEvent("sound-claim", { detail: "music" }))).catch(() => {}); }
+    await sleep(100); }
   await import("node:fs").then((fs) => fs.writeFileSync(`${out}/${label}-samples.json`, JSON.stringify(log)));
   if (log.errs) console.log(`info  ${label}: a sample failed once: ${log.errs}`);
   const first = (f) => log.find(f)?.t ?? null;
@@ -63,6 +73,20 @@ async function run(label, { viewport, phone }) {
   check(`${label}: the lookup opens, types conan and closes by choosing a result`, log.some((s) => s.typed === "conan") && first((s) => s.lookup) != null && log.some((s) => s.screen), `lookup at ${first((s) => s.lookup)}`);
   const soundT = first((s) => s.sound), goneT = log.find((s) => s.t > (soundT ?? 1e9) && !s.screen)?.t, thoughtsT = first((s) => s.section === "thoughts");
   check(`${label}: the Conan screen is enlarged, then its sound is on, then it is closed before Thoughts`, first((s) => s.big) != null && soundT > first((s) => s.big) && goneT != null && goneT < thoughtsT, `big ${first((s) => s.big)} sound ${soundT} gone ${goneT} thoughts ${thoughtsT}`);
+  if (!phone) {
+    // the 2017 tab itself shows the year's screens, so the opened link adds to them and the close-all button removes every screen
+    const yr = first((s) => s.year), p2 = first((s) => s.page2), lookupT = first((s) => s.panel);
+    const peak = log.filter((s) => s.t > (p2 ?? 1e9) && s.t < (lookupT ?? 0)).map((s) => s.screens);
+    const closedAll = log.find((s) => s.t > (p2 ?? 1e9) && s.screens === 0)?.t;
+    check(`${label}: Links beats in order: 2017, then page 2, then the screens are closed, all before the looks panel`, yr < p2 && closedAll > p2 && closedAll < lookupT && Math.max(...peak) > 0, `2017 ${yr}, page 2 ${p2}, screens most ${Math.max(...peak)}, all closed ${closedAll}, panel ${lookupT}`);
+  }
+  const last = log.at(-1);
+  check(`${label}: the copy never leaves the home page, and the montage ends on Fiction's 2026 tab with the Imagination card showing`, new Set(log.map((s) => s.path)).size === 1 && last.section === "anime" && last.cardShown, `paths ${[...new Set(log.map((s) => s.path))]}, last section ${last.section}, card shown ${last.cardShown}`);
+  if (bridge) {
+    const i = log.bridged, before = log[i - 1]?.claims ?? [], after = log.at(-1).claims;
+    const offT = log.find((s, k) => k >= i && !s.sound)?.t;
+    check(`${label}: the copy's sound press reaches the page as "montage-copy", and a page music claim turns the copy's sound off without an echo`, before.includes("montage-copy") && offT != null && after.filter((c) => c === "music").length === 1 && !after.includes("montage-music"), `claims before ${JSON.stringify(before)}, after ${JSON.stringify(after)}, sound off at ${offT}`);
+  }
   const ytMuted = await page.evaluate(() => window.__yt.filter((m) => m.event === "infoDelivery" && m.info && "muted" in m.info).map((m) => m.info.muted)).catch(() => []);
   console.log(`info  ${label}: lower player muted reports ${JSON.stringify(ytMuted.slice(-3))}`);
   // press times: the cursor rests before each press
@@ -76,7 +100,15 @@ async function run(label, { viewport, phone }) {
   return log;
 }
 
-await run("desktop", { viewport: { width: 1440, height: 900 }, phone: false });
-await run("phone", { viewport: { width: 390, height: 844 }, phone: true });
+// A run that loses most of its samples to a swapped frame or a closed target says nothing about the montage, so it is tried again (up to 3 times)
+for (const [label, opts] of [["desktop", { viewport: { width: 1440, height: 900 }, phone: false }], ["phone", { viewport: { width: 390, height: 844 }, phone: true }], ["desktop-sound-slot", { viewport: { width: 1440, height: 900 }, phone: false, bridge: true }]]) {
+  if (process.env.ONLY && process.env.ONLY !== label) continue;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const before = bad, log = await run(label, opts);
+    if (log.length >= 250 || attempt === 3) break;
+    console.log(`info  ${label}: only ${log.length} samples (harness lost the page); trying again`);
+    bad = before;
+  }
+}
 console.log(bad ? `${bad} FAILED` : "all passed");
 process.exit(bad ? 1 : 0);
