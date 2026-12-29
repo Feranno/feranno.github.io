@@ -189,9 +189,13 @@
     const labelOf = (link) => KINDS.find((k) => k.id === kindOf(link)).label.toLowerCase();
     const all = oldestFirst();
     const params = new URLSearchParams(location.search);
+    const yearGroup = (date) => {
+      const year = String(date ?? "").slice(0, 4);
+      return /^\d{4}$/.test(year) ? (Number(year) < 2015 ? "earlier" : year) : null;
+    };
     const state = {
       by: params.get("by") === "function" || params.has("kind") ? "function" : "year",
-      year: /^\d{4}$/.test(params.get("year") || "") ? params.get("year") : null,
+      year: params.get("year") === "earlier" ? "earlier" : yearGroup(params.get("year")),
       kind: KINDS.some((k) => k.id === params.get("kind")) ? params.get("kind") : null,
       format: ["videos", "reading"].includes(params.get("format")) ? params.get("format") : null,
       q: params.get("q") ?? "",
@@ -201,7 +205,7 @@
     const $ = (id) => document.getElementById(id);
     const make = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; };
     const plain = (s) => (s ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    const fits = (link) => (!state.year || String(dateOf(link) ?? "").startsWith(state.year))
+    const fits = (link) => (!state.year || yearGroup(dateOf(link)) === state.year)
       && (!state.kind || kindOf(link) === state.kind)
       && (!state.format || (state.format === "videos") === isVideo(link))
       && plain(state.q).split(/\s+/).every((word) => plain(`${link.title} ${link.by} ${labelOf(link)}`).includes(word));
@@ -212,7 +216,7 @@
       b.onclick = () => { pick(); render(); [...$("filters").children].find((x) => x.textContent === label)?.focus(); };
       return b;
     }
-    const years = [...new Set(all.map((link) => String(dateOf(link) ?? "").slice(0, 4)).filter((year) => /^\d{4}$/.test(year)))].sort();
+    const years = [...new Set(all.map((link) => yearGroup(dateOf(link))).filter(Boolean))].sort((a, b) => a === "earlier" ? -1 : b === "earlier" ? 1 : a.localeCompare(b));
     const toggle = thingsToggle(() => state.by, (by) => {
       state.by = by; state.year = null; state.kind = null; render();
     });
