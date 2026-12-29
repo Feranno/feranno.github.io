@@ -11,7 +11,7 @@
 // ================================================================
 
 import { TEXT } from "./tour-text.js";
-import { route, isPhone, step, pageOf, pathOf, placeholder } from "./tour-plan.js";
+import { route, isPhone, step, pageOf, pathOf, placeholder, nameOf } from "./tour-plan.js";
 
 const AT = "tour-at";
 const ROOT = new URL("../", import.meta.url);   // the site root: this file is js/tour.js
@@ -170,12 +170,12 @@ export function initTour({ entry: withEntry = true } = {}) {
     };
     const words = (b, i) => {
       const n = r.beats.length, said = TEXT.captions[b.id] ?? "";
-      caption.textContent = said || placeholder(b, i, n);
+      caption.textContent = said || placeholder(b, i, n, phone());
       caption.classList.toggle("slot", !said);
       const kid = b.id === "lookup" && phone() ? "lookupPhone" : b.id;
       const hint = TEXT.keys[kid];
       keys.hidden = hint == null;                                // only beats with a key have a key-hint slot
-      keys.textContent = hint || `[key hint · ${b.name}]`;
+      keys.textContent = hint || `[key hint · ${nameOf(b, phone())}]`;
       keys.classList.toggle("slot", !hint);
       count.textContent = `${i + 1} / ${n}`;
       bBack.disabled = i === 0;

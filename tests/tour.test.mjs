@@ -45,6 +45,9 @@ test("every caption slot is empty (the words are the site owner's) and shows a m
   const r = route(false);
   for (const b of r) assert.equal(TEXT.captions[b.id], "");
   assert.equal(placeholder(r[2], 2, r.length), "[caption · step 3 of 12: 2017]");
+  // a phone has no ⌘K: its lookup step is named for the search icon
+  const p = route(true);
+  assert.equal(placeholder(p[1], 1, p.length, true), "[caption · step 2 of 7: search]");
   for (const k of Object.values(TEXT.keys)) assert.equal(k, "");
 });
 

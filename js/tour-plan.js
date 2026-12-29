@@ -23,7 +23,7 @@ export const BEATS = [
   { id: "page2", name: "page 2", page: "home", desktopOnly: true, ring: { find: "#read-links button", text: "2" }, do: [{ click: { find: "#read-links button", text: "2" } }] },
   { id: "open", name: "open a link", page: "home", desktopOnly: true, ring: { find: ".link-row[role=button]" }, do: [{ click: { find: ".link-row[role=button]" } }] },
   { id: "close", name: "close with the X", page: "home", desktopOnly: true, keepScreens: true, ring: { find: ".ys-closeall" }, do: [{ click: { find: ".ys-closeall" }, after: 1800 }] },
-  { id: "lookup", name: "⌘K lookup", page: "home", ring: [{ find: ".keys-palette[open] input" }, { find: "#search-hint" }], do: [{ click: { find: "#search-hint" } }, { type: "thoughts" }] },
+  { id: "lookup", name: "⌘K lookup", namePhone: "search", page: "home", ring: [{ find: ".keys-palette[open] input" }, { find: "#search-hint" }], do: [{ click: { find: "#search-hint" } }, { type: "thoughts" }] },
   { id: "thoughts", name: "Thoughts", page: "home", keepPalette: true, ring: nav("Thoughts"), do: [{ enter: true }, { click: nav("Thoughts") }] },
   // Imagination: the "imagination" card in Fiction's 2026 tab opens the page (in this tab, so the tour goes on there)
   { id: "imagination", name: "Imagination", page: "imagination", ring: { find: "h1" },
@@ -50,7 +50,10 @@ export const pageOf = (path, root = "/") => {
 export const pathOf = (page) => ({ home: "", lists: "lists/", imagination: "imagination/" })[page];
 
 // The words an empty caption slot shows: a muted marker naming its step, so the tour can be followed before the words exist
-export const placeholder = (beat, i, n) => `[caption · step ${i + 1} of ${n}: ${beat.name}]`;
+export const placeholder = (beat, i, n, phone = false) => `[caption · step ${i + 1} of ${n}: ${nameOf(beat, phone)}]`;
+
+// A step's name on a desktop or a phone (a phone's lookup is the search icon, with no ⌘K)
+export const nameOf = (beat, phone) => (phone && beat.namePhone) || beat.name;
 
 // A phone or a coarse pointer gets the phone route
 export const isPhone = (vw, coarse) => vw <= 640 || coarse;
