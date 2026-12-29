@@ -46,9 +46,13 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   const seen = [];
   const inCopy = (body) => `(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d ? (${body})(d) : null; })()`;
   const probes = [
-    ["Inspiration opened", inCopy(`(d) => d.querySelector(".names-tabs [aria-current]")?.textContent.trim() === "Inspiration"`)],
+    ["About opened by pressing the outer shell", inCopy(`(d) => !d.body.classList.contains("sphere-landing") && d.querySelector(".names-sub [aria-current]")?.textContent.trim() === "About"`)],
+    ["back at the sphere after a press outside it", inCopy(`(d) => d.body.classList.contains("sphere-landing")`)],
+    ["Projects opened by pressing its shell", inCopy(`(d) => !d.body.classList.contains("sphere-landing") && d.querySelector(".names-sub [aria-current]")?.textContent.trim() === "Projects"`)],
     ["project card detail opened", inCopy(`(d) => d.querySelector("#popup")?.open === true`)],
+    ["dust skin picked", inCopy(`(d) => d.querySelector('button[data-look="dust"]')?.matches('[aria-pressed="true"], [aria-current]')`)],
     ["forest palette picked", inCopy(`(d) => d.querySelector("#palette-current")?.textContent === "forest"`)],
+    ["cloud skin picked", inCopy(`(d) => d.querySelector('button[data-look="cloud"]')?.matches('[aria-pressed="true"], [aria-current]')`)],
     ["2020 chosen", inCopy(`(d) => [...d.querySelectorAll(".things-tabs button")].some((b) => b.getAttribute("aria-pressed") === "true" && b.textContent.trim() === "2020")`)],
     ["lookup typed", inCopy(`(d) => d.querySelector(".keys-palette input")?.value === "conan"`)],
   ];
@@ -57,7 +61,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
     seen.push([name, ok]);
     await page.screenshot({ path: `${out}/desktop-shot-${seen.length}.png` });
   }
-  check("shots: section, card, palette, year and lookup each happened in the copy, in order", seen.every(([, g]) => g), JSON.stringify(seen));
+  check("shots: section, return, level, card, skin, palette, year and lookup each happened in the copy, in order", seen.every(([, g]) => g), JSON.stringify(seen));
   await page.waitForFunction(() => document.querySelector(".montage-cursor")?.hidden, { timeout: 15000 }).catch(() => {});
   check("finished: the montage stays with its controls, the cursor is gone", (await has(page, ".montage .m-replay")) && await page.evaluate(() => document.querySelector(".montage-cursor").hidden));
   check("isolation: storage unchanged by the copy's clicks", (await storage(page)) === before, before.slice(0, 120));
@@ -87,12 +91,14 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   await page.keyboard.press("Enter"); await sleep(600);
   check("replay (keyboard): the montage comes back from the start", await has(page, ".montage"));
   await page.evaluate(() => { document.activeElement?.blur(); });
-  const tab = await page.evaluate(() => { const b = [...document.querySelectorAll(".names-tabs button")].find((x) => x.textContent.trim() === "Inspiration"); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
-  await page.mouse.click(tab[0], tab[1]); await sleep(400);
-  check("a real press on a page control stops it and the control acts on that same press", !(await has(page, ".montage")) && await page.evaluate(() => document.querySelector(".names-tabs [aria-current]")?.textContent.trim() === "Inspiration" && !document.querySelector(".montage-entry").hidden));
-  await page.click(".montage-entry"); await sleep(600);
+  await page.click("#looks-toggle"); await sleep(400);
+  check("a real press on a page control stops it and the control acts on that same press", !(await has(page, ".montage")) && await page.evaluate(() => document.querySelector("#looks-toggle").getAttribute("aria-expanded") === "true" && !document.querySelector(".montage-entry").hidden));
+  await page.click("#looks-toggle"); await sleep(300);
+  await page.click(".montage-entry"); await sleep(2800);
+  const wr = await rect(page, ".montage-frame");
+  await page.mouse.move(wr.x + wr.w / 2, wr.y + wr.h / 2);
   await page.mouse.wheel({ deltaY: 200 }); await sleep(300);
-  check("a wheel stops it", !(await has(page, ".montage")));
+  check("a wheel over the panel stops it", !(await has(page, ".montage")));
   await page.click(".montage-entry"); await sleep(600);
   await page.keyboard.press("ArrowDown"); await sleep(300);
   check("another key stops it", !(await has(page, ".montage")));
@@ -172,8 +178,17 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   const cov = await page.evaluate(() => { const c = document.querySelector(".montage-cover"); return c && [getComputedStyle(c).display, getComputedStyle(c).backgroundColor !== "rgba(0, 0, 0, 0)"]; });
   check("phone: a cover in the page's colour hides the reading text behind the panel", cov && cov[0] === "block" && cov[1], JSON.stringify(cov));
   const href = await page.evaluate(() => location.href);
-  await page.touchscreen.tap(195, 20); await sleep(300);
-  check("phone: a tap on the cover only closes the montage; nothing under it opens", !(await has(page, ".montage")) && (await page.evaluate(() => location.href)) === href);
+  const mu = await page.evaluate(() => { const r = document.querySelector("#music").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  await page.touchscreen.tap(mu[0], mu[1]); await sleep(400);
+  check("phone: a tap on the cover over the music button only closes the montage; the music does not start", !(await has(page, ".montage")) && (await page.evaluate(() => location.href)) === href && (await page.evaluate(() => document.querySelector("#music").getAttribute("aria-pressed"))) === "false");
+  await page.tap(".montage-entry"); await sleep(2500);
+  await page.mouse.wheel({ deltaY: 300 }); await sleep(400);
+  check("phone: a wheel on the cover stops the montage", !(await has(page, ".montage")));
+  await page.tap(".montage-entry"); await sleep(2500);
+  const sw = await page.touchscreen.touchStart(195, 400);
+  await sw.move(195, 300); await sw.end(); await sleep(400);
+  check("phone: a swipe that starts on the cover stops the montage", !(await has(page, ".montage")));
+  await page.evaluate(() => document.querySelector(".m-skip")?.click());   // a failed check above leaves it up
   await page.tap(".montage-entry"); await sleep(2500);
   await sleep(8000);
   await page.screenshot({ path: `${out}/phone-shot.png` });
@@ -189,8 +204,9 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   const c = await page.evaluate(() => { const e = document.querySelector(".montage-cover"); return e && getComputedStyle(e).display; });
   check("narrow window: the montage plays and the cover is up", (await has(page, ".montage-frame.in")) && c === "block");
   const href = await page.evaluate(() => location.href);
-  await page.mouse.click(350, 700); await sleep(300);
-  check("narrow window: a click on the cover only closes the montage", !(await has(page, ".montage")) && (await page.evaluate(() => location.href)) === href);
+  const mu = await page.evaluate(() => { const r = document.querySelector("#music").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  await page.mouse.click(mu[0], mu[1]); await sleep(300);
+  check("narrow window: a click on the cover over the music button only closes the montage; the music does not start", !(await has(page, ".montage")) && (await page.evaluate(() => location.href)) === href && (await page.evaluate(() => document.querySelector("#music").getAttribute("aria-pressed"))) === "false");
   await page.screenshot({ path: `${out}/narrow-after-close.png` });
   await page.close();
 }

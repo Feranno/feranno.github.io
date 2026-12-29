@@ -104,6 +104,10 @@ export function initMontage() {
     const cover = el("div", { class: "montage-cover", "aria-hidden": "true" });
     for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"]) cover.addEventListener(type, (e) => e.stopPropagation());
     cover.addEventListener("click", (e) => { e.stopPropagation(); stop(); entry.focus(); });
+    // a wheel or a swipe that starts on the cover is the visitor scrolling the page: it stops the montage too
+    cover.addEventListener("wheel", (e) => { if (e.isTrusted) stop(); }, { passive: true });
+    cover.addEventListener("touchmove", (e) => { if (e.isTrusted) stop(); }, { passive: true });
+    cover.addEventListener("pointercancel", (e) => { if (e.isTrusted) stop(); });
     const root = el("section", { class: "montage", "aria-label": TEXT.region }, cover, marquee, frameWrap, cap, bar, yt, link, cursor);
     r.root = root;
     document.body.prepend(root);   // first in the page's order, and the focus starting point (the page's own scripts focus a heading), so the first Tab reaches the controls
@@ -218,6 +222,16 @@ export function initMontage() {
       if (d === 0) { place(target); tween = null; }
     };
     const rectOf = (n) => { const b = n.getBoundingClientRect(); return toViewport(r.rect, b.left + b.width / 2, b.top + b.height / 2); };
+    const pulse = () => { cursor.classList.add("press"); setTimeout(() => cursor.classList.remove("press"), 220); };
+    // The scene reads window pointer events: a move lights the shell under the pointer, a press (down and up
+    // in place) opens it. They go to the copy's canvas, in the copy's own pixels.
+    const pointer = (x, y, press) => {
+      const w = win(), c = doc()?.querySelector(".scene-canvas");
+      if (!w || !c) return;
+      const o = { clientX: x, clientY: y, bubbles: true, pointerId: 1, isPrimary: true, pointerType: "mouse", button: 0 };
+      c.dispatchEvent(new w.PointerEvent("pointermove", o));
+      if (press) { c.dispatchEvent(new w.PointerEvent("pointerdown", o)); c.dispatchEvent(new w.PointerEvent("pointerup", o)); }
+    };
     const fire = (s) => {
       const d = s.dur ?? 0.8;
       if (s.leave) {
@@ -240,17 +254,18 @@ export function initMontage() {
         }]));
         return;
       }
-      if (s.move?.sphere) {
-        const [fx, fy] = s.move.sphere;
+      if (s.move?.sphere || s.press) {
+        const [fx, fy] = s.move?.sphere ?? s.press;
         moveTo(toViewport(r.rect, fx * r.rect.virtual.w, fy * r.rect.virtual.h), d);
+        if (s.hover && tween) tween.hover = true;
+        if (s.press) later.push([r.t + d + 0.1, () => { pulse(); pointer(fx * r.rect.virtual.w, fy * r.rect.virtual.h, true); }]);
         return;
       }
       const target = find(s.click ?? s.move);
       if (!target) return;
       moveTo(rectOf(target), d);
       if (s.click) later.push([r.t + d + 0.1, () => {
-        cursor.classList.add("press");
-        setTimeout(() => cursor.classList.remove("press"), 220);
+        pulse();
         (find(s.click) ?? target).click();
       }]);
     };
@@ -291,6 +306,7 @@ export function initMontage() {
           const p = tween.dur === 0 ? 1 : (t - tween.t0) / tween.dur;
           const e = ease(p);
           place({ x: tween.from.x + (tween.to.x - tween.from.x) * e, y: tween.from.y + (tween.to.y - tween.from.y) * e });
+          if (tween.hover) { const k = rect.w / rect.virtual.w; pointer((pos.x - rect.x) / k, (pos.y - rect.y) / k, false); }
           if (p >= 1) tween = null;
         }
         if (t >= TOTAL_S && !later.length && !r.done) {

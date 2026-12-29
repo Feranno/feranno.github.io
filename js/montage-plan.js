@@ -11,18 +11,18 @@ export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 36;
 // of the button when several share the selector. A step whose target is missing is skipped, never an error.
 export const SHOTS = [
   { id: "draw",    from: 0,  to: 5,  steps: [
-    { at: 2.5, move: { sphere: [0.3, 0.55] }, dur: 1.2 },
-    { at: 3.8, move: { sphere: [0.55, 0.4] }, dur: 1.0 } ] },
+    { at: 2.5, move: { sphere: [0.36, 0.5] }, dur: 1.2, hover: true },
+    { at: 3.8, move: { sphere: [0.56, 0.4] }, dur: 1.0, hover: true } ] },
   { id: "section", from: 5,  to: 11, steps: [
-    { at: 5.4, click: { find: ".names-tabs button", text: "Inspiration" }, dur: 0.9 },
-    { at: 8.4, click: { find: ".names-tabs button", text: "Home" }, dur: 0.9 } ] },
+    { at: 5.4, press: [0.477, 0.195], dur: 0.9 },    // the outer shell opens About; a press outside the sphere goes home
+    { at: 8.6, press: [0.04, 0.53], dur: 0.9 } ] },
   { id: "level",   from: 11, to: 17, steps: [
-    { at: 11.3, click: { find: ".names-sub button", text: "Projects" }, dur: 0.8 },
+    { at: 11.3, press: [0.477, 0.302], dur: 0.9 },   // the next shell in opens Projects
     { at: 13.2, click: { find: "#read-projects .card, #project-0 .profile-grid img" }, dur: 0.9 },
     { at: 15.6, click: { find: "#popup-close" }, dur: 0.7 } ] },
   { id: "look",    from: 17, to: 23, steps: [
     { at: 17.2, click: { find: "#looks-toggle" }, dur: 0.7 },
-    { at: 18.4, click: { find: "button[data-look=\"wire\"]" }, dur: 0.6 },
+    { at: 18.4, click: { find: "button[data-look=\"dust\"]" }, dur: 0.6 },   // the site opens on wire: each press changes the skin
     { at: 19.8, click: { find: "button[data-palette=\"forest\"]" }, dur: 0.6 },
     { at: 21.0, click: { find: "button[data-look=\"cloud\"]" }, dur: 0.6 },
     { at: 22.1, click: { find: "#looks-toggle" }, dur: 0.5 } ] },
