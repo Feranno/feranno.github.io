@@ -32,7 +32,7 @@ export const SHOTS = [
     { at: 22.1, click: { find: "#looks-toggle" }, dur: 0.5 } ] },
   { id: "year",    from: 23, to: 30, steps: [
     { at: 23.3, click: { find: ".names-tabs button", text: "Inspiration" }, dur: 0.8 },
-    { at: 24.6, click: { find: ".names-sub button", text: "Links" }, dur: 0.8 },
+    { at: 24.6, click: { find: ".names-sub button, .site-nav button", text: "Links" }, dur: 0.8 },   // the tabs row is hidden on desktop (sphere and cloud), where the left column's Links opens it
     { at: 26.2, click: { find: ".things-tabs button", text: "2020" }, dur: 0.9 },
     { at: 28.2, move: { find: ".link-row" }, dur: 0.9 } ] },
   { id: "search",  from: 30, to: 36, steps: [
