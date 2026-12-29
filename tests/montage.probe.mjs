@@ -43,6 +43,9 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   const v = await rect(page, ".montage-video");
   check("desktop: the video is visible under the panel, at least 200 px each way, not covered", v && v.w >= 356 && v.h >= 200 && v.y >= r.y + r.h, JSON.stringify(v));
   await page.screenshot({ path: `${out}/desktop-panel-drawn.png` });
+  const clearOfHeader = (rects) => rects.header && rects.bar && rects.frame && rects.header.bottom <= rects.bar.top && rects.header.bottom <= rects.frame.top;
+  const headerRects = (pg) => pg.evaluate(() => { const g = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && { top: r.top, bottom: r.bottom }; }; return { header: g("header"), bar: g(".montage-bar"), frame: g(".montage-frame") }; });
+  check("desktop 1440x900: the controls and the panel start below the header and its section nav", clearOfHeader(await headerRects(page)), JSON.stringify(await headerRects(page)));
   const seen = [];
   const inCopy = (body) => `(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d ? (${body})(d) : null; })()`;
   const probes = [
@@ -159,6 +162,15 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   await page.close();
 }
 
+// ---- a short desktop window: the panel still clears the header
+{
+  const page = await open({ viewport: { width: 1280, height: 720 } });
+  await sleep(3200);
+  const rr = await page.evaluate(() => { const g = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && { top: r.top, bottom: r.bottom }; }; const v = document.querySelector(".montage-video")?.getBoundingClientRect(); return { header: g("header"), bar: g(".montage-bar"), frame: g(".montage-frame"), videoBottom: v && v.bottom }; });
+  check("desktop 1280x720: the controls and the panel start below the header and its section nav, the video fits", rr.header && rr.bar && rr.frame && rr.header.bottom <= rr.bar.top && rr.header.bottom <= rr.frame.top && rr.videoBottom <= 720, JSON.stringify(rr));
+  await page.close();
+}
+
 // ---- phone: touch, replay entry only
 {
   const page = await open({ viewport: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } });
@@ -175,12 +187,22 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   check("phone: every control is at least 44 px and borderless with no fill", targets.length === 4 && targets.every(([w, h, bg, bw]) => w >= 44 && h >= 44 && bg === "rgba(0, 0, 0, 0)" && bw === "0px"), JSON.stringify(targets));
   check("phone: no sideways scroll", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.screenshot({ path: `${out}/phone-panel.png` });
+  // the copy is 390 px wide, so it shows the plain index: the shots click its group tabs and its first project row
+  const inPlain = (body) => `(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d && d.body.classList.contains("boring") && (${body})(d); })()`;
+  const wait = (expr) => page.waitForFunction(expr, { timeout: 20000, polling: 100 }).then(() => true, () => false);
+  check("phone replay: the section shot opens Inspiration in the copy's plain index", await wait(inPlain(`(d) => d.querySelector('.b-tabs [aria-selected="true"]')?.textContent.trim() === "Inspiration"`)));
+  check("phone replay: it returns to Home", await wait(inPlain(`(d) => d.querySelector('.b-tabs [aria-selected="true"]')?.textContent.trim() === "Home"`)));
+  check("phone replay: the level shot opens a project's detail", await wait(inPlain(`(d) => d.querySelector("#popup")?.open === true`)));
   const cov = await page.evaluate(() => { const c = document.querySelector(".montage-cover"); return c && [getComputedStyle(c).display, getComputedStyle(c).backgroundColor !== "rgba(0, 0, 0, 0)"]; });
   check("phone: a cover in the page's colour hides the reading text behind the panel", cov && cov[0] === "block" && cov[1], JSON.stringify(cov));
   const href = await page.evaluate(() => location.href);
   const mu = await page.evaluate(() => { const r = document.querySelector("#music").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
   await page.touchscreen.tap(mu[0], mu[1]); await sleep(400);
   check("phone: a tap on the cover over the music button only closes the montage; the music does not start", !(await has(page, ".montage")) && (await page.evaluate(() => location.href)) === href && (await page.evaluate(() => document.querySelector("#music").getAttribute("aria-pressed"))) === "false");
+  await page.tap(".montage-entry"); await sleep(2500);
+  const slip = await page.touchscreen.touchStart(mu[0], mu[1]);
+  await slip.move(mu[0] + 5, mu[1] + 4); await slip.end(); await sleep(400);   // Chrome sends no touchmove inside a tap's slop, so this pins the outcome, not the listener
+  check("phone: a tap that slips a few pixels over the music button still only closes the montage", !(await has(page, ".montage")) && (await page.evaluate(() => document.querySelector("#music").getAttribute("aria-pressed"))) === "false");
   await page.tap(".montage-entry"); await sleep(2500);
   await page.mouse.wheel({ deltaY: 300 }); await sleep(400);
   check("phone: a wheel on the cover stops the montage", !(await has(page, ".montage")));

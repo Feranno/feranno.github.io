@@ -42,6 +42,15 @@ test("desktop panel: 16:9, about 40% of the width, in the left column, the video
   assert.equal(panelRect(1440, 900, false).w, 576);   // 40% of 1440
 });
 
+test("desktop panel starts below the page header and still fits with the player", () => {
+  for (const [vw, vh, head] of [[1440, 900, 250], [1280, 720, 250]]) {
+    const r = panelRect(vw, vh, false, head);
+    assert.ok(r.y - 44 >= head, `bar clears the header at ${vw}x${vh}`);
+    assert.ok(r.y + r.h + 12 + r.player.h <= vh, `fits ${vw}x${vh}`);
+  }
+  assert.equal(panelRect(1440, 900, false, 0).y, 140);   // no header to clear: the plan's 96 px top
+});
+
 test("phone panel fits the viewport with the player at least 200 px wide", () => {
   const r = panelRect(390, 844, true);
   assert.ok(r.x >= 0 && r.x + r.w <= 390);

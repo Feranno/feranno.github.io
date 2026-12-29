@@ -14,11 +14,11 @@ export const SHOTS = [
     { at: 2.5, move: { sphere: [0.36, 0.5] }, dur: 1.2, hover: true },
     { at: 3.8, move: { sphere: [0.56, 0.4] }, dur: 1.0, hover: true } ] },
   { id: "section", from: 5,  to: 11, steps: [
-    { at: 5.4, press: [0.477, 0.195], dur: 0.9 },    // the outer shell opens About; a press outside the sphere goes home
-    { at: 8.6, press: [0.04, 0.53], dur: 0.9 } ] },
+    { at: 5.4, press: [0.477, 0.195], plain: { click: { find: ".b-tabs button", text: "Inspiration" } }, dur: 0.9 },    // the outer shell opens About; a press outside the sphere goes home
+    { at: 8.6, press: [0.04, 0.53], plain: { click: { find: ".b-tabs button", text: "Home" } }, dur: 0.9 } ] },
   { id: "level",   from: 11, to: 17, steps: [
-    { at: 11.3, press: [0.477, 0.302], dur: 0.9 },   // the next shell in opens Projects
-    { at: 13.2, click: { find: "#read-projects .card, #project-0 .profile-grid img" }, dur: 0.9 },
+    { at: 11.3, press: [0.477, 0.302], plain: { move: { find: ".b-sub", text: "Projects" } }, dur: 0.9 },   // the next shell in opens Projects
+    { at: 13.2, click: { find: "#read-projects .card, #project-0 .profile-grid img" }, plain: { click: { find: "#b-home .b-row" } }, dur: 0.9 },
     { at: 15.6, click: { find: "#popup-close" }, dur: 0.7 } ] },
   { id: "look",    from: 17, to: 23, steps: [
     { at: 17.2, click: { find: "#looks-toggle" }, dur: 0.7 },
@@ -27,7 +27,7 @@ export const SHOTS = [
     { at: 21.0, click: { find: "button[data-look=\"cloud\"]" }, dur: 0.6 },
     { at: 22.1, click: { find: "#looks-toggle" }, dur: 0.5 } ] },
   { id: "year",    from: 23, to: 30, steps: [
-    { at: 23.3, click: { find: ".names-tabs button", text: "Inspiration" }, dur: 0.8 },
+    { at: 23.3, click: { find: ".names-tabs button", text: "Inspiration" }, plain: { click: { find: ".b-tabs button", text: "Inspiration" } }, dur: 0.8 },
     { at: 24.6, click: { find: ".names-sub button", text: "Links" }, dur: 0.8 },
     { at: 26.2, click: { find: ".things-tabs button", text: "2020" }, dur: 0.9 },
     { at: 28.2, move: { find: ".link-row" }, dur: 0.9 } ] },
@@ -51,9 +51,10 @@ export const isPhone = (vw, coarse) => vw <= 640 || coarse;
 
 // The montage panel's rectangle {x, y, w, h} in viewport pixels, and the virtual size of the site copy inside it.
 // Desktop: about 40% of the width in the left column, 16:9, shrunk until it and the player under it fit the height.
+// clearTop: the bottom edge of the page's fixed header (its section nav column included) in pixels; the desktop controls and panel start below it.
 // Phone: nearly the full width, as tall as the height allows (the copy then lays out as the phone layout does).
-export function panelRect(vw, vh, phone) {
-  const top = phone ? 104 : 96, gap = 12, bar = 44, playerMin = 200, playerMinW = 356;   // YouTube's embed needs a viewport of at least 200x200
+export function panelRect(vw, vh, phone, clearTop = 0) {
+  const top = phone ? 104 : Math.max(96, clearTop), gap = 12, bar = 44, playerMin = 200, playerMinW = 356;   // YouTube's embed needs a viewport of at least 200x200
   if (phone) {
     const w = vw - 16;
     const playerH = Math.max(playerMin, Math.round(w * 9 / 16));

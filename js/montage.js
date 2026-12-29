@@ -104,9 +104,8 @@ export function initMontage() {
     const cover = el("div", { class: "montage-cover", "aria-hidden": "true" });
     for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"]) cover.addEventListener(type, (e) => e.stopPropagation());
     cover.addEventListener("click", (e) => { e.stopPropagation(); stop(); entry.focus(); });
-    // a wheel or a swipe that starts on the cover is the visitor scrolling the page: it stops the montage too
+    // a wheel, or a swipe the browser takes for scrolling (pointercancel), is the visitor scrolling the page: it stops the montage too. A touchmove alone does not, since a tap that slips a few pixels still has to reach the cover's click
     cover.addEventListener("wheel", (e) => { if (e.isTrusted) stop(); }, { passive: true });
-    cover.addEventListener("touchmove", (e) => { if (e.isTrusted) stop(); }, { passive: true });
     cover.addEventListener("pointercancel", (e) => { if (e.isTrusted) stop(); });
     const root = el("section", { class: "montage", "aria-label": TEXT.region }, cover, marquee, frameWrap, cap, bar, yt, link, cursor);
     r.root = root;
@@ -117,7 +116,9 @@ export function initMontage() {
 
     // ---- layout
     const layout = () => {
-      const rect = panelRect(innerWidth, innerHeight, phone());
+      // the fixed header (logo and the section nav column under it) is part of the page the visitor keeps seeing
+      const head = Math.max(0, ...[...document.querySelectorAll("header, .site-nav")].map((n) => Math.ceil(n.getBoundingClientRect().bottom)));
+      const rect = panelRect(innerWidth, innerHeight, phone(), innerWidth > 800 ? head + 8 : 0);
       r.rect = rect;
       const k = rect.w / rect.virtual.w;
       Object.assign(cover.style, innerWidth <= 800 ? { left: "", top: "", width: "", height: "" } : { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
@@ -232,7 +233,9 @@ export function initMontage() {
       c.dispatchEvent(new w.PointerEvent("pointermove", o));
       if (press) { c.dispatchEvent(new w.PointerEvent("pointerdown", o)); c.dispatchEvent(new w.PointerEvent("pointerup", o)); }
     };
-    const fire = (s) => {
+    const fire = (step) => {
+      // a phone-width copy shows the plain index with no sphere or names row, so a step that names a `plain` action does that instead
+      const s = step.plain && doc()?.body.classList.contains("boring") ? { dur: step.dur, ...step.plain } : step;
       const d = s.dur ?? 0.8;
       if (s.leave) {
         moveTo({ x: r.rect.x + r.rect.w + 40, y: r.rect.y + r.rect.h * 0.5 }, d);
