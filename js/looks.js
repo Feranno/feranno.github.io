@@ -37,7 +37,7 @@ const SKINS = { wire: "wire", dust: "dust", cloud: "wire", "original cloud": "wi
 const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
 // Overlays, apart from the shape: the grid of squares and mycelium growing on it.
 const OVERLAYS = ["grid", "mycelium"];
-const overlaysAsked = () => new Set("grid,mycelium".split(",").filter((o) => OVERLAYS.includes(o)));
+const overlaysAsked = () => new Set("grid".split(",").filter((o) => OVERLAYS.includes(o)));
 export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycelium: overlaysAsked().has("mycelium") });
 
 // A look asked for under an earlier name opens on the nearest of today's
@@ -47,7 +47,7 @@ const nameOf = (look) => {
   return VIEWS.includes(n) || SKINS[n] || n === "none" ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
 };
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
-const wanted = () => "wire";   // every load opens on the wire sphere, phones included
+const wanted = () => "original cloud";   // every load opens on the original cloud, phones included
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
 // else wire
