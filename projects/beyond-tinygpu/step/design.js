@@ -44,7 +44,7 @@ export const SLIDES = [
   { id: "alu-hdl", ch: "tiny-gpu", view: "HDL", kind: "hdl", file: "alu" },
   { id: "gpu-hdl", ch: "tiny-gpu", view: "HDL", kind: "hdl", file: "dispatcher" },
   // where tiny-gpu's 30,849 clocks go, and what each feature below takes out of them (rtl/breakdown.json)
-  { id: "clocks", ch: "Clocks", view: "30,849 clocks", kind: "clocks" },
+  { id: "clocks", ch: "Clocks", view: "The ball", kind: "clocks" },
   { id: "div-arch", ch: "Divergence", view: "Architecture", kind: "arch", gpu: ["core"], core: ["pc", "stage"] },
   { id: "div-run", ch: "Divergence", view: "In practice", kind: "trace", feat: "divergence", names: ["tiny-gpu", "divergence"], lanes: true },
   { id: "div-hdl", ch: "Divergence", view: "HDL", kind: "hdl", file: "warps", spec: "divergence" },
