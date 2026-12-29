@@ -239,6 +239,30 @@ for (const [vw, vh] of [[1280, 720], [1366, 650]]) {
   await page.close();
 }
 
+// ---- phone replay, year shot: the cursor stays inside the panel through the shots and 2020 gets chosen, on a tall and a short phone
+for (const [vw, vh] of [[390, 844], [375, 667]]) {
+  const page = await open({ viewport: { width: vw, height: vh, deviceScaleFactor: 1, isMobile: true, hasTouch: true } });
+  await sleep(3000);
+  await page.tap(".montage-entry");
+  const res = await page.evaluate(() => new Promise((done) => {
+    const t0 = Date.now();
+    let outside = 0, year = false, samples = 0;
+    const iv = setInterval(() => {
+      const f = document.querySelector(".montage-frame")?.getBoundingClientRect(), c = document.querySelector(".montage-cursor");
+      const d = document.querySelector(".montage-copy")?.contentDocument;
+      if (f && c && !c.hidden) {
+        const k = c.getBoundingClientRect(), x = k.left, y = k.top;
+        samples++;
+        if (x < f.left - 1 || x > f.right + 1 || y < f.top - 1 || y > f.bottom + 1) outside++;
+      }
+      if ([...(d?.querySelectorAll(".things-tabs button") ?? [])].some((b) => b.getAttribute("aria-pressed") === "true" && b.textContent.trim() === "2020")) year = true;
+      if (Date.now() - t0 > 33000) { clearInterval(iv); done({ outside, year, samples }); }
+    }, 100);
+  }));
+  check(`phone ${vw}x${vh} replay: the cursor stays inside the panel through the shots and 2020 is chosen`, res.samples > 100 && res.outside === 0 && res.year, JSON.stringify(res));
+  await page.close();
+}
+
 // ---- a slow first visit: the shots wait for the copy's sphere, so the section shot still goes Home, then opens About
 {
   const page = await open({ slowScene: 4000 });

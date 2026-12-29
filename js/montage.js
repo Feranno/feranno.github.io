@@ -228,6 +228,13 @@ export function initMontage() {
       tween = { from: { ...pos }, to: target, t0: r.t, dur: d };
       if (d === 0) { place(target); tween = null; }
     };
+    // A short copy (a phone's) shows only part of the page: scroll the copy's own window, never the visitor's (no scrollIntoView),
+    // so the target sits above the copy's bottom section row (about 60 px) and the cursor never points at nothing.
+    const bringIntoView = (n) => {
+      const w = win(), b = n.getBoundingClientRect(), top = 8, bottom = r.rect.virtual.h - 64;
+      const by = b.bottom > bottom ? b.bottom - bottom : b.top < top ? b.top - top : 0;
+      if (by) w.scrollBy({ top: by, behavior: "instant" });
+    };
     const rectOf = (n) => { const b = n.getBoundingClientRect(); return toViewport(r.rect, b.left + b.width / 2, b.top + b.height / 2); };
     const pulse = () => { cursor.classList.add("press"); setTimeout(() => cursor.classList.remove("press"), 220); };
     // The scene reads window pointer events: a move lights the shell under the pointer, a press (down and up
@@ -275,6 +282,7 @@ export function initMontage() {
       }
       const target = find(s.click ?? s.move);
       if (!target) return;
+      bringIntoView(target);
       moveTo(rectOf(target), d);
       if (s.click) later.push([r.t + d + 0.1, () => {
         pulse();
