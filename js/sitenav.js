@@ -26,6 +26,18 @@ export function initSiteNav() {
   const paint = () => { shells = document.body.classList.contains("sphere-navigation"); for (const [name, b] of buttons) b.style.setProperty("--dot", sectionColor(layerOf(name), SECTIONS)); };
   paint(); onThemeChange(paint);
   document.querySelector("header").append(nav);        // below the logo and the breadcrumb
+  const main = document.querySelector("main");
+  const clipReading = () => {
+    const phone = matchMedia("(max-width: 640px)").matches && !document.body.classList.contains("boring");
+    const cut = phone ? Math.max(0, main.getBoundingClientRect().bottom - nav.getBoundingClientRect().top) : 0;
+    main.style.setProperty("--nav-clip", `${cut}px`);
+  };
+  addEventListener("scroll", clipReading, { passive: true });
+  addEventListener("resize", clipReading);
+  new ResizeObserver(clipReading).observe(main);
+  addEventListener("boring-on", clipReading);
+  addEventListener("boring-off", clipReading);
+  clipReading();
   (function tick() {
     requestAnimationFrame(tick);
     if (shells !== document.body.classList.contains("sphere-navigation")) paint();

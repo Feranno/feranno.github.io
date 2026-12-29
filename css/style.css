@@ -2069,10 +2069,9 @@ mark.fav { background: none; color: inherit; font-style: italic; }
 /* ---------- No shape (js/looks.js): the scene is hidden, the grid and mycelium stay ---------- */
 body.no-shape canvas.scene-canvas { display: none !important; }   /* !important: the renderer sets display: block inline */
 
-/* ---------- Phone: the plain index only, set like tanishqkumar.github.io: one narrow plain column, no filled boxes, tabs easy to press ---------- */
+/* ---------- Phone: plain index and touch controls ---------- */
 @media (max-width: 640px) {
-  .looks-skins, .looks-shapes { display: none; }          /* no shape picker on a phone */
-  .looks-skins[aria-label="overlays"] { display: flex; }   /* mycelium stays as an option, off until chosen */
+  .looks-skins[aria-label="overlays"] { display: flex; }
   .looks-skins[aria-label="overlays"] button:not([data-overlay="mycelium"]) { display: none; }
   .looks-skins[aria-label="overlays"] button { min-height: 44px; border: 0; background: none; }
   #boring { margin: 72px 0 0; padding: 0 20px 72px; max-width: 34em; font-size: 16px; line-height: 1.55; }
@@ -2181,5 +2180,12 @@ nav button:focus-visible, #looks-toggle:focus-visible, .looks-panel button:focus
 .site-nav button:hover, .site-nav button[aria-current="true"] { color: var(--text); }
 .site-nav button:hover::before, .site-nav button[aria-current="true"]::before { opacity: 1; }
 .site-nav button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
-@media (max-width: 800px) { .site-nav { display: none; } }   /* phone: the names row already carries the sections, so the column would sit on it */
+@media (min-width: 641px) and (max-width: 800px) { .site-nav { display: none; } }
+@media (max-width: 640px) {
+  .site-nav { position: fixed; left: 0; right: 0; bottom: env(safe-area-inset-bottom, 0px); z-index: 100; display: flex; flex-direction: row; align-items: center; gap: 0; margin: 0; font-size: 12px; }
+  .site-nav button { flex: 1; min-width: 44px; min-height: 44px; padding: 0 2px; white-space: nowrap; text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg); }
+  .site-nav button::before { width: 6px; height: 6px; margin-right: 4px; }
+  body:not(.boring) main { clip-path: inset(0 0 var(--nav-clip, 0px) 0); }
+  body:not(.boring) #reading { padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px)); }
+}
 body.boring .site-nav { display: none; }   /* the plain index has its own names row */

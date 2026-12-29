@@ -35,9 +35,9 @@ const FIRST = ARCS;                                             // where an unkn
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", dust: "dust", cloud: "wire", "original cloud": "wire", fractal: "fractal" };
 const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
-// Overlays, apart from the shape: the grid of squares, and mycelium growing on it. Desktop starts with the grid on and mycelium off; phones start with neither. ?overlays=grid,mycelium sets them on desktop (?overlays= for none).
+// Overlays, apart from the shape: the grid of squares and mycelium growing on it.
 const OVERLAYS = ["grid", "mycelium"];
-const overlaysAsked = () => new Set((matchMedia("(max-width: 640px)").matches ? "" : "grid,mycelium").split(",").filter((o) => OVERLAYS.includes(o)));
+const overlaysAsked = () => new Set("grid,mycelium".split(",").filter((o) => OVERLAYS.includes(o)));
 export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycelium: overlaysAsked().has("mycelium") });
 
 // A look asked for under an earlier name opens on the nearest of today's
@@ -190,7 +190,7 @@ export function initLooks(scene) {
       b.disabled = now === ARCS;
       b.setAttribute("aria-pressed", String(overlays[b.dataset.overlay]));
     }
-    const sphereNavigation = shellShape(now) && !inPlain() && !matchMedia("(max-width: 640px)").matches;
+    const sphereNavigation = shellShape(now) && !inPlain();
     const wasSphereNavigation = document.body.classList.contains("sphere-navigation");
     document.body.classList.toggle("sphere-navigation", sphereNavigation);
     if (sphereNavigation && !wasSphereNavigation) document.body.classList.add("sphere-landing");
@@ -229,9 +229,6 @@ export function initLooks(scene) {
   if (openingLook().wonder) scene.setWonder(true);
 
   refresh();
-
-  // A phone opens the plain index and has no shape picker (css/style.css, "Phone")
-  if (matchMedia("(max-width: 640px)").matches) open_("list");
 
   // What js/keys.js drives: the stops bottom up, and the skins
   return {
