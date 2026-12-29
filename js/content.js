@@ -21,6 +21,7 @@
 //             subtitle         one line under the title
 //             facts            [label, value] pairs
 //             gallery          [{ src, caption }], click to enlarge
+//             pdfs             [{ text, href }] links under the gallery
 //             slides           [{ src, caption }]: the detail view slides
 //                              through them in the poster's place; a slide can be
 //                              { video, poster, caption } instead
@@ -173,6 +174,7 @@ const SECTION_LIST = [
           { src: "projects/computer/fetch-decode-execute.jpg", caption: "Fetch, decode, execute" },
           { src: "projects/computer/control-signals.jpg",      caption: "Control signals" },
         ],
+        pdfs: [{ text: "Computer Architecture.pdf", href: "projects/computer/computer-architecture.pdf" }],
       },
       // Dec 9: "making shader kernels go brrr" card removed at Feranno's ask; full card in git history and gpu-card-drafts.md
       // Dec 10: "llm inference performance" card removed at Feranno's ask; the page inference/ is kept, full card in git history

@@ -1433,7 +1433,7 @@ iframe.detail-embed { border: 0; max-height: none; background: #05090e; }
   color: var(--soft);
 }
 
-.detail-facts[hidden], .detail-gallery[hidden], .detail-subtitle[hidden] {
+.detail-facts[hidden], .detail-gallery[hidden], .detail-pdfs[hidden], .detail-subtitle[hidden] {
   display: none;
 }
 
@@ -2249,3 +2249,9 @@ body.boring .site-nav { display: none; }   /* the plain index has its own names 
 @media (prefers-reduced-motion: reduce) {
   .montage *, .montage-entry { transition: none !important; animation: none !important; }
 }
+
+/* PDF links under the project gallery */
+.detail-pdfs { margin: 18px 0 0; }
+.detail-pdfs a { display: inline-flex; min-height: 44px; align-items: center; margin-right: 18px; }
+.detail-pdfs a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.detail-pdfs a:hover { color: var(--accent); }
