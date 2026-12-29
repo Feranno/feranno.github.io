@@ -77,6 +77,7 @@ const SECTION_LIST = [
         text: "beyond-tinygpu", tab: "3D", sortDate: "2026-12-28", keepTitleCase: true, linkText: "Document",
         image: "projects/beyond-tinygpu/cover.jpg",
         noteHref: "projects/beyond-tinygpu/",
+        subtitle: "Keeping the ALUs Busy: Expanding the Die Area with Hardware Optimizations",
       },
       {
         tone: "serious", title: "building a computer, carefully",
