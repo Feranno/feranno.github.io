@@ -9,7 +9,7 @@ export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 36;
 
 // Where the pretend visitor acts inside the copy of the site. `find` is a CSS selector, `text` the exact label
 // of the button when several share the selector. A step whose target is missing is skipped, never an error. The copy opens on the
-// site's default look and the shots use the left section list, which every desktop look and the phone's bottom row share.
+// site's default look and the shots use the left section list, which the default look and the phone's bottom row both show.
 export const SHOTS = [
   { id: "draw",    from: 0,  to: 5,  steps: [
     { at: 3.0, move: { find: ".site-nav button", text: "About" }, dur: 0.9 } ] },    // the copy shows the site's own default look; the section list is what it teaches
@@ -28,7 +28,7 @@ export const SHOTS = [
     { at: 19.8, click: { find: "button[data-palette]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
     { at: 21.0, click: { find: "button[data-look=\"cloud\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
     { at: 22.1, click: { find: "#looks-toggle" }, dur: 0.5 } ] },
-  // Desktop only: a phone's bottom row has no Links, and main removed its names row, so the shot is skipped there (the clock jumps past it)
+  // Desktop only: a phone's bottom row has no Links and phones hide the names row, so the shot is skipped there (the clock jumps past it)
   { id: "year",    from: 23, to: 30, desktopOnly: true, steps: [
     { at: 24.6, click: { find: ".site-nav button", text: "Links" }, dur: 0.8 },
     { at: 26.2, click: { find: ".things-tabs button", text: "2020" }, dur: 0.9 },

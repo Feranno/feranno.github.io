@@ -244,7 +244,7 @@ if (want(7)) for (const [vw, vh] of [[390, 844], [375, 667]].filter((_, i) => !p
   await page.tap(".montage-entry");
   const res = await page.evaluate(() => new Promise((done) => {
     const t0 = Date.now();
-    let outside = 0, year = false, typed = false, samples = 0;
+    let outside = 0, typed = false, typedAt = null, samples = 0;
     const iv = setInterval(() => {
       const f = document.querySelector(".montage-frame")?.getBoundingClientRect(), c = document.querySelector(".montage-cursor");
       const d = document.querySelector(".montage-copy")?.contentDocument;
@@ -253,12 +253,11 @@ if (want(7)) for (const [vw, vh] of [[390, 844], [375, 667]].filter((_, i) => !p
         samples++;
         if (!typed && (x < f.left - 1 || x > f.right + 1 || y < f.top - 1 || y > f.bottom + 1)) outside++;   // once the lookup is typed the cursor leaves the panel by design
       }
-      if ([...(d?.querySelectorAll(".things-tabs button") ?? [])].some((b) => b.getAttribute("aria-pressed") === "true" && b.textContent.trim() === "2020")) year = true;
-      if (d?.querySelector(".keys-palette input")?.value === "conan") typed = true;
-      if (Date.now() - t0 > 30000) { clearInterval(iv); done({ outside, year, typed, samples }); }
+      if (d?.querySelector(".keys-palette input")?.value === "conan" && !typed) { typed = true; typedAt = Date.now() - t0; }
+      if (Date.now() - t0 > 30000) { clearInterval(iv); done({ outside, typedAt, samples }); }
     }, 100);
   }));
-  check(`phone ${vw}x${vh} replay: the cursor stays inside the panel, no year is opened, and the lookup shot after it still plays`, res.samples > 100 && res.outside === 0 && !res.year && res.typed, JSON.stringify(res));
+  check(`phone ${vw}x${vh} replay: the cursor stays inside the panel and the clock jumps the year shot (the lookup is typed within 29 s; about 32 s without the jump)`, res.samples > 100 && res.outside === 0 && res.typedAt !== null && res.typedAt < 29000, JSON.stringify(res));
   await page.close();
 }
 
