@@ -220,7 +220,7 @@ function strip(win, title, lanes) {
   g += `<line x1="${lw}" y1="${yx}" x2="${lw + n * cw}" y2="${yx}" class="ax"/>`;
   for (let i = 0; i <= n; i += step) g += `<line x1="${lw + i * cw}" y1="${yx}" x2="${lw + i * cw}" y2="${yx + 4}" class="ax"/><text x="${lw + i * cw}" y="${yx + 16}" text-anchor="${i ? (i + step > n ? "end" : "middle") : "start"}" class="ck">${i ? "" : "clock "}${fmt(win.from + i)}</text>`;
   const H = yx + 22, Wd = lw + n * cw + 4;
-  return `<div class="trow"><div class="thead"><b>${esc(title)}</b><span>${fmt(win.clocks)} clocks · ALUs used ${win.busy}%</span></div>` +
+  return `<div class="trow" style="max-width:${Wd}px"><div class="thead"><b>${esc(title)}</b><span>${fmt(win.clocks)} clocks · ALUs used ${win.busy}%</span></div>` +
     svg(Wd, H, g, `${title}: each warp's stage on clocks ${win.from} to ${win.from + n - 1}`) + `</div>`;
 }
 function stageKey(lanes, noAhead) {

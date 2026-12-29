@@ -98,8 +98,8 @@
   },
   "core": {
    "kind": "control",
-   "cells": 408,
-   "area": 3911.3,
+   "cells": 419,
+   "area": 3952.5,
    "tex": 4,
    "ch": 1
   },
@@ -167,5 +167,5 @@
    "ch": 1
   }
  },
- "logic_cells": 17052
+ "logic_cells": 17063
 }

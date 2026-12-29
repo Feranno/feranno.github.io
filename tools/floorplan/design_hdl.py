@@ -1,6 +1,6 @@
-"""The HDL the step-through's Design tab shows (projects/beyond-tinygpu/step/assets/hdl.json), whole files.
+"""The HDL the step-through's Design tab shows (projects/beyond-tinygpu/step/assets/hdl-chip.json), whole files.
 
-Usage: python3 design_hdl.py <sv dir> <out hdl.json> <module>...
+Usage: python3 design_hdl.py <sv dir> <out hdl-chip.json> <module>...
 <sv dir> is the chip's own SystemVerilog: src/sv/ in the `tt_submission` artifact of tt-beyond-tinygpu's
 `two-warps` GDS run (the same text as beyond-tinygpu-course's course/solutions/ for warps.sv and alu.sv).
 The page picks line ranges by number, so the numbers match the file."""

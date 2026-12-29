@@ -118,8 +118,10 @@ def main(sub, override, out):
         props = ref.properties
         name = next((v[2].rstrip(b"\x00").decode() for v in props if v[1] == 61), None) if props else None
         if name is None: continue
-        p = part.get(name.lstrip("\\"))
-        if p in (None, "fill"): continue
+        if name.lstrip("\\") not in insts: continue
+        p = part.get(name.lstrip("\\"), "core")             # the few cells no named wire reaches: the core's glue
+        if p == "fill": continue
+        KIND.setdefault(p, "control")
         cname = ref.cell.name if hasattr(ref.cell, "name") else ref.cell
         (bx0, by0), (bx1, by1) = sizes[cname]
         pts = []

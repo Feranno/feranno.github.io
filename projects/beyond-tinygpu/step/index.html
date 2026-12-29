@@ -2,12 +2,15 @@
 <!--
   beyond-tinygpu, step by step: from the layout down to one transistor, back up to the GPU's parts,
   then the ball program running through them, clock by clock.
-  Right arrow or space: next. Left arrow: back. Home: start.
+  Back and Next on the bottom bar, or the arrow keys. Full screen on the bar.
 
   Sources (see ../film/SCRIPT.md for the process facts):
   - assets/die.jpg, hires*.jpg: the two-warps GDS rendered by render_vivid.py (real shapes, chosen colours)
   - assets/section.json: real polygons of a 16 x 9 um window, cut through one NMOS transistor (prep_section.py)
-  - assets/part-*.png, parts.json: every placed cell sorted by the part it drives (map.py; the shared ALUs traced)
+  - assets/parts.json: every placed cell sorted by the part it drives (map.py; the shared ALUs traced)
+  - assets/cells-*.png, cells.json: the same cells by finer part, kind and warp (tools/floorplan/part_masks.py)
+  - assets/traces.json, hdl-chip.json: the Design tab's clock windows and the chip's RTL (tools/floorplan/design_*.py);
+    design.js draws that tab, and assets/design-text.json holds Feranno's words for it
   - assets/run.json: every clock of the ball on the two-warps core, from the course's RTL (trace/ball_trace.py),
     one core, memory answering in 10 clocks
 -->
@@ -148,19 +151,20 @@
 
   /* one way to move in every tab: the bar at the bottom, real size, outside the scaled stage */
   html.phase #nav, html.phase #edgeL, html.phase #edgeR { display: none !important; }
-  #bar { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; height: 52px; display: flex; align-items: center; gap: 4px; padding: 0 6px; background: var(--bg); font: 500 15px/1 Inter, sans-serif; }
+  #bar { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; height: 52px; display: flex; align-items: center; gap: 4px; padding: 0 6px; background: var(--bg); font: 500 15px/1 Inter, sans-serif; white-space: nowrap; }
+  #bar > * { flex-shrink: 0; }
   #bar[hidden] { display: none; }
   #bar button, #bar a { appearance: none; border: 0; background: none; color: var(--text); font: inherit; min-width: 44px; min-height: 44px; padding: 0 10px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
   #bar button:disabled { opacity: .35; cursor: default; }
   #bar button:focus-visible, #bar a:focus-visible, #dz a:focus-visible, #dz [data-mark]:focus-visible { outline: 2px solid #a8d8d8; outline-offset: 2px; }
-  #bar .prog { flex: 1; display: flex; gap: 3px; height: 4px; min-width: 40px; }
+  #bar .prog { flex: 1 1 0; flex-shrink: 1; display: flex; gap: 3px; height: 4px; min-width: 24px; }
   #bar .prog i { flex: 1; background: rgba(255,255,255,.14); border-radius: 2px; } #bar .prog i.on { background: #e8f4f6; } #bar .prog i.ch { margin-left: 6px; }
   #bar .num { font: 400 13px/1 "JetBrains Mono", monospace; color: var(--muted); padding: 0 6px; }
   html.dzon #chapter, html.dzon #cap, html.dzon #legend, html.dzon #scale, html.dzon #labels, html.dzon #shade { display: none; }
   html.dzon #frame { top: 0; }
   /* the Design tab and Fabrication's opening: real-size words, figures and code over the stage */
   #dz { position: fixed; z-index: 5; left: 0; right: 0; top: 0; bottom: 52px; overflow-y: auto; padding: 0 14px 14px; background: var(--bg); color: #d6e2e5; font: 400 14px/1.45 Inter, sans-serif; }
-  #dz[hidden] { display: none; }
+  #dz[hidden] { display: none !important; }
   #dz.chip, #dz.pan { background: none; pointer-events: none; display: flex; flex-direction: column; overflow: hidden; }
   #dz.chip > *, #dz.pan > * { pointer-events: auto; background: var(--bg); margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
   #dz.chip .win, #dz.pan .win { flex: 1; min-height: 60px; background: none; pointer-events: none; }
