@@ -150,8 +150,34 @@
   html.phone #nav .bar i.ch { margin-left: 4px; }
   html.phone #nav .num { font-size: 14px; min-width: 0; flex: 1; text-align: center; }
   html.phone #nav #next { margin-left: 0; }
+
+  /* the Design ladder and the HDL-to-cells frame: real-size text under a small stage, so the code reads on a 640 px column and a phone */
+  html.lad #chapter, html.lad #cap, html.lad #nav, html.lad #legend, html.lad #scale, html.lad #labels, html.lad #loading { display: none; }
+  html.lad #frame { top: 0; }
+  #lad { z-index: 5; position: fixed; left: 0; right: 0; bottom: 0; overflow-y: auto; padding: 4px 16px 12px; background: var(--bg); font: 400 15px/1.45 Inter, sans-serif; color: #d6e2e5; }
+  #lad[hidden] { display: none; }
+  #lad .rows { display: grid; grid-template-columns: max-content 1fr max-content; gap: 6px 12px; align-items: center; margin: 4px 0 12px; }
+  #lad .rows .l { color: var(--muted); } #lad .rows .n { font: 500 14px/1 "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+  #lad .rows .b { height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; } #lad .rows .b i { display: block; height: 100%; background: #6f8c93; border-radius: 4px; }
+  #lad .rows .on { color: #fff; font-weight: 500; } #lad .rows .on.n { color: #fff; } #lad .rows .b.on i { background: #e8f4f6; }
+  #lad .src { font: 500 12px/1 "JetBrains Mono", monospace; color: var(--muted); margin: 6px 0 4px; }
+  #lad pre { margin: 0 0 12px; padding: 0; overflow-x: auto; font: 400 13px/1.5 "JetBrains Mono", monospace; color: #dbe7ea; tab-size: 2; font-variant-ligatures: none; }
+  #lad pre div { white-space: pre; } #lad pre .ln { display: inline-block; width: 3ch; margin-right: 1.5ch; text-align: right; color: #4f6168; user-select: none; }
+  #lad pre .cm { color: #7f9299; } #lad pre .kw { color: #7fd1e8; } #lad pre .sk { color: #4f6168; }
+  #lad .slot { margin: 0 0 10px; min-height: 44px; display: flex; align-items: center; }
+  #lad .gap { color: #7f9299; font-style: italic; }
+  #lad .meas { font: 500 15px/1.5 "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; color: #fff; margin: 0 0 8px; }
+  #lad .meas small { font: 400 13px/1.4 Inter, sans-serif; color: var(--muted); }
+  #lad .rows button { appearance: none; border: 0; background: none; color: #fff; font: 500 16px/1 "JetBrains Mono", monospace; min-width: 44px; min-height: 44px; margin: -18px 0; padding: 0; cursor: pointer; text-align: right; }
+  #lad .rows button:focus-visible { outline: 2px solid #00d1ff; outline-offset: 2px; }
+  #lad .lnav { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+  #lad .lnav button { appearance: none; border: 0; background: none; color: var(--text); font: 500 16px/1 Inter, sans-serif; min-width: 44px; min-height: 44px; padding: 0 12px; cursor: pointer; }
+  #lad .lnav button:disabled { opacity: .4; cursor: default; }
+  #lad .lnav button:focus-visible { outline: 2px solid #00d1ff; outline-offset: 2px; }
+  #lad .lnav span { font: 400 14px/1 "JetBrains Mono", monospace; color: var(--muted); }
 </style></head>
 <body>
+<div id="lad" hidden></div>
 <div id="frame">
 <canvas id="gl" width="1920" height="1080"></canvas>
 <div id="shade"></div>
@@ -239,12 +265,15 @@ const fitFrame = () => {
     for (const id of ["chapter", "cap", "nav"]) document.body.appendChild($(id));    // out of the scaled stage
     if (!phone) for (const id of ["chapter", "cap", "nav"]) $("frame").appendChild($(id));
   }
-  const s = phone ? innerWidth / FW : Math.min(innerWidth / FW, innerHeight / FH);
-  $("frame").style.transform = phone ? `scale(${s}) translate(-50%, 0)` : `scale(${s}) translate(-50%, -50%)`;
+  const lad = root.classList.contains("lad");
+  const s = lad ? Math.min(innerWidth / FW, innerHeight * 0.4 / FH) : phone ? innerWidth / FW : Math.min(innerWidth / FW, innerHeight / FH);
+  $("frame").style.transform = phone || lad ? `scale(${s}) translate(-50%, 0)` : `scale(${s}) translate(-50%, -50%)`;
+  $("lad").style.top = Math.round(FH * s * 0.78) + "px";
 };
 fitFrame(); addEventListener("resize", fitFrame);
 const J = async (u) => (await fetch(u)).json();
-const [SEC, REGS, PARTS, HI, HI2, RUN, PBOX, TINY] = await Promise.all(["section", "regs", "parts", "hires", "hires2", "run", "partbox", "run_tiny"].map((n) => J(`assets/${n}.json`)));
+const [SEC, REGS, PARTS, HI, HI2, RUN, PBOX, TINY, HDL, LT] = await Promise.all(["section", "regs", "parts", "hires", "hires2", "run", "partbox", "run_tiny", "hdl", "ladder-text"].map((n) => J(`assets/${n}.json`)));
+const BREAK = await J("../rtl/breakdown.json");               // the one-core clock counts, one bar per feature added
 const W = 1378.16, H = 225.76;
 const [wx0, wy0, wx1, wy1] = SEC.window, WW = wx1 - wx0, WH = wy1 - wy0, YC = SEC.ycut;
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
@@ -401,6 +430,14 @@ const cutAt = (x, z) => [x, TY - 0.006, z];
 const partCam = (g) => { const [a, b, c, d] = PBOX[g], w = Math.min(1500, Math.max(520, (c - a) * 1.12, (d - b) * 1.778 * 1.9)); return top((a + c) / 2, (b + d) / 2 - w / 1.778 * 0.13, w); };
 const partStep = (g, s) => ({ ch: "The GPU's parts", cam: partCam(g), set: { die: 1, dim: 0.95, r5: 0, t0: 0, rest: 0, parts: { [g]: 1 } }, legend: g, dur: 0.8,
   h: PNAME[g], s });
+const CLK = ["gpu_one_core", "gpu_one_divergence", "gpu_one_cache", "gpu_one_pipeline", "gpu_one_warps"].map((k) => BREAK[k].reduce((a, b) => a + b, 0));
+const LADDER = [   // g: the part of the die that holds the feature's cells; hdl: its key in assets/hdl.json
+  { label: "tiny-gpu's design", hdl: "tiny", wrong: TINY.wrong.length, cells: 7174, cellsOf: "the whole tiny-gpu design" },
+  { label: "+ divergence", hdl: "divergence", g: "thread", wrong: 0 },
+  { label: "+ instruction cache", hdl: "cache", g: "icache", wrong: 0 },
+  { label: "+ fetch ahead", hdl: "pipeline", g: "fetch", wrong: 0 },
+  { label: "+ 2 warps", hdl: "warps", all: true, wrong: 0, cells: PARTS.logic_cells, cellsOf: "the whole two-warp core" },
+];
 const STEPS = [
   { ch: "The result", cam: dieView, set: { open: 1 }, panel: 1, race: 4000, h: "", s: "" },
   { ch: "The layout", cam: dieView, set: { open: 0, die: 1 }, dur: 1.0, scale: 1, h: "beyond-tinygpu, laid out as a chip",
@@ -467,6 +504,14 @@ const STEPS = [
     s: "ALUs used in 18.3% of their slots. tiny-gpu's design, one block at a time and no cache, took 30,849 clocks with them busy 2.9% of the time. Simulation, with memory answering in 10 clocks; the chip's pins would be slower." },
   { ch: "Side by side", race: 3000, cam: cmpView, set: { run: 0, play: 0, dim: 0, cmp: 1, tiny: 1 }, panel: 1, dur: 1.0, h: "", s: "" },
   { ch: "What's next", cam: cmpView, set: { cmp: 0, die: 0, tiny: 0, next: 1 }, panel: 1, h: "", s: "" },
+  // Design: one step per feature added to tiny-gpu's design, each with its HDL, a prediction slot and the measured result.
+  // The words in the slots are Feranno's (assets/ladder-text.json); everything else here is code, numbers and the figure.
+  ...LADDER.map((f, i) => ({ ch: "Design", ladder: i, cam: f.g ? partCam(f.g) : f.all ? dieView : top(TW / 2, TY0 + H / 2, 560), dur: 0.8, panel: 1, h: "", s: "",
+    set: { next: 0, cmp: 0, open: 0, run: 0, play: 0, strip: 0, r5: 0, t0: 0, rest: 0, die: f.g || f.all ? 1 : 0, tiny: f.g || f.all ? 0 : 1, dim: f.g ? 0.95 : f.all ? 0.6 : 0,
+      parts: f.all ? Object.fromEntries(Object.keys(PCOL).map((g) => [g, 1])) : f.g ? { [f.g]: 1 } : {} } })),
+  // Fabrication opens here: the HDL of one part, and the cells the synthesis tool made from it, placed on the die.
+  { ch: "HDL to cells", cells: "alu", cam: partCam("alu"), dur: 0.8, panel: 1, h: "", s: "",
+    set: { next: 0, cmp: 0, open: 0, run: 0, play: 0, strip: 0, r5: 0, t0: 0, rest: 0, die: 1, tiny: 0, dim: 0.95, parts: { alu: 1 } } },
 ];
 // resolve each step's full state from the ones before it
 const ZERO = { k3: 0, front: 1, L: Object.fromEntries(NAMES.map((n) => [n, 0])), glass: 0, glassO: 0, nk: 0, beol: 1, channel: 0, flop: 0,
@@ -683,36 +728,76 @@ function draw(s, step, k, tNow) {
 // ---------- step control ----------
 const Q = new URLSearchParams(location.search);
 if (Q.has("phase")) document.documentElement.classList.add("phase");
-// Phase order is independent of the original walkthrough order. The first design
-// frame introduces the kernel, followed by the seven existing part frames.
+// Phase order is independent of the original walkthrough order: Design is the feature ladder (the steps appended
+// after "What's next"), Fabrication opens on the HDL-to-cells frame.
 const phases = {
-  design: [29, 22, 23, 24, 25, 26, 27, 28],
-  fabrication: Array.from({length: 21}, (_, i) => i + 1),
+  design: [40, 41, 42, 43, 44],
+  fabrication: [45, ...Array.from({length: 21}, (_, i) => i + 1)],
   run: Array.from({length: 11}, (_, i) => i + 29),
 };
-const sequence = phases[Q.get("phase")] ?? STEPS.map((_, i) => i);
+const sequence = phases[Q.get("phase")] ?? STEPS.map((_, i) => i).filter((i) => i < 40);   // the tour as it was; the ladder and the HDL-to-cells frame sit in their tabs
 let stepIdx = sequence[0], from = STATES[sequence[0]], fromT = 0, dur = 0.01, labelEls = [];
 const bar = $("nav").querySelector(".bar");
 bar.innerHTML = sequence.map((n, i) => `<i class="${i && STEPS[n].ch !== STEPS[sequence[i - 1]].ch ? "ch" : ""}"><b></b></i>`).join("");
 const fills = [...bar.querySelectorAll("b")];
 const first = () => stepIdx === sequence[0], last = () => stepIdx === sequence[sequence.length - 1];
 const move = (d) => { const i = sequence.indexOf(stepIdx) + d; if (i >= 0 && i < sequence.length) go(sequence[i]); };
+// ---------- the Design ladder and the HDL-to-cells frame ----------
+const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const KW = /\b(module|endmodule|input|output|logic|assign|always_ff|always_comb|begin|end|if|else|case|endcase|default|for|int|localparam|function|endfunction|genvar|posedge)\b/g;
+const hdlHtml = (key) => {
+  const h = HDL[key], rows = [];
+  h.lines.forEach((chunk, ci) => {
+    if (ci) rows.push(`<div class="sk"><span class="ln"></span>…</div>`);
+    const lines = chunk.code.split("\n"), pad = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
+    lines.forEach((l, i) => {
+      l = l.slice(pad);
+      const [code, ...c] = esc(l).split("//");
+      rows.push(`<div><span class="ln">${chunk.from + i}</span>${code.replace(KW, '<span class="kw">$1</span>')}${c.length ? `<span class="cm">//${c.join("//")}</span>` : ""}</div>`);
+    });
+  });
+  return `<div class="src">${h.module}.sv</div><pre>${rows.join("")}</pre>`;
+};
+const slot = (what, text) => `<div class="slot">${text ? `<span>${esc(text)}</span>` : `<span class="gap">[${what}]</span>`}</div>`;
+const revealed = new Set();   // ladder steps whose measured result has been shown
+function renderLad(s) {
+  const root = document.documentElement, on = s.ladder !== undefined || !!s.cells;
+  if (root.classList.contains("lad") !== on) { root.classList.toggle("lad", on); fitFrame(); }
+  $("lad").hidden = !on;
+  if (!on) return;
+  const n = sequence.indexOf(stepIdx) + 1, N = sequence.length;
+  let body;
+  if (s.cells) {
+    const g = s.cells, t = LT.cells;
+    body = hdlHtml("alu") + slot("prompt", t.prompt) +
+      `<div class="meas">${fmt(P[g].cells)} cells · ${P[g].share}%<br><small>${PNAME[g]}, 4 ALUs · of ${fmt(P.logic_cells)} logic cells</small></div>` + slot("answer", t.answer) + slot("caption", t.caption);
+  } else {
+    const i = s.ladder, f = LADDER[i], t = LT.steps[i], max = Math.max(...CLK);
+    const shown = (j) => j < i || (j === i && revealed.has(i));
+    const rows = LADDER.map((r, j) => { const c = j === i ? "on" : "";
+      const num = shown(j) ? fmt(CLK[j]) : j === i ? `<button type="button" id="reveal" aria-label="Show the measured result">?</button>` : "?";
+      return `<span class="l ${c}">${r.label}</span><span class="b ${c}"><i style="width:${shown(j) ? (100 * CLK[j] / max).toFixed(1) : 0}%"></i></span><span class="n ${c}">${num}</span>`; }).join("");
+    const cells = f.g ? `${fmt(P[f.g].cells)} cells<br><small>${PNAME[f.g]}</small>` : `${fmt(f.cells)} cells<br><small>${f.cellsOf}</small>`;
+    body = `<div class="rows">${rows}</div>` + slot("prompt", t.prompt) + hdlHtml(f.hdl) +
+      (revealed.has(i) ? `<div class="meas">${fmt(CLK[i])} clocks · ${f.wrong} of 255 pixels wrong<br>${cells}</div>` + slot("answer", t.answer) + slot("caption", t.caption) : "");
+  }
+  $("lad").innerHTML = body + `<div class="lnav"><button type="button" id="lprev"${n === 1 ? " disabled" : ""} aria-label="Back">‹ Back</button><span>${n} / ${N}</span><button type="button" id="lnext"${n === N ? " disabled" : ""} aria-label="Next">Next ›</button></div>`;
+  $("lprev").onclick = () => move(-1); $("lnext").onclick = () => move(1);
+  if ($("reveal")) $("reveal").onclick = () => { revealed.add(s.ladder); renderLad(s); };
+  $("lad").scrollTop = 0;
+}
 function words() {
   const s = STEPS[stepIdx];
   const CH = [...new Set(STEPS.map((x) => x.ch))];
-  $("chapter").innerHTML = `<small>${CH.indexOf(s.ch) + 1} of ${CH.length}</small>${s.ch}`;
+  // the old counter counted a 40-slide tour no tab shows whole; inside a tab the bar and "n / N" below say where you are
+  $("chapter").innerHTML = Q.has("phase") ? s.ch : `<small>${CH.indexOf(s.ch) + 1} of ${CH.length}</small>${s.ch}`;
   $("cap").querySelector(".h").textContent = s.h; $("cap").querySelector(".s").textContent = s.s;
   $("cap").style.opacity = 1; $("chapter").style.opacity = 1;
-  if (Q.get("phase") === "design" && stepIdx === 29) {
-    // This frame introduces the kernel; the following frames show the parts.
-    $("chapter").textContent = "Design";
-    $("cap").querySelector(".s").textContent = s.s.replace(" Every step from here is a clock of the RTL simulation.", "");
-  }
   const runOn = STATES[stepIdx].run > 0.5;
   $("cap").style.bottom = runOn ? "132px" : "132px";
   $("cap").style.width = runOn ? "1180px" : "1180px";
   if (s.panel) $("cap").style.opacity = 0;
-  if (runOn) { const description = Q.get("phase") === "design" && stepIdx === 29 ? s.s.replace(" Every step from here is a clock of the RTL simulation.", "") : s.s; $("note").innerHTML = `<b style="font-weight:500">${s.h}</b><br>${description}`; $("cap").style.opacity = document.documentElement.classList.contains("phone") ? 1 : 0; }
+  if (runOn) { const description = s.s; $("note").innerHTML = `<b style="font-weight:500">${s.h}</b><br>${description}`; $("cap").style.opacity = document.documentElement.classList.contains("phone") ? 1 : 0; }
   const g = s.legend;
   if (g) {
     $("legend").innerHTML = `<div class="n" style="color:${PCOL[g]}">${P[g].share}%</div><div class="l">of the logic area · ${fmt(P[g].cells)} cells</div>`;
@@ -720,6 +805,7 @@ function words() {
   } else $("legend").style.opacity = 0;
   $("nav").querySelector(".num").textContent = `${sequence.indexOf(stepIdx) + 1} / ${sequence.length}`;
   $("prev").disabled = first(); $("next").disabled = last();
+  renderLad(s);
   $("labels").innerHTML = ""; labelEls = [];
   for (const l of s.labels ?? []) {
     const el = document.createElement("div"); el.className = "lab"; el.style.opacity = 0;
@@ -778,7 +864,7 @@ function tick(dt, settled) {
   fills.forEach((el, i) => { el.style.width = i < p || last() ? "100%" : i > p ? "0" : `${Math.min(1, held / HOLD[stepIdx]) * 100}%`; });
 }
 $("pause").onclick = togglePlayer;
-const CONTROL = "button, input, a";
+const CONTROL = "button, input, a, #lad";
 const side = (e) => e.target.closest?.(CONTROL) ? "" : e.clientX < innerWidth / 2 ? "left" : "right";
 const showSide = (v) => { document.documentElement.classList.toggle("left", v === "left" && !first()); document.documentElement.classList.toggle("right", v === "right" && !last()); };
 addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") showSide(side(e)); });
