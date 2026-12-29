@@ -1,22 +1,23 @@
-// Intent: the captain's montage remake (FEGI-356) and their later word that the montage follows the guided tour's order: the tour's home-page
-// beats in order (Projects, Links, 2017, page 2, open, close, lookup with Enter, enlarge, sound, close, Thoughts, Fiction), one kept color,
-// ending on Fiction's 2026 tab, the cursor resting 0.4 to 0.5 s before each click; and the earlier plan's 0.5 s wait, 1.4 s drag
-// and 0.3 s settle, a 16:9 panel of about 40% of the width in the left column, phones and coarse pointers on the same replay entry.
+// Intent: the captain's montage redo (FEGI-370): every shown page is reached by a visible press on its real control (Projects, a project's
+// page and its back link, the computer project's popup with scroll, play and a speed drag, Thoughts, Fiction, Imagination, Lists, home), the
+// cursor rests 0.4 to 0.5 s before each press, and the whole montage is snappy and under 30 s; plus the earlier plan's 0.5 s wait, 1.4 s drag
+// and 0.3 s settle and the 16:9 panel of about 40% of the width in the left column.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SHOTS, TOTAL_S, WAIT_S, DRAG_S, SETTLE_S, DWELL_S, clickAt, shotAt, skipPast, dragAt, panelRect, isPhone, toViewport, ease } from "../js/montage-plan.js";
-import { BEATS } from "../js/tour-plan.js";
+import { SHOTS, TOTAL_S, WAIT_S, DRAG_S, SETTLE_S, DWELL_S, clickAt, shotAt, dragAt, panelRect, isPhone, toViewport, ease } from "../js/montage-plan.js";
 
 const steps = SHOTS.flatMap((s) => s.steps);
-const clicks = steps.filter((st) => st.click);
-const label = (st) => `${st.click.find}${st.click.text ? ":" + st.click.text : ""}`;
+const presses = steps.filter((st) => st.click || st.drag);
+const label = (st) => { const t = st.click ?? st.drag; return `${t.find}${t.text ? ":" + t.text : ""}${t.has ? "~" + t.has : ""}`; };
+
+test("the captain's limit: the whole montage is under 30 s", () => {
+  assert.ok(TOTAL_S < 30);
+});
 
 test("shots are contiguous from 0 and end at the plan's total", () => {
-  assert.deepEqual(SHOTS.map((s) => s.id), ["sections", "links", "look", "lookup", "video", "onward"]);
   SHOTS.forEach((s, i) => assert.equal(s.from, i === 0 ? 0 : SHOTS[i - 1].to));
   assert.equal(SHOTS.at(-1).to, TOTAL_S);
-  assert.equal(shotAt(4.49).id, "sections");
-  assert.equal(shotAt(4.5).id, "links");
+  assert.equal(shotAt(0).id, SHOTS[0].id);
   assert.equal(shotAt(TOTAL_S), null);
 });
 
@@ -26,65 +27,42 @@ test("every step of a shot starts inside that shot and no step is out of order",
   assert.deepEqual(ats, [...ats].sort((a, b) => a - b));
 });
 
-test("the beats keep the tour's order on the home page, with forest picked just before the lookup", () => {
-  assert.deepEqual(clicks.map(label), [
-    ".site-nav button:Projects", ".site-nav button:Links", "#read-links button:2017", "#read-links button:2",
-    ".link-row[role=button]", ".ys-closeall",
-    "#looks-toggle", 'button[data-palette="forest"]', "#looks-toggle",
-    "#search-hint",
-    ".yui-screen.chosen .ys-big[aria-pressed=false]", ".yui-screen.chosen .ys-snd[aria-pressed=false]", ".yui-screen.chosen .ys-x",
-    ".site-nav button:Thoughts", ".site-nav button:Fiction", "#read-anime button:2026"]);
-  assert.equal(steps.find((st) => st.type).type, "conan");
-  assert.equal(steps.find((st) => st.key).key, "enter");   // the lookup is used for real: Enter opens the first result, as the tour does
-  assert.equal(steps.filter((st) => st.move).at(-1).move.has, "imagination");   // the last beat points at the Imagination card without opening its page
+test("the route reaches each page by pressing its real control, in the captain's order, ending Imagination, Lists, home", () => {
+  assert.deepEqual(presses.map(label), [
+    ".site-nav button:Projects", "a[href^=\"projects/\"]~document", "a.back",
+    "#read-projects img[alt^=\"building a computer\"]", ".sap-controls [data-act=play]", ".sap-speed", "dialog[open] button.detail-back",
+    ".site-nav button:Thoughts", ".site-nav button:Fiction", "#read-anime button:2026", "#read-anime a.card~imagination",
+    "header a.home", "a.home"]);
 });
 
-test("each step names the tour beat it plays, and those beats keep the tour's order, covering the tour's home beats up to Fiction", () => {
-  const ids = steps.filter((st) => st.beat).map((st) => st.beat).filter((id, i, all) => id !== all[i - 1]);
-  const tour = BEATS.map((b) => b.id);
-  assert.ok(ids.every((id) => tour.includes(id)), "every named beat exists in the tour");
-  const at = ids.map((id) => tour.indexOf(id));
-  assert.deepEqual(at, [...at].sort((a, b) => a - b), "in the tour's order");
-  assert.equal(new Set(ids).size, ids.length, "each beat once, in one stretch");
-  const homeBeforeImagination = BEATS.slice(0, tour.indexOf("imagination")).map((b) => b.id);
-  assert.deepEqual(ids, homeBeforeImagination, "all of the tour's home-page beats before its first other page");
+test("the computer project scrolls to the diagram, presses play, then drags the speed left (slower)", () => {
+  const i = (f) => steps.findIndex(f);
+  const scroll = i((st) => st.scroll), play = i((st) => st.click?.find === ".sap-controls [data-act=play]"), drag = i((st) => st.drag);
+  assert.ok(scroll >= 0 && scroll < play && play < drag);
+  assert.deepEqual(steps[scroll].scroll, steps[play].click, "it scrolls to the very control it then presses");
+  assert.ok(steps[drag].dx < 0, "the number is dragged left, which lowers the speed (js/sap1.js)");
 });
 
-test("a phone skips what the tour skips there: only the Links shot is desktop-only, and its clock jumps over it", () => {
-  assert.deepEqual(SHOTS.filter((s) => s.desktopOnly).map((s) => s.id), ["links"]);
-  assert.deepEqual(BEATS.filter((b) => b.desktopOnly).map((b) => b.id), ["links", "year", "page2", "open", "close"]);
-  assert.equal(skipPast(4.5, true), 15.5);
-  assert.equal(skipPast(10, true), 15.5);
-  assert.equal(skipPast(4.4, true), 4.4);
-  assert.equal(skipPast(15.5, true), 15.5);
-  assert.equal(skipPast(10, false), 10);
-});
-
-test("nothing is undone: every section, tab and color is pressed once, and the looks control only to open and to close the panel", () => {
-  const seen = clicks.map(label);
-  for (const l of seen.filter((l) => l !== "#looks-toggle")) assert.equal(seen.filter((x) => x === l).length, 1, l);
-  assert.equal(seen.filter((l) => l === "#looks-toggle").length, 2);
-  assert.equal(clicks.filter((st) => st.click.find.includes("data-palette")).length, 1);   // one color, kept
-  assert.ok(seen.lastIndexOf("#looks-toggle") > seen.indexOf('button[data-palette="forest"]'), "the panel closes after the color is picked");
+test("each press happens after the previous screen settles: a page-opening press has at least 1.2 s before the next", () => {
+  const opens = presses.filter((st) => /projects\/|imagination|home/.test(label(st)) && !st.drag);
+  for (const st of opens) {
+    const next = steps.find((x) => x.at > st.at);
+    assert.ok(next.at - clickAt(st) >= 1.2 - 1e-9 || next.leave, `${label(st)}`);
+  }
 });
 
 test("the cursor rests 0.4 to 0.5 s on a target before each press", () => {
   assert.ok(DWELL_S >= 0.4 && DWELL_S <= 0.5);
-  for (const st of clicks) {
+  for (const st of presses) {
     const rest = clickAt(st) - (st.at + st.dur);
     assert.ok(rest >= 0.4 - 1e-9 && rest <= 0.5 + 1e-9, `${label(st)} rests ${rest}`);
   }
-  assert.ok(Math.abs(clickAt({ at: 2.45, dur: 0.6 }) - 3.5) < 1e-9);
 });
 
-test("no stretch of more than 3 s with nothing happening between one step and the next", () => {
-  const events = steps.map((st) => ({ start: st.at, end: st.click ? clickAt(st) : st.type ? st.at + st.type.length * st.per : st.at + (st.dur ?? 0) }));
-  for (let i = 1; i < events.length; i++) assert.ok(events[i].start - events[i - 1].end <= 3, `gap before step ${i}: ${events[i].start - events[i - 1].end}`);
-  assert.ok(events[0].start - (WAIT_S + DRAG_S + SETTLE_S) <= 3);
-});
-
-test("the last press and the cursor leaving finish by the plan's total", () => {
-  assert.ok(Math.max(...clicks.map(clickAt)) < TOTAL_S);
+test("the last press, the drag and the cursor leaving finish by the plan's total", () => {
+  assert.ok(Math.max(...presses.map(clickAt)) < TOTAL_S);
+  const drag = steps.find((st) => st.drag);
+  assert.ok(clickAt(drag) + drag.span < steps.find((st) => st.at > drag.at).at);
   const leave = steps.find((st) => st.leave);
   assert.ok(leave.at + leave.dur <= TOTAL_S);
 });

@@ -22,10 +22,10 @@ const nav = (text) => ({ find: ".site-nav button", text });
 const computer = { find: "#read-projects img[alt^=\"building a computer\"]" };
 const play = { find: ".sap-controls [data-act=play]" };
 export const SHOTS = [
-  { id: "sections", from: 0, to: 3.7, steps: [
+  { id: "sections", from: 0, to: 3.5, steps: [
     { beat: "projects", at: 2.3, click: nav("Projects"), dur: 0.45 } ] },
   // a project's Document link opens its real page in the copy; that page's own "← Projects" link comes back
-  { id: "project", from: 3.7, to: 7, steps: [
+  { id: "project", from: 3.5, to: 7, steps: [
     { at: 3.6, click: { find: "a[href^=\"projects/\"]", has: "document" }, dur: 0.45 },
     { at: 5.8, click: { find: "a.back" }, dur: 0.45 } ] },
   // the computer project: its card opens the page, the page scrolls down to the SAP-1 diagram, ▶ runs it, and the clock speed (a number) is dragged left to slow it
@@ -42,8 +42,8 @@ export const SHOTS = [
     { beat: "fiction", at: 17.3, click: nav("Fiction"), dur: 0.45 },
     { beat: "fiction", at: 18.7, click: { find: "#read-anime button", text: "2026" }, dur: 0.45 },
     { beat: "imagination", at: 20.0, click: { find: "#read-anime a.card", has: "imagination" }, dur: 0.45 },
-    { beat: "lists", at: 22.0, click: { find: "header a.home" }, dur: 0.45 },
-    { beat: "home", at: 23.9, click: { find: "a.home" }, dur: 0.45 },
+    { beat: "lists", at: 22.1, click: { find: "header a.home" }, dur: 0.45 },
+    { beat: "home", at: 24.2, click: { find: "a.home" }, dur: 0.45 },
     { at: 26.4, leave: true, dur: 1.0 } ] },
 ];
 
