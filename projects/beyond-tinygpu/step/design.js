@@ -33,14 +33,37 @@ const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const col = (k) => KINDS[k].color;
 
 // ---------- the slides ----------
-// chapter, view (the second word of the header), and what each view draws
+// chapter, view (the second word of the header), and what each view draws. The order is the ladder's:
+// the whole GPU, tiny-gpu's core, the ALU, then each feature beyond-tinygpu added, in the order it was built.
+const W1 = ["registers.w1", "lsu.w1", "pc.w1", "decoder.w1", "fetchahead.w1", "fetcher.w1", "scheduler.w1", "arbiter"];
 export const SLIDES = [
-  { id: "warps-arch", ch: "Two warps", view: "Architecture", kind: "arch", lit: { core: ["w1", "arbiter", "cacheturn"] } },
-  { id: "warps-run", ch: "Two warps", view: "In practice", kind: "trace", feat: "warps",
-    names: ["one warp", "two warps"] },
-  { id: "warps-hdl", ch: "Two warps", view: "HDL", kind: "hdl", file: "warps", module: "warps" },
-  { id: "warps-chip", ch: "Two warps", view: "On the chip", kind: "chip",
-    parts: ["registers.w1", "lsu.w1", "pc.w1", "decoder.w1", "fetchahead.w1", "fetcher.w1", "scheduler.w1", "arbiter"] },
+  { id: "gpu-arch", ch: "The whole GPU", view: "Architecture", kind: "arch", gpu: ["all"], core: ["all"] },
+  { id: "gpu-run", ch: "The whole GPU", view: "In practice", kind: "blocks" },
+  { id: "gpu-hdl", ch: "The whole GPU", view: "HDL", kind: "hdl", file: "dispatcher" },
+  { id: "gpu-chip", ch: "The whole GPU", view: "On the chip", kind: "chip", parts: ["dispatcher", "progmem", "datamem", "memport", "io"] },
+  { id: "core-arch", ch: "One core", view: "Architecture", kind: "arch", gpu: ["core"], tiny: true },
+  { id: "core-run", ch: "One core", view: "In practice", kind: "trace", one: "core", names: ["tiny-gpu, one warp"] },
+  { id: "core-hdl", ch: "One core", view: "HDL", kind: "hdl", file: "warps", spec: "core" },
+  { id: "alu-arch", ch: "The ALU", view: "Architecture", kind: "arch", gpu: ["core"], core: ["alu"] },
+  { id: "alu-hdl", ch: "The ALU", view: "HDL", kind: "hdl", file: "alu" },
+  { id: "alu-chip", ch: "The ALU", view: "On the chip", kind: "chip", parts: ["alu"] },
+  { id: "div-arch", ch: "Divergence", view: "Architecture", kind: "arch", gpu: ["core"], core: ["pc", "stage"] },
+  { id: "div-run", ch: "Divergence", view: "In practice", kind: "trace", feat: "divergence", names: ["tiny-gpu", "divergence"], lanes: true },
+  { id: "div-hdl", ch: "Divergence", view: "HDL", kind: "hdl", file: "warps", spec: "divergence" },
+  { id: "div-chip", ch: "Divergence", view: "On the chip", kind: "chip", parts: ["pc.w0", "pc.w1"] },
+  { id: "cache-arch", ch: "Instruction cache", view: "Architecture", kind: "arch", gpu: ["core"], core: ["cache"] },
+  { id: "cache-run", ch: "Instruction cache", view: "In practice", kind: "trace", feat: "cache", names: ["divergence", "instruction cache"] },
+  { id: "cache-hdl", ch: "Instruction cache", view: "HDL", kind: "hdl", file: "warps", spec: "cache" },
+  { id: "cache-chip", ch: "Instruction cache", view: "On the chip", kind: "chip", parts: ["icache"] },
+  { id: "fa-arch", ch: "Fetch ahead", view: "Architecture", kind: "arch", gpu: ["core"], core: ["fetchahead"] },
+  { id: "fa-run", ch: "Fetch ahead", view: "In practice", kind: "trace", feat: "pipeline", names: ["instruction cache", "fetch ahead"] },
+  { id: "fa-hdl", ch: "Fetch ahead", view: "HDL", kind: "hdl", file: "warps", spec: "fetchahead" },
+  { id: "fa-chip", ch: "Fetch ahead", view: "On the chip", kind: "chip", parts: ["fetchahead.w0", "fetchahead.w1"] },
+  { id: "warps-arch", ch: "Two warps", view: "Architecture", kind: "arch", gpu: ["core"], core: ["w1", "arbiter"] },
+  { id: "warps-run", ch: "Two warps", view: "In practice", kind: "trace", feat: "warps", names: ["one warp", "two warps"] },
+  { id: "warps-hdl", ch: "Two warps", view: "HDL", kind: "hdl", file: "warps", spec: "warps" },
+  { id: "warps-chip", ch: "Two warps", view: "On the chip", kind: "chip", parts: W1 },
+  { id: "all-chip", ch: "All together", view: "On the chip", kind: "chip", parts: Object.keys(PART), byKind: true },
 ];
 // Fabrication's opening: the two layouts at one scale (camera pans in index.html)
 export const PANS = [
@@ -74,21 +97,29 @@ const arrow = (x1, y1, x2, y2, o = {}) => `<path d="M${x1},${y1} L${x2},${y2}" c
 const defs = `<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#c9d6da"/></marker></defs>`;
 const svg = (w, h, body, label) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" style="max-width:100%;height:auto" role="img" aria-label="${esc(label)}">${defs}${body}</svg>`;
 
-// the GPU on the chip, with the part a view zooms into lit
-function gpuFigure(lit) {
-  const d = (k) => !lit.includes(k);
+// which boxes a figure lights: "all" lights nothing and dims nothing; otherwise the named parts get a white
+// outline and the rest is dimmed
+const looks = (lit) => {
+  const L = new Set(lit), all = L.has("all");
+  return { on: (k) => !all && L.has(k), dim: (k) => !all && !L.has(k) };
+};
+
+// the GPU on the chip, as cover.svg draws it, with the part a view zooms into lit
+function gpuFigure(lit, coreLabel = "Core\n2 warps × 4 threads") {
+  const { on, dim } = looks(lit);
+  const o = (k, x = {}) => ({ ...x, lit: on(k), dim: dim(k) });
   return svg(240, 318, `
     <text x="0" y="12" class="ttl">GPU</text>
     <rect x="0.5" y="20.5" width="239" height="200" rx="6" class="frame"/>
     ${arrow(45, -0, 45, 30, { label: "thread count", lx: 50, ly: 12 })}
-    ${box(10, 32, 70, 30, "storage", "DCR", { dim: d("dcr") })}
-    ${box(90, 32, 140, 30, "control", "Dispatcher", { dim: d("dispatcher") })}
-    ${box(10, 84, 220, 70, "none", "Core\n2 warps × 4 threads", { lit: lit.includes("core") })}
+    ${box(10, 32, 70, 30, "storage", "DCR", o("dcr"))}
+    ${box(90, 32, 140, 30, "control", "Dispatcher", o("dispatcher"))}
+    ${box(10, 84, 220, 70, "none", coreLabel, o("core"))}
     ${arrow(150, 62, 150, 84, { label: "block, start", lx: 145, ly: 77, anchor: "end" })}
     ${arrow(190, 84, 190, 62, { label: "" })}
     <text x="195" y="77" class="wl">done</text>
-    ${box(10, 170, 105, 40, "memory", "Program memory\ncontroller", { dim: d("progmem"), small: true })}
-    ${box(125, 170, 105, 40, "memory", "Data memory\ncontroller", { dim: d("datamem"), small: true })}
+    ${box(10, 170, 105, 40, "memory", "Program memory\ncontroller", o("progmem", { small: true }))}
+    ${box(125, 170, 105, 40, "memory", "Data memory\ncontroller", o("datamem", { small: true }))}
     ${arrow(62, 154, 62, 170)}${arrow(177, 154, 177, 170)}
     <text x="72" y="250" class="ttl">Off the chip</text>
     <rect x="0.5" y="254.5" width="239" height="62" rx="6" class="frame"/>
@@ -98,77 +129,301 @@ function gpuFigure(lit) {
   `, "The GPU: DCR, dispatcher, one core, program and data memory controllers, and the program and data memory off the chip");
 }
 
-// the two-warp core. lit: which parts the slide is about; the rest is dimmed.
+// the finished core, two warps. lit: the parts a slide is about ("w1": all of warp 1)
 function coreFigure(lit) {
-  const L = new Set(lit);
-  const on = (k) => L.has(k), w1 = on("w1");
-  const col1 = (k, x, y, w, h, label, o = {}) => box(x, y, w, h, k, label, { ...o, lit: w1 && x >= 190, dim: L.size && !(w1 && x >= 190) && !o.keep });
+  const { on, dim } = looks(lit), w1 = on("w1");
+  const b = (k, kind, x, y, w, h, label, small) => {
+    const L = on(k) || (w1 && x >= 190);
+    return box(x, y, w, h, kind, label, { lit: L, dim: !L && dim(k), small });
+  };
   let lanes = "";
-  for (const [x0] of [[10], [190]]) for (let i = 0; i < 4; i++) {
+  for (const x0 of [10, 190]) for (let i = 0; i < 4; i++) {
     const x = x0 + i * 42;
-    lanes += col1("control", x, 196, 38, 24, "PC", { small: true }) + col1("storage", x, 224, 38, 24, "Regs", { small: true }) + col1("memory", x, 252, 38, 24, "LSU", { small: true });
+    lanes += b("pc", "control", x, 196, 38, 24, "PC", true) + b("regs", "storage", x, 224, 38, 24, "Regs", true) + b("lsu", "memory", x, 252, 38, 24, "LSU", true);
   }
+  let warps = "";
+  for (const x of [10, 190]) warps +=
+    b("fetcher", "memory", x, 82, 84, 28, "Fetcher", true) + b("fetchahead", "memory", x + 88, 82, 82, 28, "Fetch ahead", true) +
+    b("decoder", "control", x, 118, 170, 28, "Decoder") + b("stage", "control", x, 154, 170, 28, "Stage control · F D R W E U");
   return svg(360, 430, `
     <text x="0" y="12" class="ttl">Core, inside</text>
     <text x="360" y="12" class="wl" text-anchor="end">↑ program memory controller</text>
-    ${box(10, 22, 340, 34, "storage", "Instruction cache · 32 lines, both warps", { lit: on("cacheturn"), dim: L.size && !on("cacheturn") && !on("cache") })}
+    ${box(10, 22, 340, 34, "storage", "Instruction cache · 32 lines, both warps", { lit: on("cache"), dim: dim("cache") })}
     <text x="10" y="76" class="wh">warp 0</text><text x="190" y="76" class="wh">warp 1</text>
-    ${col1("memory", 10, 82, 170, 28, "Fetcher · fetch ahead")}${col1("memory", 190, 82, 170, 28, "Fetcher · fetch ahead")}
-    ${col1("control", 10, 118, 170, 28, "Decoder")}${col1("control", 190, 118, 170, 28, "Decoder")}
-    ${col1("control", 10, 154, 170, 28, "Stage control · F D R W E U")}${col1("control", 190, 154, 170, 28, "Stage control · F D R W E U")}
-    ${arrow(95, 56, 95, 82, { dim: L.size && !on("cacheturn") })}${arrow(275, 56, 275, 82, { dim: L.size && !on("cacheturn") })}
+    ${warps}
+    ${arrow(95, 56, 95, 82, { dim: dim("cache") && dim("fetcher") && dim("fetchahead") })}${arrow(275, 56, 275, 82, { dim: dim("cache") && dim("fetcher") && dim("fetchahead") })}
     ${lanes}
     <text x="10" y="292" class="wl">4 threads</text><text x="190" y="292" class="wl">4 threads</text>
-    ${arrow(95, 296, 95, 318, { label: "rs, rt, op", dim: L.size && !on("arbiter") })}
-    ${arrow(275, 296, 275, 318, { label: "rs, rt, op", dim: L.size && !on("arbiter") })}
-    ${box(10, 318, 340, 32, "control", "ALU arbiter · one warp in EXECUTE a clock", { lit: on("arbiter"), dim: L.size && !on("arbiter") })}
-    ${[0, 1, 2, 3].map((i) => box(10 + i * 87, 366, 79, 30, "compute", "ALU", { dim: L.size && !on("alu") })).join("")}
-    ${arrow(180, 350, 180, 366, { dim: L.size && !on("arbiter") })}
-    <path d="M350,381 L358,381 L358,236 L355,236" class="wire${L.size && !on("arbiter") ? " dim" : ""}" marker-end="url(#ah)"/>
+    ${arrow(95, 296, 95, 318, { label: "rs, rt, op", dim: dim("arbiter") && dim("alu") })}
+    ${arrow(275, 296, 275, 318, { label: "rs, rt, op", dim: dim("arbiter") && dim("alu") })}
+    ${box(10, 318, 340, 32, "control", "ALU arbiter · one warp in EXECUTE a clock", { lit: on("arbiter"), dim: dim("arbiter") })}
+    ${[0, 1, 2, 3].map((i) => box(10 + i * 87, 366, 79, 30, "compute", "ALU", { lit: on("alu"), dim: dim("alu") })).join("")}
+    ${arrow(180, 350, 180, 366, { dim: dim("arbiter") && dim("alu") })}
+    <path d="M350,381 L358,381 L358,236 L355,236" class="wire${dim("arbiter") && dim("alu") && dim("regs") ? " dim" : ""}" marker-end="url(#ah)"/>
     <text x="356" y="412" class="wl" text-anchor="end">result → the warp's Regs</text>
     <text x="10" y="426" class="wl">LSUs ↓ data memory controller, 8 ports</text>
-  `, "The two-warp core: a shared instruction cache, two warps each with a fetcher, decoder, stage control and four threads of PC, registers and LSU, an ALU arbiter and four shared ALUs");
+  `, "The finished core: a shared instruction cache, two warps each with a fetcher, fetch ahead, decoder, stage control and four threads of PC, registers and LSU, an ALU arbiter and four shared ALUs");
 }
 
-function keyRow(kinds) {
-  return `<div class="dkey">${kinds.map((k) => `<span><i style="background:${col(k)}"></i>${KINDS[k].name}</span>`).join("")}<span><i class="litkey"></i>Added by this feature</span></div>`;
+// tiny-gpu's core, as Majmudar built it: one warp, an ALU in every thread, no cache
+function tinyCoreFigure() {
+  let lanes = "";
+  for (let i = 0; i < 4; i++) {
+    const x = 10 + i * 86;
+    lanes += box(x, 148, 80, 26, "control", "PC", { small: true }) + box(x, 178, 80, 26, "compute", "ALU", { small: true }) +
+      box(x, 208, 80, 26, "storage", "Regs", { small: true }) + box(x, 238, 80, 26, "memory", "LSU", { small: true });
+  }
+  return svg(360, 300, `
+    <text x="0" y="12" class="ttl">Core, inside</text>
+    <text x="360" y="12" class="wl" text-anchor="end">↑ program memory controller</text>
+    ${arrow(60, 16, 60, 26)}
+    ${box(10, 26, 160, 30, "memory", "Fetcher")}
+    ${box(180, 26, 170, 30, "control", "Decoder")}
+    ${box(10, 66, 340, 32, "control", "Scheduler · F D R W E U")}
+    <text x="10" y="126" class="wh">one warp</text><text x="350" y="126" class="wl" text-anchor="end">thread 0 … thread 3</text>
+    ${arrow(180, 98, 180, 146)}
+    ${lanes}
+    <text x="10" y="292" class="wl">LSUs ↓ data memory controller, 4 ports</text>
+  `, "tiny-gpu's core: a fetcher, a decoder and a scheduler for one warp, and four threads, each with its own PC, ALU, registers and LSU");
+}
+
+function keyRow(kinds, litLabel) {
+  return `<div class="dkey">${kinds.map((k) => `<span><i style="background:${col(k)}"></i>${KINDS[k].name}</span>`).join("")}${litLabel ? `<span><i class="litkey"></i>${litLabel}</span>` : ""}</div>`;
 }
 
 // ---------- the clock-by-clock strip (the same picture as the Run tab's) ----------
-function strip(win, labels, title) {
-  const n = win.rows[0].s.length, lw = 54, cw = n <= 44 ? 13 : 9, rh = 20;
+// win: one window of traces.json; lanes: draw each clock's four threads under it, lit where the thread is active
+function strip(win, title, lanes) {
+  const n = win.rows[0].s.length, lw = 54, rh = 20;
+  const cw = n <= 42 ? 13 : Math.floor((556 / n) * 100) / 100, lh = lanes ? 20 : 0;
   const rows = win.rows.length;
   let g = "";
   win.rows.forEach((r, w) => {
-    const y = 4 + w * (rh + 8);
+    const y = 4 + w * (rh + 8 + lh);
     g += `<text x="${lw - 8}" y="${y + 14}" text-anchor="end" class="wl">warp ${w}</text>`;
+    if (lanes) g += `<text x="${lw - 8}" y="${y + rh + 13}" text-anchor="end" class="ck">threads</text>`;
     for (let i = 0; i < n; i++) {
       const L = r.s[i], x = lw + i * cw;
-      if (r.pf[i] === "f") g += `<rect x="${x + 1}" y="${y + rh + 1}" width="${cw - 2}" height="3" fill="${col("memory")}"/>`;
+      if (r.pf[i] === "f") g += `<rect x="${x + 0.5}" y="${y + rh + 1}" width="${Math.max(1, cw - 1)}" height="3" fill="${col("memory")}"/>`;
+      if (lanes && L !== ".") for (let t = 0; t < 4; t++) if (r.act[i] >> t & 1)
+        g += `<rect x="${x}" y="${y + rh + 4 + t * 4}" width="${cw}" height="3" fill="#c9d6da"/>`;
       if (L === ".") continue;
-      const [, k, a] = STAGE[L];
-      g += `<rect x="${x + 1}" y="${y}" width="${cw - 2}" height="${rh}" rx="2" fill="${col(k)}" fill-opacity="${a * 0.85}" stroke="${col(k)}" stroke-opacity="${L === "e" ? 0.9 : 0}"/>` +
-        (cw >= 12 ? `<text x="${x + cw / 2}" y="${y + 14}" text-anchor="middle" class="st${a > 0.6 ? " dk" : ""}">${L.toUpperCase()}</text>` : "");
+      const [, k, a] = STAGE[L], gap = cw >= 6 ? 1 : 0;
+      g += `<rect x="${x + gap}" y="${y}" width="${cw - 2 * gap}" height="${rh}" rx="${gap ? 2 : 0}" fill="${col(k)}" fill-opacity="${a * 0.85}" stroke="${col(k)}" stroke-opacity="${L === "e" && gap ? 0.9 : 0}"/>` +
+        (cw >= 10.5 ? `<text x="${x + cw / 2}" y="${y + 14}" text-anchor="middle" class="st${a > 0.6 ? " dk" : ""}">${L.toUpperCase()}</text>` : "");
     }
   });
-  const ya = 4 + rows * (rh + 8);
+  const ya = 4 + rows * (rh + 8 + lh);
   g += `<text x="${lw - 8}" y="${ya + 14}" text-anchor="end" class="wl">ALUs</text>`;
-  for (let i = 0; i < n; i++) if (win.rows.some((r) => r.s[i] === "E")) g += `<rect x="${lw + i * cw + 1}" y="${ya}" width="${cw - 2}" height="${rh}" rx="2" fill="${col("compute")}"/>`;
-  const yx = ya + rh + 6;
+  for (let i = 0; i < n; i++) if (win.rows.some((r) => r.s[i] === "E")) g += `<rect x="${lw + i * cw + (cw >= 6 ? 1 : 0)}" y="${ya}" width="${cw >= 6 ? cw - 2 : cw}" height="${rh}" rx="${cw >= 6 ? 2 : 0}" fill="${col("compute")}"/>`;
+  const yx = ya + rh + 6, step = n <= 50 ? 10 : 40;
   g += `<line x1="${lw}" y1="${yx}" x2="${lw + n * cw}" y2="${yx}" class="ax"/>`;
-  for (let i = 0; i <= n; i += 10) g += `<line x1="${lw + i * cw}" y1="${yx}" x2="${lw + i * cw}" y2="${yx + 4}" class="ax"/><text x="${lw + i * cw}" y="${yx + 16}" text-anchor="${i ? "middle" : "start"}" class="ck">${i ? "" : "clock "}${fmt(win.from + i)}</text>`;
-  const H = yx + 22;
-  return `<div class="trow" style="min-width:${lw + n * cw + 4}px"><div class="thead"><b>${esc(title)}</b><span>${fmt(win.clocks)} clocks · ALUs used ${win.busy}%</span></div>` +
-    svg(lw + n * cw + 4, H, g, `${title}: each warp's stage on clocks ${win.from} to ${win.from + n - 1}`) + `</div>`;
+  for (let i = 0; i <= n; i += step) g += `<line x1="${lw + i * cw}" y1="${yx}" x2="${lw + i * cw}" y2="${yx + 4}" class="ax"/><text x="${lw + i * cw}" y="${yx + 16}" text-anchor="${i ? (i + step > n ? "end" : "middle") : "start"}" class="ck">${i ? "" : "clock "}${fmt(win.from + i)}</text>`;
+  const H = yx + 22, Wd = lw + n * cw + 4;
+  return `<div class="trow"><div class="thead"><b>${esc(title)}</b><span>${fmt(win.clocks)} clocks · ALUs used ${win.busy}%</span></div>` +
+    svg(Wd, H, g, `${title}: each warp's stage on clocks ${win.from} to ${win.from + n - 1}`) + `</div>`;
 }
-function stageKey() {
-  return `<div class="dkey">${Object.entries(STAGE).map(([L, [n, k, a]]) => `<span><i style="background:${a ? col(k) : "transparent"};opacity:${a ? Math.max(0.5, a) : 1};border:1px solid ${col(k)}"></i>${L} ${n}</span>`).join("")}<span><i style="height:3px;background:${col("memory")}"></i>fetch ahead out</span></div>`;
+function stageKey(lanes, noAhead) {
+  return `<div class="dkey">${Object.entries(STAGE).map(([L, [n, k, a]]) => `<span><i style="background:${a ? col(k) : "transparent"};opacity:${a ? Math.max(0.5, a) : 1};border:1px solid ${col(k)}"></i>${L} ${n}</span>`).join("")}${noAhead ? "" : `<span><i style="height:3px;background:${col("memory")}"></i>fetch ahead out</span>`}${lanes ? `<span><i style="height:8px;background:repeating-linear-gradient(#c9d6da 0 2px,transparent 2px 3px)"></i>active threads</span>` : ""}</div>`;
+}
+
+// ---------- the dispatcher at work: which block each warp holds, over the whole run ----------
+function blocksFigure(B) {
+  const lw = 54, w = 552, rh = 26, sc = w / B.clocks;
+  let g = "";
+  B.warps.forEach((segs, wi) => {
+    const y = 4 + wi * (rh + 10);
+    g += `<text x="${lw - 8}" y="${y + 17}" text-anchor="end" class="wl">warp ${wi}</text>`;
+    segs.forEach(([a, b, k], j) => {
+      const x = lw + a * sc, ww = Math.max(1, (b - a) * sc - 1);
+      g += `<rect x="${x}" y="${y}" width="${ww}" height="${rh}" fill="${col("control")}" fill-opacity="${j % 2 ? 0.45 : 0.85}"/>`;
+      if (ww > 14) g += `<text x="${x + ww / 2}" y="${y + 17}" text-anchor="middle" class="st dk">${k}</text>`;
+    });
+  });
+  const yx = 4 + B.warps.length * (rh + 10);
+  g += `<line x1="${lw}" y1="${yx}" x2="${lw + w}" y2="${yx}" class="ax"/>`;
+  for (let c = 0; c <= B.clocks; c += 1000) g += `<line x1="${lw + c * sc}" y1="${yx}" x2="${lw + c * sc}" y2="${yx + 4}" class="ax"/><text x="${lw + c * sc}" y="${yx + 16}" text-anchor="${c ? "middle" : "start"}" class="ck">${c ? "" : "clock "}${fmt(c)}</text>`;
+  g += `<text x="${lw + w}" y="${yx + 16}" text-anchor="end" class="ck">${fmt(B.clocks)}</text>`;
+  const n = B.warps.reduce((a, s) => a + s.length, 0);
+  return `<div class="big">${n} <small>blocks of 4 threads, ${B.warps.length} warps, ${fmt(B.clocks)} clocks</small></div>` +
+    `<div class="scrollx"><div class="trow">${svg(lw + w + 4, yx + 22, g, `The block each warp holds over the run: ${n} blocks, numbered in the order the dispatcher sends them`)}</div></div>`;
 }
 
 // ---------- the HDL with its wires ----------
-// marks: the numbered places in the module sketch; each is a set of line ranges in the file
+// ports: the module's, with where each comes from or goes to; marks: the numbered places in the sketch, each a
+// set of line ranges in the file. A feature inside warps.sv has no ports of its own.
 const HDLSPEC = {
+  dispatcher: {
+    module: "dispatcher",
+    ports: {
+      in: [["start", "1", "the host"], ["thread_count", "[7:0]", "DCR"], ["core_done", "[1:0]", "warps · done"]],
+      out: [["core_start, core_reset", "[1:0]", "warps · start, warp_reset"], ["core_block_id", "[1:0][7:0]", "warps · block_id"],
+        ["core_thread_count", "[1:0][2:0]", "warps · thread_count"], ["done", "1", "the host"]],
+    },
+    marks: [
+      { n: 1, k: "control", what: "total_blocks: thread_count over 4, rounded up", lines: [[21, 21]] },
+      { n: 2, k: "control", what: "an idle warp slot gets the next block", lines: [[32, 40]] },
+      { n: 3, k: "control", what: "a finished block: the slot goes back to idle", lines: [[41, 45]] },
+      { n: 4, k: "control", what: "done once every block is back", lines: [[47, 49]] },
+    ],
+    sketch: () => svg(624, 246, `<g transform="translate(2,10)">
+      ${box(0, 0, 70, 30, "storage", "DCR")}
+      ${arrow(70, 15, 168, 15, { label: "thread_count", lx: 76, ly: 8 })}
+      ${box(168, 0, 250, 30, "control", "total_blocks = ⌈thread_count / 4⌉", { mark: 1 })}
+      ${box(0, 70, 130, 34, "control", "warp slot i idle")}
+      ${arrow(130, 87, 180, 87)}
+      ${arrow(293, 30, 293, 62, { label: "sent < total_blocks", lx: 298, ly: 50 })}
+      ${box(180, 62, 260, 50, "control", "block_id ← sent\nthread_count ← min(left, 4)", { mark: 2 })}
+      ${arrow(440, 87, 500, 87, { label: "start[i]", lx: 444, ly: 80 })}
+      ${box(500, 70, 108, 34, "none", "warps")}
+      <path d="M554,104 L554,157 L442,157" class="wire" marker-end="url(#ah)"/><text x="560" y="134" class="wl">done[i]</text>
+      ${box(180, 140, 260, 34, "control", "warp_reset[i] ← 1 · finished + 1", { mark: 3 })}
+      <path d="M180,157 L65,157 L65,106" class="wire" marker-end="url(#ah)"/>
+      ${arrow(310, 174, 310, 196)}
+      ${box(180, 196, 260, 30, "control", "blocks_done == total_blocks", { mark: 4 })}
+      ${arrow(180, 211, 100, 211, { label: "done → host", lx: 96, ly: 204, anchor: "end" })}
+    </g>`, "The dispatcher's wires: the DCR's thread count sets the number of blocks; each idle warp slot gets the next block and starts; a finished warp goes back to idle; done rises once every block is back"),
+  },
+  alu: {
+    module: "alu",
+    ports: {
+      in: [["op", "[1:0]", "the decoder, through the arbiter"], ["rs, rt", "[7:0]", "the thread's registers"]],
+      out: [["result", "[7:0]", "the thread's registers, in UPDATE"], ["nzp", "[2:0]", "the thread's PC, for BRnzp"]],
+    },
+    marks: [
+      { n: 1, k: "compute", what: "ADD and SUB wrap at 256", lines: [[11, 12]] },
+      { n: 2, k: "compute", what: "MUL keeps the low 8 bits", lines: [[13, 13]] },
+      { n: 3, k: "compute", what: "DIV, and divide by zero", lines: [[14, 14]] },
+      { n: 4, k: "compute", what: "op picks one answer", lines: [[9, 10], [15, 16]] },
+      { n: 5, k: "compute", what: "the compare flags for CMP", lines: [[18, 18]] },
+    ],
+    sketch: () => svg(624, 226, `<g transform="translate(2,10)">
+      ${box(0, 34, 70, 28, "storage", "rs [7:0]", { small: true })}
+      ${box(0, 82, 70, 28, "storage", "rt [7:0]", { small: true })}
+      <path d="M70,48 L112,48 M70,96 L112,96 M112,8 L112,186" class="wire"/>
+      ${["ADD", "SUB", "MUL · low 8 bits", "DIV · ÷0 → FF"].map((t, i) => arrow(112, 14 + i * 36, 150, 14 + i * 36) +
+        box(150, i * 36, 150, 28, "compute", t, { mark: [1, 1, 2, 3][i], small: true }) + arrow(300, 14 + i * 36, 350, 66)).join("")}
+      ${box(350, 36, 80, 60, "compute", "pick\nby op", { mark: 4 })}
+      ${arrow(390, 4, 390, 36, { label: "op [1:0]", lx: 396, ly: 18 })}
+      ${arrow(430, 66, 476, 66, { label: "result", lx: 434, ly: 59 })}
+      ${box(476, 52, 130, 28, "storage", "Regs, in UPDATE", { small: true })}
+      ${arrow(112, 186, 150, 186)}
+      ${box(150, 172, 200, 28, "compute", "rs < rt · rs == rt · rs > rt", { mark: 5, small: true })}
+      ${arrow(350, 186, 476, 186, { label: "nzp [2:0]", lx: 368, ly: 179 })}
+      ${box(476, 172, 130, 28, "control", "PC, for BRnzp", { small: true })}
+    </g>`, "The ALU's wires: rs and rt go to an adder, a subtractor, a multiplier and a divider and to a comparator; op picks one result for the registers, and the comparator's three flags go to the PC"),
+  },
+  core: {
+    module: "warps",
+    marks: [
+      { n: 1, k: "control", what: "eight states in a 3-bit core_state", lines: [[32, 33]] },
+      { n: 2, k: "control", what: "each stage switches its parts on", lines: [[123, 130]] },
+      { n: 3, k: "control", what: "IDLE: start a block", lines: [[167, 171]] },
+      { n: 4, k: "memory", what: "FETCH: wait for the fetcher", lines: [[172, 175]] },
+      { n: 5, k: "control", what: "DECODE, then REQUEST", lines: [[176, 183]] },
+      { n: 6, k: "compute", what: "WAIT for the LSUs, then EXECUTE", lines: [[184, 185]] },
+      { n: 7, k: "storage", what: "UPDATE: the next instruction, or DONE", lines: [[186, 194]] },
+    ],
+    sketch: () => {
+      const st = [["FETCH", "F", 4, "fetcher"], ["DECODE", "D", 5, "decoder"], ["REQUEST", "R", 5, "LSUs ask\ndata memory"],
+        ["WAIT", "W", 6, "LSUs wait"], ["EXECUTE", "E", 6, "ALUs"], ["UPDATE", "U", 7, "Regs write ·\nnext PC"]];
+      return svg(624, 236, `<g transform="translate(2,10)">
+        ${box(0, 0, 100, 30, "control", "IDLE · start", { mark: 3, small: true })}
+        ${arrow(50, 30, 50, 52)}
+        ${st.map(([name, L, m, who], i) => { const x = i * 102, k = STAGE[L][1];
+          return box(x, 52, 90, 34, k, name, { mark: m, small: true }) + (i < 5 ? arrow(x + 90, 69, x + 102, 69) : "") +
+            `<path d="M${x + 45},86 L${x + 45},112" class="wire dim" stroke-dasharray="3 3"/>` +
+            box(x, 112, 90, 40, "none", who, { small: true }); }).join("")}
+        <path d="M555,52 L555,40 L72,40 L72,52" class="wire" marker-end="url(#ah)"/>
+        <text x="320" y="34" class="wl" text-anchor="middle">next instruction</text>
+        ${arrow(555, 40, 555, 6)}<text x="561" y="14" class="wl">DONE</text>
+        ${box(0, 178, 260, 30, "control", "core_state · 8 states in 3 bits", { mark: 1, small: true })}
+        ${box(290, 178, 300, 30, "control", "fetch_stage … update_stage → the parts", { mark: 2, small: true })}
+      </g>`, "The core's six stages in a loop: fetch, decode, request, wait, execute, update, each switching on its part, then the next instruction or done");
+    },
+  },
+  divergence: {
+    module: "warps",
+    marks: [
+      { n: 1, k: "control", what: "a PC per thread, and a live mask", lines: [[143, 147]] },
+      { n: 2, k: "control", what: "active: live and at the warp's PC", lines: [[148, 152]] },
+      { n: 3, k: "control", what: "the lowest next PC among live threads", lines: [[153, 158]] },
+      { n: 4, k: "control", what: "start: one live bit per thread in the block", lines: [[169, 170]] },
+      { n: 5, k: "control", what: "UPDATE moves the warp to the lowest PC", lines: [[187, 190]] },
+      { n: 6, k: "storage", what: "only active threads write and load", lines: [[228, 228]] },
+    ],
+    sketch: () => svg(624, 246, `<g transform="translate(2,10)">
+      ${[0, 1, 2, 3].map((i) => box(0, i * 32, 90, 26, "control", `tpc[${i}]`, { mark: i ? 0 : 1, small: true }) + arrow(90, 13 + i * 32, 130, 13 + i * 32)).join("")}
+      ${box(0, 136, 90, 26, "storage", "live[3:0]", { mark: 1, small: true })}
+      ${arrow(90, 149, 130, 110)}
+      ${box(130, 0, 160, 128, "control", "active[i] =\nlive[i] and\ntpc[i] == current_pc", { mark: 2 })}
+      ${arrow(290, 30, 350, 30, { label: "active", lx: 296, ly: 23 })}
+      ${box(350, 12, 140, 36, "storage", "Regs · LSU · PC on", { mark: 6, small: true })}
+      ${arrow(420, 48, 420, 84, { label: "next_pc[i]", lx: 426, ly: 70 })}
+      ${box(350, 84, 140, 40, "control", "lowest live\nnext PC", { mark: 3, small: true })}
+      ${arrow(490, 104, 520, 104)}
+      ${box(520, 84, 86, 40, "control", "current_pc", { mark: 5, small: true })}
+      <path d="M563,124 L563,184 L210,184 L210,130" class="wire" marker-end="url(#ah)"/>
+      <text x="390" y="178" class="wl" text-anchor="middle">current_pc</text>
+      ${box(0, 196, 190, 28, "control", "live[i] ← i < thread_count", { mark: 4, small: true })}
+      ${arrow(45, 196, 45, 164)}
+    </g>`, "Divergence's wires: each thread keeps its own PC; a thread is active when it is live and at the warp's PC; the warp then moves to the lowest next PC among live threads"),
+  },
+  cache: {
+    module: "warps",
+    marks: [
+      { n: 1, k: "storage", what: "32 lines, each with a tag and a valid bit", lines: [[48, 50]] },
+      { n: 2, k: "storage", what: "the low 5 bits pick a line; a hit when its tag matches", lines: [[54, 56]] },
+      { n: 3, k: "storage", what: "a hit answers in one clock", lines: [[67, 68]] },
+      { n: 4, k: "memory", what: "a miss asks program memory", lines: [[69, 72]] },
+      { n: 5, k: "storage", what: "the answer fills the line", lines: [[74, 80]] },
+    ],
+    sketch: () => svg(624, 246, `<g transform="translate(2,10)">
+      ${box(0, 0, 110, 30, "memory", "fetcher: address", { small: true })}
+      ${arrow(110, 15, 150, 15)}
+      ${box(150, 0, 170, 30, "storage", "index = address[4:0]", { mark: 2, small: true })}
+      ${arrow(235, 30, 235, 60)}
+      ${box(150, 60, 170, 80, "storage", "32 lines\nline · tag · valid", { mark: 1 })}
+      ${arrow(320, 100, 360, 100)}
+      ${box(360, 80, 120, 40, "storage", "tag == address\nand valid", { mark: 2, small: true })}
+      ${arrow(480, 92, 500, 30, { label: "hit", lx: 494, ly: 66 })}
+      ${box(500, 10, 106, 34, "storage", "instruction,\n1 clock", { mark: 3, small: true })}
+      ${arrow(420, 120, 420, 150, { label: "miss", lx: 426, ly: 140 })}
+      ${box(360, 150, 246, 34, "memory", "program memory controller", { mark: 4, small: true })}
+      <path d="M420,184 L420,214 L360,214" class="wire" marker-end="url(#ah)"/>
+      ${box(150, 200, 210, 28, "storage", "line, tag, valid ← answer", { mark: 5, small: true })}
+      ${arrow(235, 200, 235, 140)}
+    </g>`, "The cache's wires: the address's low five bits pick one of 32 lines; a matching tag answers in one clock; a miss asks program memory and fills the line with the answer"),
+  },
+  fetchahead: {
+    module: "warps",
+    marks: [
+      { n: 1, k: "memory", what: "the fetch-ahead registers", lines: [[119, 121]] },
+      { n: 2, k: "memory", what: "the fetch ahead asks the cache too", lines: [[132, 134]] },
+      { n: 3, k: "control", what: "REQUEST: ask for the next instruction", lines: [[180, 183]] },
+      { n: 4, k: "memory", what: "the answer lands in pf_instr", lines: [[165, 165]] },
+      { n: 5, k: "memory", what: "FETCH: use it if the PC matches", lines: [[172, 175]] },
+      { n: 6, k: "storage", what: "UPDATE: skip FETCH", lines: [[190, 192]] },
+    ],
+    sketch: () => svg(624, 246, `<g transform="translate(2,10)">
+      ${box(0, 0, 120, 34, "storage", "REQUEST", { mark: 3, small: true })}
+      ${arrow(120, 17, 230, 17, { label: "pf_pc ← pc + 1", lx: 132, ly: 10 })}
+      ${box(230, 0, 150, 34, "storage", "instruction cache", { mark: 2, small: true })}
+      ${arrow(380, 17, 460, 17, { label: "f_ready", lx: 392, ly: 10 })}
+      ${box(460, 0, 146, 34, "memory", "pf_instr · pf_state 2", { mark: 4, small: true })}
+      ${box(230, 54, 150, 28, "memory", "pf_pc · pf_state · use_pf", { mark: 1, small: true })}
+      <path d="M533,34 L533,104 L330,104 L330,126" class="wire" marker-end="url(#ah)"/>
+      ${box(0, 126, 120, 34, "storage", "UPDATE", { mark: 6, small: true })}
+      ${arrow(120, 143, 230, 143, { label: "next PC", lx: 132, ly: 136 })}
+      ${box(230, 126, 200, 34, "control", "next PC == pf_pc ?", { small: true })}
+      ${arrow(430, 143, 496, 143, { label: "yes", lx: 438, ly: 136 })}
+      ${box(496, 126, 110, 34, "control", "DECODE", { small: true })}
+      ${arrow(330, 160, 330, 196, { label: "no", lx: 336, ly: 182 })}
+      ${box(230, 196, 200, 30, "memory", "FETCH", { mark: 5, small: true })}
+    </g>`, "Fetch ahead's wires: in REQUEST the warp asks the cache for the instruction after this one; when the next PC matches it, the warp goes straight to DECODE and skips FETCH"),
+  },
   warps: {
+    module: "warps",
     ports: {
       in: [["start, warp_reset", "[1:0]", "dispatcher"], ["block_id", "[1:0][7:0]", "dispatcher"], ["thread_count", "[1:0][2:0]", "dispatcher"],
         ["program_mem_read_ready, _data", "1, [15:0]", "program memory controller"], ["data_mem_read_ready, _data", "8 ports", "data memory controller"]],
@@ -184,32 +439,30 @@ const HDLSPEC = {
       { n: 6, k: "storage", what: "each thread keeps its result for UPDATE", lines: [[222, 226]] },
       { n: 7, k: "storage", what: "the cache answers the warps in turn", lines: [[53, 53], [64, 67]] },
     ],
+    sketch: () => svg(624, 226, `<g transform="translate(2,10)">
+      ${box(0, 18, 120, 30, "control", "warp 0 · WAIT", { mark: 4 })}
+      ${box(0, 66, 120, 30, "control", "warp 1 · WAIT", { mark: 4 })}
+      ${arrow(120, 33, 196, 50, { label: "want_exec[0]", lx: 130, ly: 28 })}
+      ${arrow(120, 81, 196, 64, { label: "want_exec[1]", lx: 130, ly: 92 })}
+      ${box(196, 38, 150, 38, "control", "first_from(want, eptr)", { mark: 1 })}
+      ${box(220, 0, 102, 24, "storage", "eptr", { mark: 2, small: true })}
+      ${arrow(271, 24, 271, 38)}
+      ${arrow(346, 57, 420, 57, { label: "grant[1:0]", lx: 356, ly: 51 })}
+      ${box(420, 40, 180, 34, "control", "WAIT → EXECUTE", { mark: 5 })}
+      ${arrow(510, 74, 510, 110, { label: "in_execute", lx: 514, ly: 96 })}
+      ${box(380, 110, 220, 34, "control", "x: warp in EXECUTE · mux", { mark: 3 })}
+      ${arrow(380, 127, 312, 127, { label: "op, rs, rt", lx: 322, ly: 141 })}
+      ${box(196, 112, 116, 30, "compute", "ALU × 4", { mark: 3 })}
+      ${arrow(254, 142, 254, 176, { label: "alu_result[i]", lx: 258, ly: 164 })}
+      ${box(150, 176, 210, 32, "storage", "result latch · warp w, thread i", { mark: 6 })}
+    </g>`, "The arbiter's wires: each warp in WAIT raises want_exec; first_from picks one from eptr; grant moves that warp to EXECUTE; the mux sends its operands to the four ALUs; each thread latches its result"),
   },
 };
-function sketchWarps() {
-  // the wires of the arbiter and the shared ALUs, numbered as the code below
-  return svg(612, 226, `<g transform="translate(2,10)">
-    ${box(0, 18, 120, 30, "control", "warp 0 · WAIT", { mark: 4 })}
-    ${box(0, 66, 120, 30, "control", "warp 1 · WAIT", { mark: 4 })}
-    ${arrow(120, 33, 196, 50, { label: "want_exec[0]", lx: 124, ly: 28 })}
-    ${arrow(120, 81, 196, 64, { label: "want_exec[1]", lx: 124, ly: 92 })}
-    ${box(196, 38, 150, 38, "control", "first_from(want, eptr)", { mark: 1 })}
-    ${box(220, 0, 102, 24, "storage", "eptr", { mark: 2, small: true })}
-    ${arrow(271, 24, 271, 38)}
-    ${arrow(346, 57, 420, 57, { label: "grant[1:0]", lx: 350, ly: 51 })}
-    ${box(420, 40, 180, 34, "control", "WAIT → EXECUTE", { mark: 5 })}
-    ${arrow(510, 74, 510, 110, { label: "in_execute", lx: 514, ly: 96 })}
-    ${box(380, 110, 220, 34, "control", "x: warp in EXECUTE · mux", { mark: 3 })}
-    ${arrow(380, 127, 312, 127, { label: "op, rs, rt", lx: 326, ly: 120 })}
-    ${box(196, 112, 116, 30, "compute", "ALU × 4", { mark: 3 })}
-    ${arrow(254, 142, 254, 176, { label: "alu_result[i]", lx: 258, ly: 164 })}
-    ${box(150, 176, 210, 32, "storage", "result latch · warp w, thread i", { mark: 6 })}
-  </g>`, "The arbiter's wires: each warp in WAIT raises want_exec; first_from picks one from eptr; grant moves that warp to EXECUTE; the mux sends its operands to the four ALUs; each thread latches its result");
-}
 function hdl(slide, H) {
-  const spec = HDLSPEC[slide.file], text = H.files[slide.file].split("\n");
+  const spec = HDLSPEC[slide.spec ?? slide.file], text = H.files[slide.file].split("\n");
   const port = (p) => `<div class="prt"><code>${esc(p[0])}</code> <span class="w">${esc(p[1])}</span><small>${esc(p[2])}</small></div>`;
-  const ports = `<div class="ports"><div class="pttl">module ${esc(slide.module)}</div><div class="pcols"><div><div class="ph">in</div>${spec.ports.in.map(port).join("")}</div><div><div class="ph">out</div>${spec.ports.out.map(port).join("")}</div></div></div>`;
+  const ports = spec.ports ? `<div class="ports"><div class="pttl">module ${esc(spec.module)}</div><div class="pcols"><div><div class="ph">in</div>${spec.ports.in.map(port).join("")}</div><div><div class="ph">out</div>${spec.ports.out.map(port).join("")}</div></div></div>`
+    : `<div class="ports in"><div class="pttl">inside module ${esc(spec.module)}</div></div>`;
   const KW = /\b(module|endmodule|input|output|logic|assign|always_ff|always_comb|begin|end|if|else|case|endcase|default|for|int|localparam|function|endfunction|automatic|genvar|posedge)\b/g;
   const chunk = (m) => m.lines.map(([a, b]) => {
     const ls = text.slice(a - 1, b), pad = Math.min(...ls.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
@@ -217,7 +470,7 @@ function hdl(slide, H) {
       return `<div><span class="ln">${a + i}</span>${code.replace(KW, '<span class="kw">$1</span>')}${c.length ? `<span class="cm">//${c.join("//")}</span>` : ""}</div>`; }).join("");
   }).join(`<div class="sk"><span class="ln"></span>…</div>`);
   const code = spec.marks.map((m) => `<section class="hk" data-mark="${m.n}" style="--k:${col(m.k)}"><div class="hh"><span class="mk">${m.n}</span>${esc(m.what)}</div><pre>${chunk(m)}</pre></section>`).join("");
-  return ports + `<figure class="sketch">${sketchWarps()}</figure><div class="src">${esc(slide.file)}.sv · the chip's RTL · press a number to find its lines</div>` + code;
+  return ports + `<figure class="sketch">${spec.sketch()}</figure><div class="src">${esc(slide.file)}.sv · the chip's RTL · press a number to find its lines</div>` + code;
 }
 
 // ---------- the words: Feranno's, or a marked gap ----------
@@ -229,12 +482,22 @@ export function render(el, s, ctx) {
   const head = `<header class="dh"><span class="ch">${esc(s.ch)}</span><span class="vw">${esc(s.view)}</span></header>`;
   el.className = "dz " + s.kind;
   if (s.kind === "arch") {
-    el.innerHTML = head + `<div class="figs"><figure>${gpuFigure(["core"])}</figure><figure>${coreFigure(s.lit.core)}</figure></div>` +
-      keyRow(["control", "compute", "storage", "memory", "offchip"]) + slot(ctx.T, s.id);
+    const all = s.gpu.includes("all");
+    el.innerHTML = head + `<div class="figs"><figure>${gpuFigure(s.gpu, s.tiny ? "Core\n1 warp × 4 threads" : undefined)}</figure>` +
+      `<figure>${s.tiny ? tinyCoreFigure() : coreFigure(s.core)}</figure></div>` +
+      keyRow(["control", "compute", "storage", "memory", "offchip"], all ? "" : s.tiny ? "This slide's part" : "This feature's parts") + slot(ctx.T, s.id);
   } else if (s.kind === "trace") {
-    const t = ctx.TR[s.feat];
-    el.innerHTML = head + `<div class="big">${fmt(t.before.clocks)} → ${fmt(t.after.clocks)} <small>clocks for the ball</small></div>` +
-      `<div class="scrollx">${strip(t.before, s.names[0], s.names[0])}${strip(t.after, s.names[1], s.names[1])}</div>` + stageKey() + slot(ctx.T, s.id);
+    if (s.one) {
+      const t = ctx.TR[s.one];
+      el.innerHTML = head + `<div class="big">${fmt(t.clocks)} <small>clocks for the ball</small></div>` +
+        `<div class="scrollx">${strip(t, s.names[0])}</div>` + stageKey(false, true) + slot(ctx.T, s.id);
+    } else {
+      const t = ctx.TR[s.feat];
+      el.innerHTML = head + `<div class="big">${fmt(t.before.clocks)} → ${fmt(t.after.clocks)} <small>clocks for the ball</small></div>` +
+        `<div class="scrollx">${strip(t.before, s.names[0], s.lanes)}${strip(t.after, s.names[1], s.lanes)}</div>` + stageKey(s.lanes) + slot(ctx.T, s.id);
+    }
+  } else if (s.kind === "blocks") {
+    el.innerHTML = head + blocksFigure(ctx.TR.blocks) + slot(ctx.T, s.id);
   } else if (s.kind === "hdl") {
     el.innerHTML = head + hdl(s, ctx.H) + slot(ctx.T, s.id);
     el.querySelectorAll("[data-mark]").forEach((m) => m.addEventListener("click", () => {
@@ -243,10 +506,11 @@ export function render(el, s, ctx) {
       t.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }));
   } else if (s.kind === "chip") {
-    const P = ctx.CELLS.parts, tot = s.parts.reduce((a, p) => a + P[p].cells, 0);
+    const P = ctx.CELLS.parts, tot = s.parts.reduce((a, p) => a + (P[p]?.cells ?? 0), 0);
     el.innerHTML = head + `<div class="win"></div><div class="foot">` +
       `<div class="big">${fmt(tot)} <small>of ${fmt(ctx.TOTAL ?? ctx.CELLS.logic_cells)} logic cells</small></div>` +
-      `<ul class="parts">${s.parts.map((p) => `<li><i style="background:${col(P[p].kind)}"></i>${esc(PART[p])}<span>${fmt(P[p].cells)}</span></li>`).join("")}</ul>` +
+      (s.byKind ? `<ul class="parts">${["control", "compute", "storage", "memory", "pins"].map((k) => `<li><i style="background:${col(k)}"></i>${KINDS[k].name}<span>${fmt(s.parts.filter((p) => P[p].kind === k).reduce((a, p) => a + P[p].cells, 0))}</span></li>`).join("")}</ul>`
+        : `<ul class="parts">${s.parts.map((p) => `<li><i style="background:${col(P[p].kind)}"></i>${esc(PART[p])}<span>${fmt(P[p].cells)}</span></li>`).join("")}</ul>`) +
       `<div class="dkey">${["control", "compute", "storage", "memory", "pins"].map((k) => `<span><i style="background:${col(k)}"></i>${KINDS[k].name}</span>`).join("")}<span><i style="background:#3a4449"></i>the rest of the die</span></div>` +
       slot(ctx.T, s.id) + `</div>`;
   } else if (s.kind === "pan") {

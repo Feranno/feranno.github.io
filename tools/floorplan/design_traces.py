@@ -7,7 +7,8 @@ wait, execute, update. One core, memory answering in 10 clocks, the ball's 255 t
 
 Each window keeps, per warp, one letter a clock (F D R W E U, with e for an EXECUTE where the ALUs do no math,
 . for idle or done), f where the warp's fetch-ahead is out at the cache or memory, the pc and the active-lane
-mask, and the run's totals: clocks and ALU slots used.
+mask, and the run's totals: clocks and ALU slots used. "core" is one window of tiny-gpu's run alone. "blocks" is the
+finished chip's run as the dispatcher hands it out: per warp, each block it held as [first clock, last clock + 1, block].
 """
 import json, sys
 from pathlib import Path
@@ -51,10 +52,18 @@ def main(src, out):
     src, out = Path(src), Path(out)
     step_assets = out.parent
     lines = json.loads((step_assets / "run.json").read_text())["src"]
-    res = {"src": lines}
+    res = {"src": lines, "core": window(load(src, "tiny", step_assets), lines, 2545, 40)}
     for feat, (b, cb, a, ca, n) in WINDOWS.items():
         res[feat] = {"before": window(load(src, b, step_assets), lines, cb, n),
                      "after": window(load(src, a, step_assets), lines, ca, n)}
+    run = load(src, "warps", step_assets)
+    segs = [[] for _ in run["w"][0]]
+    for c, r in enumerate(run["w"]):
+        for w, x in enumerate(r):
+            if x[0] in (0, 7): continue                  # idle or done: the warp holds no block
+            if segs[w] and segs[w][-1][2] == x[5] and segs[w][-1][1] == c: segs[w][-1][1] = c + 1
+            else: segs[w].append([c, c + 1, x[5]])
+    res["blocks"] = {"clocks": run["clocks"], "warps": segs}
     out.write_text(json.dumps(res, separators=(",", ":")))
     print(out, out.stat().st_size, "bytes")
 
