@@ -2158,3 +2158,18 @@ nav button:focus-visible, #looks-toggle:focus-visible, .looks-panel button:focus
   nav button, #looks-toggle, .looks-colors button, .looks-skins button,
   .names button, .sec-tabs button, .peel-h { min-height: 44px; }
 }
+
+/* H peel caption: the header of the layer just peeled, at the bottom, borderless (js/timefilter.js) */
+.peel-caption {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 2;
+  text-align: center;
+  color: var(--text);
+  font-size: 16px;
+  pointer-events: none;
+  text-shadow: 0 0 8px var(--bg), 0 0 4px var(--bg);
+}
+.peel-caption[hidden] { display: none; }

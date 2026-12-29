@@ -37,6 +37,18 @@ export function initTimeFilter(scene) {
   live.className = "sr-only"; live.setAttribute("aria-live", "polite");
   document.body.append(live);
 
+  // The peel caption: the header of the title card for the layer this press names, at the bottom, nothing on the last press.
+  const caption = document.createElement("div");
+  caption.className = "peel-caption";
+  caption.hidden = true;
+  document.body.append(caption);
+  const headerOf = (section) => {
+    if (!section) return "";
+    if (typeof section.blurb === "string") return section.blurb;
+    const t = section.body?.find((b) => b.text)?.text;
+    const words = Array.isArray(t) ? t.map((x) => (typeof x === "string" ? x : x.text)).join("") : t;
+    return (words || "").replace(/\.$/, "");
+  };
   const inArcs = () => document.documentElement.dataset.grid === "worldlines";   // arcs allows no shell peeling
   // Plain shell shapes only: not cloud or original cloud (wonder), arcs, or the plain index.
   const wire = () => shellShape(scene.shape()) && !scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl, .no-shape");
@@ -46,6 +58,9 @@ export function initTimeFilter(scene) {
     scene.setRings(n === 0);                          // press 1 draws every orbit ring in; the restore spreads them back
     scene.peelShells(n > scene.layers().length ? 99 : shells);    // the press after the innermost shell clears every shell
     live.textContent = String(kept.length);
+    const text = n >= 1 && n <= scene.layers().length ? headerOf(scene.layers()[n - 1]) : "";
+    caption.textContent = text;
+    caption.hidden = !text;
   }
   function press() {
     if (!wire()) return;
