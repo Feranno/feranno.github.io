@@ -33,6 +33,7 @@ let diagramRun = 0;                     // which opening a late-arriving sap1.js
 const popupSubtitle = document.querySelector("#popup-subtitle");
 const popupFacts = document.querySelector("#popup-facts");
 const popupGallery = document.querySelector("#popup-gallery");
+const popupPdfs = document.querySelector("#popup-pdfs");
 const lightbox = document.querySelector("#lightbox");
 const lightboxImg = document.querySelector("#lightbox-img");
 const lightboxCaption = document.querySelector("#lightbox-caption");
@@ -1505,6 +1506,13 @@ async function openPopup(item, card) {
   // Gallery: thumbnails that open the lightbox
   popupGallery.hidden = !item.gallery?.length;
   popupGallery.replaceChildren(...(item.gallery ?? []).map(buildThumb));
+  popupPdfs.hidden = !item.pdfs?.length;          // PDF links sit below the gallery
+  popupPdfs.replaceChildren(...(item.pdfs ?? []).map((f) => {
+    const a = document.createElement("a");
+    a.href = f.href;
+    a.textContent = f.text;
+    return a;
+  }));
 
   // Video takes the poster's place when there is one
   const hasVideo = Boolean(item.video);
