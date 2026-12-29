@@ -71,7 +71,7 @@ export function initTimeFilter(scene) {
       const asked = location.hash.slice(1) || new URLSearchParams(location.search).get("open");
       if (!asked) { document.body.classList.remove("sphere-landing"); n = scene.layers().length + 2; apply(); }
     }
-    button.hidden = !wire();
+    button.hidden = !(wire() || (scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl, .no-shape")));   // the breadcrumb also shows in cloud and original cloud, where H does nothing
     const where = (state.current?.label ?? "Home");   // the breadcrumb: Feranno L. / the section in view
     const crumb = document.body.classList.contains("sphere-landing") ? "Feranno L." : `Feranno L. / ${where}`;   // Home is just the name
     if (button.textContent !== crumb) button.textContent = crumb;
