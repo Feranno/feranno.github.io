@@ -358,10 +358,10 @@ export function createScene() {
 
   function setShape(s) { if (SHAPES.includes(s)) shape = s; }
 
-  // Desktop section navigation uses five evenly spaced shells; other views
-  // retain their original geometry and number of shells.
+  // Desktop shells contract toward the center; other views keep their geometry.
   const desktopShells = () => document.body.classList.contains("sphere-navigation") && !wonderOn;
-  const shellRadius = (sphere, i) => desktopShells() ? 3.2 * (shellSections.length - i) / shellSections.length : sphere.section.radius;
+  const desktopRadii = [3.2, 2.1, 1.4, 0.9, 0.5];
+  const shellRadius = (sphere, i) => desktopShells() ? desktopRadii[i] : sphere.section.radius;
   const activeSpheres = () => desktopShells() ? spheres.slice(0, shellSections.length) :
     (wonderOn || !shellShape(shape) ? spheres.slice(0, SECTIONS.length) : spheres);
 
