@@ -140,6 +140,7 @@
   html.phone #chapter { position: fixed; left: 16px; right: 16px; top: calc(100vw * 0.5625 + 12px); font: 400 22px/1.2 Inter, sans-serif; }
   html.phone #chapter small { font-size: 12px; margin-bottom: 6px; }
   html.phone #cap { position: fixed; left: 16px; right: 16px; width: auto !important; top: calc(100vw * 0.5625 + 84px); bottom: 150px; overflow-y: auto; }
+  html.phase.phone #cap { top: calc(100vw * 0.5625 + 58px); bottom: 76px; }
   html.phone #cap .h { font-size: 24px; }
   html.phone #cap .s { font-size: 17px; margin-top: 8px; }
   html.phone #nav { position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); flex-wrap: wrap; gap: 0 4px; }
@@ -681,6 +682,7 @@ function draw(s, step, k, tNow) {
 
 // ---------- step control ----------
 const Q = new URLSearchParams(location.search);
+if (Q.has("phase")) document.documentElement.classList.add("phase");
 // Phase order is independent of the original walkthrough order. The first design
 // frame introduces the kernel, followed by the seven existing part frames.
 const phases = {
