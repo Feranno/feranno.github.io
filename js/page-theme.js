@@ -31,17 +31,17 @@
     if (chosen) try { sessionStorage.setItem(KEY, theme); } catch {}   // only a click is kept, not a page's default
     const button = document.querySelector("#theme-toggle");
     if (button) {
-      button.textContent = theme === "light" ? "☾ midnight" : "☀ light";
+      button.textContent = theme === "light" ? "midnight" : "light";
       button.setAttribute("aria-label", theme === "light" ? "Switch to midnight mode" : "Switch to light mode");
     }
   }
   apply(theme);                                     // before first paint: no flash
 
   const css = `
-    #theme-toggle { position: fixed; top: 24px; right: 24px; z-index: 40; padding: 4px 12px;
-      border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--muted);
-      font: 13px var(--font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); cursor: pointer; transition: color 0.2s, border-color 0.2s; }
-    #theme-toggle:hover { color: var(--text); border-color: var(--text); }
+    #theme-toggle { position: fixed; top: 24px; right: 24px; z-index: 40; min-height: 44px; padding: 4px 12px;
+      border: 0; background: transparent; color: var(--muted);
+      font: 13px var(--font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); cursor: pointer; transition: color 0.2s; }
+    #theme-toggle:hover { color: var(--text); }
     body { transition: background-color 0.4s, color 0.4s; }
     @media (max-width: 640px) { #theme-toggle { position: absolute; top: 16px; right: 16px; } }   /* phones: scrolls away, not over the content */`;
 
