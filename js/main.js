@@ -23,6 +23,7 @@ import { initTheme } from "./theme.js";
 import { initLogo } from "./logo.js";
 import { initTimeFilter } from "./timefilter.js";
 import { initSiteNav } from "./sitenav.js";
+import { initMontage } from "./montage.js";
 import { initTour } from "./tour.js";
 
 
@@ -192,4 +193,5 @@ function placeShellLabel() {
 }
 requestAnimationFrame(placeShellLabel);
 initLogo();   // press the logo for the next of three marks (js/logo.js)
-initTour();   // the opening: a guided tour on the live page (js/tour.js)
+initMontage();   // the opening: a pretend cursor draws a panel and plays the site's montage, the video in a panel beside it (js/montage.js)
+initTour();   // the guided tour: never plays by itself, only from its entry (js/tour.js)

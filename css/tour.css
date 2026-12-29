@@ -1,0 +1,51 @@
+/* ---------- Guided tour (js/tour.js, which loads this file on every page of its route) ----------
+   A fixed layer over the page: the page is dimmed except around the one control the beat names (the ring's shadow is
+   the dim), and a bar (caption, key hint, Back / count / Next / Skip) sits over a dark fade at the bottom, or at the top
+   while the ring is low. Controls are borderless glyphs with no background box and 44 px targets. The layer takes no
+   presses except the bar's buttons, so the page stays usable under it. Colors are fixed, since the tour crosses
+   pages with their own palettes (the site's dark ones, Lists' white paper, Imagination's light theme). */
+.tour { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.tour:focus { outline: none; }
+.tour-ring { position: fixed; left: 50%; top: 50%; width: 0; height: 0; box-sizing: border-box; border: 2px solid #8fe3da; border-radius: 10px; box-shadow: 0 0 0 2px rgba(0, 0, 0, .5), 0 0 16px #8fe3da, 0 0 0 200vmax rgba(0, 0, 0, .55); transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; }
+.tour-ring.none { border-color: transparent; box-shadow: 0 0 0 200vmax rgba(0, 0, 0, .55); }
+.tour-fade { position: fixed; left: 0; right: 0; bottom: 0; height: 210px; background: linear-gradient(to top, rgba(0, 0, 0, .98) 0%, rgba(0, 0, 0, .97) 58%, rgba(0, 0, 0, 0) 100%); }
+.tour.bar-top .tour-fade { top: 0; bottom: auto; background: linear-gradient(to bottom, rgba(0, 0, 0, .98) 0%, rgba(0, 0, 0, .97) 58%, rgba(0, 0, 0, 0) 100%); }
+.tour-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; width: max-content; max-width: min(560px, calc(100vw - 16px)); }
+.tour.bar-top .tour-bar { top: 14px; bottom: auto; }
+.tour-caption, .tour-keys { margin: 0; padding: 0 12px; text-align: center; color: #f4f4f0; font-size: 16px; text-shadow: 0 1px 6px #000; }
+.tour-keys { font-size: 13px; color: #d6d6d0; }
+.tour-caption.slot, .tour-keys.slot { color: rgba(244, 244, 240, .62); font-style: italic; font-size: 15px; }
+.tour-keys.slot { font-size: 12.5px; }
+.tour-keys[hidden] { display: none; }
+.tour-row { display: flex; align-items: center; pointer-events: auto; }
+.tour-count { min-width: 56px; text-align: center; color: #d6d6d0; font-size: 13px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px #000; }
+.tour-btn {
+  width: 48px; height: 48px; padding: 0; margin: 0;
+  display: grid; place-items: center;
+  background: none; border: none; border-radius: 0;
+  color: #f4f4f0; cursor: pointer; font: inherit; font-size: 30px; line-height: 1; text-shadow: 0 1px 6px #000;
+}
+.tour-next { color: #8fe3da; font-size: 48px; }
+.tour-btn[disabled] { opacity: .3; cursor: default; }
+.tour-btn:hover:not([disabled]) { color: #fff; }
+.tour-btn:focus-visible { outline: 2px dashed #8fe3da; outline-offset: -4px; }
+.tour-skip { font-size: 20px; color: #d6d6d0; }
+@media (max-width: 640px) {
+  .tour-bar { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }   /* above the phone's bottom section row (56 px) */
+  .tour-fade { height: 270px; }
+}
+
+/* The entry: a borderless route glyph in the header row, left of the search control (the montage's panels cover the bottom left while it plays) */
+.tour-entry {
+  width: 44px; height: 44px; padding: 0; margin: 0;
+  display: grid; place-items: center;
+  background: none; border: none; border-radius: 0;
+  color: var(--text, #f4f4f0); opacity: .85; cursor: pointer;
+}
+.tour-entry:hover { opacity: 1; color: var(--accent, var(--text)); }
+.tour-entry:focus-visible { outline: 2px dashed var(--accent, var(--text)); outline-offset: -4px; }
+.tour-entry svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tour-entry[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .tour-ring, .tour-entry { transition: none !important; animation: none !important; }
+}
