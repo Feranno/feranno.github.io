@@ -1,32 +1,51 @@
-// Intent: the guided tour's route the captain approved (FEGI-347): Projects, Links (2017 tab, page 2, open a link, close with the X),
-// the ⌘K lookup, Thoughts, then the Imagination card, ending on home; a phone has no Links section, so its route leaves those beats out.
+// Intent: the guided tour's route the site owner asked for (Projects, Links with the 2017 tab, page 2, open a link and close it
+// with the X, the ⌘K lookup, Thoughts, Imagination, Lists, then home), with every page on it really opened, and a visible
+// marker in each empty caption slot so the tour can be followed before its words are written. A phone has no Links section.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { route, step, isPhone } from "../js/tour-plan.js";
+import { route, step, isPhone, pageOf, pathOf, placeholder } from "../js/tour-plan.js";
 import { TEXT } from "../js/tour-text.js";
 
-test("desktop route follows the approved order", () => {
-  assert.deepEqual(route(false).map((b) => b.id), ["projects", "links", "year", "page2", "open", "close", "lookup", "thoughts", "fiction", "imagination", "home"]);
+test("desktop route follows the asked order", () => {
+  assert.deepEqual(route(false).map((b) => b.id), ["projects", "links", "year", "page2", "open", "close", "lookup", "thoughts", "imagination", "views", "lists", "home"]);
 });
 
-test("phone route drops the Links beats and keeps the lookup beat", () => {
-  assert.deepEqual(route(true).map((b) => b.id), ["projects", "lookup", "thoughts", "fiction", "imagination", "home"]);
+test("phone route drops the Links beats and keeps the rest", () => {
+  assert.deepEqual(route(true).map((b) => b.id), ["projects", "lookup", "thoughts", "imagination", "views", "lists", "home"]);
 });
 
-test("home presses About on desktop and the breadcrumb on a phone", () => {
-  assert.equal(route(false).at(-1).do[0].click.text, "About");
-  assert.equal(route(true).at(-1).do[0].click.find, ".peel-h");
+test("Imagination and Lists are their own pages, and the tour ends on the site's plain address", () => {
+  const byId = Object.fromEntries(route(false).map((b) => [b.id, b]));
+  assert.equal(byId.imagination.page, "imagination");
+  assert.equal(byId.lists.page, "lists");
+  assert.equal(route(false).at(-1).page, "home");
+  assert.equal(pathOf("imagination"), "imagination/");
+  assert.equal(pathOf("lists"), "lists/");
+  assert.equal(pathOf("home"), "");
+});
+
+test("an address names its page of the route, on the site root or under a folder", () => {
+  assert.equal(pageOf("/"), "home");
+  assert.equal(pageOf("/index.html"), "home");
+  assert.equal(pageOf("/lists/"), "lists");
+  assert.equal(pageOf("/lists/index.html"), "lists");
+  assert.equal(pageOf("/imagination/index.html"), "imagination");
+  assert.equal(pageOf("/thoughts/hunters/"), null);
+  assert.equal(pageOf("/site/lists/", "/site/"), "lists");
+  assert.equal(pageOf("/other/", "/site/"), null);
 });
 
 test("Next past the last beat ends the tour; Back stops at the first", () => {
-  assert.equal(step(10, 11, 1), null);
-  assert.equal(step(3, 11, 1), 4);
-  assert.equal(step(0, 11, -1), 0);
+  assert.equal(step(11, 12, 1), null);
+  assert.equal(step(3, 12, 1), 4);
+  assert.equal(step(0, 12, -1), 0);
 });
 
-test("every beat has a caption slot and a key slot, all empty (the words are the site owner's)", () => {
-  for (const b of route(false)) { assert.equal(TEXT.captions[b.id], ""); assert.equal(TEXT.keys[b.id], ""); }
-  assert.equal(TEXT.keys.lookupPhone, "");
+test("every caption slot is empty (the words are the site owner's) and shows a marker naming its step", () => {
+  const r = route(false);
+  for (const b of r) assert.equal(TEXT.captions[b.id], "");
+  assert.equal(placeholder(r[2], 2, r.length), "[caption · step 3 of 12: 2017]");
+  for (const k of Object.values(TEXT.keys)) assert.equal(k, "");
 });
 
 test("a phone is a narrow window or a coarse pointer", () => {
