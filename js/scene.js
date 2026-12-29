@@ -358,6 +358,13 @@ export function createScene() {
 
   function setShape(s) { if (SHAPES.includes(s)) shape = s; }
 
+  // Desktop section navigation uses five evenly spaced shells; other views
+  // retain their original geometry and number of shells.
+  const desktopShells = () => document.body.classList.contains("sphere-navigation") && !wonderOn;
+  const shellRadius = (sphere, i) => desktopShells() ? 3.2 * (shellSections.length - i) / shellSections.length : sphere.section.radius;
+  const activeSpheres = () => desktopShells() ? spheres.slice(0, shellSections.length) :
+    (wonderOn || !shellShape(shape) ? spheres.slice(0, SECTIONS.length) : spheres);
+
   function animateShapes(t, dt) {
     const k = REDUCED_MOTION ? 1 : 1 - Math.exp(-2.5 * dt);
     for (const s of SHAPES) shapeWeight[s] += ((s === shape ? 1 : 0) - shapeWeight[s]) * k;
@@ -400,11 +407,13 @@ export function createScene() {
     raycaster.setFromCamera(pointer, camera);
     world.updateMatrixWorld();
     let best = null;
-    for (const [i, { section, pos, peelGoal }] of spheres.entries()) {
-      if (i >= SECTIONS.length && (wonderOn || !shellShape(shape))) continue;
-      if (peelGoal > 0) continue;                  // peeled away: not there to click
+    let bestRadius = Infinity;
+    for (const [i, sphere] of activeSpheres().entries()) {
+      const { section, pos, peelGoal } = sphere;
+      if (peelGoal > 0) continue;
+      const radius = shellRadius(sphere, i);
       center.copy(pos).applyMatrix4(world.matrixWorld);
-      if (raycaster.ray.distanceToPoint(center) <= section.radius && (!best || section.radius < best.radius)) best = section;
+      if (raycaster.ray.distanceToPoint(center) <= radius && radius < bestRadius) { best = section; bestRadius = radius; }
     }
     return best;
   }
@@ -416,7 +425,7 @@ export function createScene() {
     camera.updateMatrixWorld();
     const focal = innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     let disc = null;
-    for (const sphere of spheres) {
+    for (const sphere of activeSpheres()) {
       if (sphere.peelGoal > 0) continue;
       const c = sphere.pos.clone().applyMatrix4(world.matrixWorld);
       const distance = c.distanceTo(camera.position);
@@ -469,9 +478,10 @@ export function createScene() {
       const breathe = (REDUCED_MOTION ? 1 : 1 + 0.008 * Math.sin(2 * t + offset)) * (1 + peelTune.swell * gone);
       const W = shapeWeight;
       glow.rotation.y = wire.rotation.y = REDUCED_MOTION ? 0 : gone * peelTune.twist * (si % 2 ? 1 : -1);   // unspool twist
-      glow.scale.setScalar(breathe);
-      wire.scale.setScalar(breathe);
-      glow.visible = wire.visible = gone < 0.98 && (si < SECTIONS.length || (!wonderOn && shellShape(shape)));
+      const scale = desktopShells() && si < shellSections.length ? shellRadius(sphere, si) / section.radius : 1;
+      glow.scale.setScalar(breathe * scale);
+      wire.scale.setScalar(breathe * scale);
+      glow.visible = wire.visible = gone < 0.98 && (desktopShells() ? si < shellSections.length : si < SECTIONS.length || (!wonderOn && shellShape(shape)));
 
       const hot = section === state.hovered;
       wire.material.color.set(hot ? colors.hot : color);
@@ -569,7 +579,7 @@ export function createScene() {
     if (document.body.classList.contains("sphere-navigation")) {
       const landing = document.body.classList.contains("sphere-landing");
       const index = shellSections.indexOf(current?.name);
-      const distance = landing || index < 0 ? HOME_DISTANCE : spheres[index].section.radius * 3.2 + 1.5;
+      const distance = landing || index < 0 ? HOME_DISTANCE : shellRadius(spheres[index], index) * 3.2 + 1.5;
       const shift = landing || camera.aspect <= 1 ? 0 : Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance * camera.aspect * 0.5;
       cameraGoal.set(shift, 0, distance);
       lookGoal.set(shift + state.mouse.x * 0.5, state.mouse.y * 0.5, 0);
@@ -893,7 +903,7 @@ export function createScene() {
     setShape,
     setPaused,
     setGrid,
-    layers: () => (wonderOn || !shellShape(shape) ? spheres.slice(0, SECTIONS.length) : spheres).map((s) => s.section),
+    layers: () => activeSpheres().map((s) => s.section),
     resize,
     start: loop,
     // Compile the shaders before the first frame, off the main thread where the
