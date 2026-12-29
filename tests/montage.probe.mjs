@@ -49,6 +49,9 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   const openingPalette = await page.evaluate(() => document.querySelector(".montage-copy").contentDocument.querySelector("#palette-current").textContent);
   const seen = [];
   const inCopy = (body) => `(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d ? (${body})(d) : null; })()`;
+  // the site opens on About with every shell peeled: the draw shot must bring the sphere back before the section shot's press at 5.4 s
+  const atHome = await page.waitForFunction(`(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d && d.body.classList.contains("sphere-landing"); })()`, { timeout: 2300, polling: 50 }).then(() => true, () => false);
+  check("draw shot: the copy is at Home with the sphere showing before the first section press", atHome);
   const probes = [
     ["About opened by pressing the outer shell", inCopy(`(d) => !d.body.classList.contains("sphere-landing") && d.querySelector(".names-sub [aria-current]")?.textContent.trim() === "About"`)],
     ["back at the sphere after a press outside it", inCopy(`(d) => d.body.classList.contains("sphere-landing")`)],

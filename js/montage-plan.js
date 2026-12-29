@@ -11,8 +11,9 @@ export const WAIT_S = 0.5, DRAG_S = 1.4, SETTLE_S = 0.3, TOTAL_S = 36;
 // of the button when several share the selector. A step whose target is missing is skipped, never an error.
 export const SHOTS = [
   { id: "draw",    from: 0,  to: 5,  steps: [
-    { at: 2.5, move: { sphere: [0.36, 0.5] }, dur: 1.2, hover: true },
-    { at: 3.8, move: { sphere: [0.56, 0.4] }, dur: 1.0, hover: true } ] },
+    { at: 2.4, press: [0.04, 0.53], dur: 0.5 },    // the site opens on About with every shell peeled; a press outside it goes Home and brings the sphere back
+    { at: 3.4, move: { sphere: [0.36, 0.5] }, dur: 0.8, hover: true },
+    { at: 4.3, move: { sphere: [0.56, 0.4] }, dur: 0.6, hover: true } ] },
   { id: "section", from: 5,  to: 11, steps: [
     { at: 5.4, press: [0.477, 0.195], plain: { click: { find: ".b-tabs button", text: "Inspiration" } }, dur: 0.9 },    // the outer shell opens About; a press outside the sphere goes home
     { at: 8.6, press: [0.04, 0.53], plain: { click: { find: ".b-tabs button", text: "Home" } }, dur: 0.9 } ] },
