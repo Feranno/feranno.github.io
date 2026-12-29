@@ -72,6 +72,12 @@ const SECTION_LIST = [
     tabTags: false,                  // and don't print "( 3D )" under every card
     items: [
       {
+        tone: "serious", title: "beyond-tinygpu",
+        text: "beyond-tinygpu", tab: "3D", sortDate: "2026-12-28", hideDate: true, keepTitleCase: true,
+        image: "projects/beyond-tinygpu/cover.jpg",
+        noteHref: "projects/beyond-tinygpu/",
+      },
+      {
         tone: "serious", title: "building a computer, carefully",
         text: "computer",                                     // the projects page text: projects/text/computer.txt
         tab: "3D",
