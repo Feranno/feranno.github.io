@@ -36,7 +36,7 @@ export const SHOTS = [
   { id: "search",  from: 30, to: 36, steps: [
     { at: 30.4, key: "palette" },
     { at: 31.4, type: "conan", per: 0.22 },
-    { at: 34.0, key: "escape" },
+    { at: 33.2, key: "enter" },
     { at: 34.6, leave: true, dur: 1.0 } ] },
 ];
 

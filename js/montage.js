@@ -293,6 +293,7 @@ export function initMontage() {
         w?.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true, cancelable: true }));
         return;
       }
+      if (s.key === "enter") { const i = doc()?.querySelector(".keys-palette input"); i?.dispatchEvent(new (win().KeyboardEvent)("keydown", { key: "Enter", bubbles: true, cancelable: true })); return; }
       if (s.key === "escape") { doc()?.querySelector(".keys-palette")?.close?.(); return; }
       if (s.type) {
         [...s.type].forEach((_, i) => later.push([r.t + i * s.per, () => {

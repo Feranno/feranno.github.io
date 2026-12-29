@@ -69,6 +69,7 @@ export function initTour({ entry: withEntry = true } = {}) {
     if (!run) return;
     const r = run;
     run = null;
+    document.body.classList.remove("touring");
     r.token++;
     keep(null);
     cancelAnimationFrame(r.raf);
@@ -83,6 +84,7 @@ export function initTour({ entry: withEntry = true } = {}) {
     const beats = route(phone());
     const r = { i: first, token: 0, beats, target: null };
     run = r;
+    document.body.classList.add("touring");
 
     const ring = el("div", { class: "tour-ring", "aria-hidden": "true" });
     const fade = el("div", { class: "tour-fade", "aria-hidden": "true" });
@@ -159,10 +161,12 @@ export function initTour({ entry: withEntry = true } = {}) {
             input.dispatchEvent(new Event("input", { bubbles: true }));
             await wait(reduced.matches ? 0 : 140);
           }
+        } else if (a.wait) {
+          await wait(reduced.matches ? 0 : a.wait);
         } else if (a.enter) {
           const input = document.querySelector(".keys-palette[open] input");
           input?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
-          await wait(350);
+          await wait(reduced.matches ? 0 : a.after ?? 350);
         }
         home();
       }
