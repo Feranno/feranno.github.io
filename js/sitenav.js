@@ -42,6 +42,7 @@ export function initSiteNav() {
   (function tick() {
     requestAnimationFrame(tick);
     if (shells !== document.body.classList.contains("sphere-navigation")) paint();
-    for (const [name, b] of buttons) { if (state.current?.name === name) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }
+    const landing = document.body.matches(".sphere-landing, .cloud-landing");
+    for (const [name, b] of buttons) { if (!landing && state.current?.name === name) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }
   })();
 }

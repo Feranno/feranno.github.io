@@ -384,7 +384,7 @@ export function land(section, asked) {
 // Where a section opens from: every way in (the names row, ⌘K, the wall's lines) jumps
 export function openSection(section, from, opts) {
   jump(section, opts);
-  document.body.classList.remove("sphere-landing");
+  document.body.classList.remove("sphere-landing", "cloud-landing");
 }
 // the section a names-row button stands for
 export function sectionFromMenu(element) {
