@@ -2201,7 +2201,7 @@ body.cloud-navigation .names { display: none; }   /* phones too: the bottom row 
 body.boring .site-nav { display: none; }   /* the plain index has its own names row */
 
 /* ---------- Opening montage (js/montage.js) ----------
-   A fixed layer over the page: two panels (the site's copy, the video under it) in the cloud screens' look, the
+   A fixed layer over the page: one panel (the site's copy) in the cloud screens' look, the
    pretend cursor. Controls are borderless with no background box; only the replay entry, the panels and the
    video link take presses, so the layer never blocks the page (on narrow screens the cover does). */
 .montage { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
@@ -2217,7 +2217,6 @@ body.boring .site-nav { display: none; }   /* the plain index has its own names 
 .montage-copy-panel .ys-body { overflow: hidden; background: var(--bg); }
 .montage-copy, .ys-body .montage-copy { border: 0; transform-origin: 0 0; display: block; inset: auto; left: 0; top: 0; }
 .montage-shield { position: absolute; inset: 0; touch-action: none; }
-.montage-video { border: 0; background: #000; }
 .montage.dragging iframe { pointer-events: none; }
 /* touch and other coarse pointers: 44 px bar buttons and corner */
 @media (pointer: coarse) {
@@ -2226,6 +2225,13 @@ body.boring .site-nav { display: none; }   /* the plain index has its own names 
   .montage-panel .ys-bar button.m-pause, .montage-panel .ys-bar button.m-replay { font-size: 18px; }
   .montage-panel .ys-grip { width: 44px; height: 44px; }
 }
+/* About: the Conan video card under the photos (js/about-video.js). Borderless, 44 px target, no autoplay */
+.about-video { margin: 18px 0 0; }
+.about-video-play { display: flex; align-items: center; gap: 10px; min-height: 44px; min-width: 44px; padding: 0; background: none; border: none; color: var(--text); opacity: .8; cursor: pointer; font: inherit; text-align: left; }
+.about-video-play:hover { opacity: 1; color: var(--accent, var(--text)); }
+.about-video-play:focus-visible { outline: 2px dashed var(--accent, var(--text)); outline-offset: 2px; }
+.about-video-play svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.about-video iframe { display: block; width: 100%; max-width: 560px; aspect-ratio: 16 / 9; border: 0; background: #000; }
 .montage-entry, .montage-btn {
   width: 44px; height: 44px; padding: 0; margin: 0;
   display: grid; place-items: center;

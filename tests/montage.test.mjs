@@ -45,36 +45,32 @@ test("the drag takes 1.4 s from the panel's top-left to its bottom-right, after 
   assert.equal(dragAt(WAIT_S + DRAG_S + SETTLE_S, r).phase, "shots");
 });
 
-test("desktop panel: 16:9, about 40% of the width, in the left column, the video under it at least 200 px wide", () => {
+test("desktop panel: 16:9, about 40% of the width, in the left column", () => {
   for (const [vw, vh] of [[1440, 900], [1280, 720], [1920, 1080]]) {
     const r = panelRect(vw, vh, false);
     assert.ok(Math.abs(r.w / r.h - 16 / 9) < 0.02);
     assert.ok(r.w <= Math.round(vw * 0.4) && r.w >= 320);
     assert.ok(r.x + r.w < vw / 2, "left column");
-    assert.ok(r.y + r.h + 12 + r.player.h <= vh, `fits ${vw}x${vh}`);
-    assert.ok(r.player.w >= 356 && r.player.h >= 200, `player ${r.player.w}x${r.player.h} at ${vw}x${vh}`);   // YouTube's embed minimum is 200x200
+    assert.ok(r.y + r.h + 16 <= vh, `fits ${vw}x${vh}`);
   }
   assert.equal(panelRect(1440, 900, false).w, 576);   // 40% of 1440
 });
 
-test("desktop panel keeps clear of the header and the player stays inside the window", () => {
+test("desktop panel keeps clear of the header and stays inside the window", () => {
   const header = { bottom: 242, right: 110 };   // the logo and section nav column, as main lays them out
   for (const [vw, vh] of [[1440, 900], [1280, 720], [1366, 650], [1280, 610]]) {
     const r = panelRect(vw, vh, false, header);
-    assert.ok(r.y + r.h + 12 + r.player.h <= vh, `player inside ${vw}x${vh}`);
-    assert.ok(r.player.w >= 356 && r.player.h >= 200);
+    assert.ok(r.y + r.h + 16 <= vh, `inside ${vw}x${vh}`);
     assert.ok(r.y - 44 >= header.bottom || r.x >= header.right, `clears the header at ${vw}x${vh}`);
   }
   assert.ok(panelRect(1440, 900, false, header).y - 44 >= 242, "tall windows start below the header");
-  assert.ok(panelRect(1366, 650, false, header).x >= 110, "short windows start right of it");
   assert.equal(panelRect(1440, 900, false, null).y, 140);   // no header to clear: the plan's 96 px top
 });
 
-test("phone panel fits the viewport with the player at least 200 px wide", () => {
+test("phone panel fits the viewport ", () => {
   const r = panelRect(390, 844, true);
   assert.ok(r.x >= 0 && r.x + r.w <= 390);
-  assert.ok(r.y + r.h + 12 + r.player.h + 44 <= 844);
-  assert.ok(r.player.w >= 200 && r.player.h >= 200);
+  assert.ok(r.y + r.h + 16 <= 844);
   assert.equal(r.virtual.w, 390);
 });
 
