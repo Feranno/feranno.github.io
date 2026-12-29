@@ -2192,29 +2192,40 @@ body.cloud-navigation .names { display: none; }   /* phones too: the bottom row 
 body.boring .site-nav { display: none; }   /* the plain index has its own names row */
 
 /* ---------- Opening montage (js/montage.js) ----------
-   A fixed layer over the page: the panel with the site's copy, the video under it, a row of glyph controls,
-   the pretend cursor. Controls are borderless with no background box; only the replay entry, the
-   video, its link and the controls take presses, so the layer never blocks the page (on narrow screens the cover does). */
+   A fixed layer over the page: two panels (the site's copy, the video under it) in the cloud screens' look, the
+   pretend cursor. Controls are borderless with no background box; only the replay entry, the panels and the
+   video link take presses, so the layer never blocks the page (on narrow screens the cover does). */
 .montage { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .montage:focus { outline: none; }
-.montage-cover { position: absolute; pointer-events: auto; }   /* desktop: over the panel, set in js/montage.js */
-@media (max-width: 800px) { .montage-cover { inset: 0; background: var(--bg); } }
+.montage-cover { position: absolute; inset: 0; display: none; background: var(--bg); pointer-events: auto; }   /* narrow screens only: behind the panels */
+@media (max-width: 800px) { .montage-cover { display: block; } }
 .montage-marquee { position: absolute; border: 1px solid var(--accent, #7fd6d0); }
-.montage-frame, .montage-video, .montage-bar { position: absolute; opacity: 0; }
-.montage-frame.in, .montage-video.in, .montage-bar.in { opacity: 1; transition: opacity .3s ease; }
-.montage-frame { overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 1px var(--line), 0 8px 40px var(--shadow); background: var(--bg); }
-.montage-copy { border: 0; transform-origin: 0 0; display: block; }
-.montage-video { border: 0; border-radius: 6px; background: #000; pointer-events: auto; box-shadow: 0 8px 40px var(--shadow); }
-.montage-bar { display: flex; height: 44px; pointer-events: none; }
-.montage-btn, .montage-entry {
+/* The two panels are the cloud's screens (.yui-screen, .ys-bar, .ys-grip in "Screens over the concentric arcs"): drag the bar, drag the corner, close with the cross */
+.montage-panel { opacity: 0; transition: opacity .3s ease; z-index: 1; --c: var(--muted); }
+.montage-panel.in { opacity: 1; }
+.montage-panel.moving { transition: none; z-index: 2; }
+.montage-panel .ys-bar button.m-pause, .montage-panel .ys-bar button.m-replay { font-size: 14px; }
+.montage-copy-panel .ys-body { overflow: hidden; background: var(--bg); }
+.montage-copy, .ys-body .montage-copy { border: 0; transform-origin: 0 0; display: block; inset: auto; left: 0; top: 0; }
+.montage-shield { position: absolute; inset: 0; touch-action: none; }
+.montage-video { border: 0; background: #000; }
+.montage.dragging iframe { pointer-events: none; }
+/* touch and other coarse pointers: 44 px bar buttons and corner */
+@media (pointer: coarse) {
+  .montage-panel .ys-bar { height: 44px; }
+  .montage-panel .ys-bar button { min-width: 44px; height: 44px; line-height: 44px; font-size: 20px; }
+  .montage-panel .ys-bar button.m-pause, .montage-panel .ys-bar button.m-replay { font-size: 18px; }
+  .montage-panel .ys-grip { width: 44px; height: 44px; }
+}
+.montage-entry, .montage-btn {
   width: 44px; height: 44px; padding: 0; margin: 0;
   display: grid; place-items: center;
   background: none; border: none; border-radius: 0;
-  color: var(--text); opacity: .85; cursor: pointer; pointer-events: auto;
+  color: var(--text); opacity: .85; cursor: pointer;
 }
-.montage-btn:hover, .montage-entry:hover, .montage-btn[aria-pressed="true"].m-sound { opacity: 1; color: var(--accent, var(--text)); }
-.montage-btn:focus-visible, .montage-entry:focus-visible, .montage-link:focus-visible { outline: 2px dashed var(--accent, var(--text)); outline-offset: -4px; }
-.montage-btn svg, .montage-entry svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.montage-entry:hover { opacity: 1; color: var(--accent, var(--text)); }
+.montage-entry:focus-visible, .montage-link:focus-visible { outline: 2px dashed var(--accent, var(--text)); outline-offset: -4px; }
+.montage-entry svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .montage-entry { position: fixed; left: 8px; bottom: 8px; z-index: 60; }
 @media (max-width: 800px) { .montage-entry { position: static; } }   /* in the header row, beside the music button */
 .montage-entry[hidden] { display: none; }
