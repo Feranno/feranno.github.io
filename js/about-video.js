@@ -1,6 +1,8 @@
 // The Conan video on About: a quiet card under the photos. Nothing loads until a press; then the player
-// replaces the button and plays muted (a press is the visitor's own, so autoplay is allowed). Words: js/montage-text.js.
-import { TEXT, VIDEO } from "./montage-text.js";
+// replaces the button and plays muted (a press is the visitor's own, so autoplay is allowed).
+// The video's own title on YouTube, and where it lives
+const TEXT = { playerTitle: "Conan’s Full Q&A At The Oxford Union" };
+const VIDEO = { id: "nMouIB-L8Nc", url: "https://www.youtube.com/watch?v=nMouIB-L8Nc" };
 
 export function buildAboutVideo() {
   const box = document.createElement("div");
