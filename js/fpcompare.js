@@ -241,3 +241,53 @@ export async function attach(img, host, urls) {
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   return () => { theme.disconnect(); host.replaceChildren(); host.hidden = true; };
 }
+
+// ---------- the ball comparison on the beyond-tinygpu page: blank until pressed ----------
+// The same race as attachRace (raceFrame, one shared clock), but both chips start with every
+// pixel off; a press (or tap) on the picture plays it once, and a replay glyph appears at the end.
+const GLYPH_PLAY = `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M20 10 L54 32 L20 54 Z" fill="currentColor"/></svg>`;
+const GLYPH_REPLAY = `<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z" fill="currentColor"/></svg>`;
+export async function attachPlayableRace(img, urls) {
+  const [{ chips }, out] = await Promise.all([load(urls), loadOutputs(urls)]);
+  const end = Math.max(...chips.map((c) => c.data.run_totals.cycles));
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "position:relative;margin-bottom:40px;max-width:100%;width:fit-content";
+  img.replaceWith(wrap);
+  wrap.append(img);
+  img.style.marginBottom = "0"; img.style.cursor = "default";
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.style.cssText = "position:absolute;inset:0;width:100%;height:100%;background:none;border:0;padding:0;margin:0;cursor:pointer;color:#1c2b30;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent";
+  wrap.append(canvas, btn);
+  const ctx = canvas.getContext("2d");
+  let t = 0, raf = 0, last = 0, playing = false, finished = false;
+  const glyph = () => {
+    btn.setAttribute("aria-label", finished ? "Replay the comparison" : "Play the comparison");
+    btn.innerHTML = playing ? "" : finished
+      ? `<span style="position:absolute;right:4px;bottom:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;opacity:.7">${GLYPH_REPLAY}</span>`
+      : `<span style="width:96px;height:96px;display:flex;align-items:center;justify-content:center;opacity:.85">${GLYPH_PLAY}</span>`;
+    btn.style.cursor = playing ? "default" : "pointer";
+  };
+  const draw = () => { ctx.setTransform(canvas.width / W, 0, 0, canvas.height / RH, 0, 0); raceFrame(ctx, chips, t, out); };
+  const place = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(img.offsetWidth * dpr); canvas.height = Math.round(img.offsetHeight * dpr);
+    draw();
+  };
+  new ResizeObserver(place).observe(img);
+  const tick = () => {
+    const now = performance.now();
+    t = Math.min(end, t + Math.min(250, Math.max(0, now - last)) / 1000 * RATE); last = now;
+    draw();
+    if (t < end) raf = requestAnimationFrame(tick);
+    else { playing = false; finished = true; glyph(); }
+  };
+  btn.addEventListener("click", () => {
+    if (playing) return;
+    t = 0; playing = true; finished = false; glyph(); last = performance.now(); raf = requestAnimationFrame(tick);
+  });
+  glyph(); place();
+}
