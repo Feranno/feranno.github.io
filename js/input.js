@@ -21,6 +21,8 @@ export function initInput(scene) {
     !document.body.classList.contains("sphere-landing") && state.current?.name === shellSections.at(-1) &&
     scene.layers().indexOf(section) === shellSections.length - 1;
 
+  const emptyBlank = (e) => document.body.classList.contains("peel-empty") && e.target.matches("#reading, main, .column");   // empty step: the bare page beside the text is outside
+
   // Which sphere (if any) is under this pointer, and light it up
   function updateHover(e) {
     if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: no spheres to point at
@@ -44,7 +46,7 @@ export function initInput(scene) {
   }
 
   addEventListener("pointerdown", (e) => {
-    if (onUI(e) || !e.isPrimary) return;
+    if ((onUI(e) && !emptyBlank(e)) || !e.isPrimary) return;
     if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: a drag there must not spin the spheres
     press = { id: e.pointerId, lastX: e.clientX, lastY: e.clientY, moved: 0 };
     if (e.pointerType !== "mouse") updateHover(e);   // a finger has no hover: light the sphere on touch
@@ -70,14 +72,16 @@ export function initInput(scene) {
     press = null;
     if (e.pointerType !== "mouse") { state.hovered = null; scene.hoverYear(null); }  // no hover left behind after a tap
 
-    if (!wasTap || onUI(e)) return;                    // a drag, or released over the menu/panel
+    if (!wasTap || (onUI(e) && !emptyBlank(e))) return;                    // a drag, or released over the menu/panel
     if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: they handle their own clicks
     // Enclosing shells can fill the viewport; outside the visible disc is background.
-    if (e.clientX < innerWidth / 2 && !e.target.closest("#reading") &&
+    const empty = document.body.classList.contains("peel-empty");   // the empty step: no sphere anywhere, so blank page on either side is outside
+    const blank = e.target.matches("#reading, main, .column");
+    if ((e.clientX < innerWidth / 2 || empty) && (!e.target.closest("#reading") || (empty && blank)) &&
         document.body.classList.contains("sphere-navigation") &&
         !document.body.classList.contains("sphere-landing") && state.current &&
-        !scene.insideVisibleSphere(e.clientX, e.clientY)) {
-      goHome();
+        (empty || !scene.insideVisibleSphere(e.clientX, e.clientY))) {
+      goHome(empty);
       state.hovered = null;
       document.body.style.cursor = "";
       return;
@@ -91,8 +95,8 @@ export function initInput(scene) {
     if (island) { island(); return; }
     if (!tapped) dispatchEvent(new Event("year-clear"));
     if (!tapped) {
-      if (e.clientX < innerWidth / 2 && !e.target.closest("#reading") && document.body.classList.contains("sphere-navigation") &&
-          !document.body.classList.contains("sphere-landing") && state.current) goHome();
+      if ((e.clientX < innerWidth / 2 || document.body.classList.contains("peel-empty")) && (!e.target.closest("#reading") || (document.body.classList.contains("peel-empty") && e.target.matches("#reading, main, .column"))) && document.body.classList.contains("sphere-navigation") &&
+          !document.body.classList.contains("sphere-landing") && state.current) goHome(document.body.classList.contains("peel-empty"));
       return;
     }
     if (document.body.classList.contains("sphere-navigation")) {
