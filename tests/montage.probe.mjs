@@ -7,10 +7,7 @@
 const puppeteer = (await import(process.env.PUPPETEER_CORE ?? "puppeteer-core")).default;
 const [base, out = "."] = process.argv.slice(2);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const got = new Map();
-const { createServer } = await import("node:http");
-createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { try { got.set(req.url.slice(1), JSON.parse(b)); } catch (e) { console.log("info  collector could not read a post:", e.message, b.length); } res.end(); }); }).listen(8899);
-const launch = () => puppeteer.launch({ pipe: true, executablePath: process.env.CHROME, headless: "new", args: ["--mute-audio", "--no-first-run"] });
+const launch = () => puppeteer.launch({ pipe: true, executablePath: process.env.CHROME, headless: "new", args: ["--mute-audio", "--use-angle=metal", "--ignore-gpu-blocklist", "--no-first-run"] });
 let bad = 0;
 const check = (name, ok, detail = "") => { if (!ok) bad++; console.log(`${ok ? "pass" : "FAIL"}  ${name}${detail ? "  " + detail : ""}`); };
 
@@ -18,14 +15,13 @@ async function run(label, { viewport, phone, bridge = false }) {
   const browser = await launch();   // a browser per run: a page opened after another closed can come up with a stale main frame
   await browser.newPage();   // headless Chrome quits when its last page closes
   const expectSections = phone ? ["projects", "thoughts", "anime"] : ["projects", "links", "thoughts", "anime"];
-  let page = await browser.newPage();
+  const page = await browser.newPage();
   await page.setViewport(phone ? { ...viewport, hasTouch: true, isMobile: true } : viewport);
   await page.evaluateOnNewDocument(() => {
     window.__yt = []; window.__claims = [];
     addEventListener("sound-claim", (e) => window.__claims.push(e.detail));
     addEventListener("message", (e) => { if (e.origin === "https://www.youtube.com") try { window.__yt.push(JSON.parse(e.data)); } catch {} });
   });
-  page.on("framenavigated", (f) => { if (f === page.mainFrame()) console.log(`info  ${label}: main frame at ${f.url()}`); });
   await page.goto(base + "/index.html", { waitUntil: "load" });
   await sleep(4000);
   // mobile emulation can swap the page's main frame once after the load; a lookup against the stale frame is retried
@@ -34,50 +30,38 @@ async function run(label, { viewport, phone, bridge = false }) {
   const entry = await again(() => page.$(".montage-entry"));
   check(`${label}: the Play entry is visible`, Boolean(entry) && await entry.isVisible());
   if (phone) await entry.tap(); else await entry.click();
-  // The samples are taken inside the page every 100 ms and read back once at the end: a puppeteer call per sample loses the page
-  // whenever Chrome swaps the main frame, and a swap in the middle of the run then costs the whole run.
-  await page.evaluate((bridge, label) => {
-    const t0 = performance.now(), log = (window.__log = []);
-    const sample = () => {
-      const d = document.querySelector(".montage-copy")?.contentDocument;
-      if (!d) return null;
-      const chosen = d.querySelector(".yui-screen.chosen");
-      const pressed = (t) => [...d.querySelectorAll("#read-links button")].some((b) => b.textContent.trim() === t && b.getAttribute("aria-pressed") === "true");
-      const card = d.querySelector("#read-anime a.card");
-      return {
-        path: d.defaultView.location.pathname,
-        year: pressed("2017"), page2: pressed("2"),
-        screens: [...d.querySelectorAll(".yui-screen")].filter((x) => !x.hidden && x.getBoundingClientRect().width > 0).length,
-        claims: window.__claims.slice(),
-        cardShown: Boolean(card) && card.getBoundingClientRect().width > 0 && d.querySelector("#read-anime button[aria-pressed=true]")?.textContent.trim() === "2026",
-        section: new URLSearchParams(d.defaultView.location.search).get("open"),
-        palette: d.querySelector("#palette-current")?.textContent ?? null,
-        lookup: Boolean(d.querySelector(".keys-palette[open]")),
-        typed: d.querySelector(".keys-palette input")?.value ?? "",
-        panel: Boolean(d.querySelector("#looks-panel:not([hidden])")) && d.querySelector("#looks-toggle")?.getAttribute("aria-expanded") === "true",
-        screen: chosen && !chosen.hidden && chosen.getBoundingClientRect().width > 0,
-        big: chosen?.classList.contains("big") ?? false,
-        sound: chosen?.querySelector(".ys-snd")?.getAttribute("aria-pressed") === "true",
-        cursor: document.querySelector(".montage-cursor")?.style.transform ?? "",
-        press: document.querySelector(".montage-cursor")?.classList.contains("press") ?? false,
-      };
+  const log = [];
+  const t0 = Date.now();
+  const sample = () => page.evaluate(() => {
+    const d = document.querySelector(".montage-copy")?.contentDocument;
+    if (!d) return null;
+    const chosen = d.querySelector(".yui-screen.chosen");
+    const pressed = (t) => [...d.querySelectorAll("#read-links button")].some((b) => b.textContent.trim() === t && b.getAttribute("aria-pressed") === "true");
+    const card = d.querySelector("#read-anime a.card");
+    return {
+      path: d.defaultView.location.pathname,
+      year: pressed("2017"), page2: pressed("2"),
+      screens: [...d.querySelectorAll(".yui-screen")].filter((x) => !x.hidden && x.getBoundingClientRect().width > 0).length,
+      claims: window.__claims.slice(),
+      cardShown: Boolean(card) && card.getBoundingClientRect().width > 0 && d.querySelector("#read-anime button[aria-pressed=true]")?.textContent.trim() === "2026",
+      section: new URLSearchParams(d.defaultView.location.search).get("open"),
+      palette: d.querySelector("#palette-current")?.textContent ?? null,
+      lookup: Boolean(d.querySelector(".keys-palette[open]")),
+      typed: d.querySelector(".keys-palette input")?.value ?? "",
+      panel: Boolean(d.querySelector("#looks-panel:not([hidden])")) && d.querySelector("#looks-toggle")?.getAttribute("aria-expanded") === "true",
+      screen: chosen && !chosen.hidden && chosen.getBoundingClientRect().width > 0,
+      big: chosen?.classList.contains("big") ?? false,
+      sound: chosen?.querySelector(".ys-snd")?.getAttribute("aria-pressed") === "true",
+      cursor: document.querySelector(".montage-cursor")?.style.transform ?? "",
+      press: document.querySelector(".montage-cursor")?.classList.contains("press") ?? false,
     };
-    window.__timer = setInterval(() => {
-      let s;
-      try { s = sample(); } catch (e) { window.__err = String(e); return; }
-      if (!s) return;
-      log.push({ t: (performance.now() - t0) / 1000, ...s });
-      if (bridge && s.sound && !log.bridged) { log.bridged = log.length; dispatchEvent(new CustomEvent("sound-claim", { detail: "music" })); }
-    }, 100);
-    // handed over by the page itself at the end: the page's own request needs no puppeteer handle, which Chrome can swap mid-run
-    setTimeout(() => { clearInterval(window.__timer); fetch(`http://localhost:8899/${label}`, { method: "POST", mode: "no-cors", body: JSON.stringify({ log, bridged: log.bridged, err: window.__err }) }); }, 45000);
-  }, bridge, label);
-  let log = [];
-  for (let k = 0; k < 160 && !got.has(label); k++) await sleep(500);
-  if (got.has(label)) { const r = got.get(label); log = r.log; log.bridged = r.bridged; if (r.err) log.errs = r.err; got.delete(label); }
+  });
+  while (Date.now() - t0 < 45500) { const s = await sample().catch((e) => { if (!log.errs) log.errs = e.message; return null; }); if (s) log.push({ t: (Date.now() - t0) / 1000, ...s });
+    if (bridge && s?.sound && !log.bridged) { log.bridged = log.length; await page.evaluate(() => dispatchEvent(new CustomEvent("sound-claim", { detail: "music" }))).catch(() => {}); }
+    await sleep(100); }
   await import("node:fs").then((fs) => fs.writeFileSync(`${out}/${label}-samples.json`, JSON.stringify(log)));
-  console.log(`info  ${label}: ${log.length} samples`);
   if (log.errs) console.log(`info  ${label}: a sample failed once: ${log.errs}`);
+  if (!log.length) { check(`${label}: the run produced samples`, false, "the harness lost the page"); await browser.close().catch(() => {}); return log; }
   const first = (f) => log.find(f)?.t ?? null;
   const sections = [];
   for (const s of log) if (s.section && sections.at(-1) !== s.section) sections.push(s.section);
@@ -102,7 +86,7 @@ async function run(label, { viewport, phone, bridge = false }) {
   if (bridge) {
     const i = log.bridged, before = log[i - 1]?.claims ?? [], after = log.at(-1).claims;
     const offT = log.find((s, k) => k >= i && !s.sound)?.t;
-    check(`${label}: the copy's sound press reaches the page as "montage-copy", and a page music claim turns the copy's sound off without an echo`, before.includes("montage-copy") && offT != null && after.filter((c) => c === "music").length === 1 && !after.includes("montage-music"), `claims before ${JSON.stringify(before)}, after ${JSON.stringify(after)}, sound off at ${offT}`);
+    check(`${label}: the copy's sound press reaches the page as "montage-copy", and a page music claim turns the copy's sound off without an echo`, before.includes("montage-copy") && offT != null && after.filter((c) => c === "music").length === 1 && !after.slice(after.indexOf("music") + 1).includes("montage-copy"), `claims before ${JSON.stringify(before)}, after ${JSON.stringify(after)}, sound off at ${offT}`);
   }
   const ytMuted = await page.evaluate(() => window.__yt.filter((m) => m.event === "infoDelivery" && m.info && "muted" in m.info).map((m) => m.info.muted)).catch(() => []);
   console.log(`info  ${label}: lower player muted reports ${JSON.stringify(ytMuted.slice(-3))}`);
@@ -127,6 +111,5 @@ for (const [label, opts] of [["desktop", { viewport: { width: 1440, height: 900 
     bad = before;
   }
 }
-if (!process.env.KEEP) setTimeout(() => process.exit(bad ? 1 : 0), 0);
 console.log(bad ? `${bad} FAILED` : "all passed");
 process.exit(bad ? 1 : 0);
