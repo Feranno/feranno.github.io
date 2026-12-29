@@ -20,7 +20,7 @@
 import { SECTIONS } from "./content.js";
 import { openItem, openProjectPage, TABS, readingSections } from "./panel.js";
 import { records, levelOf, byTone } from "./views.js";
-import { view } from "./state.js";
+import { view, page } from "./state.js";
 
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -89,11 +89,13 @@ export function initBoring(scene) {
     blocks = shown.map((g) => el("section", { class: "b-section", id: `b-${g.id}`, "data-level": g.level, "aria-label": g.name },
       el("h2", { class: "b-heading" }, g.name), el("ul", { class: "b-rows" }, ...g.rows.map((r) => el("li", {}, r)))));
     panel.replaceChildren(...blocks);
+    if (separate()) blocks.forEach((b, j) => { b.hidden = j !== 0; });
   }
   build();
 
   // mark the section you're reading: the last one whose top has passed the tabs
   function mark() {
+    if (separate()) { buttons.forEach((b, j) => b.setAttribute("aria-selected", String(j === current))); return; }
     const line = tabs.getBoundingClientRect().bottom + 24;
     let at = 0;
     blocks.forEach((b, i) => { if (b.getBoundingClientRect().top <= line) at = i; });
@@ -105,9 +107,13 @@ export function initBoring(scene) {
   }
   addEventListener("scroll", () => { if (on) mark(); }, { passive: true });
 
+  // one tab (not on phones): the picked tab's group alone, the others hidden
+  const separate = () => page.single && !matchMedia("(max-width: 560px)").matches;
+  addEventListener("pagemode", () => { blocks.forEach((b, j) => { b.hidden = separate() && j !== current; }); if (separate()) scrollTo(0, 0); });
   // jump to section i (stops at the first and last)
   function show(i) {
     current = Math.max(0, Math.min(blocks.length - 1, i));
+    if (separate()) { blocks.forEach((b, j) => { b.hidden = j !== current; }); scrollTo({ top: 0, behavior: "instant" }); buttons.forEach((b, j) => b.setAttribute("aria-selected", String(j === current))); return; }
     const top = blocks[current].getBoundingClientRect().top + scrollY - tabs.offsetHeight - 16;
     scrollTo({ top: current === 0 ? 0 : top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     buttons.forEach((b, j) => b.setAttribute("aria-selected", String(j === current)));
