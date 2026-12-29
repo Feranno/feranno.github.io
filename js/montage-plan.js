@@ -28,7 +28,7 @@ export const SHOTS = [
     // each press picks a skin or palette the copy is not already showing, so it changes the picture whatever the site's defaults are
     { at: 18.4, click: { find: "button[data-look=\"dust\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
     { at: 19.8, click: { find: "button[data-palette]:not([aria-pressed=\"true\"])" }, dur: 0.6 },
-    { at: 21.0, click: { find: "button[data-look=\"wire\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },   // back to a sphere: the cloud skins hide the section tabs the year shot clicks next
+    { at: 21.0, click: { find: "button[data-look=\"cloud\"]:not([aria-pressed=\"true\"])" }, dur: 0.6 },   // a cloud skin: on a phone the sphere hides the section tabs the year shot clicks next
     { at: 22.1, click: { find: "#looks-toggle" }, dur: 0.5 } ] },
   { id: "year",    from: 23, to: 30, steps: [
     { at: 23.3, click: { find: ".names-tabs button", text: "Inspiration" }, dur: 0.8 },

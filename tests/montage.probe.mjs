@@ -63,7 +63,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
     ["project card detail opened", inCopy(`(d) => d.querySelector("#popup")?.open === true`)],
     ["dust skin picked", inCopy(`(d) => d.querySelector('button[data-look="dust"]')?.matches('[aria-pressed="true"], [aria-current]')`)],
     ["a palette other than the opening one picked", inCopy(`(d) => d.querySelector("#palette-current")?.textContent !== ${JSON.stringify(openingPalette)}`)],
-    ["wire skin picked again (the cloud skins hide the section tabs)", inCopy(`(d) => d.querySelector('button[data-look="wire"]')?.matches('[aria-pressed="true"], [aria-current]')`)],
+    ["cloud skin picked", inCopy(`(d) => d.querySelector('button[data-look="cloud"]')?.matches('[aria-pressed="true"], [aria-current]')`)],
     ["2020 chosen", inCopy(`(d) => [...d.querySelectorAll(".things-tabs button")].some((b) => b.getAttribute("aria-pressed") === "true" && b.textContent.trim() === "2020")`)],
     ["lookup typed", inCopy(`(d) => d.querySelector(".keys-palette input")?.value === "conan"`)],
   ];
