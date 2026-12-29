@@ -2179,13 +2179,13 @@ nav button:focus-visible, #looks-toggle:focus-visible, .looks-panel button:focus
 .site-nav button:hover, .site-nav button[aria-current="true"] { color: var(--text); }
 .site-nav button:hover::before, .site-nav button[aria-current="true"]::before { opacity: 1; }
 .site-nav button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
-@media (min-width: 641px) { body.cloud-navigation .names { display: none; } }
+body.cloud-navigation .names { display: none; }   /* phones too: the bottom row replaces Home, Inspiration, Resume and their subtabs */
 @media (max-width: 640px) {
-  .site-nav { position: fixed; left: 0; right: 0; bottom: env(safe-area-inset-bottom, 0px); z-index: 100; display: flex; flex-direction: row; align-items: center; gap: 0; margin: 0; font-size: 12px; }
-  .site-nav button { flex: 1; min-width: 44px; min-height: 44px; padding: 0 2px; white-space: nowrap; text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg); }
+  .site-nav { position: fixed; left: 0; right: 0; bottom: env(safe-area-inset-bottom, 0px); z-index: 100; display: flex; flex-direction: row; align-items: center; gap: 0; margin: 0; font-size: 13px; }
+  .site-nav button { flex: 1; min-width: 44px; min-height: 56px; padding: 0 2px; white-space: nowrap; text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg); }
   .site-nav button.site-nav-desktop { display: none; }
   .site-nav button::before { width: 6px; height: 6px; margin-right: 4px; }
   body:not(.boring) main { clip-path: inset(0 0 var(--nav-clip, 0px) 0); }
-  body:not(.boring) #reading { padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px)); }
+  body:not(.boring) #reading { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
 }
 body.boring .site-nav { display: none; }   /* the plain index has its own names row */

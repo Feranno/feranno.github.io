@@ -73,7 +73,7 @@ for (const button of buttons) button.addEventListener('click', () => {
   const intro = button.dataset.phase === "introduction";
   document.querySelector(".intro").hidden = !intro;
   frame.hidden = intro;
-  if (!intro) frame.src = "step/?v=2027-01-01a&phase=" + button.dataset.phase;
+  if (!intro) frame.src = "step/?v=2027-01-02a&phase=" + button.dataset.phase;
 });
 // Preserve the previous site state for direct page visits; embedded views close their dialog instead.
 document.querySelector('a.back')?.addEventListener('click', (e) => {
