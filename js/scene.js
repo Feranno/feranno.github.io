@@ -229,7 +229,7 @@ export function createScene() {
   function setWonder(on, snap = false) {   // snap: the opening look, no unspooling to play at load
     wonderOn = on;
     wonderPeeled = 0;
-    if (on) { for (const s of spheres) { s.peelGoal = 1; if (snap) s.peel = 1; } if (snap) wonderOut = 1; ringsOn = false; }
+    if (on) { for (const s of spheres) { s.peelGoal = 1; if (snap) s.peel = 1; } if (snap) { wonderOut = 1; ringScale = 0; } ringsOn = false; }
     else { restore(); ringsOn = true; }
   }
 
