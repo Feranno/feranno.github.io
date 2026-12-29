@@ -2193,10 +2193,12 @@ body.boring .site-nav { display: none; }   /* the plain index has its own names 
 
 /* ---------- Opening montage (js/montage.js) ----------
    A fixed layer over the page: the panel with the site's copy, the video under it, a row of glyph controls,
-   the pretend cursor. Controls are borderless with no background box; only the replay entry and the
-   controls take presses, so the layer never blocks the page. */
+   the pretend cursor. Controls are borderless with no background box; only the replay entry, the
+   video, its link and the controls take presses, so the layer never blocks the page (on narrow screens the cover does). */
 .montage { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .montage:focus { outline: none; }
+.montage-cover { position: absolute; pointer-events: auto; }   /* desktop: over the panel, set in js/montage.js */
+@media (max-width: 800px) { .montage-cover { inset: 0; background: var(--bg); } }
 .montage-marquee { position: absolute; border: 1px solid var(--accent, #7fd6d0); }
 .montage-frame, .montage-video, .montage-bar { position: absolute; opacity: 0; }
 .montage-frame.in, .montage-video.in, .montage-bar.in { opacity: 1; transition: opacity .3s ease; }
@@ -2214,6 +2216,7 @@ body.boring .site-nav { display: none; }   /* the plain index has its own names 
 .montage-btn:focus-visible, .montage-entry:focus-visible, .montage-link:focus-visible { outline: 2px dashed var(--accent, var(--text)); outline-offset: -4px; }
 .montage-btn svg, .montage-entry svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .montage-entry { position: fixed; left: 8px; bottom: 8px; z-index: 60; }
+@media (max-width: 800px) { .montage-entry { position: static; } }   /* in the header row, beside the music button */
 .montage-entry[hidden] { display: none; }
 .montage-link { position: absolute; display: flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 14px; pointer-events: auto; }
 .montage-link[hidden] { display: none; }

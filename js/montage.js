@@ -14,7 +14,7 @@
 
 import { inMontage } from "./montage-frame.js";
 import { TEXT, VIDEO } from "./montage-text.js";
-import { SHOTS, WAIT_S, DRAG_S, SETTLE_S, TOTAL_S, ease, isPhone, panelRect, dragAt, toViewport } from "./montage-plan.js";
+import { SHOTS, shotAt, WAIT_S, DRAG_S, SETTLE_S, TOTAL_S, ease, isPhone, panelRect, dragAt, toViewport } from "./montage-plan.js";
 
 const SEEN = "montage-seen";
 const YT = "https://www.youtube.com";
@@ -43,7 +43,7 @@ export function initMontage() {
 
   const entry = el("button", { type: "button", class: "montage-entry", "aria-label": TEXT.replayEntry });
   entry.append(svg(G.play));
-  document.body.append(entry);
+  (document.querySelector(".looks-controls") ?? document.body).prepend(entry);   // on narrow screens it sits in the header beside the music button (css)
   let run = null;
 
   const stop = () => {
@@ -87,7 +87,7 @@ export function initMontage() {
     const bSound = mk("m-sound", G.mute, TEXT.sound, () => (r.heard ? hush() : listen()));
     bSound.setAttribute("aria-pressed", "false");
     const bReplay = mk("m-replay", G.replay, TEXT.replay, () => start({ drag: !reduced.matches && !phone() }));
-    const bSkip = mk("m-skip", G.skip, TEXT.skip, stop);
+    const bSkip = mk("m-skip", G.skip, TEXT.skip, () => { stop(); entry.focus(); });
     bar.append(bPause, bSound, bReplay, bSkip);
     const yt = el("iframe", { class: "montage-video", title: TEXT.playerTitle, allow: "autoplay; encrypted-media; fullscreen", allowfullscreen: "" });
     const q = new URLSearchParams({ autoplay: "1", mute: "1", enablejsapi: "1", playsinline: "1", origin: location.origin });
@@ -97,7 +97,14 @@ export function initMontage() {
     const cursor = el("div", { class: "montage-cursor", "aria-hidden": "true" });
     cursor.innerHTML = CURSOR;
     cursor.hidden = true;
-    const root = el("section", { class: "montage", "aria-label": TEXT.region }, marquee, frameWrap, cap, bar, yt, link, cursor);
+    // A press on the panel only closes the montage: the cover takes it and stops it before the page's own press
+    // handlers on window (js/input.js opens whichever section's sphere is under the pointer). At 800 px and below
+    // the page's reading column is full width and would show around the panel, so there the cover fills the
+    // viewport in the page's colour (css "Opening montage").
+    const cover = el("div", { class: "montage-cover", "aria-hidden": "true" });
+    for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"]) cover.addEventListener(type, (e) => e.stopPropagation());
+    cover.addEventListener("click", (e) => { e.stopPropagation(); stop(); entry.focus(); });
+    const root = el("section", { class: "montage", "aria-label": TEXT.region }, cover, marquee, frameWrap, cap, bar, yt, link, cursor);
     r.root = root;
     document.body.prepend(root);   // first in the page's order, and the focus starting point (the page's own scripts focus a heading), so the first Tab reaches the controls
     root.tabIndex = -1;
@@ -109,6 +116,7 @@ export function initMontage() {
       const rect = panelRect(innerWidth, innerHeight, phone());
       r.rect = rect;
       const k = rect.w / rect.virtual.w;
+      Object.assign(cover.style, innerWidth <= 800 ? { left: "", top: "", width: "", height: "" } : { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
       Object.assign(frameWrap.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
       Object.assign(copy.style, { width: `${rect.virtual.w}px`, height: `${rect.virtual.h}px`, transform: `scale(${k})` });
       Object.assign(bar.style, { left: `${rect.x}px`, top: `${rect.y - 44}px` });
@@ -276,7 +284,7 @@ export function initMontage() {
         marquee.style.display = "none";
         frameWrap.classList.add("in"); bar.classList.add("in"); yt.classList.add("in");
         if (!r.begun) { r.begun = true; cursor.hidden = false; place(drag ? { x: rect.x + rect.w, y: rect.y + rect.h } : { x: rect.x + rect.w * 0.5, y: rect.y + rect.h * 0.5 }); }
-        setShot(SHOTS.find((s) => t >= s.from && t < s.to)?.id ?? "");
+        setShot(shotAt(t)?.id ?? "");
         while (next < steps.length && steps[next].at <= t) fire(steps[next++]);
         for (let i = later.length - 1; i >= 0; i--) if (later[i][0] <= t) { const [, fn] = later.splice(i, 1)[0]; fn(); }
         if (tween) {
@@ -285,7 +293,11 @@ export function initMontage() {
           place({ x: tween.from.x + (tween.to.x - tween.from.x) * e, y: tween.from.y + (tween.to.y - tween.from.y) * e });
           if (p >= 1) tween = null;
         }
-        if (t >= TOTAL_S && !later.length && !r.done) { r.done = true; cursor.hidden = true; setShot(""); }
+        if (t >= TOTAL_S && !later.length && !r.done) {
+          r.done = true; cursor.hidden = true; setShot("");
+          // the copy's year screens are looping videos; the finished panel stays up, so they stop here
+          for (const f of doc()?.querySelectorAll(".yui-screens iframe") ?? []) f.remove();
+        }
       }
       r.raf = requestAnimationFrame(frame);
     };

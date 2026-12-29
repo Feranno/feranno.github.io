@@ -53,7 +53,7 @@ export const isPhone = (vw, coarse) => vw <= 640 || coarse;
 // Desktop: about 40% of the width in the left column, 16:9, shrunk until it and the player under it fit the height.
 // Phone: nearly the full width, as tall as the height allows (the copy then lays out as the phone layout does).
 export function panelRect(vw, vh, phone) {
-  const top = phone ? 104 : 96, gap = 12, bar = 44, playerMin = 200;
+  const top = phone ? 104 : 96, gap = 12, bar = 44, playerMin = 200, playerMinW = 356;   // YouTube's embed needs a viewport of at least 200x200
   if (phone) {
     const w = vw - 16;
     const playerH = Math.max(playerMin, Math.round(w * 9 / 16));
@@ -61,7 +61,7 @@ export function panelRect(vw, vh, phone) {
     return { x: 8, y: top + bar, w, h, virtual: { w: 390, h: Math.round(390 * h / w) }, player: { w, h: playerH } };
   }
   let w = Math.round(vw * 0.4);
-  const playerW = (mw) => Math.max(playerMin, Math.round(mw * 0.6));
+  const playerW = (mw) => Math.max(playerMinW, Math.round(mw * 0.6));
   const total = (mw) => top + bar + Math.round(mw * 9 / 16) + gap + Math.round(playerW(mw) * 9 / 16) + 16;
   while (w > 320 && total(w) > vh) w -= 8;
   const pw = playerW(w);

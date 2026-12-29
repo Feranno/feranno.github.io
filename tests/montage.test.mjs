@@ -37,7 +37,7 @@ test("desktop panel: 16:9, about 40% of the width, in the left column, the video
     assert.ok(r.w <= Math.round(vw * 0.4) && r.w >= 320);
     assert.ok(r.x + r.w < vw / 2, "left column");
     assert.ok(r.y + r.h + 12 + r.player.h <= vh, `fits ${vw}x${vh}`);
-    assert.ok(r.player.w >= 200 && r.player.h >= 112);
+    assert.ok(r.player.w >= 356 && r.player.h >= 200, `player ${r.player.w}x${r.player.h} at ${vw}x${vh}`);   // YouTube's embed minimum is 200x200
   }
   assert.equal(panelRect(1440, 900, false).w, 576);   // 40% of 1440
 });
@@ -46,7 +46,7 @@ test("phone panel fits the viewport with the player at least 200 px wide", () =>
   const r = panelRect(390, 844, true);
   assert.ok(r.x >= 0 && r.x + r.w <= 390);
   assert.ok(r.y + r.h + 12 + r.player.h + 44 <= 844);
-  assert.ok(r.player.w >= 200 && r.player.h >= 112);
+  assert.ok(r.player.w >= 200 && r.player.h >= 200);
   assert.equal(r.virtual.w, 390);
 });
 
@@ -65,4 +65,7 @@ test("the copy's points map to the viewport by the panel's scale", () => {
 
 test("ease starts at 0, ends at 1 and clamps", () => {
   assert.equal(ease(-1), 0); assert.equal(ease(0), 0); assert.equal(ease(1), 1); assert.equal(ease(2), 1);
+  assert.equal(ease(0.25), 0.0625);   // 4 * 0.25^3: slow start
+  assert.equal(ease(0.5), 0.5);
+  assert.equal(ease(0.75), 0.9375);
 });

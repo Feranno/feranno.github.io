@@ -1,6 +1,6 @@
 // The montage's words, all in this one file. Captions are empty until the site owner writes them: an empty
-// caption draws nothing. The control names below are plain functional labels for screen readers and tooltips
-// (the controls themselves show only glyphs); the site owner may reword them.
+// caption draws nothing. The control names below are labels for screen readers and tooltips (the controls
+// themselves show only glyphs); the site owner reviewed them and kept them as written.
 export const TEXT = {
   region: "Opening montage",
   pause: "Pause",

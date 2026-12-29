@@ -32,6 +32,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
 {
   const page = await open();
   const before = await storage(page);
+  const hlen = await page.evaluate(() => history.length);
   const real = await page.evaluate(() => [location.href, document.querySelector("#palette-current").textContent, document.documentElement.dataset.theme ?? ""].join("|"));
   await sleep(900);
   const early = await page.evaluate(() => { const m = document.querySelector(".montage-marquee"); return m && m.getBoundingClientRect().width; });
@@ -40,7 +41,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   const r = await rect(page, ".montage-frame");
   check("desktop: panel 16:9, 576 wide, in the left column", r && Math.abs(r.w - 576) < 2 && Math.abs(r.w / r.h - 16 / 9) < 0.02 && r.x + r.w < 720, JSON.stringify(r));
   const v = await rect(page, ".montage-video");
-  check("desktop: the video is visible under the panel, at least 200 px wide, not covered", v && v.w >= 200 && v.y >= r.y + r.h, JSON.stringify(v));
+  check("desktop: the video is visible under the panel, at least 200 px each way, not covered", v && v.w >= 356 && v.h >= 200 && v.y >= r.y + r.h, JSON.stringify(v));
   await page.screenshot({ path: `${out}/desktop-panel-drawn.png` });
   const seen = [];
   const inCopy = (body) => `(() => { const d = document.querySelector(".montage-copy")?.contentDocument; return d ? (${body})(d) : null; })()`;
@@ -60,6 +61,9 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   await page.waitForFunction(() => document.querySelector(".montage-cursor")?.hidden, { timeout: 15000 }).catch(() => {});
   check("finished: the montage stays with its controls, the cursor is gone", (await has(page, ".montage .m-replay")) && await page.evaluate(() => document.querySelector(".montage-cursor").hidden));
   check("isolation: storage unchanged by the copy's clicks", (await storage(page)) === before, before.slice(0, 120));
+  check("isolation: the tab's history is as long as before, so Back is the visitor's own", (await page.evaluate(() => history.length)) === hlen, `${hlen}`);
+  const gone = await page.waitForFunction(() => document.querySelector(".montage-copy").contentDocument.querySelectorAll(".yui-screens iframe").length === 0, { timeout: 8000 }).then(() => true, () => false);
+  check("finished: the copy's looping year videos are gone", gone);
   check("isolation: the real page is as it was", (await page.evaluate(() => [location.href, document.querySelector("#palette-current").textContent, document.documentElement.dataset.theme ?? ""].join("|"))) === real);
   await page.reload({ waitUntil: "domcontentloaded" }); await sleep(1500);
   check("reload in the same visit: no automatic restart, the replay entry shows", !(await has(page, ".montage")) && await page.evaluate(() => !document.querySelector(".montage-entry").hidden));
@@ -82,8 +86,10 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   check("keyboard: Esc on a control skips; focus lands on the replay entry", !(await has(page, ".montage")) && await page.evaluate(() => document.activeElement.classList.contains("montage-entry")));
   await page.keyboard.press("Enter"); await sleep(600);
   check("replay (keyboard): the montage comes back from the start", await has(page, ".montage"));
-  await page.mouse.click(1000, 700); await sleep(300);
-  check("a real press on the page stops it and does not swallow the press", !(await has(page, ".montage")) && await page.evaluate(() => !document.querySelector(".montage-entry").hidden));
+  await page.evaluate(() => { document.activeElement?.blur(); });
+  const tab = await page.evaluate(() => { const b = [...document.querySelectorAll(".names-tabs button")].find((x) => x.textContent.trim() === "Inspiration"); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  await page.mouse.click(tab[0], tab[1]); await sleep(400);
+  check("a real press on a page control stops it and the control acts on that same press", !(await has(page, ".montage")) && await page.evaluate(() => document.querySelector(".names-tabs [aria-current]")?.textContent.trim() === "Inspiration" && !document.querySelector(".montage-entry").hidden));
   await page.click(".montage-entry"); await sleep(600);
   await page.mouse.wheel({ deltaY: 200 }); await sleep(300);
   check("a wheel stops it", !(await has(page, ".montage")));
@@ -92,6 +98,11 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   check("another key stops it", !(await has(page, ".montage")));
   await sleep(2500);
   check("no automatic restart during the visit", !(await has(page, ".montage")));
+  await page.click(".montage-entry"); await sleep(2800);
+  await page.evaluate(() => { window.__up = 0; addEventListener("pointerup", () => window.__up++); });
+  const pr = await rect(page, ".montage-frame");
+  await page.mouse.click(pr.x + pr.w / 2, pr.y + pr.h / 2); await sleep(300);
+  check("a press on the panel only closes the montage: the page's own press handlers never see it", !(await has(page, ".montage")) && (await page.evaluate(() => window.__up)) === 0);
   await page.close();
 }
 
@@ -122,7 +133,7 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   s = await ytState(page);
   check("video: M again brings it back", s.muted === false, JSON.stringify(s));
   await page.click(".m-skip"); await sleep(300);
-  check("video: skip removes the player (nothing keeps playing)", !(await has(page, ".montage-video")));
+  check("video: skip removes the player (nothing keeps playing) and focus goes to the replay entry", !(await has(page, ".montage-video")) && await page.evaluate(() => document.activeElement.classList.contains("montage-entry")));
   await page.close();
 }
 
@@ -149,18 +160,38 @@ const ytState = (page) => page.evaluate(() => { const l = window.__yt.filter((m)
   check("phone: no drag, no player before the replay entry is tapped", !(await has(page, ".montage")));
   const e = await rect(page, ".montage-entry");
   check("phone: the replay entry is at least 44 px and has no box", e && e.w >= 44 && e.h >= 44 && await page.evaluate(() => { const c = getComputedStyle(document.querySelector(".montage-entry")); return c.backgroundColor === "rgba(0, 0, 0, 0)" && c.borderTopWidth === "0px"; }), JSON.stringify(e));
+  check("phone: the replay entry is in the header row beside the music button", await page.evaluate(() => { const e = document.querySelector(".montage-entry"); return e.parentElement.classList.contains("looks-controls") && e.nextElementSibling?.id === "music" && e.getBoundingClientRect().top < 80; }));
   await page.screenshot({ path: `${out}/phone-entry.png` });
   await page.tap(".montage-entry"); await sleep(2500);
   const f = await rect(page, ".montage-frame"), vid = await rect(page, ".montage-video");
-  check("phone: a tap opens a panel that fits the viewport, with the player under it", f && f.x >= 0 && f.x + f.w <= 390 && vid && vid.y + vid.h <= 844 && vid.w >= 200, JSON.stringify({ f, vid }));
+  check("phone: a tap opens a panel that fits the viewport, with the player under it", f && f.x >= 0 && f.x + f.w <= 390 && vid && vid.y + vid.h <= 844 && vid.w >= 200 && vid.h >= 200, JSON.stringify({ f, vid }));
   const targets = await page.$$eval(".montage-btn", (bs) => bs.map((b) => { const r = b.getBoundingClientRect(), c = getComputedStyle(b); return [r.width, r.height, c.backgroundColor, c.borderTopWidth]; }));
   check("phone: every control is at least 44 px and borderless with no fill", targets.length === 4 && targets.every(([w, h, bg, bw]) => w >= 44 && h >= 44 && bg === "rgba(0, 0, 0, 0)" && bw === "0px"), JSON.stringify(targets));
   check("phone: no sideways scroll", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.screenshot({ path: `${out}/phone-panel.png` });
+  const cov = await page.evaluate(() => { const c = document.querySelector(".montage-cover"); return c && [getComputedStyle(c).display, getComputedStyle(c).backgroundColor !== "rgba(0, 0, 0, 0)"]; });
+  check("phone: a cover in the page's colour hides the reading text behind the panel", cov && cov[0] === "block" && cov[1], JSON.stringify(cov));
+  const href = await page.evaluate(() => location.href);
+  await page.touchscreen.tap(195, 20); await sleep(300);
+  check("phone: a tap on the cover only closes the montage; nothing under it opens", !(await has(page, ".montage")) && (await page.evaluate(() => location.href)) === href);
+  await page.tap(".montage-entry"); await sleep(2500);
   await sleep(8000);
   await page.screenshot({ path: `${out}/phone-shot.png` });
   await page.tap(".m-skip"); await sleep(300);
   check("phone: skip by touch closes it and the entry returns", !(await has(page, ".montage")) && await page.evaluate(() => !document.querySelector(".montage-entry").hidden));
+  await page.close();
+}
+
+// ---- a narrow desktop window (641 to 800 px) autoplays and gets the same cover
+{
+  const page = await open({ viewport: { width: 700, height: 900 } });
+  await sleep(3500);
+  const c = await page.evaluate(() => { const e = document.querySelector(".montage-cover"); return e && getComputedStyle(e).display; });
+  check("narrow window: the montage plays and the cover is up", (await has(page, ".montage-frame.in")) && c === "block");
+  const href = await page.evaluate(() => location.href);
+  await page.mouse.click(350, 700); await sleep(300);
+  check("narrow window: a click on the cover only closes the montage", !(await has(page, ".montage")) && (await page.evaluate(() => location.href)) === href);
+  await page.screenshot({ path: `${out}/narrow-after-close.png` });
   await page.close();
 }
 
