@@ -1837,9 +1837,6 @@ export function initPanel() {
   // One block per section, in reading order
   history.scrollRestoration = "manual";            // the entries keep the position themselves (replaceHere)
   pageEl.replaceChildren(...readingSections().map(buildSection));
-  // The photos card sits below the description on About; its own block stays hidden
-  const aboutBlock = blocks.find((b) => b.section.name === "about"), photoBlock = blocks.find((b) => b.section.name === "photos");
-  if (aboutBlock && photoBlock) aboutBlock.el.append(photoBlock.cardsEl);
   use(blocks[0]);
 
   // Ways to close things: the wall's back button returns to the reading page
