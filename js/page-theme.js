@@ -21,6 +21,11 @@
   const root = document.documentElement;
   let theme = document.currentScript?.dataset.default === "light" ? "light" : "midnight";   // this page's default
   try { const kept = sessionStorage.getItem(KEY); if (kept === "light" || kept === "midnight") theme = kept; } catch {}
+  // The home page's palette pick (js/theme.js), kept for this visit: cell and light, plus the page colors of the others
+  const BG = { cell: null, light: null, midnight: "#050c1c", seaglass: "#071a24" };
+  let palette = null;
+  try { const p = sessionStorage.getItem("feranno-palette"); if (p in BG) palette = p; } catch {}
+  if (palette) theme = palette === "light" ? "light" : "midnight";
   const asked = new URLSearchParams(location.search).get("theme");   // ?theme=light to link or preview
   if (asked === "light" || asked === "midnight") theme = asked;
 
@@ -28,13 +33,17 @@
     theme = next;
     if (theme === "light") root.dataset.theme = "light";
     else delete root.dataset.theme;
-    if (chosen) try { sessionStorage.setItem(KEY, theme); } catch {}   // only a click is kept, not a page's default
+    if (chosen) { palette = theme === "light" ? "light" : "cell"; try { sessionStorage.setItem(KEY, theme); sessionStorage.setItem("feranno-palette", palette); } catch {} }
+    const bg = theme === "light" ? null : BG[palette];
+    if (bg) root.style.setProperty("--bg", bg); else root.style.removeProperty("--bg");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg || (theme === "light" ? "#ffffff" : "#0b0d17"));   // only a click is kept, not a page's default
     const button = document.querySelector("#theme-toggle");
     if (button) {
       button.textContent = theme === "light" ? "midnight" : "light";
       button.setAttribute("aria-label", theme === "light" ? "Switch to midnight mode" : "Switch to light mode");
     }
   }
+  if (asked === "light" || asked === "midnight") palette = null;
   apply(theme);                                     // before first paint: no flash
 
   const css = `

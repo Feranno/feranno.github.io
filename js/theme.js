@@ -86,7 +86,9 @@ const paletteOf = (id) => EXPERIMENTS[id]
   : PALETTES[id === "light" ? "light" : "midnight"];
 
 const DEFAULT = "light";
+// The palette picked earlier this visit (this tab), shared with /about/ (js/page-theme.js)
 let asked = null;
+try { asked = sessionStorage.getItem("feranno-palette"); } catch {}
 if (asked === "home") asked = "cell";                  // old links
 const known = (id) => CHOICES.some((c) => c.id === id);
 let current = known(asked) ? asked : DEFAULT;
@@ -151,6 +153,7 @@ function paint(id) {
 // Choose palette `id`: show it and name it in the picker (js/looks.js)
 export function choose(id) {
   paint(id);
+  try { sessionStorage.setItem("feranno-palette", id); } catch {}
   const name = document.querySelector("#palette-current");
   if (name) name.textContent = CHOICES.find((c) => c.id === id).label;
 }
