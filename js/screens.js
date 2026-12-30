@@ -58,7 +58,9 @@ addEventListener("message", (e) => {
 export function listen(frame, kind, id) {
   try {
     if (kind === "yt") frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id }), "https://www.youtube-nocookie.com");
-    else if (kind === "vm") frame.contentWindow.postMessage(JSON.stringify({ method: "addEventListener", value: "timeupdate" }), "https://player.vimeo.com");
+    else if (kind === "vm") {
+      for (const value of ["timeupdate", "volumechange"]) frame.contentWindow.postMessage(JSON.stringify({ method: "addEventListener", value }), "https://player.vimeo.com");
+    }
   } catch { /* not ready */ }
 }
 // the record's address at the player's current second (a playlist or a video not yet playing keeps its own address)
@@ -75,6 +77,23 @@ const ORIGIN = { yt: "https://www.youtube-nocookie.com", vm: "https://player.vim
 export const send = (frame, kind, yt, vm) => {
   try { frame.contentWindow.postMessage(kind === "yt" ? JSON.stringify({ event: "command", func: yt[0], args: yt[1] ?? [] }) : JSON.stringify(vm), ORIGIN[kind]); } catch { /* not ready */ }
 };
+
+// Accept state only from the embedded player that owns this screen.
+const playerLevels = new WeakMap();
+export function playerSound(e, frame, kind) {
+  if (!frame || e.source !== frame.contentWindow || e.origin !== ORIGIN[kind]) return null;
+  let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch { return null; }
+  if (kind === "yt" && d?.event === "infoDelivery") {
+    const info = d.info ?? {}, level = playerLevels.get(e.source) ?? {};
+    if (typeof info.muted !== "boolean" && typeof info.volume !== "number") return null;
+    if (typeof info.muted === "boolean") level.muted = info.muted;
+    if (typeof info.volume === "number") level.volume = info.volume;
+    playerLevels.set(e.source, level);
+    return typeof level.muted === "boolean" ? !level.muted && level.volume !== 0 : null;
+  }
+  if (kind === "vm" && d?.event === "volumechange" && typeof d.data?.volume === "number") return d.data.volume > 0;
+  return null;
+}
 
 const isDocked = () => innerWidth < 760 || matchMedia("(hover: none)").matches || navigator.connection?.saveData === true;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -103,7 +122,7 @@ export function createScreens(host) {
     const el = document.createElement("div");
     el.className = "yui-screen";
     el.hidden = true;
-    el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" title="Sound on / off" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button type="button" class="ys-big" aria-label="screen: enlarge to the center" title="Enlarge" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></button><button type="button" class="ys-out" aria-label="screen: open in a new tab" title="Open in a new tab"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg></button><button type="button" class="ys-x" aria-label="screen: close" title="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ys-body"></div><div class="ys-grip"></div>`;
+    el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" title="Sound on / off" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ys-waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="ys-muted" d="M15 9l6 6M21 9l-6 6"/></svg></button><button type="button" class="ys-big" aria-label="screen: enlarge to the center" title="Enlarge" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></button><button type="button" class="ys-out" aria-label="screen: open in a new tab" title="Open in a new tab"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg></button><button type="button" class="ys-x" aria-label="screen: close" title="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ys-body"></div><div class="ys-grip"></div>`;
     el.addEventListener("pointerdown", (e) => e.stopPropagation());   // a press on a screen is not a press on the page
     root.append(el);
     const s = { i, el, body: el.querySelector(".ys-body"), rec: null, picked: false, closed: false, since: 0, frame: null, kind: null, user: null, live: false, shape: "video", rect: { x: 0, y: 0, w: 0, h: 0 } };
@@ -219,6 +238,17 @@ export function createScreens(host) {
     if (embed) f.addEventListener("load", () => listen(f, embed.kind, s.i));
     if (embed) f.addEventListener("load", () => { if (paused && sound !== s.i) hold(s, true); if (sound === s.i) soundOn(s); });
   }
+
+  const onPlayerSound = (e) => {
+    for (const s of screens) {
+      const on = playerSound(e, s.frame, s.kind);
+      if (on === null) continue;
+      s.el.querySelector(".ys-snd").setAttribute("aria-pressed", String(on));
+      if (on && sound !== s.i) setSound(s.i);
+      else if (!on && sound === s.i) { sound = -1; keepSound(); place(); }
+    }
+  };
+  addEventListener("message", onPlayerSound);
 
   // ---- a video that ends: another from the Things I like links, never one on a screen or the one that ended
   addEventListener("message", (e) => {
@@ -460,7 +490,7 @@ export function createScreens(host) {
     destroy() {
       removeEventListener("resize", place);
       document.removeEventListener("visibilitychange", applyPause);
-      removeEventListener("sound-claim", onClaim); removeEventListener("sound-mute", onMute);
+      removeEventListener("sound-claim", onClaim); removeEventListener("sound-mute", onMute); removeEventListener("message", onPlayerSound);
       for (const t of glowAt.values()) clearTimeout(t);
       for (const s of screens) unload(s);
       root.remove();

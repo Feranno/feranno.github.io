@@ -7,7 +7,7 @@
 // ================================================================
 import { isVideo } from "./lists.js";
 import { REFUSED } from "./refused.js";
-import { embedOf, send, listen, openAt } from "./screens.js";
+import { embedOf, send, listen, openAt, playerSound } from "./screens.js";
 
 const MAX = 6, GAP = 8, MIN_W = 140, MIN_H = 90, TOP = 150, M = 24;
 let root = null, shots = [], sound = -1, lastSound = -1, queue = [], offset = 0, edge = () => 0, watch = null, stamp = 0, host = null;
@@ -109,7 +109,7 @@ function ensureRoot() {
 function make(i, rec) {
   const el = document.createElement("div");
   el.className = "yui-screen";
-  el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" title="Sound on / off" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button type="button" class="ys-out" aria-label="screen: open in a new tab" title="Open in a new tab"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg></button><button type="button" class="ys-x" aria-label="screen: close" title="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ys-body"></div><div class="ys-cover" aria-hidden="true"></div><div class="ys-grip"></div>`;
+  el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" title="Sound on / off" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ys-waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="ys-muted" d="M15 9l6 6M21 9l-6 6"/></svg></button><button type="button" class="ys-out" aria-label="screen: open in a new tab" title="Open in a new tab"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg></button><button type="button" class="ys-x" aria-label="screen: close" title="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ys-body"></div><div class="ys-cover" aria-hidden="true"></div><div class="ys-grip"></div>`;
   const s = { i, el, rec, frame: null, kind: null, since: 0, user: null, rect: slotRect(i) };
   el.addEventListener("pointerdown", (e) => e.stopPropagation());
   el.querySelector(".ys-x").onclick = () => { s.el.remove(); shots = shots.filter((o) => o !== s); if (sound === i) sound = -1; if (!shots.length) closeYearScreens(); };
@@ -176,4 +176,14 @@ addEventListener("sound-claim", (e) => { if (e.detail !== "links" && sound >= 0)
 addEventListener("sound-mute", () => {
   if (sound >= 0) { const was = sound; setSound(-1); lastSound = was; }
   else if (lastSound >= 0 && shots.some((o) => o.i === lastSound)) setSound(lastSound);
+});
+
+addEventListener("message", (e) => {
+  for (const s of shots) {
+    const on = playerSound(e, s.frame, s.kind);
+    if (on === null) continue;
+    s.el.querySelector(".ys-snd").setAttribute("aria-pressed", String(on));
+    if (on && sound !== s.i) setSound(s.i);
+    else if (!on && sound === s.i) sound = -1;
+  }
 });
