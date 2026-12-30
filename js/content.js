@@ -338,8 +338,8 @@ const SECTION_LIST = [
       { title: "Rant on starting anime analysis",     noteHref: "2026/rant-on-starting-anime-analysis.html", image: "images/rant-on-starting-anime-analysis-crop.png", by: "Pause and Select", words: 1142, wide: true },
     ],
     body: [
-      // "character analysis" opens its page directly, in a new tab
-      { text: ["feranno is obsessed with ", { text: "character analysis", href: "2026/inbox.html", blank: true }] },
+      // The inbox opens directly in a new tab.
+      { text: ["my goal is to increase ", { text: "media literacy", href: "2026/inbox.html", blank: true }] },
       // Hidden 2026-12-10 ("remove for now"). The pages still exist at lists/ and
       // imagination/; to bring them back, restore this block and placeLists in main.js.
       // { heading: "Collections" },
