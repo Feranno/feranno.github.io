@@ -21,10 +21,10 @@
     .words p:first-of-type { font-size: 32px; line-height: 1.38; letter-spacing: -0.035em; color: var(--text); }
     .words a { color: var(--text); text-decoration: underline; text-decoration-color: #73a9df; text-decoration-thickness: 2px; text-underline-offset: 4px; }
     .words a:hover { color: var(--muted); }
-    .tabs-v { display: flex; flex-direction: column; align-items: flex-start; margin: 40px 0 0; }
-    .tabs-v a { display: flex; align-items: center; gap: 14px; min-height: 44px; color: var(--text); text-decoration: none; font-size: 20px; }
+    .tabs-v { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 40px 0 0; padding-top: 32px; border-top: 1px solid #eee; }
+    .tabs-v a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: #666; text-decoration: none; font-size: 14.4px; font-weight: 400; }
     .tabs-v a:hover { color: var(--muted); }
-    .tabs-v i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
+    .about-copyright { margin: 16px 0 0; font-size: 12.8px; color: #aaa; }
     @media (max-width: 720px) {
       .about { padding: 24px 24px 48px; }
       .back { margin-bottom: 24px; }
@@ -34,7 +34,6 @@
       .words p:first-of-type { font-size: 27px; }
       .words a { position: relative; display: inline-block; min-height: 44px; line-height: 44px; }
       .words a::before { content: ""; position: absolute; left: 50%; top: 0; width: max(100%, 44px); height: 100%; transform: translateX(-50%); }
-      .tabs-v i { display: none; }   /* no dots on the phone layout: the section names stand alone */
     }
   </style>
 </head>
@@ -50,11 +49,12 @@
       </div>
     </div>
     <div class="tabs-v" role="navigation" aria-label="Sections">
-      <a href="../?open=projects" style="--dot:#e0605a"><i></i>Projects</a>
-      <a href="../?open=books" style="--dot:#e8a838"><i></i>Books</a>
-      <a href="../?open=anime" style="--dot:#4fae7b"><i></i>Fiction</a>
-      <a href="../?open=thoughts" style="--dot:#5b8fd9"><i></i>Thoughts</a>
+      <a href="../?open=projects">Projects</a>
+      <a href="../?open=books">Books</a>
+      <a href="../?open=anime">Fiction</a>
+      <a href="../?open=thoughts">Thoughts</a>
     </div>
+    <p class="about-copyright">© 2026 Feranno Liu. All rights reserved.</p>
   </main>
   <script type="module">
     import { percolate } from "../js/percolate.js?v=2027-03-06c";
