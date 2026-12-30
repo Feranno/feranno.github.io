@@ -91,7 +91,7 @@ const SECTION_LIST = [
         citations: { 1: "(Petzold, 2000)", 2: "(Eater, 2016)", 3: "(Wikipedia, 1960s)", 4: "(Shambaugh, 2018)" },
         referenceUrls: { 1: "https://www.codehiddenlanguage.com/", 2: "https://eater.net/8bit", 3: "https://en.wikipedia.org/wiki/Margaret_Hamilton_(software_engineer)", 4: "https://theshamblog.com/programs-and-more-commands-for-the-ben-eater-8-bit-breadboard-computer/" },
         subtitle: "There Is No Magic: Building an 8-Bit Computer from TTL Logic",
-        date: "November 30, 2026",                  // shown under the subtitle as "Date: …"
+        cardDate: "November 30, 2026", date: "November 30, 2026",                  // shown under the subtitle as "Date: …"
         diagram: "sap1",
         // One paragraph per array entry; they're joined with a blank line between them.
         // "## " starts a subheading, "**words**" are bold, and "\n" inside an
