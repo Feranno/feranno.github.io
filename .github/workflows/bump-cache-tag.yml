@@ -18,10 +18,10 @@ jobs:
           set -euo pipefail
           RANGE="${{ github.event.before }}..${{ github.sha }}"
           git diff --name-only "$RANGE" | grep -qE '^(js|css)/' || { echo "No js/css change."; exit 0; }
-          OLD=$(grep -o '?v=20[0-9][0-9]-[0-9][0-9]-[0-9][0-9][a-z]' index.html | head -1 | cut -c4-)
-          if git diff "$RANGE" -- index.html | grep -q "^+.*?v=" ; then echo "Tag already bumped."; exit 0; fi
-          TODAY=$(date -u +%F)
-          if [ "${OLD%?}" = "$TODAY" ]; then NEW="$TODAY$(echo "${OLD: -1}" | tr 'a-y' 'b-z')"; else NEW="${TODAY}a"; fi
-          git ls-files -z -- '*.html' | xargs -0 grep -l "?v=$OLD" | xargs sed -i "s/?v=$OLD/?v=$NEW/g"
+          if git diff --name-only "$RANGE" | grep -qx 'cache-tag.js'; then echo "Tag already bumped."; exit 0; fi
+          OLD=$(sed -n '1s/.*"\(20[0-9-]*[a-z]*\)".*/\1/p' cache-tag.js)
+          DAY=${OLD%?}; L=${OLD: -1}; TODAY=$(date -u +%F)
+          if [[ "$TODAY" > "$DAY" ]]; then NEW="${TODAY}a"; else NEW="$DAY$(echo "$L" | tr 'a-y' 'b-z')"; fi
+          sed -i "1s/\"$OLD\"/\"$NEW\"/" cache-tag.js
           git -c user.name=Feranno -c user.email=30134883+Feranno@users.noreply.github.com commit -qam "chore: bump cache tag to $NEW"
           git push origin HEAD:main

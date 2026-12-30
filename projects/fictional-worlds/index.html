@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>fictional worlds</title>
-<link rel="stylesheet" href="../../css/project-surface.css?v=2027-01-01pl">
+<script src="../../cache-tag.js"></script>
+<script>cacheTag.css("../../css/project-surface.css");</script>
 <script>
   if (window.frameElement?.classList.contains("detail-embed")) {
     document.documentElement.classList.add("embedded-project");
   } else {
-    import("../../js/theme.js?v=2027-01-01pl").then(({ initTheme }) => initTheme());
+    import("../../js/theme.js?v=" + CACHE_TAG).then(({ initTheme }) => initTheme());
   }
 </script>
 <style>

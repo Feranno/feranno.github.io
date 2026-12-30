@@ -32,24 +32,23 @@ git add -u
 CHANGED=$(git diff --cached --name-only)
 if [ -z "$CHANGED" ]; then echo "Nothing to ship."; git reset -q; exit 0; fi
 
-# 3. Bump the shared ?v= tag if any script or style changed
-OLD=$(grep -o '?v=20[0-9][0-9]-[0-9][0-9]-[0-9][0-9][a-z]' index.html | head -1 | cut -c4-)
+# 3. Bump the shared cache tag (the first line of cache-tag.js) if any script or style changed.
+# The new tag is always the next one after the current tag, so a tag is never reused.
+OLD=$(sed -n '1s/.*"\(20[0-9-]*[a-z]*\)".*/\1/p' cache-tag.js)
 NEW=""
 if echo "$CHANGED" | grep -qE '^(js|css)/'; then
-  TODAY=$(date +%F)
-  if [ "${OLD%?}" = "$TODAY" ]; then
-    L=${OLD: -1}; NEW="$TODAY$(echo "$L" | tr 'a-y' 'b-z')"
+  if echo "$CHANGED" | grep -qx 'cache-tag.js'; then
+    echo "cache-tag.js is already part of this change; keeping its tag."
   else
-    NEW="${TODAY}a"
-  fi
-  # Tracked pages only: an untracked draft that copies index.html's tags must not be bumped and added
-  FILES=$(git ls-files -z -- '*.html' | xargs -0 grep -l "?v=$OLD" || true)
-  if [ "$DRY" = 1 ]; then
-    say "Would bump ?v=$OLD -> ?v=$NEW in:"; echo "$FILES"
-  else
-    echo "$FILES" | xargs sed -i '' "s/?v=$OLD/?v=$NEW/g"
-    echo "$FILES" | xargs git add --
-    CHANGED=$(git diff --cached --name-only)
+    DAY=${OLD%?}; L=${OLD: -1}; TODAY=$(date +%F)
+    if [[ "$TODAY" > "$DAY" ]]; then NEW="${TODAY}a"; else NEW="$DAY$(echo "$L" | tr 'a-y' 'b-z')"; fi
+    if [ "$DRY" = 1 ]; then
+      say "Would set the cache tag $OLD -> $NEW in cache-tag.js"
+    else
+      sed -i '' "1s/\"$OLD\"/\"$NEW\"/" cache-tag.js
+      git add -- cache-tag.js
+      CHANGED=$(git diff --cached --name-only)
+    fi
   fi
 fi
 
