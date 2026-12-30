@@ -394,8 +394,8 @@ const narrow = matchMedia("(max-width: 800px)");
 const phone = matchMedia("(max-width: 560px)");    // phones: two columns, so titles don't wrap to five lines
 
 function layColumns(force) {
-  // Fiction on a phone: three posters across with two-line titles under them, like AniList's phone grid
-  const poster = phone.matches && cx?.section.name === "anime";
+  // Fiction and Books on a phone: three posters across with two-line titles under them, like AniList's phone grid
+  const poster = phone.matches && (cx?.section.name === "anime" || cx?.section.name === "books");
   cardsEl.classList.toggle("poster-grid", poster);
   const n = poster ? 3 : phone.matches ? (cx?.section.name === "thoughts" ? 1 : Math.min(2, wantedColumns)) : narrow.matches ? Math.min(3, wantedColumns) : wantedColumns;
   if (n === shownColumns && !force) return;
