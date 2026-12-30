@@ -1028,6 +1028,7 @@ main h2:focus { outline: none; }
 #popup {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;           /* a phone's 100vh counts the part under its toolbar, which cut off the bottom of what scrolls */
   max-width: none;                   /* undo the browser's default dialog size limits */
   max-height: none;
   margin: 0;
@@ -1039,7 +1040,7 @@ main h2:focus { outline: none; }
   overflow: hidden;
 }
 
-.project-page-dialog { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(10px); }
+.project-page-dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(10px); }
 .project-page-dialog::backdrop { background: transparent; }
 .project-page-dialog iframe { display: block; width: 100%; height: 100%; border: 0; }
 #popup::backdrop {
@@ -1751,6 +1752,8 @@ iframe.detail-embed { border: 0; max-height: none; background: transparent; }
   canvas {
     transition: opacity 0.5s;
   }
+  /* The sphere's own drag is for the landing; with a section open, a swipe that starts on bare canvas scrolls the page */
+  body:has(main:not([hidden])) > canvas { touch-action: pan-y !important; }
 
   /* The credit under a cover fits in the gap above the title: one line, cut short if it must */
   .poster-credit {
@@ -2206,9 +2209,18 @@ body.cloud-navigation .names { display: none; }   /* phones too: the bottom row 
 @media (max-width: 640px) { body:not(.boring) .names { display: none; } }   /* every shape but the plain index (arcs, no shape): bottom row only on phones, as with the clouds */
 @media (max-width: 640px) {
   .site-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; flex-direction: row; align-items: flex-start; gap: 0; margin: 0; font-size: 13px; }   /* flush to the edge: the tab boxes run down through the safe area, so a tap low on the screen still lands */
-  .site-nav button { flex: 1; min-width: 44px; min-height: calc(56px + env(safe-area-inset-bottom, 0px)); padding: 0 2px env(safe-area-inset-bottom, 0px); box-sizing: border-box; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap; text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg); }
+  /* Colored dots, no labels: each press area is the full column (at least 78 x 56 px, running down through the safe area), the dot sits at its top; the open section's dot grows and shows its name under it. Colors follow the About tabs (red, amber, green, blue). */
+  .site-nav button { flex: 1; min-width: 44px; min-height: calc(56px + env(safe-area-inset-bottom, 0px)); padding: 14px 2px env(safe-area-inset-bottom, 0px); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; font-size: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
   .site-nav button.site-nav-desktop { display: none; }
-  .site-nav button::before { width: 6px; height: 6px; margin-right: 4px; }
+  .site-nav button::before { width: 12px; height: 12px; margin: 0; opacity: .85; transition: transform .15s; }
+  .site-nav button[aria-current="true"]::before { transform: scale(1.5); opacity: 1; }
+  .site-nav button[aria-current="true"]::after { content: attr(aria-label); font-size: 12px; line-height: 1; color: var(--text); text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg); }
+  .site-nav button:nth-child(2) { --dot: #e0605a !important; }
+  .site-nav button:nth-child(3) { --dot: #e8a838 !important; }
+  .site-nav button:nth-child(4) { --dot: #4fae7b !important; }
+  .site-nav button:nth-child(5) { --dot: #5b8fd9 !important; }
+  .site-nav button:nth-child(n)::before { opacity: .85; }
+  .site-nav button[aria-current="true"]:nth-child(n)::before { opacity: 1; }
   body:not(.boring) main { clip-path: inset(0 0 var(--nav-clip, 0px) 0); }
   body:not(.boring) #reading { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
 }
