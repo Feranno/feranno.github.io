@@ -964,7 +964,7 @@ function buildCard(raw, index) {
     img.loading = "lazy";                          // download only when it's about to be visible
     frame.appendChild(img);
   }
-  card.appendChild(frame);
+  if (!item.wide) card.appendChild(frame);        // Thoughts (wide) cards show no preview, only the title and author line
 
   const label = document.createElement("span");
   label.textContent = item.title;                  // textContent, never innerHTML (safe from XSS)
