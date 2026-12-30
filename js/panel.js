@@ -1101,8 +1101,8 @@ const CLOSE_MS = 420;
 const EASE_OUT = "cubic-bezier(0.2, 0.7, 0.2, 1)";      // fast start, long gentle landing
 const EASE_IN_OUT = "cubic-bezier(0.4, 0, 0.2, 1)";
 const CLEAR = "transparent";
-// The dialog's dimmed background: --overlay in style.css, which depends on the theme
-const dim = () => getComputedStyle(document.documentElement).getPropertyValue("--overlay").trim();
+// Use the same tint during the transition as the open card.
+const dim = () => getComputedStyle(popup).getPropertyValue("--project-surface").trim();
 
 let openedFrom = null;           // the card the open poster came from
 let closing = false;
@@ -1514,12 +1514,10 @@ async function openPopup(item, card) {
   popupEmbed.hidden = popupEmbedOpen.hidden = !hasEmbed;
   if (hasEmbed) {
     loadProjectText(item.text, popupNote);         // the headline, above the page, from the same text file as the projects page
-    popupEmbedOpen.href = item.embed;
     popupEmbed.title = item.title;
-    // replace, never assign src: a new src adds a history entry of its own, and Back would step inside the card
     const embedUrl = new URL(item.embed, location.href);
     embedUrl.search = new URL(import.meta.url).search;
-    try { popupEmbed.contentWindow.location.replace(embedUrl.href); } catch { popupEmbed.src = embedUrl.href; }
+    popupEmbedOpen.href = embedUrl.href;
     popupEmbed.onload = () => {                    // the page wears the site's palette, over the card's translucent overlay
       try {
         const doc = popupEmbed.contentDocument, theme = getComputedStyle(document.documentElement);
@@ -1529,8 +1527,10 @@ async function openPopup(item, card) {
       } catch {}
       // Escape inside it still closes the card
       try { popupEmbed.contentWindow.addEventListener("keydown", (e) => { if (e.key === "Escape") closePopup(); }); } catch {}
-      popupEmbed.focus();                          // so its arrow keys work straight away
     };
+    // replace, never assign src: a new src adds a history entry of its own, and Back would step inside the card
+    try { popupEmbed.contentWindow.location.replace(embedUrl.href); } catch { popupEmbed.src = embedUrl.href; }
+    popupEmbed.focus();                            // so its arrow keys work straight away
   }
   popupImg.hidden = hasVideo || hasEmbed || !item.image;
   popupVideo.style.width = popupVideo.style.height = "";   // a video slide's size (fitSlideVideo)

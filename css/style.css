@@ -8,10 +8,7 @@
 
 /* ---------- 1. Colors & fonts: change the look in one place ---------- */
 :root {
-  --bg: #0b0d17;          /* page background (deep navy) */
   --panel: #141829;       /* popup background */
-  --text: #ffffff;
-  --muted: #8a8fa8;       /* secondary text */
   --soft: #b8bccf;        /* popup body text */
   --line: #3a3f5c;        /* thin borders */
   --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -32,10 +29,7 @@
    Same variables, different values, so every rule above switches with it.
    The spheres' grays live in js/theme.js. */
 :root[data-theme="light"] {
-  --bg: #ffffff;
   --panel: #ffffff;
-  --text: #171717;
-  --muted: #6b6b6b;
   --soft: #3d3d3d;
   --line: #d6d6d6;
   --prose-text: #262626;
@@ -1037,13 +1031,13 @@ main h2:focus { outline: none; }
   margin: 0;
   padding: 0;
   border: none;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  background: var(--project-surface);
   backdrop-filter: blur(10px);
   color: var(--text);
   overflow: hidden;
 }
 
-.project-page-dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(10px); }
+.project-page-dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--project-surface); backdrop-filter: blur(10px); }
 .project-page-dialog::backdrop { background: transparent; }
 .project-page-dialog iframe { display: block; width: 100%; height: 100%; border: 0; }
 #popup::backdrop {
@@ -1168,7 +1162,7 @@ video.detail-media {
 /* A card with `embed`: the page plays across the card's full width, the text under it */
 .detail.has-embed { grid-template-columns: 1fr; align-items: start; align-content: start; overflow-y: auto; row-gap: 28px; }
 .detail.has-embed .detail-text { max-width: 760px; order: -1; padding-bottom: 8px; max-height: none; overflow: visible; flex: none; }   /* the title and headline sit above the page */
-iframe.detail-embed { border: 0; max-height: none; background: transparent; }
+iframe.detail-embed { border: 0; max-height: none; background: transparent; border-radius: 0; box-shadow: none; }
 .detail.has-embed .detail-poster { flex-direction: column; align-items: center; gap: 8px; }
 /* Under the embedded page, at its right edge: the same page in a tab of its own */
 .detail-embed-open { display: block; text-align: right; font-size: 14px; color: var(--muted); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
