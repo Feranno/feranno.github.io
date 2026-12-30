@@ -1892,7 +1892,7 @@ button.b-row:hover .b-title, a.b-row:hover .b-title { text-decoration: underline
 .profile-links strong { font-weight: 600; }
 .profile-empty { color: var(--muted); font-style: italic; }
 .profile-grid img { width: 100%; border-radius: 6px; display: block; cursor: pointer; }
-@media (max-width: 560px) { .profile-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .profile-grid { grid-template-columns: 1fr; } .profile-grid img { display: none; } }   /* phone view: no project images, so the text takes the full width */
 
 /* end-of-page pager: ← prev · 3/6 · next → (no script builds it now) */
 .pager { display: flex; justify-content: center; align-items: baseline; gap: 1.2rem; margin: 3rem 0 1rem; font-size: 0.95rem; }
