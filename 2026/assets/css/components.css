@@ -296,3 +296,25 @@ ins.fourcs-key {
     margin-left: 0;
   }
 }
+
+/* Essay pages: title and subheadings in normal case at the sizes of a plain
+   essay page, with no small capitals. Used on rumination-on-mickey-17.html. */
+.site-main--essay h1 {
+  font-size: 1.6em;
+  font-variant: normal;
+  letter-spacing: normal;
+}
+
+.site-main--essay h2 {
+  font-size: 1.3em;
+}
+
+.site-main--essay h3 {
+  font-size: 1.15em;
+}
+
+@media screen and (max-width: 600px) {
+  .site-main--essay h1 { font-size: 1.4em; }
+  .site-main--essay h2 { font-size: 1.2em; }
+  .site-main--essay h3 { font-size: 1.1em; }
+}
