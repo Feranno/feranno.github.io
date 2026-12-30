@@ -8,11 +8,12 @@ console.log("cards", cards.length, "links", recs.length - cards.length);
 // the lists page's 303 links: the 299 Feranno tagged, then Physical Principles for Scalable Neural Recording,
 // Flowers For Algernon, Construct beliefs actively and The Takehiko Inoue Effect, added one by one in js/lists.js
 assert.equal(recs.length - cards.length, 303);
-// the pages 2026/inbox.html lists are leaf cards of thoughts, with the titles that page shows and a link to each page
-// (its list items, not the site menu above them: each item opens on its link, then a byline and notes)
+// the pages 2026/inbox.html lists under Inspiration are leaf cards of thoughts, with the titles that page shows and a link to each page
+// (each item opens on its link, then a byline and notes). The Writing list above it (the Mickey 17 essay) is on the inbox
+// only: Feranno chose to keep Thoughts to the Inspiration pages.
 import { readFileSync, existsSync } from "node:fs";
 const inbox = readFileSync(new URL("../2026/inbox.html", import.meta.url), "utf8");
-const main = inbox.slice(inbox.indexOf("<main"));
+const main = inbox.slice(inbox.indexOf("<h2>Inspiration</h2>"));
 const listed = [...main.matchAll(/<li>\s*<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[2].replaceAll("&amp;", "&"), "2026/" + m[1]]);
 assert.ok(listed.length);
 const thoughts = cards.filter((r) => r.section === "thoughts").map((r) => [r.title, r.item.noteHref]);
