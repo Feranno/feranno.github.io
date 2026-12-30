@@ -2326,3 +2326,6 @@ body.about-copyright-visible:not(.boring):not(.sphere-landing):not(:has(dialog[o
     padding: 0 16px env(safe-area-inset-bottom, 0px); box-sizing: border-box; background: var(--bg);
   }
 }
+
+/* The sound symbol identifies the state even without color. */
+.ys-snd[aria-pressed="false"] .ys-waves, .ys-snd[aria-pressed="true"] .ys-muted { display: none; }
