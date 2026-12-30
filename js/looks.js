@@ -105,7 +105,7 @@ export function initLooks(scene) {
   });
 
   const LABELS = { list: "plain index" };   // plain index: js/boring.js
-  const COMMON = new Set(["original cloud", "wire", "list"]);   // the rest sit under "more"
+  const COMMON = new Set(["cloud", "wire", "list"]);   // the rest sit under "more"
   const skinButtons = [...Object.keys(SKINS), "list"].map((s) => {
     const b = el("button", { type: "button", "aria-pressed": "false" }, LABELS[s] ?? s);
     b.dataset.look = s;
