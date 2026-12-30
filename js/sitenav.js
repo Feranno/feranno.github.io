@@ -15,6 +15,7 @@ export function initSiteNav() {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = readingSections().find((s) => s.name === name).label;
+    b.setAttribute("aria-label", b.textContent);   // phones draw the dot only; the open section's name shows under it
     b.addEventListener("click", () => openSection(readingSections().find((s) => s.name === name)));
     nav.append(b);
     return [name, b];
