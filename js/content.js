@@ -40,6 +40,8 @@
 //           then each click on the large copy seeps the next picture through
 //           it (js/percolate.js), and once back on the photo, a click closes it.
 
+import { PEEL, linked } from "./captain-words.js";   // Feranno's exact captions: change them there, never here
+
 const SECTION_LIST = [
   {
     name: "about",
@@ -56,7 +58,7 @@ const SECTION_LIST = [
     //   { label, numbered }  a lead-in line, then a numbered list
     //   { image, alt }       a picture, the full width of the text
     body: [
-      { text: ["hi! my name is ", { text: "feranno", href: "about/" }, "."] },
+      { text: linked(PEEL.about, "feranno", "about/") },
       { text: "Takahata understands that reality is a shared and individual experience all at once, so he doesn't need to explain when he wants to highlight an emotion, rather he lets us experience it with the protagonist" },
     ],
   },
@@ -67,7 +69,7 @@ const SECTION_LIST = [
     columns: 3,
     radius: 2.2,
     color: "#a78bfa",
-    blurb: "feranno likes taiwanese beef noodle soup",
+    blurb: PEEL.projects,
     // No filter row. Each project still names a `tab` (1D–4D); add
     // tabs: ["1D", "2D", "3D", "4D"] here to bring the row back.
     tabTags: false,                  // and don't print "( 3D )" under every card
@@ -145,13 +147,13 @@ const SECTION_LIST = [
           "• Miswired input? I traced 200+ wires. No.\n• Bad chips? I had burnt some TTL chips by connecting power backwards, and burnt LEDs that the tutorial wires without resistors (I replaced those with LEDs that have resistors built in). Fresh chips didn't fix it. No.\n• Clock timing? Yes. The clock edge that latches the instruction register raced the signals feeding it.",
           "I fixed it by buffering and inverting the clock before it reached the instruction register.",
           "Finding each bug took so long because I had to re-check the whole stack every time; I had no record of which layers I had already verified. And this leads me to the next paradigm, which is part of the reason why we separate hardware and software, RTL design and design verification, is to work at scale. The cost of debugging through the entire stack is unsustainable. It is as if you are tasked to find and thread a single needle in a terrain of millions of needles through trial and error.",
-          "## The unreasonable effectiveness of abstraction",
+          "## the unreasonable effectiveness of abstraction",
           "As a software engineer, I never see parasitic capacitance, short circuits, race conditions or uneven power, because chip designers and verification engineers handle them before the chip reaches me. On the breadboard I had to handle them myself, and the boring parts, the ones where I kept thinking \"when can I get this over with?\", is actually where most of the work is done. That is where you develop your expertise, and can help guide others where they can’t see far enough. Isolated, verified layers are what keep engineers sane: we build one our future self can trust, or we build abstractions on someone else's and stop worrying about what's beneath it.",
           "## Next steps",
           "It’s not hard to see why this computer is just the beginning. Our program can only run very basic programs: It can count up from 0 to 255 and back down from 255 to 0 in an infinite loop. It can count the Fibonacci numbers up to 233. Someone even stress tested the limits of this computer, and found the largest prime number it can find is 181.[4] But even with custom instructions, 16 lines of memory won’t get us very far.",
           "A simple as possible computer, with all its machinery, engineering, sweat and tears, leaves out a lot to be desired.",
           "• **Scale.** How does an operating system work? How does a compiler turn Python into assembly?\n• **Reliability.** How does a computer self correct its signals when they inevitably don’t arrive?\n• **Bottlenecks.** How do we increase the clock speed and improve upon existing hardware: CPU, memory, I/O bottleneck, heat, so our computer can handle increasing computational workloads?\n• **Other chips.** FPGAs, ASICs, AI accelerators, GPUs, telecom chips, embedded and automotive controllers.",
-          "## Conclusion",
+          "## conclusion",
           "There is no magic, only a series of one hardware decision or software decision to another, each carefully selected from having painstakingly gone through hundreds, if not thousands of trial and error. In the beginning, all you want are results. In the end, all you want is control: the ability to pinpoint each piece of the puzzle precisely enough to work on infrastructure towards a shared vision and to articulate ideas to others that used to seem hazy.",
           "## Acknowledgements",
           "I’d like to thank TW for introducing me to Code: The Hidden Language of Hardware and Software, and Charles Petzold, Ben Eater, and my dad for inspiration.",
@@ -187,7 +189,7 @@ const SECTION_LIST = [
     columns: 4,
     radius: 1.5,
     color: "#f472b6",
-    blurb: "feranno is on a mission to be culturally literate",
+    blurb: PEEL.books,
     // Tabs by when I read it, in the same year tabs as anime.
     // Move a book by changing its `tab`.
     tabs: ["past", "2026"],
@@ -236,7 +238,7 @@ const SECTION_LIST = [
     columns: 4,
     radius: 0.6,
     color: "#34d399",
-    blurb: "feranno discovered anime in 6th grade",
+    blurb: PEEL.anime,
     // Tabs by when I watched it. Move a show by changing its `tab`.
     tabs: ["past", "2026"],
     defaultKind: "anime",           // the kind chosen when the page opens (null for all)
@@ -339,7 +341,7 @@ const SECTION_LIST = [
     ],
     body: [
       // The inbox opens directly in a new tab.
-      { text: ["my goal is to increase ", { text: "media literacy", href: "2026/inbox.html", blank: true }] },
+      { text: linked(PEEL.thoughts, "media literacy", "2026/inbox.html", { blank: true }) },
       // Hidden 2026-12-10 ("remove for now"). The pages still exist at lists/ and
       // imagination/; to bring them back, restore this block and placeLists in main.js.
       // { heading: "Collections" },
@@ -357,4 +359,5 @@ const NEST = ["about", "projects", "photos", "books", "anime", "thoughts"];
 const RADII = SECTION_LIST.map((s) => s.radius).sort((a, b) => b - a);
 // Each section keeps the palette shade its original radius gave it, so the reorder leaves every sphere's color and dot as they were.
 const SHADE = Object.fromEntries([...SECTION_LIST].sort((a, b) => b.radius - a.radius).map((s, i) => [s.name, i]));
-export const SECTIONS = NEST.map((n, i) => ({ ...SECTION_LIST.find((s) => s.name === n), radius: RADII[i], shade: SHADE[n] }));
+// caption: the words H shows at the bottom when it peels this shell (js/timefilter.js), the same words as the tab's line.
+export const SECTIONS = NEST.map((n, i) => ({ ...SECTION_LIST.find((s) => s.name === n), radius: RADII[i], shade: SHADE[n], caption: PEEL[n] ?? "" }));

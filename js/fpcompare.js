@@ -215,7 +215,7 @@ function makeBars(counts) {
   const base = totals[0], max = Math.max(...totals);
   const ticks = [0, 10000, 20000, 30000].filter((v) => v <= max * 0.92);   // leave room for the unit at the end
   el.innerHTML =
-    `<p class="fpc-intro">Distribution of clock cycles</p>
+    `<p class="fpc-intro">distribution of clock cycles</p>
      <ul class="fpc-key">${KINDS.map(([n, , , what], k) => `<li><i style="background:${colour(k)}"></i><b>${n}</b>: ${what}</li>`).join("")}</ul>` +
     DESIGNS.map(([id, name, cells, cut], d) => {
       const v = counts[id], total = totals[d];

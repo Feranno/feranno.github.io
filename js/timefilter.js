@@ -22,18 +22,12 @@ export function initTimeFilter(scene) {
   live.className = "sr-only"; live.setAttribute("aria-live", "polite");
   document.body.append(live);
 
-  // The peel caption: the header of the title card for the layer this press names, at the bottom, nothing on the last press.
+  // The peel caption: the layer's own caption (Feranno's exact words, js/captain-words.js), at the bottom, nothing on the last press.
   const caption = document.createElement("div");
   caption.className = "peel-caption";
   caption.hidden = true;
   document.body.append(caption);
-  const headerOf = (section) => {
-    if (!section) return "";
-    if (typeof section.blurb === "string") return section.blurb;
-    const t = section.body?.find((b) => b.text)?.text;
-    const words = Array.isArray(t) ? t.map((x) => (typeof x === "string" ? x : x.text)).join("") : t;
-    return (words || "").replace(/\.$/, "");
-  };
+  const headerOf = (section) => section?.caption ?? "";   // shown as given: never trimmed or reworded here
   const inArcs = () => document.documentElement.dataset.grid === "worldlines";   // arcs allows no shell peeling
   // Plain shell shapes only: not cloud or original cloud (wonder), arcs, or the plain index.
   const wire = () => shellShape(scene.shape()) && !scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl");
