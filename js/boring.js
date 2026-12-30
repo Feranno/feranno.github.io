@@ -31,7 +31,7 @@ const el = (tag, attrs = {}, ...kids) => {
 // One item as a row: its title, what it is, and when (its tab)
 function row(item, section) {
   const title = item.title ?? item.caption ?? "untitled";
-  const meta = [item.subtitle, section.tabs ? item.tab : null].filter(Boolean).join(" · ");
+  const meta = [item.cardDate, item.subtitle, section.tabs ? item.tab : null].filter(Boolean).join(" · ");
   const kids = [el("span", { class: "b-title" }, title), meta ? el("span", { class: "b-meta" }, meta) : null];
   if (item.noteHref) {
     const a = el("a", { class: "b-row", href: item.noteHref }, ...kids);
