@@ -9,7 +9,7 @@
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
 // The plain index has a walk (js/walk.js): Shift ↑ ↓ go level to level.
 // The three shapes hold the year rings (js/yearshapes.js).
-// Nothing picked here is kept: every load with no address opens on the original cloud with the
+// Nothing picked here is kept: every load with no address opens on the cloud with the
 // light palette and grid (scrolling page), and only an address (?shape=, ?palette=, ?overlays=) opens on another.
 // Styles: css/style.css, "Look picker".
 // ================================================================
@@ -21,7 +21,7 @@ import { view } from "./state.js";
 import { initYearShapes } from "./yearshapes.js";
 import { initWalk } from "./walk.js";
 
-const FIRST = "original cloud";                                 // where an unknown name opens (a saved arcs or no shape look included)
+const FIRST = "cloud";                                 // where an unknown name opens (a saved arcs or no shape look included)
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", cloud: "wire", "original cloud": "wire" };   // fractal and dust were removed: a saved or asked fractal or dust opens on the original cloud (nameOf)
 const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
@@ -30,9 +30,9 @@ const OVERLAYS = ["grid", "mycelium"];
 const overlaysAsked = () => new Set("grid".split(",").filter((o) => OVERLAYS.includes(o)));
 export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycelium: overlaysAsked().has("mycelium") });
 
-const nameOf = (look) => SKINS[look] || look === "list" ? look : FIRST;   // arcs, no shape and every earlier name open on the original cloud
+const nameOf = (look) => SKINS[look] || look === "list" ? look : FIRST;   // arcs, no shape and every earlier name open on the cloud
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
-const wanted = () => "original cloud";   // every load opens on the original cloud, phones included
+const wanted = () => "cloud";   // every load opens on the cloud, phones included
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
 // else wire
