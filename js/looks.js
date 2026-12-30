@@ -17,7 +17,7 @@
 import { CHOICES, getTheme, choose, swatch } from "./theme.js";
 import { shellShape } from "./config.js";
 import { SECTIONS } from "./content.js";
-import { view, page, setPageMode } from "./state.js";
+import { view } from "./state.js";
 import { initYearShapes } from "./yearshapes.js";
 import { initWalk } from "./walk.js";
 
@@ -67,11 +67,10 @@ export function initLooks(scene) {
   // Three slot-named groups (color, shape, layout) and six rarely used choices under "more"
   const group = (name) => el("div", { class: "looks-skins", role: "group", "aria-label": name });
   const shapeGroup = group("shape");
-  const layoutGroup = group("layout");
   const more = el("details", { class: "looks-more" }, el("summary", {}, "more"));
   const moreGroup = group("more");
   more.append(moreGroup);
-  colorGroup.after(el("p", { class: "looks-label" }, "shape"), shapeGroup, el("p", { class: "looks-label" }, "layout"), layoutGroup, more);
+  colorGroup.after(el("p", { class: "looks-label" }, "shape"), shapeGroup, more);
   const overlays = openingOverlays();
   const overlayButtons = OVERLAYS.map((o) => {
     const b = el("button", { type: "button", "aria-pressed": String(overlays[o]) }, o);
@@ -80,14 +79,6 @@ export function initLooks(scene) {
       overlays[o] = !overlays[o]; b.setAttribute("aria-pressed", String(overlays[o])); dispatchEvent(new CustomEvent("overlays", { detail: { ...overlays } })); });
     moreGroup.append(b);
     return b;
-  });
-
-  // The reading page: one tab at a time, or one scrolling page. The labels are placeholders for Feranno to write.
-  const pageButtons = [["one tab", true], ["scroll", false]].map(([label, single]) => {
-    const b = el("button", { type: "button", "aria-pressed": String(page.single === single) }, label);
-    b.addEventListener("click", () => { setPageMode(single); pageButtons.forEach(([x, v]) => x.setAttribute("aria-pressed", String(page.single === v))); });
-    layoutGroup.append(b);
-    return [b, single];
   });
 
   const inPlain = () => document.body.classList.contains("boring");

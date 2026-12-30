@@ -20,7 +20,7 @@
 import { SECTIONS } from "./content.js";
 import { openItem, openProjectPage, TABS, readingSections } from "./panel.js";
 import { records, levelOf, byTone } from "./views.js";
-import { view, page } from "./state.js";
+import { view } from "./state.js";
 
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -78,7 +78,7 @@ export function initBoring(scene) {
     return TABS.map((t) => ({ level: "leaves", name: t.label, id: t.name, rows: rowsOf(t) })).filter((g) => g.rows.length);
   };
   // one tab (not on phones): the picked tab's group alone, the others hidden
-  const separate = () => page.single && !matchMedia("(max-width: 560px)").matches;
+  const separate = () => !matchMedia("(max-width: 560px)").matches;
   function build() {
     const shown = groupsOf();
     current = 0;
@@ -109,7 +109,6 @@ export function initBoring(scene) {
   }
   addEventListener("scroll", () => { if (on) mark(); }, { passive: true });
 
-  addEventListener("pagemode", () => { blocks.forEach((b, j) => { b.hidden = separate() && j !== current; }); if (separate()) scrollTo(0, 0); });
   // jump to section i (stops at the first and last)
   function show(i) {
     current = Math.max(0, Math.min(blocks.length - 1, i));
