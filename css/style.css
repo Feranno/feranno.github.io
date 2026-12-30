@@ -2225,15 +2225,10 @@ body.cloud-navigation .names { display: none; }   /* phones too: the bottom row 
   .site-nav button[aria-current="true"]:nth-child(n)::before { opacity: 1; }
   .site-nav { border-top: 1px solid var(--line, rgba(128,128,128,.25)); }   /* anniehu.com's footer: a hairline above small muted text links */
   .site-nav button::after { font-size: 14px; letter-spacing: 0; }
-  /* the copyright line is the last row of the fixed bar: tabs above, the line under them, the safe area below */
-  .site-nav { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
-  .site-nav button { min-height: 56px; padding-bottom: 0; }
-  body:not(.boring) .site-copyright { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; margin: 0; padding: 0 16px env(safe-area-inset-bottom, 0px); height: calc(24px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; font-size: 12.8px; line-height: 20px; color: var(--muted); background: var(--bg); text-align: center; }
   body:not(.boring) main { clip-path: inset(0 0 var(--nav-clip, 0px) 0); }
   body:not(.boring) #reading { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 }
 body.boring .site-nav { display: none; }
-@media (min-width: 641px) { .site-copyright { position: fixed; left: 0; right: 0; bottom: 10px; z-index: 5; margin: 0; font-size: 12.8px; line-height: 20px; color: var(--muted); opacity: .8; text-align: center; pointer-events: none; } body.boring .site-copyright { display: none; } }   /* desktop: a small muted line at the bottom, as anniehu.com's footer; the plain index has its own names row */
 @media (min-width: 641px) { body[data-look="wire"] .site-nav { display: none; } }   /* wire: no side list on desktop, only the name above it (phones keep the bottom row) */
 
 /* ---------- Opening montage (js/montage.js) ----------
@@ -2319,3 +2314,18 @@ body[data-look="wire"] .entry-nook { display: none; }   /* no montage entry in w
 .yui-screen:not(.montage-panel) .ys-bar button:hover, .yui-screen:not(.montage-panel) .ys-bar button[aria-pressed="true"] { opacity: 1; color: var(--accent, var(--c)); }
 .yui-screen:not(.montage-panel) .ys-bar button:focus-visible { outline: 1px solid var(--text); outline-offset: -6px; }
 .yui-screen:not(.montage-panel) .ys-card { padding-top: calc(var(--bar) + 8px); }
+
+/* The copyright belongs only to the About reading panel, not the sphere or other sections. */
+.site-copyright { display: none; }
+body.about-copyright-visible:not(.boring):not(.sphere-landing):not(:has(dialog[open])):has(main:not([hidden]) #read-about:not([hidden])) .site-copyright {
+  display: block; position: fixed; left: 0; right: 0; bottom: 10px; z-index: 5;
+  margin: 0; font-size: 12.8px; line-height: 20px; color: var(--muted); opacity: .8;
+  text-align: center; pointer-events: none;
+}
+@media (max-width: 640px) {
+  body.about-copyright-visible:not(.boring):not(.sphere-landing):not(:has(dialog[open])):has(main:not([hidden]) #read-about:not([hidden])) .site-nav { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  body.about-copyright-visible:not(.boring):not(.sphere-landing):not(:has(dialog[open])):has(main:not([hidden]) #read-about:not([hidden])) .site-copyright {
+    bottom: 0; z-index: 100; height: calc(24px + env(safe-area-inset-bottom, 0px));
+    padding: 0 16px env(safe-area-inset-bottom, 0px); box-sizing: border-box; background: var(--bg);
+  }
+}

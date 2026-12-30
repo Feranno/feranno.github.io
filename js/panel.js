@@ -253,6 +253,7 @@ function jump(section, { push = true, write = true } = {}) {
   markNames(section);
   const same = open_() === section.name && Math.abs(scrollY - was) < 4;
   if (write) history[push && !same ? "pushState" : "replaceState"]({ y: Math.round(scrollY) }, "", urlFor(section));
+  document.body.classList.toggle("about-copyright-visible", section.name === "about" && open_() === "about");
   requestAnimationFrame(() => requestAnimationFrame(() => { still = false; }));
   if (document.activeElement === document.body || document.activeElement === null) c.el.querySelector("h2").focus({ preventScroll: true });
 }
@@ -288,6 +289,7 @@ export function goHome(keepPeel = false) {   // keepPeel: leaving an empty About
 
   if (!document.body.classList.contains("sphere-navigation")) return;
   document.body.classList.add("sphere-landing");
+  document.body.classList.remove("about-copyright-visible");
   if (!keepPeel) dispatchEvent(new Event("filter-cancel"));   // Home shows the whole sphere again
   const url = new URL(location.href);
   url.searchParams.delete("open");
@@ -314,7 +316,7 @@ addEventListener("popstate", (e) => {
   if (document.body.classList.contains("sphere-navigation")) {
     const landing = e.state?.sphereLanding || !open_();
     document.body.classList.toggle("sphere-landing", !!landing);
-    if (landing) { scrollTo({ top: 0, behavior: "instant" }); return; }
+    if (landing) { document.body.classList.remove("about-copyright-visible"); scrollTo({ top: 0, behavior: "instant" }); return; }
   }
   const section = blocks.map((b) => b.section).find((s) => s.name === open_()) ?? SECTIONS.find((s) => s.name === "about");
   if (!section) return;
@@ -324,6 +326,7 @@ addEventListener("popstate", (e) => {
   layout(target);
   scrollTo({ top: typeof e.state?.y === "number" ? e.state.y : topOf(target), behavior: "instant" });
   markNames(inView() ?? section);
+  document.body.classList.toggle("about-copyright-visible", section.name === "about" && open_() === "about");
   requestAnimationFrame(() => requestAnimationFrame(() => { still = false; }));
 });
 
