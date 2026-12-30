@@ -1,4 +1,4 @@
-window.CACHE_TAG = "2027-01-01q";
+window.CACHE_TAG = "2027-01-01r";
 // The one place the cache tag lives. tools/ship.sh and the Bump cache tag
 // workflow rewrite only the line above. Pages load this file first, with no
 // ?v= of its own, and write their own scripts and styles through it.

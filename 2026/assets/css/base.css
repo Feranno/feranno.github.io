@@ -12,6 +12,7 @@
   --color-accent: #8b4513;       /* links */
   --color-accent-dark: #5c2e0a;  /* link hover, site title */
   --color-rule: #d4a574;         /* underlines and dividers */
+  --color-highlight: color-mix(in srgb, var(--color-rule) 45%, transparent);  /* <mark> */
 
   /* Collapsible sections (see components.css) */
   --color-panel: #fff;
@@ -40,6 +41,12 @@ a {
 a:hover {
   color: var(--color-accent-dark);
   border-bottom-color: var(--color-accent);
+}
+
+mark {
+  background-color: var(--color-highlight);
+  color: inherit;
+  padding: 0 0.2em;
 }
 
 /* Small screens */
