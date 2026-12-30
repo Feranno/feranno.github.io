@@ -246,8 +246,7 @@ nav button.active::before {         /* colored dot before the open section */
 #looks-toggle[aria-expanded="true"] { color: var(--text); }
 #looks-toggle:focus-visible,
 .looks-panel button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
-.looks-dots { display: flex; gap: 5px; }
-#looks-toggle[aria-expanded="false"] .looks-dots { display: none; }   /* the swatch dots show only while the picker is open */
+.looks-dots { display: none; }   /* no swatch dots beside the palette name; palettes are chosen by name in the panel */
 .looks-dots i {
   width: 7px;
   height: 7px;
