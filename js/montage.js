@@ -29,7 +29,7 @@ const G = {
 };
 const CURSOR = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 3l14 8-6.200 1.800L9.500 19z" fill="#fff" stroke="#000" stroke-width="1.400" stroke-linejoin="round"/></svg>';
 
-export function initMontage() {
+export function initMontage({ looks } = {}) {
   if (inMontage || window.top !== window || isPhone(innerWidth, matchMedia("(pointer: coarse)").matches)) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const coarse = matchMedia("(pointer: coarse)");
@@ -394,6 +394,7 @@ export function initMontage() {
             if (!dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + CONAN_TITLE, cancelable: true })) || ++tries >= 25) return;
             setTimeout(openConan, 200);
           };
+          if (looks && looks.look() !== "cloud") looks.go("cloud");   // the year-ring cloud holds the video screens; the other looks have none
           openConan();
           setTimeout(() => { if (run === r) { stop(); entry.focus(); } }, 1500);   // the finished panel closes by itself 1.5 s later, unless the visitor already closed it or replayed (run is then null or another run)
         }

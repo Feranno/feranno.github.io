@@ -175,4 +175,4 @@ initSiteNav();
 initTimeFilter(scene);   // H peels the sphere's shells and the links they hold (js/timefilter.js)
 
 initLogo();   // press the logo for the next of three marks (js/logo.js)
-if (!PHONE) initMontage();   // the opening: a pretend cursor draws a panel and plays the site's montage, the video in a panel beside it (js/montage.js)
+if (!PHONE) initMontage({ looks });   // the opening: a pretend cursor draws a panel and plays the site's montage, the video in a panel beside it (js/montage.js)
