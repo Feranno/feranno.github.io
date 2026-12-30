@@ -77,6 +77,8 @@ export function initBoring(scene) {
     const rowsOf = (t) => [...t.sections, ...(t.name === "home" ? ["photos"] : [])].flatMap(sectionRows);
     return TABS.map((t) => ({ level: "leaves", name: t.label, id: t.name, rows: rowsOf(t) })).filter((g) => g.rows.length);
   };
+  // one tab (not on phones): the picked tab's group alone, the others hidden
+  const separate = () => page.single && !matchMedia("(max-width: 560px)").matches;
   function build() {
     const shown = groupsOf();
     current = 0;
@@ -107,8 +109,6 @@ export function initBoring(scene) {
   }
   addEventListener("scroll", () => { if (on) mark(); }, { passive: true });
 
-  // one tab (not on phones): the picked tab's group alone, the others hidden
-  const separate = () => page.single && !matchMedia("(max-width: 560px)").matches;
   addEventListener("pagemode", () => { blocks.forEach((b, j) => { b.hidden = separate() && j !== current; }); if (separate()) scrollTo(0, 0); });
   // jump to section i (stops at the first and last)
   function show(i) {
