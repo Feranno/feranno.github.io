@@ -74,7 +74,7 @@ export function initBoring(scene) {
       return [sub(s.label ?? s.name), ...(s.tabs ?? [null]).flatMap((tab) => items.filter((it) => !s.tabs || it.tab === tab)).map((it) => row(it, s))];
     };
     // the same three tabs as the page's names row (js/panel.js): Home, Inspiration; no trunk or roots
-    const rowsOf = (t) => [...t.sections, ...(t.name === "home" ? ["photos"] : [])].flatMap(sectionRows);
+    const rowsOf = (t) => t.sections.flatMap(sectionRows);
     return TABS.map((t) => ({ level: "leaves", name: t.label, id: t.name, rows: rowsOf(t) })).filter((g) => g.rows.length);
   };
   // one tab (not on phones): the picked tab's group alone, the others hidden
