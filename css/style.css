@@ -2233,7 +2233,7 @@ body.cloud-navigation .names { display: none; }   /* phones too: the bottom row 
   body:not(.boring) #reading { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 }
 body.boring .site-nav { display: none; }
-@media (min-width: 641px) { .site-copyright, body.boring .site-copyright { display: none; } }   /* the plain index has its own names row */
+@media (min-width: 641px) { .site-copyright { position: fixed; left: 0; right: 0; bottom: 10px; z-index: 5; margin: 0; font-size: 12.8px; line-height: 20px; color: var(--muted); opacity: .8; text-align: center; pointer-events: none; } body.boring .site-copyright { display: none; } }   /* desktop: a small muted line at the bottom, as anniehu.com's footer; the plain index has its own names row */
 @media (min-width: 641px) { body[data-look="wire"] .site-nav { display: none; } }   /* wire: no side list on desktop, only the name above it (phones keep the bottom row) */
 
 /* ---------- Opening montage (js/montage.js) ----------
