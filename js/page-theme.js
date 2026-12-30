@@ -19,10 +19,12 @@
 (() => {
   const KEY = "feranno-theme";
   const root = document.documentElement;
+  const pageScript = document.currentScript;
   let theme = document.currentScript?.dataset.default === "light" ? "light" : "midnight";   // this page's default
   try { const kept = sessionStorage.getItem(KEY); if (kept === "light" || kept === "midnight") theme = kept; } catch {}
   // The home page's palette pick (js/theme.js), kept for this visit: cell and light, plus the page colors of the others
-  const BG = { cell: null, light: null, midnight: "#050c1c", seaglass: "#071a24" };
+  const BG = { cell: null, light: null, midnight: "#050c1c", forest: "#121a14", seaglass: "#071a24" };
+  const LINK = { midnight: "#b6cbed", forest: "#e6c46a", seaglass: "#5fc0c8" };   // each palette's accent text color (js/theme.js)
   let palette = null;
   try { const p = sessionStorage.getItem("feranno-palette"); if (p in BG) palette = p; } catch {}
   if (palette) theme = palette === "light" ? "light" : "midnight";
@@ -35,7 +37,10 @@
     else delete root.dataset.theme;
     if (chosen) { palette = theme === "light" ? "light" : "cell"; try { sessionStorage.setItem(KEY, theme); sessionStorage.setItem("feranno-palette", palette); } catch {} }
     const bg = theme === "light" ? null : BG[palette];
-    if (bg) root.style.setProperty("--bg", bg); else root.style.removeProperty("--bg");
+    const link = theme === "light" ? null : LINK[palette];
+    if (bg) { root.style.setProperty("--bg", bg); root.style.setProperty("--raised", `color-mix(in srgb, #fff 6%, ${bg})`); }
+    else { root.style.removeProperty("--bg"); root.style.removeProperty("--raised"); }
+    if (link) root.style.setProperty("--accent", link); else root.style.removeProperty("--accent");
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg || (theme === "light" ? "#ffffff" : "#0b0d17"));   // only a click is kept, not a page's default
     const button = document.querySelector("#theme-toggle");
     if (button) {
@@ -55,6 +60,7 @@
     @media (max-width: 640px) { #theme-toggle { position: absolute; top: 16px; right: 16px; } }   /* phones: scrolls away, not over the content */`;
 
   function addButton() {
+    if (document.currentScript?.dataset.toggle === "off" || pageScript?.dataset.toggle === "off") { apply(theme); return; }
     const style = document.createElement("style");
     style.textContent = css;
     document.head.appendChild(style);

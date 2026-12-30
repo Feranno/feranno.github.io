@@ -16,6 +16,7 @@
   <meta name="description" content="Links Feranno keeps coming back to.">
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <script src="../js/page-theme.js" data-default="light" data-toggle="off"></script>
   <link rel="stylesheet" href="../css/things-tabs.css?v=2026-12-30b">
   <style>
     /* White paper, near-black ink, warm gray lines, one blue. Light only. */
@@ -89,6 +90,8 @@
 
     /* Match imagination's plain navigation and understated tabs. */
     :root { --text: #171717; --muted: #6b6b6b; --head: #6b6b6b; --line: rgba(0,0,0,.1); --rule: rgba(0,0,0,.1); --accent: #c026d3; }
+    /* Dark palettes (js/page-theme.js sets --bg and --accent from the one saved on home) */
+    :root:not([data-theme="light"]) { --text: #e8e8ef; --muted: #8a8fa3; --head: #8a8fa3; --line: rgba(255,255,255,.1); --rule: rgba(255,255,255,.12); --row-hover: rgba(255,255,255,.04); --accent: #f0abfc; color-scheme: dark; }
     main { max-width: 928px; padding: 80px 24px 100px; }
     .home { display: inline-flex; align-items: center; min-height: 44px; margin: -10px -8px 18px; padding: 0 8px; color: var(--muted); font-size: 13px; line-height: normal; text-decoration: none; }
     .home:hover { color: var(--text); text-decoration: underline; }
