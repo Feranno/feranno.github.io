@@ -1,11 +1,10 @@
 // ================================================================
-// YEAR SHAPES: the saved links' year rings inside the cloud shape (wire and fractal are plain spheres) (js/looks.js).
+// YEAR SHAPES: the saved links' year rings inside the cloud shape (wire is plain spheres) (js/looks.js).
 // The 3D parts are in js/scene.js ("Year arcs") and the positions in js/yearlayout.js; this
 // file runs the pressing and shares what concentric arcs already has:
 //   link screens     (js/screens.js): the same screens, hung from the link's point by a stem; none start by themselves here
 // What a press does, by shape:
 //   wire     a strand picks its year and opens it in the list panel; a bead fills a screen
-//   fractal  a child sphere (or the year's label) picks its year and opens its links as a ring; a link in the ring fills a screen
 //   cloud    a point picks its year, whose points slide into an arc; a second press on one fills a screen; pointing at one names it (the link's own title)
 // A press on a picked year's label or list heading puts it back; so does a press on empty space (every shape).
 // The year labels and the pointer's name hide behind a reading page, as the screens do.
@@ -71,7 +70,7 @@ export function initYearShapes(scene) {
   addEventListener("year-press", (e) => {
     if (!mode) return;
     const { rec, name } = e.detail;
-    if (!rec) { if (mode === "fractal") toggle(name); return; }   // wire strands take no press; a fractal child opens its ring
+    if (!rec) return;   // wire strands take no press
     if (!rec.url) return;
     if (!embedOf(rec.url) || REFUSED.has(rec.url)) { window.open(rec.url, "_blank", "noopener"); return; }   // a text link opens in a new tab on the first press
     show(rec);                                                      // a video fills a screen on the first press

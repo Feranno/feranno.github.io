@@ -3,7 +3,7 @@
 // ================================================================
 
 // Shapes sharing shell navigation and peeling.
-export const shellShape = (shape) => ["wire", "dust", "fractal"].includes(shape);
+export const shellShape = (shape) => ["wire", "dust"].includes(shape);
 
 // Camera
 export const HOME_DISTANCE = 10;     // how far back the camera sits on the home view

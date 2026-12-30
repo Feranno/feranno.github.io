@@ -4,7 +4,7 @@
 // stops of the spine, so a visitor sees all the looks at once and picks any
 // of them with one press.
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
-//                 then skins that keep the palette: wire, dust, fractal (the spheres' old shapes)
+//                 then skins that keep the palette: wire, dust (the spheres' old shapes)
 //   view          the tree, bottom up (levelOf, js/views.js); a load with no address opens on the wire sphere with the light palette and grid, scrolling page; phones open on the plain index in light, mycelium off.
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
 // The plain index has a walk (js/walk.js): Shift ↑ ↓ go level to level.
@@ -23,7 +23,7 @@ import { initWalk } from "./walk.js";
 
 const FIRST = "original cloud";                                 // where an unknown name opens (a saved arcs or no shape look included)
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
-const SKINS = { wire: "wire", dust: "dust", cloud: "wire", "original cloud": "wire", fractal: "fractal" };
+const SKINS = { wire: "wire", dust: "dust", cloud: "wire", "original cloud": "wire" };   // fractal was removed: a saved or asked fractal opens on the original cloud (nameOf)
 const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
 // Overlays, apart from the shape: the grid of squares and mycelium growing on it.
 const OVERLAYS = ["grid", "mycelium"];
@@ -85,7 +85,7 @@ export function initLooks(scene) {
   // (the shape is "boring" before js/boring.js has opened the plain index on a visit that starts there)
   let tab = openingLook().name ?? FIRST;                     // the skin a visit is on, apart from the list
   view.key = "section";
-  const yearShapes = initYearShapes(scene);                       // the year rings inside wire, fractal and cloud
+  const yearShapes = initYearShapes(scene);                       // the year rings inside wire and cloud
   const look = () => inPlain() || scene.shape() === "boring" ? "list" : tab;
 
   const paletteButtons = CHOICES.map((c) => {
@@ -105,7 +105,7 @@ export function initLooks(scene) {
   });
 
   const LABELS = { list: "plain index" };   // plain index: js/boring.js
-  const COMMON = new Set(["original cloud", "wire", "fractal", "list"]);   // the rest sit under "more"
+  const COMMON = new Set(["original cloud", "wire", "list"]);   // the rest sit under "more"
   const skinButtons = [...Object.keys(SKINS), "list"].map((s) => {
     const b = el("button", { type: "button", "aria-pressed": "false" }, LABELS[s] ?? s);
     b.dataset.look = s;
@@ -150,6 +150,7 @@ export function initLooks(scene) {
     const wasSphereNavigation = document.body.classList.contains("sphere-navigation");
     document.body.classList.toggle("sphere-navigation", sphereNavigation);
     document.body.classList.toggle("cloud-navigation", CLOUD.has(now) && !inPlain());
+    document.body.dataset.look = now;   // css/style.css: wire hides the side list and the montage entry, dust the montage entry
     if (sphereNavigation && !wasSphereNavigation) document.body.classList.add("sphere-landing");
     if (!sphereNavigation) document.body.classList.remove("sphere-landing");
     yearShapes(now);
