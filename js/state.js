@@ -24,13 +24,5 @@ export const view = {
   topDown: false,        // the plain index lists leaves, trunk, roots (false), or trunk, leaves, roots (true) (js/walk.js flips it, js/boring.js lists by it)
 };
 
-// How the reading page is laid out: one tab at a time (single) or one scrolling page (js/looks.js sets it, js/panel.js reads it)
-// The choice is kept in this browser; a visitor who has not chosen opens on one tab.
-const KEY = "page-mode-2";   // new key: an older saved "scroll" no longer keeps the page scrolling
-const kept = (() => { try { return localStorage.getItem(KEY); } catch { return null; } })();
-export const page = { single: kept !== "scroll" };
-export function setPageMode(single) {
-  page.single = single;
-  try { if (!inMontage) localStorage.setItem(KEY, single ? "single" : "scroll"); } catch {}
-  dispatchEvent(new Event("pagemode"));
-}
+// The reading page always shows one tab at a time (js/panel.js, js/boring.js read it)
+export const page = { single: true };

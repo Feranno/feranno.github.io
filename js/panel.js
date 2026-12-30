@@ -5,7 +5,7 @@
 
 import { SECTIONS } from "./content.js";
 import { REDUCED_MOTION } from "./config.js";
-import { state, page } from "./state.js";
+import { state } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
@@ -221,12 +221,7 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 // The section in view: the last block whose top has passed the names row (the plain index's rule, js/boring.js)
 function inView() {
   const shown = blocks.filter((c) => !c.el.hidden);
-  if (page.single) return shown[0]?.section ?? null;
-  const line = names.getBoundingClientRect().bottom + 24;
-  let at = 0;
-  shown.forEach((c, i) => { if (c.el.getBoundingClientRect().top <= line) at = i; });
-  if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = shown.length - 1;
-  return shown[at]?.section ?? null;
+  return shown[0]?.section ?? null;
 }
 function markNames(section) {
   const tab = section ? tabOf(section) : null;
@@ -242,16 +237,7 @@ const urlFor = (section) => { const u = new URL(location.href); u.searchParams.s
 const OLD_NAMES = { things: "about", links: "about", ...Object.fromEntries(TABS.map((t) => [t.name, t.sections[0]])) };
 const open_ = () => { const v = location.hash.slice(1) || new URLSearchParams(location.search).get("open"); return OLD_NAMES[v] ?? v; };
 // Page mode (the looks panel, js/looks.js): "single" shows one tab at a time, the others hidden; otherwise every block is in one scrolling page
-function layout(c) { for (const b of blocks) b.el.hidden = b.section.name === "photos" || (page.single ? b !== c : tabOf(b.section) !== tabOf(c.section)); }
-addEventListener("pagemode", () => {
-  const c = blocks.find((b) => b.section === state.current);
-  if (!c) return;
-  layout(c);
-  still = true;
-  scrollTo({ top: topOf(c), behavior: "instant" });
-  if (!main.hidden) history.replaceState({ y: Math.round(scrollY) }, "", urlFor(c.section));
-  requestAnimationFrame(() => requestAnimationFrame(() => { still = false; }));
-});
+function layout(c) { for (const b of blocks) b.el.hidden = b.section.name === "photos" || (b !== c); }
 // Scrolling only replaces the address; the history entry keeps the scroll position for Back and Forward
 function replaceHere(force) {
   if (main.hidden || (popup.open && !force) || document.body.matches(".boring, .sphere-landing") || !state.current) return;
@@ -264,7 +250,7 @@ function onScroll() {
 }
 addEventListener("scroll", onScroll, { passive: true });
 
-const topOf = (c) => page.single ? 0 : blocks.find((b) => !b.el.hidden) === c ? 0 : Math.max(0, Math.round(c.el.getBoundingClientRect().top + scrollY - names.offsetHeight - 16));
+const topOf = () => 0;
 // Move to a section: `push` adds a history entry (a jump); `write: false` leaves the address alone (the first landing)
 function jump(section, { push = true, write = true } = {}) {
   if (section?.name === "photos") section = blocks.find((b) => b.section.name === "about")?.section ?? section;   // the photos card now sits on About
