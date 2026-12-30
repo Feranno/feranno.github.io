@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- About: laid out like a plain personal about page (photo beside a short intro, links underlined). The layup photo percolates on a click, as on the home page. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>about · feranno</title>
+  <script src="../js/page-theme.js" data-default="light"></script>
+  <link rel="stylesheet" href="../css/style.css?v=2027-03-05m">
+  <style>
+    body { min-height: 100vh; }
+    .about { max-width: 920px; margin: 0 auto; padding: 72px 24px 48px; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 24px; color: var(--muted); text-decoration: none; font-size: 15px; }
+    .back:hover { color: var(--text); }
+    .abt { display: flex; gap: 48px; align-items: flex-start; padding: 40px; border-radius: 16px;
+            background: color-mix(in srgb, var(--bg) 82%, transparent); }
+    .abt .photo-frame { flex: 0 0 340px; width: 340px; cursor: pointer; }
+    .abt .photo-frame img { display: block; width: 100%; height: auto; }
+    .words { flex: 1; min-width: 0; }
+    h1 { margin: 0 0 20px; font-size: 40px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+    .words p { margin: 0 0 18px; font-size: 20px; line-height: 1.55; color: var(--prose-text); }
+    .words a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; display: inline-block; min-height: 24px; }
+    .words a:hover { color: var(--muted); }
+    .todo { color: var(--muted); }
+    @media (max-width: 720px) {
+      .about { padding: 24px 16px 32px; }
+      .abt { flex-direction: column; gap: 24px; padding: 20px; }
+      .abt .photo-frame { flex: none; width: 100%; max-width: 340px; }
+      h1 { font-size: 32px; }
+      .words p { font-size: 18px; }
+      .words a { padding: 10px 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="about">
+    <a class="back" href="../?open=about">← home</a>
+    <div class="abt">
+      <div class="photo-frame" id="photo" title="click"><img src="../photos/13-basketball-layup.jpg" alt="Feranno mid-layup in a red jersey"></div>
+      <div class="words">
+        <h1>Hi, I'm Feranno!</h1>
+        <p>I spend way too long finding the best version of everything, and then I tell everyone about it.</p>
+        <p>What's something you really love? I want to hear about it. <a class="todo" href="#" data-todo="email">Email me</a> or <a class="todo" href="#" data-todo="call">book a call</a>. I'm also on <a href="https://github.com/Feranno" target="_blank" rel="noopener">GitHub</a> and <a href="https://x.com/feranno_" target="_blank" rel="noopener">X</a>.</p>
+      </div>
+    </div>
+  </main>
+  <script type="module">
+    import { percolate } from "../js/percolate.js?v=2027-03-05m";
+    // Email and booking links do not exist yet: the two placeholders do nothing until Feranno supplies them.
+    for (const a of document.querySelectorAll("[data-todo]")) a.addEventListener("click", (e) => e.preventDefault());
+    const stages = [
+      { image: "../photos/13-basketball-layup.jpg", caption: "layup" },
+      { image: "../photos/13b-russell.jpg", caption: "russell" },
+      { image: "../photos/13c-fujino.jpg", caption: "ayumu fujino" },
+    ];
+    const next = percolate(document.getElementById("photo"), document.createElement("span"), stages);
+    document.getElementById("photo").addEventListener("click", (e) => next(e));
+  </script>
+</body>
+</html>
