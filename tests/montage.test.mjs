@@ -1,5 +1,5 @@
 // Intent: the captain's montage redo (FEGI-370): every shown page is reached by a visible press on its real control (Projects, a project's
-// page and its back link, the computer project's popup with scroll, play and a speed drag, Thoughts, Fiction, Imagination, Lists, home), the
+// page and its back link, the computer project's popup with scroll, play and a speed drag, Fiction, Imagination, Lists, home), the
 // cursor rests 0.4 to 0.5 s before each press, and the whole montage is snappy and under 30 s; plus the earlier plan's 0.5 s wait, 1.4 s drag
 // and 0.3 s settle and the 16:9 panel of about 40% of the width in the left column.
 import test from "node:test";
@@ -31,7 +31,7 @@ test("the route reaches each page by pressing its real control, in the captain's
   assert.deepEqual(presses.map(label), [
     ".site-nav button:Projects", "a[href^=\"projects/\"]~document", "a.back",
     "#read-projects img[alt^=\"building a computer\"]", ".sap-controls [data-act=play]", ".sap-speed", "dialog[open] button.detail-back",
-    ".site-nav button:Thoughts", ".site-nav button:Fiction", "#read-anime button:2026", "#read-anime a.card~imagination",
+    ".site-nav button:Fiction", "#read-anime button:2026", "#read-anime a.card~imagination",
     "header a.home", "a.home"]);
 });
 
@@ -65,6 +65,16 @@ test("the last press, the drag and the cursor leaving finish by the plan's total
   assert.ok(clickAt(drag) + drag.span < steps.find((st) => st.at > drag.at).at);
   const leave = steps.find((st) => st.leave);
   assert.ok(leave.at + leave.dur <= TOTAL_S);
+});
+
+// Intent: the captain's report that the cursor aimed at nothing on the computer project's popup: the next step's cursor move began
+// at 12.5 s, before the popup's back button was pressed at 12.75 s, and pulled the cursor off it. Every step starts after the one before has pressed.
+test("no step starts before the previous press has landed", () => {
+  const ordered = [...steps].sort((a, b) => a.at - b.at);
+  for (let i = 1; i < ordered.length; i++) {
+    const prev = ordered[i - 1];
+    if (prev.click) assert.ok(ordered[i].at >= clickAt(prev), `a step at ${ordered[i].at} starts before the press at ${clickAt(prev)}`);
+  }
 });
 
 test("the drag takes 1.0 s from the panel's top-left to its bottom-right, after a 0.2 s wait", () => {
