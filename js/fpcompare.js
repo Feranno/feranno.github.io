@@ -123,7 +123,7 @@ function raceFrame(ctx, chips, t, out) {
     ctx.fillStyle = wrong ? WRONG : GREY;
     ctx.fillText((wrong ? `${wrong} pixels wrong` : "every pixel right") + (done ? "" : " so far"), x0, y0 + BALL + 70);
     ctx.fillStyle = GREY;
-    ctx.fillText(`${cells[n]} logic cells`, x0, y0 + BALL + 90);
+    ctx.fillText(`${cells[n]} gates after synthesis`, x0, y0 + BALL + 90);
   });
 }
 async function finishedFrame(chips, t, out) {
@@ -219,15 +219,16 @@ function makeBars(counts) {
      <ul class="fpc-key">${KINDS.map(([n, , , what], k) => `<li><i style="background:${colour(k)}"></i><b>${n}</b>: ${what}</li>`).join("")}</ul>` +
     DESIGNS.map(([id, name, cells, cut], d) => {
       const v = counts[id], total = totals[d];
-      const label = `${name}: ${fmt(total)} cycles, ${fmt(cells)} logic cells. ` + v.map((x, k) => `${KINDS[k][0]} ${fmt(x)} (${pct(x, total)})`).join(", ");
+      const label = `${name}: ${fmt(total)} cycles, ${fmt(cells)} gates after synthesis. ` + v.map((x, k) => `${KINDS[k][0]} ${fmt(x)} (${pct(x, total)})`).join(", ");
       return `<p class="fpc-row"><span class="fpc-name">${name}</span>
-          <span class="fpc-tally">${fmt(total)} cycles${d ? ` · ${(base / total).toFixed(2)}× tiny-gpu` : ""} · ${fmt(cells)} cells</span></p>
+          <span class="fpc-tally">${fmt(total)} cycles${d ? ` · ${(base / total).toFixed(2)}× tiny-gpu` : ""} · ${fmt(cells)} gates after synthesis</span></p>
         <div class="fpc-bar" role="img" aria-label="${label}" style="width:${100 * total / max}%">${v.map((x, k) =>
           `<span title="${KINDS[k][0]}: ${fmt(x)} cycles, ${pct(x, total)}" style="flex:${x};background:${colour(k)}"></span>`).join("")}</div>
         <p class="fpc-cut">${cut}</p>`;
     }).join("") +
     `<div class="fpc-axis">${ticks.map((v) => `<span style="left:${100 * v / max}%">${v ? `${v / 1000}k` : "0"}</span>`).join("")}<em>cycles</em></div>
-     <p class="fpc-end">Left at 4,907 cycles, 6.29× fewer than tiny-gpu, on 2.09× the logic: fixed steps 51%, ALUs 19%, waiting on memory 18%, fetching 12%. The ALU work, 904 to 928 cycles, is about the same in every design; the fixed steps are the next thing to cut.</p>`;
+     <p class="fpc-end">Left at 4,907 cycles, 6.29× fewer than tiny-gpu, on 2.09× the logic: fixed steps 51%, ALUs 19%, waiting on memory 18%, fetching 12%. The ALU work, 904 to 928 cycles, is about the same in every design; the fixed steps are the next thing to cut.</p>
+     <p class="fpc-note">Synthesis counts generic gates. The layout counts sky130 cells, plus the buffers place-and-route adds.</p>`;
   return el;
 }
 

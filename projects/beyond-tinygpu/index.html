@@ -36,6 +36,7 @@ h2 { font-size: 20px; font-weight: 500; margin: 30px 0 12px; } p { margin: 0 0 2
 .fpc-axis span:first-child { transform: none; }
 .fpc-axis em { position: absolute; right: 0; top: 4px; font-style: normal; }
 .fpc-end { margin-top: 12px !important; font-size: 15px; color: var(--text); }
+.fpc-note { margin: 6px 0 0 !important; font-size: 12px; color: var(--muted); }
 
 .doc-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 40px 0 0; padding: 0; list-style: none; }
 .doc-gallery li { margin: 0; } .doc-gallery button { display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-align: left; cursor: zoom-in; }
@@ -82,7 +83,7 @@ for (const button of buttons) button.addEventListener('click', () => {
   const intro = button.dataset.phase === "introduction";
   document.querySelector(".intro").hidden = !intro;
   frame.hidden = intro;
-  if (!intro) frame.src = "step/?v=2026-12-31y&phase=" + button.dataset.phase;
+  if (!intro) frame.src = "step/?v=2026-12-31z&phase=" + button.dataset.phase;
 });
 const scan = document.querySelector('#scan'), scanImg = scan.querySelector('img');
 const openScan = (src, alt) => { scanImg.src = src; scanImg.alt = alt; scan.showModal(); };
@@ -93,7 +94,7 @@ document.querySelector('a.back')?.addEventListener('click', (e) => {
   if (window.parent === window && history.length > 1 && document.referrer.startsWith(location.origin + '/') && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); history.back(); }
 });
 </script><script type="module">
-import { attach, attachPlayableRace } from "../../js/fpcompare.js?v=2026-12-31y";
+import { attach, attachPlayableRace } from "../../js/fpcompare.js?v=2026-12-31z";
 attach(null, document.querySelector("#cycle-breakdown"), ["floorplan.json", "floorplan-warps.json"]);
 attachPlayableRace(document.querySelector(".ball-wide"), ["floorplan-block-tiny.json", "floorplan-block-warps.json"]);
 </script></body></html>

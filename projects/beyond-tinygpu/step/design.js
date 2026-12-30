@@ -557,7 +557,7 @@ export function render(el, s, ctx) {
   } else if (s.kind === "chip") {
     const P = ctx.CELLS.parts, tot = s.parts.reduce((a, p) => a + (P[p]?.cells ?? 0), 0);
     el.innerHTML = head + `<div class="win"></div><div class="foot">` +
-      `<div class="big">${fmt(tot)} <small>of ${fmt(ctx.TOTAL ?? ctx.CELLS.logic_cells)} logic cells</small></div>` +
+      `<div class="big">${fmt(tot)} <small>of ${fmt(ctx.TOTAL ?? ctx.CELLS.logic_cells)} cells on the finished chip, before fill and tap cells</small></div>` +
       (s.byKind ? `<div class="cut">tiny-gpu's design <b>${fmt(PANS[0].cells)}</b> logic cells</div>` : "") +
       (s.byKind ? `<ul class="parts">${["control", "compute", "storage", "memory", "pins"].map((k) => `<li><i style="background:${col(k)}"></i>${KINDS[k].name}<span>${fmt(s.parts.filter((p) => P[p].kind === k).reduce((a, p) => a + P[p].cells, 0))}</span></li>`).join("")}</ul>`
         : `<ul class="parts">${s.parts.map((p) => `<li><i style="background:${col(P[p].kind)}"></i>${esc(PART[p])}<span>${fmt(P[p].cells)}</span></li>`).join("")}</ul>`) +
