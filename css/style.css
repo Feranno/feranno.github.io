@@ -316,7 +316,7 @@ nav button.active::before {         /* colored dot before the open section */
   background: var(--swatch-rings);
 }
 .looks-colors button[aria-pressed="true"] .swatch { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--text); }
-.looks-skins { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; }   /* wire and dust: skins that keep the palette */
+.looks-skins { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; }   /* wire: the skin that keeps the palette */
 .looks-shapes button small { display: block; margin-top: 3px; font-size: 10.5px; opacity: .65; }   /* the view under its level name */
 .looks-shapes {
   display: flex;
@@ -2092,7 +2092,7 @@ mark.fav { background: none; color: inherit; font-style: italic; }
 }
 .b-sub { display: block; margin: 22px 0 2px; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; }
 
-/* Wire and dust: name the shell under the pointer instead of labeling every shell. */
+/* Wire: name the shell under the pointer instead of labeling every shell. */
 body.sphere-navigation .names { display: none; }
 body.sphere-navigation.sphere-landing #reading, body.cloud-landing #reading { display: none; }
 .shell-label {
@@ -2270,5 +2270,5 @@ body.boring .site-nav { display: none; }   /* the plain index has its own names 
 @keyframes entry-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .entry-nook.first-visit * { animation: none !important; } }
 @media (max-width: 800px) { .entry-nook { display: none; } }
-body[data-look="wire"] .entry-nook, body[data-look="dust"] .entry-nook { display: none; }   /* no montage entry in wire or dust */
+body[data-look="wire"] .entry-nook { display: none; }   /* no montage entry in wire */
 .search-hint { display: none !important; }   /* the ⌘K badge and search icon are not shown; the shortcut still works */

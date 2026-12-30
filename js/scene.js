@@ -272,18 +272,17 @@ export function createScene() {
 
 
   // ---------- Shapes: what the spheres are made of ----------
-  // Four shapes. The look picker in the top-right chooses among them, with
+  // Three shapes. The look picker in the top-right chooses among them, with
   // wonder's cloud (above) and "plain index" for boring (js/looks.js); ?shape=
   // opens one directly; nothing picked there is kept for the next load.
   //   wire     lines of latitude and longitude, the original
-  //   dust     a soft cloud of points on each shell, each shell turning its own way
   //   spikes   spikes on a regular grid that rise and fall, outside in
   //   boring   no spheres at all: the canvas goes away and the homepage becomes a
   //            plain index (js/boring.js)
   // Switching crossfades: each shape has a weight from 0 to 1 that eases toward
   // the chosen one, and the opacities in animateSpheres() blend by those weights.
 
-  const SHAPES = ["wire", "dust", "spikes", "boring"];
+  const SHAPES = ["wire", "spikes", "boring"];
 
   // n points spread evenly over a sphere of radius r (the golden-angle spiral),
   // each nudged a little off the shell so the cloud looks soft, not printed
@@ -306,8 +305,6 @@ export function createScene() {
   const wireOf = (r, color, segments = Math.round(12 + r * 8)) => new THREE.Mesh(
     new THREE.SphereGeometry(r, segments, segments),
     new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0, depthWrite: false }));
-  const dustCount = (r) => Math.round(90 + 300 * r * r);
-  const dustSpeed = (r, i) => (0.04 + 0.12 / r) * (i % 2 ? 1 : -1);
   // spikes: how far a point on the shell (rest position x,y,z, radius r) is pushed out
   function spikeAt(x, y, z, r, swell) {
     const theta = Math.atan2(z, x), phi = Math.acos(Math.max(-1, Math.min(1, y / r)));
@@ -320,9 +317,6 @@ export function createScene() {
   // breathe, peel and hide with it; only the shape's weight decides what shows.
   spheres.forEach((sphere, i) => {
     const r = sphere.section.radius;
-    sphere.dust = pointsOf(spherePoints(dustCount(r), r), sphere.section.color, 0.06);
-    sphere.dustSpeed = dustSpeed(r, i);
-    sphere.wire.add(sphere.dust);
     sphere.rest = sphere.wire.geometry.attributes.position.array.slice();   // for the spikes
     sphere.spiked = false;
   });
@@ -342,8 +336,6 @@ export function createScene() {
     const motion = REDUCED_MOTION ? 0 : 1;
     for (const sphere of spheres) {
       const r = sphere.section.radius;
-      sphere.dust.rotation.y = motion * t * sphere.dustSpeed;
-      sphere.dust.rotation.x = motion * t * sphere.dustSpeed * 0.3;
       // spikes: push the wireframe's points out; once they're gone, put it back once
       const amount = shapeWeight.spikes;
       if (amount < 0.002 && !sphere.spiked) continue;
@@ -455,14 +447,10 @@ export function createScene() {
 
       const hot = section === state.hovered;
       wire.material.color.set(hot ? colors.hot : color);
-      // each shape's share of the lines, the glow and the dust (see "Shapes")
-      const lines = W.wire + W.spikes + W.boring;   // dust has no lines (boring hides the canvas)
+      // each shape's share of the lines, the glow (see "Shapes")
+      const lines = W.wire + W.spikes + W.boring;
       wire.material.opacity = colors.wire[hot ? 1 : 0] * (1 - gone) * lines;
-      // dust has no glow behind it: only the points
-      glow.material.opacity = colors.glow[hot ? 1 : 0] * (1 - gone) * (1 - W.dust);
-      sphere.dust.material.color.set(hot ? colors.hot : color);
-      sphere.dust.material.opacity = (hot ? 0.95 : 0.7) * W.dust * (1 - gone);
-      sphere.dust.visible = W.dust > 0.002;
+      glow.material.opacity = colors.glow[hot ? 1 : 0] * (1 - gone);
       glow.material.emissiveIntensity = hot ? 1.5 + 0.3 * Math.sin(10 * t) : 0.4;
     }
   }

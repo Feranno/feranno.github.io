@@ -1,10 +1,10 @@
 // ================================================================
-// LOOKS: the picker in the top-right. Five dots and the palette's name;
+// LOOKS: the picker in the top-right. Three dots and the palette's name;
 // pressing them opens one panel with every palette, the skins and the four
 // stops of the spine, so a visitor sees all the looks at once and picks any
 // of them with one press.
-//   colors        cell, light, titanium, forest, sea glass (js/theme.js),
-//                 then skins that keep the palette: wire, dust (the spheres' old shapes)
+//   colors        cell, light, sea glass (js/theme.js),
+//                 then skins that keep the palette: wire (the sphere's old shape)
 //   view          the tree, bottom up (levelOf, js/views.js); a load with no address opens on the wire sphere with the light palette and grid, scrolling page; phones open on the plain index in light, mycelium off.
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
 // The plain index has a walk (js/walk.js): Shift ↑ ↓ go level to level.
@@ -23,7 +23,7 @@ import { initWalk } from "./walk.js";
 
 const FIRST = "original cloud";                                 // where an unknown name opens (a saved arcs or no shape look included)
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
-const SKINS = { wire: "wire", dust: "dust", cloud: "wire", "original cloud": "wire" };   // fractal was removed: a saved or asked fractal opens on the original cloud (nameOf)
+const SKINS = { wire: "wire", cloud: "wire", "original cloud": "wire" };   // fractal and dust were removed: a saved or asked fractal or dust opens on the original cloud (nameOf)
 const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
 // Overlays, apart from the shape: the grid of squares and mycelium growing on it.
 const OVERLAYS = ["grid", "mycelium"];
@@ -150,7 +150,7 @@ export function initLooks(scene) {
     const wasSphereNavigation = document.body.classList.contains("sphere-navigation");
     document.body.classList.toggle("sphere-navigation", sphereNavigation);
     document.body.classList.toggle("cloud-navigation", CLOUD.has(now) && !inPlain());
-    document.body.dataset.look = now;   // css/style.css: wire hides the side list and the montage entry, dust the montage entry
+    document.body.dataset.look = now;   // css/style.css: wire hides the side list and the montage entry
     if (sphereNavigation && !wasSphereNavigation) document.body.classList.add("sphere-landing");
     if (!sphereNavigation) document.body.classList.remove("sphere-landing");
     yearShapes(now);
@@ -176,7 +176,7 @@ export function initLooks(scene) {
   // marks true. A microtask, so boring.js has handled the
   // event first, whichever listener was added first.
   addEventListener("boring-on", () => queueMicrotask(refresh));
-  // Esc leaves to the shape from before, which is the dust orb on a visit that opened here, and
+  // Esc leaves to the shape from before, which is the wire sphere on a visit that opened here, and
   // the lines are off either way: put the picker's stop back (the one before, else the first)
   addEventListener("boring-off", () => queueMicrotask(() => {
     if (!inPlain() && !SKINS[tab]) { tab = ""; go(FIRST); }
