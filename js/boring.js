@@ -77,8 +77,8 @@ export function initBoring(scene) {
     const rowsOf = (t) => t.sections.flatMap(sectionRows);
     return TABS.map((t) => ({ level: "leaves", name: t.label, id: t.name, rows: rowsOf(t) })).filter((g) => g.rows.length);
   };
-  // one tab (not on phones): the picked tab's group alone, the others hidden
-  const separate = () => !matchMedia("(max-width: 560px)").matches;
+  // one tab (phones too): the picked tab's group alone, the others hidden
+  const separate = () => true;
   function build() {
     const shown = groupsOf();
     current = 0;
