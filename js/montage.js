@@ -12,6 +12,7 @@
 
 import { inMontage } from "./montage-frame.js";
 import { TEXT } from "./montage-text.js";
+const CONAN_TITLE = "Conan's Full Q&A At The Oxford Union | Conan Without Borders";   // the list record's title (js/lists.js)
 import { SHOTS, shotAt, skipPast, clickAt, WAIT_S, DRAG_S, SETTLE_S, TOTAL_S, ease, isPhone, panelRect, dragAt, toViewport } from "./montage-plan.js";
 
 const el = (tag, attrs = {}, ...kids) => {
@@ -28,7 +29,7 @@ const G = {
 };
 const CURSOR = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 3l14 8-6.200 1.800L9.500 19z" fill="#fff" stroke="#000" stroke-width="1.400" stroke-linejoin="round"/></svg>';
 
-export function initMontage() {
+export function initMontage({ looks } = {}) {
   if (inMontage || window.top !== window || isPhone(innerWidth, matchMedia("(pointer: coarse)").matches)) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const coarse = matchMedia("(pointer: coarse)");
@@ -386,6 +387,15 @@ export function initMontage() {
           r.done = true; cursor.hidden = true; setShot("");
           // the copy's year screens are looping videos; the finished panel stays up, so they stop here
           for (const f of doc()?.querySelectorAll(".yui-screens iframe") ?? []) f.remove();
+          // the ending: the real page opens the Conan Q&A in its own video screen (the route the lookup uses), which stays up after the panel closes
+          let tries = 0;
+          const openConan = () => {
+            if (run !== r) return;
+            if (!dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + CONAN_TITLE, cancelable: true })) || ++tries >= 25) return;
+            setTimeout(openConan, 200);
+          };
+          if (looks && looks.look() !== "cloud") looks.go("cloud");   // the year-ring cloud holds the video screens; the other looks have none
+          openConan();
           setTimeout(() => { if (run === r) { stop(); entry.focus(); } }, 1500);   // the finished panel closes by itself 1.5 s later, unless the visitor already closed it or replayed (run is then null or another run)
         }
       }
