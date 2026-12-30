@@ -330,7 +330,7 @@ const SECTION_LIST = [
     label: "Thoughts",               // the menu and the page title
     radius: 0.3,
     color: "#f87171",
-    columns: 2,                // wide cards, two per row (one per row on phones)
+    columns: 1,                // wide cards, one column, top to bottom
     // The pages 2026/inbox.html lists. A card with noteHref and no note opens its page directly.
     items: [
       { title: "Leorio Is Truth",                     noteHref: "2026/leorio-is-truth.html", image: "images/leorio-is-truth-crop.png", by: "Aleczandxr", words: 3009, wide: true },
