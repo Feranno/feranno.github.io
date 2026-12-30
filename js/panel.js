@@ -1511,7 +1511,9 @@ async function openPopup(item, card) {
     popupEmbedOpen.href = item.embed;
     popupEmbed.title = item.title;
     // replace, never assign src: a new src adds a history entry of its own, and Back would step inside the card
-    try { popupEmbed.contentWindow.location.replace(new URL(item.embed, location.href).href); } catch { popupEmbed.src = item.embed; }
+    const embedUrl = new URL(item.embed, location.href);
+    embedUrl.search = new URL(import.meta.url).search;
+    try { popupEmbed.contentWindow.location.replace(embedUrl.href); } catch { popupEmbed.src = embedUrl.href; }
     popupEmbed.onload = () => {                    // the page wears the site's palette, over the card's translucent overlay
       try {
         const doc = popupEmbed.contentDocument, theme = getComputedStyle(document.documentElement);
