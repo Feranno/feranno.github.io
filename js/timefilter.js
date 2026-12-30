@@ -53,7 +53,6 @@ export function initTimeFilter(scene) {
     n = n > shellSections.length + 1 ? 0 : n + 1;   // the rings, then PEELS shells, beepboop, then nothing at all, then one more press restores
     apply();
   }
-  let opened = false;
   const cancel = () => { if (!n) return; n = 0; apply(); };
   addEventListener("filter-cancel", cancel);
   // On phones a press of "Feranno L." closes the open tab: Home, nothing after the name, no bottom tab lit.
@@ -73,11 +72,6 @@ export function initTimeFilter(scene) {
   function place() {
     requestAnimationFrame(place);
     if (n && !wire()) cancel();
-    if (!opened && wire() && scene.canvas) {   // a load with no address opens on the empty step, About behind it; going Home restores the sphere
-      opened = true;
-      const asked = location.hash.slice(1) || new URLSearchParams(location.search).get("open");
-      if (!asked) { if (!history.state?.sphereLanding) document.body.classList.remove("sphere-landing"); n = scene.layers().length + 2; apply(); }
-    }
     button.hidden = !(wire() || (scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl")));   // the breadcrumb also shows in cloud and original cloud, where H does nothing
     const where = (state.current?.label ?? "Home");   // the breadcrumb: Feranno L. / the section in view
     const crumb = document.body.matches(".sphere-landing, .cloud-landing") ? "Feranno L." : `Feranno L. / ${where}`;   // Home is just the name

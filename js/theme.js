@@ -1,7 +1,7 @@
 // ================================================================
 // THEME: which palette the site wears: cell (midnight with each section's
 // own color, the original), light (white, like anandmaj's), and the palette
-// experiments below (titanium, forest, sea glass). The look picker in the
+// experiments below (sea glass). The look picker in the
 // top-right chooses one (js/looks.js). The page opens on the address's
 // ?palette=…, else light (white); no pick is kept for the next load.
 // (index.html's theme-color, the picker's label and <html>'s inline
@@ -42,7 +42,7 @@ export const PALETTES = {
 };
 
 // ---------- Palette experiments (midnight only) ----------
-// Preview one with ?palette=cell | light | titanium | forest | seaglass in
+// Preview one with ?palette=cell | light | seaglass in
 // the address; without it the site opens on DEFAULT below.
 // Each uses a different color structure, not six hues like the original.
 //   colors   sphere colors, outermost sphere first
@@ -51,31 +51,7 @@ export const PALETTES = {
 //   link     text in the section's color (links on hover, highlighted words)
 //            when that color is too dark to read on bg; see textColor below
 export const EXPERIMENTS = {
-  // A · Titanium (Apple). Almost no hue: the neutral metal finishes of Apple's
-  // hardware (Starlight, Silver, Natural Titanium, Space Gray, Blue Titanium,
-  // Midnight) on apple.com's near-black. Apple's link blue only on hover.
-  titanium: {
-    colors: ["#f0e5d3", "#e3e4e6", "#c2bcb2", "#86868b", "#5e6d7e", "#394150"],
-    bg: "#1d1d1f",
-    hot: "#2997ff",
-    link: "#2997ff",                   // apple.com's link blue
-    wire: [0.22, 0.9],
-    glow: [0.05, 0.14],
-    dots: { color: "#f5f5f7", halo: 0.1, core: 0.7 },
-  },
-  // B · Forest (Michiyo Yasuda, after My Neighbor Totoro). Neighboring greens
-  // from sunlit leaf to deep camphor shade, evening gold at the core, on a
-  // night-forest green; warm gold dots like fireflies.
-  forest: {
-    colors: ["#cfe0a8", "#9cc27a", "#6f9f58", "#3f7a5e", "#2e5a4c", "#e6c46a"],
-    bg: "#121a14",
-    hot: "#f6e7a0",
-    link: "#e6c46a",                   // the evening gold
-    wire: [0.22, 0.85],
-    glow: [0.08, 0.2],
-    dots: { color: "#f6e7a0", halo: 0.18, core: 0.9 },
-  },
-  // C · Sea glass (both). One hue in steps, from pale sea glass to deep water,
+  // Sea glass (both). One hue in steps, from pale sea glass to deep water,
   // built on Bondi Blue (the iMac G3 color, inspired by beach glass) and
   // Yasuda's soft sea and sky; a stronger glow for the iMac's translucency.
   seaglass: {
@@ -93,8 +69,6 @@ export const EXPERIMENTS = {
 export const CHOICES = [
   { id: "cell", label: "cell", base: "midnight" },   // was "home"
   { id: "light", label: "light", base: "light" },
-  { id: "titanium", label: "titanium", base: "midnight" },
-  { id: "forest", label: "forest", base: "midnight" },
   { id: "seaglass", label: "sea glass", base: "midnight" },
 ];
 const paletteOf = (id) => EXPERIMENTS[id]

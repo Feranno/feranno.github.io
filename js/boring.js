@@ -54,7 +54,7 @@ export function initBoring(scene) {
   root.append(tabs, panel);
   document.body.append(root);
 
-  let current = 0, before = "dust", on = false;      // before: the shape to go back to; dust when the page opened here
+  let current = 0, before = "wire", on = false;      // before: the shape to go back to; wire when the page opened here
   let buttons = [], blocks = [], seen = null;      // seen: the level last told to the walk
   const all = records();
   const leaves = new Set(all.filter((r) => levelOf(r) === "leaf").map((r) => r.item));
