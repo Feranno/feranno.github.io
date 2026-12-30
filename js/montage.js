@@ -396,7 +396,16 @@ export function initMontage({ looks } = {}) {
           };
           if (looks && looks.look() !== "cloud") looks.go("cloud");   // the year-ring cloud holds the video screens; the other looks have none
           openConan();
-          setTimeout(() => { if (run === r) { stop(); entry.focus(); } }, 1500);   // the finished panel closes by itself 1.5 s later, unless the visitor already closed it or replayed (run is then null or another run)
+          // the panel closes once the video's frame has loaded (0.6 s after), at the latest 3 s after the video opens, and at the earliest 1 s
+          const t0 = performance.now(), close = () => { if (run === r) { stop(); entry.focus(); } };
+          const watch = () => {
+            if (run !== r) return;
+            const f = document.querySelector(".yui-screens iframe"), el = performance.now() - t0;
+            if (el >= 3000) return close();
+            if (f && !f.dataset.mWatch) { f.dataset.mWatch = 1; f.addEventListener("load", () => setTimeout(close, Math.max(600, 1000 - (performance.now() - t0))), { once: true }); }
+            setTimeout(watch, 150);
+          };
+          watch();
         }
       }
       r.raf = requestAnimationFrame(frame);
