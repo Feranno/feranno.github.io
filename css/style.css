@@ -366,6 +366,7 @@ nav button.active::before {         /* colored dot before the open section */
   }
 @media (max-width: 640px) {
   .looks { top: 16px; right: 16px; }
+  header, .looks { position: absolute; }   /* phone: the logo, name and color picker scroll away with the page */
 }
 
 /* Layers (js/layers.js): what each peeled shell is, bottom-center */
