@@ -2108,6 +2108,7 @@ body.no-shape .site-nav { pointer-events: none; }   /* no shape: the section tag
   .prose, .section-blurb, .detail-text, .slide-text { background: none !important; box-shadow: none; }
 }
 .b-sub { display: block; margin: 22px 0 2px; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; }
+.b-text { margin: 8px 0 0; color: var(--text); }
 
 /* Wire: name the shell under the pointer instead of labeling every shell. */
 body.sphere-navigation .names { display: none; }
