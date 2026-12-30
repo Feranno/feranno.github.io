@@ -138,6 +138,8 @@ export const LINKS = [
     url: "https://www.youtube.com/watch?v=VWAUcTzqV5k", published: "2024-04-19", seconds: 1216 },
   { tone: "serious", title: "菲道尔 Firdhaus - 友谊长存 Eternal Friendship (Official Music Video)", by: "菲道尔 Firdhaus",
     url: "https://www.youtube.com/watch?v=rmhhlHMsCf4", published: "2024-04-12", seconds: 370 },
+  { tone: "serious", title: "The Takehiko Inoue Effect", by: "Ah Lecks", kind: "essays",
+    url: "https://www.youtube.com/watch?v=rAJFerMeSIU", published: "2024-04-07", seconds: 4140 },
   { tone: "comedic", title: "The Isekai That Finally Understood The Assignment", by: "karu",
     url: "https://www.youtube.com/watch?v=dksDjP4FnSk", published: "2024-02-24", seconds: 523 },
   { tone: "serious", title: "Scaling ChatGPT: Five Real-World Engineering Challenges", by: "Gergely Orosz",
