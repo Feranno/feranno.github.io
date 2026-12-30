@@ -2209,12 +2209,13 @@ body.cloud-navigation .names { display: none; }   /* phones too: the bottom row 
 @media (max-width: 640px) { body:not(.boring) .names { display: none; } }   /* every shape but the plain index (arcs, no shape): bottom row only on phones, as with the clouds */
 @media (max-width: 640px) {
   .site-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; flex-direction: row; align-items: flex-start; gap: 0; margin: 0; font-size: 13px; }   /* flush to the edge: the tab boxes run down through the safe area, so a tap low on the screen still lands */
-  /* Colored dots, no labels: each press area is the full column (at least 78 x 56 px, running down through the safe area), the dot sits at its top; the open section's dot grows and shows its name under it. Colors follow the About tabs (red, amber, green, blue). */
-  .site-nav button { flex: 1; min-width: 44px; min-height: calc(56px + env(safe-area-inset-bottom, 0px)); padding: 14px 2px env(safe-area-inset-bottom, 0px); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; font-size: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  /* Sized like a Material bottom bar (AniList's phone app): 56px bar, equal-width items, a 24px icon box with the colored dot in it, a 12px label always shown 4px under it, 8px above; the press area runs down through the safe area. */
+  .site-nav button { flex: 1; min-width: 44px; min-height: calc(56px + env(safe-area-inset-bottom, 0px)); padding: 8px 2px env(safe-area-inset-bottom, 0px); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; font-size: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
   .site-nav button.site-nav-desktop { display: none; }
-  .site-nav button::before { width: 12px; height: 12px; margin: 0; opacity: .85; transition: transform .15s; }
-  .site-nav button[aria-current="true"]::before { transform: scale(1.5); opacity: 1; }
-  .site-nav button[aria-current="true"]::after { content: attr(aria-label); font-size: 12px; line-height: 1; color: var(--text); text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg); }
+  .site-nav button::before { width: 14px; height: 14px; margin: 5px; box-sizing: content-box; opacity: .85; transition: transform .15s; }
+  .site-nav button[aria-current="true"]::before { transform: scale(1.25); opacity: 1; }
+  .site-nav button::after { content: attr(aria-label); font-size: 12px; line-height: 16px; color: var(--muted); }
+  .site-nav button[aria-current="true"]::after { color: var(--text); text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg); }
   .site-nav button:nth-child(2) { --dot: #e0605a !important; }
   .site-nav button:nth-child(3) { --dot: #e8a838 !important; }
   .site-nav button:nth-child(4) { --dot: #4fae7b !important; }
