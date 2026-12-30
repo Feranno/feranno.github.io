@@ -773,7 +773,7 @@ function buildProfile(section) {
     const sec = el("section", "profile-item");
     sec.id = id;
     const head = el("h3", "", item.title);
-    const when = item.date ? item.date.replace(/ \d+, /, " ") : new Date(item.sortDate + "T12:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const when = item.cardDate ? item.cardDate : item.date ? item.date.replace(/ \d+, /, " ") : new Date(item.sortDate + "T12:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
     if (!item.hideDate) head.appendChild(el("small", "", when));
     sec.appendChild(head);
 
@@ -953,6 +953,12 @@ function buildCard(raw, index) {
     meta.className = "card-meta";
     meta.textContent = [item.by, item.words ? formatMinutes(item.words / WORDS_PER_MINUTE * 60) : ""].filter(Boolean).join(" · ");
     card.appendChild(meta);
+  }
+  if (item.cardDate) {                             // a dated project card: small and muted under the title
+    const when = document.createElement("small");
+    when.className = "card-meta";
+    when.textContent = item.cardDate;
+    card.appendChild(when);
   }
   card.dataset.tab = item.tab ?? "";
   // Its kind: the section's first kind unless the card names another (anime: "film")
