@@ -41,6 +41,7 @@ const wanted = () => saved?.look ?? (matchMedia("(max-width: 640px), (pointer: c
 // else wire
 export function openingLook() {
   const name = nameOf(wanted());
+  if (saved?.plain && !(name === "none")) return { shape: "boring", wonder: false, name };   // the plain index, with the skin behind it kept as its tab
   if (name === "none") return { shape: "wire", wonder: false, name: "wire", none: true };
   if (SKINS[name]) return { shape: SKINS[name], wonder: CLOUD.has(name), name };
   return { shape: "wire", wonder: true, name };
@@ -168,7 +169,7 @@ export function initLooks(scene) {
     if (sphereNavigation && !wasSphereNavigation) document.body.classList.add("sphere-landing");
     if (!sphereNavigation) document.body.classList.remove("sphere-landing");
     yearShapes(now);
-    try { sessionStorage.setItem(KEY, JSON.stringify({ look: now === "list" ? tab : now, ...overlays })); } catch {}
+    try { sessionStorage.setItem(KEY, JSON.stringify({ look: now === "list" ? tab : now, plain: now === "list", ...overlays })); } catch {}
     const name = CHOICES.find((c) => c.id === palette).label;
     toggle.setAttribute("aria-label", `Looks: ${name}${now === "none" ? "" : `, ${now}`}. Press to choose colors and view.`);
   }
