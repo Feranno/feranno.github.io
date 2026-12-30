@@ -75,7 +75,7 @@ if (!PHONE) initKeys({ state, SECTIONS, panel: panelApi, looks, boring, theme: t
 // opens every section.
 // ----------------------------------------------------------------
 function lazyScene() {
-  const SHAPES = ["wire", "dust", "fractal", "spikes", "boring"];      // as in js/scene.js
+  const SHAPES = ["wire", "dust", "spikes", "boring"];      // as in js/scene.js
   const told = { shape: openingLook().shape, wonder: false, paused: false,   // shape: js/looks.js (the address's, or the wire scene)
     // Cleared: the page opens as if H had peeled every one of wonder's clouds, so there is
     // nothing to draw and three.js isn't loaded; the first press of H loads the scene.

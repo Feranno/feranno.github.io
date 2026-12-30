@@ -1,6 +1,6 @@
 // ================================================================
 // YEAR LAYOUT: where the saved links sit when the year rings are drawn inside the
-// look picker's wire, fractal and cloud (js/scene.js builds the 3D parts,
+// look picker's wire and cloud (js/scene.js builds the 3D parts,
 // js/yearshapes.js runs the pressing). Pure: no page, no three.js, so
 // tests/yearlayout.test.mjs runs it on the real content.
 // The rings are the arcs view's (js/views.js rings): earlier, then 2015 to 2026, over the 299 saved links.
@@ -11,7 +11,6 @@
 import { records, rings, levelOf, orderBy, ringOf, RING_FROM } from "./views.js";
 
 export const OUTER = 4.2, INNER = 1.6;           // radius of the earliest ring and of the newest
-export const FRACTAL_RING = 1.05;                // radius of a year's ring of links around its child sphere
 export const ARC_RADIUS = 3.4, ARC_SPAN = 1.9;   // the arc a year slides into (cloud): radius, and the angle it covers in radians
 
 // the year labels and link screens name the earlier ring "≤2014" (js/screens.js); the list panel names it "earlier"
@@ -28,9 +27,6 @@ export function yearRings(recs = records()) {
 // the ring a record is on
 export const ringNameOf = (rec) => ringOf(rec, "date");
 
-// fractal: its twelve children, in the icosahedron's corner order, are 2015 to 2026; the outer shell is "earlier"
-export const childOf = (name) => (name === "earlier" ? -1 : Number(name) - RING_FROM);
-
 // wire and cloud: ring k of K, earliest outermost
 export const radiusOf = (k, K) => OUTER - (OUTER - INNER) * (K > 1 ? k / (K - 1) : 0);
 
@@ -46,12 +42,8 @@ export function shellPoint(i, n, r, turn = 0) {
   return [Math.cos(a) * ring * r, y * r, Math.sin(a) * ring * r];
 }
 
-// cloud: link i of n slides to a point on an arc facing the viewer, and a ring of links around a fractal child
+// cloud: link i of n slides to a point on an arc facing the viewer
 export function arcPoint(i, n) {
   const a = n > 1 ? -ARC_SPAN / 2 + (ARC_SPAN * i) / (n - 1) : 0;
   return [-ARC_RADIUS * 0.45 + ARC_RADIUS * Math.cos(a), ARC_RADIUS * Math.sin(a), 0];
-}
-export function ringPoint(i, n, r) {
-  const a = (2 * Math.PI * i) / Math.max(1, n) - Math.PI / 2;
-  return [r * Math.cos(a), r * Math.sin(a), 0];
 }

@@ -1,5 +1,5 @@
 // ================================================================
-// SCREENS: up to six floating screens over the concentric arcs (js/environment.js), and over wire, fractal and cloud (js/yearshapes.js).
+// SCREENS: up to six floating screens over the concentric arcs (js/environment.js), and over wire and cloud (js/yearshapes.js).
 // Each hangs from its link's light by a stem in the ring's color. Inner-ring links
 // go to the left column, outer-ring links to the right (the right fills first, so an
 // odd count puts the extra screen there); each column is ordered by its lights' height.

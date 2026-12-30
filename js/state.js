@@ -7,7 +7,7 @@
 
 import { inMontage } from "./montage-frame.js";
 
-// Wire and fractal reading sections, from the outermost shell to the center.
+// Wire and dust reading sections, from the outermost shell to the center.
 export const shellSections = ["about", "projects", "books", "anime", "thoughts"];
 
 export const state = {

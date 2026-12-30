@@ -11,7 +11,7 @@ const browser = await puppeteer.launch({ pipe: true, executablePath: process.env
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 720 });
 let bad = 0;
-for (const shape of shapes.length ? shapes : ["wire", "fractal", "cloud"]) {
+for (const shape of shapes.length ? shapes : ["wire", "cloud"]) {
   await page.goto(`${base}/index.html`, { waitUntil: "networkidle2" });
   await new Promise((r) => setTimeout(r, 3500));
   // the look picker is the only way to a shape: the address no longer asks for one
