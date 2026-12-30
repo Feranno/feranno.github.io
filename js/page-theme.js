@@ -25,6 +25,7 @@
   // The home page's palette pick (js/theme.js), kept for this visit: cell and light, plus the page colors of the others
   const BG = { cell: null, light: null, midnight: "#050c1c", forest: "#121a14", seaglass: "#071a24" };
   const LINK = { midnight: "#b6cbed", forest: "#e6c46a", seaglass: "#5fc0c8" };   // each palette's accent text color (js/theme.js)
+  const DARK_BG = "#0b0d17";   // cell palette, or none picked: midnight
   let palette = null;
   try { const p = sessionStorage.getItem("feranno-palette"); if (p in BG) palette = p; } catch {}
   if (palette) theme = palette === "light" ? "light" : "midnight";
@@ -36,7 +37,7 @@
     if (theme === "light") root.dataset.theme = "light";
     else delete root.dataset.theme;
     if (chosen) { palette = theme === "light" ? "light" : "cell"; try { sessionStorage.setItem(KEY, theme); sessionStorage.setItem("feranno-palette", palette); } catch {} }
-    const bg = theme === "light" ? null : BG[palette];
+    const bg = theme === "light" ? null : (BG[palette] || DARK_BG);   // a dark theme always gets a dark page, never the white default under light text
     const link = theme === "light" ? null : LINK[palette];
     if (bg) { root.style.setProperty("--bg", bg); root.style.setProperty("--raised", `color-mix(in srgb, #fff 6%, ${bg})`); }
     else { root.style.removeProperty("--bg"); root.style.removeProperty("--raised"); }
@@ -71,6 +72,11 @@
     document.body.prepend(button);
     apply(theme);                                   // set its label
   }
+  addEventListener("pageshow", (e) => {   // back/forward cache: take the palette kept in this tab again
+    if (!e.persisted) return;
+    try { const p = sessionStorage.getItem("feranno-palette"); if (p in BG) { palette = p; theme = p === "light" ? "light" : "midnight"; } } catch {}
+    apply(theme);
+  });
   if (document.body) addButton();
   else document.addEventListener("DOMContentLoaded", addButton);
 })();
