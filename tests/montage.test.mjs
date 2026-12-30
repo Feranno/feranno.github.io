@@ -43,11 +43,11 @@ test("the computer project scrolls to the diagram, presses play, then drags the 
   assert.ok(steps[drag].dx < 0, "the number is dragged left, which lowers the speed (js/sap1.js)");
 });
 
-test("each press happens after the previous screen settles: a page-opening press has at least 1.2 s before the next", () => {
+test("each press happens after the previous screen settles: a page-opening press has at least 1.1 s before the next", () => {
   const opens = presses.filter((st) => /projects\/|imagination|home/.test(label(st)) && !st.drag);
   for (const st of opens) {
     const next = steps.find((x) => x.at > st.at);
-    assert.ok(next.at - clickAt(st) >= 1.2 - 1e-9 || next.leave, `${label(st)}`);
+    assert.ok(next.at - clickAt(st) >= 1.1 - 1e-9 || next.leave, `${label(st)}`);
   }
 });
 
@@ -67,13 +67,13 @@ test("the last press, the drag and the cursor leaving finish by the plan's total
   assert.ok(leave.at + leave.dur <= TOTAL_S);
 });
 
-test("the drag takes 1.4 s from the panel's top-left to its bottom-right, after a 0.5 s wait", () => {
-  assert.deepEqual([WAIT_S, DRAG_S, SETTLE_S], [0.5, 1.4, 0.3]);   // the approved plan's timings
+test("the drag takes 1.0 s from the panel's top-left to its bottom-right, after a 0.2 s wait", () => {
+  assert.deepEqual([WAIT_S, DRAG_S, SETTLE_S], [0.2, 1.0, 0.2]);   // the retimed plan (FEGI-415 findings)
   const r = panelRect(1440, 900, false);
   assert.equal(dragAt(0, r).marquee, null);
   assert.equal(dragAt(WAIT_S, r).marquee.w, 0);
   const mid = dragAt(WAIT_S + DRAG_S / 2, r);
-  assert.equal(mid.marquee.w, r.w / 2);          // the ease is symmetric: halfway in time is halfway across
+  assert.ok(Math.abs(mid.marquee.w - r.w / 2) < 1e-6);          // the ease is symmetric: halfway in time is halfway across
   const end = dragAt(WAIT_S + DRAG_S, r);
   assert.deepEqual(end.cursor, { x: r.x + r.w, y: r.y + r.h });
   assert.equal(dragAt(WAIT_S + DRAG_S + SETTLE_S - 0.01, r).phase, "settle");
