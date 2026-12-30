@@ -27,17 +27,21 @@ const SKINS = { wire: "wire", cloud: "wire", "original cloud": "wire" };   // fr
 const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
 // Overlays, apart from the shape: the grid of squares and mycelium growing on it.
 const OVERLAYS = ["grid", "mycelium"];
-const overlaysAsked = () => new Set("grid".split(",").filter((o) => OVERLAYS.includes(o)));
+// The look kept for this visit (this tab), so /about/'s back link and the Back button return to it
+const KEY = "feranno-look";
+const saved = (() => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } })();
+const overlaysAsked = () => new Set(saved ? OVERLAYS.filter((o) => saved[o]) : ["grid"]);
 export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycelium: overlaysAsked().has("mycelium") });
 
-const nameOf = (look) => SKINS[look] || look === "list" ? look : FIRST;   // arcs, no shape and every earlier name open on the cloud
+const nameOf = (look) => SKINS[look] || look === "list" || look === "none" ? look : FIRST;   // arcs, no shape and every earlier name open on the cloud
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
-const wanted = () => "cloud";   // every load opens on the cloud, phones included
+const wanted = () => saved?.look ?? (matchMedia("(max-width: 640px), (pointer: coarse)").matches ? "cloud" : "wire");   // the look kept this visit, else wire on desktop (with midnight, js/theme.js) and the cloud on phones (with light)
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
 // else wire
 export function openingLook() {
   const name = nameOf(wanted());
+  if (name === "none") return { shape: "wire", wonder: false, name: "wire", none: true };
   if (SKINS[name]) return { shape: SKINS[name], wonder: CLOUD.has(name), name };
   return { shape: "wire", wonder: true, name };
 }
@@ -79,7 +83,7 @@ export function initLooks(scene) {
     const b = el("button", { type: "button", "aria-pressed": String(overlays[o]) }, o);
     b.dataset.overlay = o;
     b.addEventListener("click", () => {
-      overlays[o] = !overlays[o]; b.setAttribute("aria-pressed", String(overlays[o])); dispatchEvent(new CustomEvent("overlays", { detail: { ...overlays } })); });
+      overlays[o] = !overlays[o]; b.setAttribute("aria-pressed", String(overlays[o])); dispatchEvent(new CustomEvent("overlays", { detail: { ...overlays } })); refresh(); });
     moreGroup.append(b);
     return b;
   });
@@ -164,6 +168,7 @@ export function initLooks(scene) {
     if (sphereNavigation && !wasSphereNavigation) document.body.classList.add("sphere-landing");
     if (!sphereNavigation) document.body.classList.remove("sphere-landing");
     yearShapes(now);
+    try { sessionStorage.setItem(KEY, JSON.stringify({ look: now === "list" ? tab : now, ...overlays })); } catch {}
     const name = CHOICES.find((c) => c.id === palette).label;
     toggle.setAttribute("aria-label", `Looks: ${name}${now === "none" ? "" : `, ${now}`}. Press to choose colors and view.`);
   }
@@ -196,6 +201,7 @@ export function initLooks(scene) {
   // ?wonder=1 opens on the clouds
   if (openingLook().wonder) scene.setWonder(true, true);   // snap: no wire shells closing at load
 
+  if (openingLook().none) go("none");
   refresh();
 
   // What js/keys.js drives
