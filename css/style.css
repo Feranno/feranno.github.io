@@ -281,7 +281,7 @@ nav button.active::before {         /* colored dot before the open section */
 }
 .looks-colors {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   margin: 0 -4px 14px;
 }
 .looks-colors button {
@@ -2096,7 +2096,9 @@ body.boring .year-tip { display: none; }
 mark.fav { background: none; color: inherit; font-style: italic; }
 @media (max-width: 800px) { .names { flex-wrap: wrap; overflow-x: visible; } .names-tabs, .names-sub { flex-wrap: nowrap; overflow-x: auto; gap: 20px; scrollbar-width: none; } }
 
-/* ---------- No shape (js/looks.js): the scene is hidden, the grid and mycelium stay ---------- */
+/* Hide the background while no shape is selected. */
+body.no-shape canvas.scene-canvas, body.no-shape canvas.environment, body.no-shape::before { display: none !important; }
+body.no-shape .peel-h { display: none; }
 
 /* ---------- Phone: plain index and touch controls ---------- */
 @media (max-width: 640px) {

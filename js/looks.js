@@ -109,7 +109,7 @@ export function initLooks(scene) {
   const skinButtons = [...Object.keys(SKINS), "list"].map((s) => {
     const b = el("button", { type: "button", "aria-pressed": "false" }, LABELS[s] ?? s);
     b.dataset.look = s;
-    b.addEventListener("click", () => open_(s));
+    b.addEventListener("click", () => open_(look() === s ? "none" : s));
     (COMMON.has(s) ? shapeGroup : moreGroup).append(b);
     return b;
   });
@@ -122,12 +122,19 @@ export function initLooks(scene) {
     const now = look();
     if (next === now) return;
     if (!next) next = FIRST;
+    if (now === "none") { document.body.classList.remove("no-shape"); scene.setPaused?.(false); }
     if (now === "list") dispatchEvent(new Event("boring-off"));   // unpauses the scene and puts back the shape from before
     if (scene.wonder()) {
       scene.setWonder(false);
       dispatchEvent(new Event("wonder-closed"));                    // js/layers.js starts its count over
     }
-    if (next === "list") {
+    if (next === "none") {
+      tab = next;
+      view.key = "section";
+      scene.setShape("wire");
+      document.body.classList.add("no-shape");
+      scene.setPaused?.(true);
+    } else if (next === "list") {
       const before = scene.shape();
       scene.setShape("boring");
       dispatchEvent(new CustomEvent("boring-on", { detail: before }));
@@ -155,7 +162,7 @@ export function initLooks(scene) {
     if (!sphereNavigation) document.body.classList.remove("sphere-landing");
     yearShapes(now);
     const name = CHOICES.find((c) => c.id === palette).label;
-    toggle.setAttribute("aria-label", `Looks: ${name}, ${now}. Press to choose colors and view.`);
+    toggle.setAttribute("aria-label", `Looks: ${name}${now === "none" ? "" : `, ${now}`}. Press to choose colors and view.`);
   }
 
   function open(yes) {
@@ -179,7 +186,7 @@ export function initLooks(scene) {
   // Esc leaves to the shape from before, which is the wire sphere on a visit that opened here, and
   // the lines are off either way: put the picker's stop back (the one before, else the first)
   addEventListener("boring-off", () => queueMicrotask(() => {
-    if (!inPlain() && !SKINS[tab]) { tab = ""; go(FIRST); }
+    if (!inPlain() && tab !== "none" && !SKINS[tab]) { tab = ""; go(FIRST); }
     refresh();
   }));
 
