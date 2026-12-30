@@ -1,31 +1,24 @@
-// Site nav: About, Projects, Books, Fiction, Thoughts, each with its tab's dot (the Home and Inspiration colors of the names row).
+// Site nav: About, Projects, Books, Fiction and Thoughts, with their section colors.
 // The section in view is lit by aria-current; a press jumps there like the names row does.
-import { SECTIONS } from "./content.js";
-import { state, shellSections } from "./state.js";
-import { sectionColor, onThemeChange } from "./theme.js";
+import { state } from "./state.js";
 import { openSection, readingSections } from "./panel.js";
 
-const NAV = ["about", "projects", "books", "anime", "thoughts"];   // each dot takes its sphere layer's color (sectionColor, so it follows the palette)
+const NAV = [["about", "#a77ac4"], ["projects", "#e0605a"], ["books", "#e8a838"], ["anime", "#4fae7b"], ["thoughts", "#5b8fd9"]];
 
 export function initSiteNav() {
   const nav = document.createElement("div");
   nav.className = "site-nav";
   nav.setAttribute("role", "navigation"); nav.setAttribute("aria-label", "Sections");
-  const buttons = NAV.map((name) => {
+  const buttons = NAV.map(([name, color]) => {
     const b = document.createElement("button");
     b.type = "button";
+    b.style.setProperty("--dot", color);
     b.textContent = readingSections().find((s) => s.name === name).label;
-    b.setAttribute("aria-label", b.textContent);   // phones draw the dot only; the open section's name shows under it
+    b.setAttribute("aria-label", b.textContent);   // phones draw this label in the text-only bottom bar
     b.addEventListener("click", () => openSection(readingSections().find((s) => s.name === name)));
     nav.append(b);
     return [name, b];
   });
-  // In sphere navigation the sphere shows five layers, SECTIONS[0..4] outermost first, one per shellSections name
-  // (js/scene.js: desktopShells). So Books is the third layer (Photos' color), not the Books sphere's color.
-  let shells = null;
-  const layerOf = (name) => { const i = shellSections.indexOf(name); return shells && i >= 0 ? SECTIONS[i] : SECTIONS.find((s) => s.name === ({ links: "anime" }[name] ?? name)); };
-  const paint = () => { shells = document.body.classList.contains("sphere-navigation"); for (const [name, b] of buttons) b.style.setProperty("--dot", sectionColor(layerOf(name), SECTIONS)); };
-  paint(); onThemeChange(paint);
   document.querySelector("header").append(nav);        // below the logo and the breadcrumb
   const main = document.querySelector("main");
   const clipReading = () => {
@@ -41,7 +34,6 @@ export function initSiteNav() {
   clipReading();
   (function tick() {
     requestAnimationFrame(tick);
-    if (shells !== document.body.classList.contains("sphere-navigation")) paint();
     const landing = document.body.matches(".sphere-landing, .cloud-landing");
     for (const [name, b] of buttons) { if (!landing && state.current?.name === name) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }
   })();
