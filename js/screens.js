@@ -125,6 +125,11 @@ export function createScreens(host) {
     const x0 = 4;
     return { x: Math.max(x0, Math.min(innerWidth - 4 - w, r.x)), y: Math.max(4, Math.min(innerHeight - 4 - h, r.y)), w, h };
   };
+  // Video panels reserve a compact control bar above a 16:9 player, including the frame border.
+  const videoRect = (r) => {
+    const w = Math.min(r.w, innerWidth - 8, (innerHeight - 8 - 46) / 0.5625 + 2);
+    return fit({ ...r, w, h: 46 + (w - 2) * 0.5625 });
+  };
   function gesture(s, handle, mode) {
     handle.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || e.target.closest("button")) return;
@@ -136,11 +141,13 @@ export function createScreens(host) {
         const dx = ev.clientX - px, dy = ev.clientY - py;
         const want = mode === "move"
           ? fit({ ...start, x: start.x + dx, y: start.y + dy })
-          : fit({ ...start, w: Math.max(MIN_W, start.w + dx), h: Math.max(MIN_H, start.h + dy) });
+          : s.shape === "video"
+            ? videoRect({ ...start, w: Math.max(190, start.w + dx) })
+            : fit({ ...start, w: Math.max(MIN_W, start.w + dx), h: Math.max(MIN_H, start.h + dy) });
         // a blocked move slides along one axis, else stays where it was
         const tries = mode === "move"
           ? [want, { ...want, x: s.rect.x }, { ...want, y: s.rect.y }]
-          : [want, { ...want, w: s.rect.w }, { ...want, h: s.rect.h }];
+          : s.shape === "video" ? [want] : [want, { ...want, w: s.rect.w }, { ...want, h: s.rect.h }];
         const ok = tries.find((r) => !clash(r, s));
         if (ok) { s.user = ok; s.rect = ok; s.picked = true; apply(s); }
       };
@@ -354,6 +361,7 @@ export function createScreens(host) {
           else { let q = r; while (blocked(q) && q.h > MIN_H) q = { ...q, w: q.w * 0.9, h: q.h * 0.9 }; r = q; }
         }
       }
+      if (s.shape === "video") r = videoRect(r);
       s.rect = r;
       if (!s.user && !s.big) placed.push(r);
       if (!s.el.classList.contains("moving")) apply(s);
