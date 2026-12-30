@@ -74,7 +74,9 @@ export function initBoring(scene) {
       return [sub(s.label ?? s.name), ...(s.tabs ?? [null]).flatMap((tab) => items.filter((it) => !s.tabs || it.tab === tab)).map((it) => row(it, s))];
     };
     // the same three tabs as the page's names row (js/panel.js): Home, Inspiration; no trunk or roots
-    const rowsOf = (t) => t.sections.flatMap(sectionRows);
+    // Home's Contact section sits above Blog, on desktop and phone alike (one tab each)
+    const contact = () => [sub("Contact"), el("p", { class: "b-text" }, "hi! my name is ", el("a", { href: "about/" }, "feranno"), ".")];
+    const rowsOf = (t) => t.sections.flatMap((name) => (t.name === "home" && name === "projects" ? [...contact(), ...sectionRows(name)] : sectionRows(name)));
     return TABS.map((t) => ({ level: "leaves", name: t.label, id: t.name, rows: rowsOf(t) })).filter((g) => g.rows.length);
   };
   // one tab (phones too): the picked tab's group alone, the others hidden
