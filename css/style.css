@@ -917,6 +917,21 @@ main h2:focus { outline: none; }
   transition: transform 0.3s;
 }
 
+/* Fiction on a phone (class set in panel.js): the proportions of AniList's phone grid, measured at 390 px:
+   three posters across at about 2:3, 12px across and 20px down between them, a 12px/17px semibold title
+   in at most two lines, left-aligned. The page scrolls down; there is no sideways shelf. */
+.poster-grid .columns { gap: 12px; }
+.poster-grid .column { gap: 20px; }
+.poster-grid .card { gap: 6px; text-align: left; min-height: 44px; }
+.poster-grid .card-frame { border-radius: 4px; }
+.poster-grid .card img { aspect-ratio: 2 / 3; object-fit: cover; }
+.poster-grid .card span {
+  font-size: 12px; line-height: 17px; font-weight: 600;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  min-height: 34px;                  /* a one-line title keeps the row's height */
+}
+.poster-grid .card-frame.blank { aspect-ratio: 2 / 3; }
+
 /* Hover with a mouse: the poster zooms up over its neighbours */
 @media (hover: hover) {
   .card:hover { position: relative; z-index: 10; }
