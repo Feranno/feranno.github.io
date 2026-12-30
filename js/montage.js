@@ -12,6 +12,7 @@
 
 import { inMontage } from "./montage-frame.js";
 import { TEXT } from "./montage-text.js";
+const CONAN_TITLE = "Conan's Full Q&A At The Oxford Union | Conan Without Borders";   // the list record's title (js/lists.js)
 import { SHOTS, shotAt, skipPast, clickAt, WAIT_S, DRAG_S, SETTLE_S, TOTAL_S, ease, isPhone, panelRect, dragAt, toViewport } from "./montage-plan.js";
 
 const el = (tag, attrs = {}, ...kids) => {
@@ -386,6 +387,14 @@ export function initMontage() {
           r.done = true; cursor.hidden = true; setShot("");
           // the copy's year screens are looping videos; the finished panel stays up, so they stop here
           for (const f of doc()?.querySelectorAll(".yui-screens iframe") ?? []) f.remove();
+          // the ending: the real page opens the Conan Q&A in its own video screen (the route the lookup uses), which stays up after the panel closes
+          let tries = 0;
+          const openConan = () => {
+            if (run !== r) return;
+            if (!dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + CONAN_TITLE, cancelable: true })) || ++tries >= 25) return;
+            setTimeout(openConan, 200);
+          };
+          openConan();
           setTimeout(() => { if (run === r) { stop(); entry.focus(); } }, 1500);   // the finished panel closes by itself 1.5 s later, unless the visitor already closed it or replayed (run is then null or another run)
         }
       }
