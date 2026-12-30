@@ -46,9 +46,10 @@
 
   <!-- Fonts: the system sans stack, as on anniehu.com; nothing to load -->
 
-  <link rel="stylesheet" href="css/project-surface.css?v=2027-01-01pl">
-  <link rel="stylesheet" href="css/style.css?v=2027-01-01pl">
-  <link rel="stylesheet" href="css/things-tabs.css?v=2027-01-01pl">
+  <script src="cache-tag.js"></script>
+<script>cacheTag.css("css/project-surface.css");</script>
+  <script>cacheTag.css("css/style.css");</script>
+  <script>cacheTag.css("css/things-tabs.css");</script>
 
   <!-- The site opens on the sea glass palette, the cloud and the grid; the look picker
        in the top-right changes both until the page reloads (js/looks.js, js/theme.js). -->
@@ -58,51 +59,49 @@
        Our own files carry ?v=: browsers keep JS for ~10 minutes, so after an
        update, change the version here (and on style.css above) to make every
        visitor fetch the new files at once instead of mixing old and new. -->
-  <script type="importmap">
-    { "imports": {
-      "three": "./js/vendor/three.js?v=2027-01-01pl",
-      "./js/main.js": "./js/main.js?v=2027-01-01pl",
-      "./js/panel.js": "./js/panel.js?v=2027-01-01pl",
-      "./js/things-tabs.js": "./js/things-tabs.js?v=2027-01-01pl",
-      "./js/scene.js": "./js/scene.js?v=2027-01-01pl",
-      "./js/input.js": "./js/input.js?v=2027-01-01pl",
-      "./js/config.js": "./js/config.js?v=2027-01-01pl",
-      "./js/content.js": "./js/content.js?v=2027-01-01pl",
-      "./js/state.js": "./js/state.js?v=2027-01-01pl",
-      "./js/theme.js": "./js/theme.js?v=2027-01-01pl",
-      "./js/sap1.js": "./js/sap1.js?v=2027-01-01pl",
-      "./js/floorplan.js": "./js/floorplan.js?v=2027-01-01pl",
-      "./js/fpcompare.js": "./js/fpcompare.js?v=2027-01-01pl",
-      "./js/logo.js": "./js/logo.js?v=2027-01-01pl",
-      "./js/looks.js": "./js/looks.js?v=2027-01-01pl",
-      "./js/walk.js": "./js/walk.js?v=2027-01-01pl",
-      "./js/sitenav.js": "./js/sitenav.js?v=2027-01-01pl",
-      "./js/timefilter.js": "./js/timefilter.js?v=2027-01-01pl",
-      "./js/timebands.js": "./js/timebands.js?v=2027-01-01pl",
-      "./js/boring.js": "./js/boring.js?v=2027-01-01pl",
-      "./js/grid.js": "./js/grid.js?v=2027-01-01pl",
-      "./js/environment.js": "./js/environment.js?v=2027-01-01pl",
-      "./js/screens.js": "./js/screens.js?v=2027-01-01pl",
-      "./js/yearlayout.js": "./js/yearlayout.js?v=2027-01-01pl",
-      "./js/yearshapes.js": "./js/yearshapes.js?v=2027-01-01pl",
-      "./js/yearscreens.js": "./js/yearscreens.js?v=2027-01-01pl",
-      "./js/refused.js": "./js/refused.js?v=2027-01-01pl",
-      "./js/lists.js": "./js/lists.js?v=2027-01-01pl",
-      "./js/sap1-timeline.js": "./js/sap1-timeline.js?v=2027-01-01pl",
-      "./js/percolate.js": "./js/percolate.js?v=2027-01-01pl",
-      "./js/riddle.js": "./js/riddle.js?v=2027-01-01pl",
-      "./js/views.js": "./js/views.js?v=2027-01-01pl",
-      "./js/trail.js": "./js/trail.js?v=2027-01-01pl",
-      "./js/forks.js": "./js/forks.js?v=2027-01-01pl",
-      "./js/keys.js": "./js/keys.js?v=2027-01-01pl",
-      "./js/montage.js": "./js/montage.js?v=2027-01-01pl",
-      "./js/montage-plan.js": "./js/montage-plan.js?v=2027-01-01pl",
-      "./js/montage-text.js": "./js/montage-text.js?v=2027-01-01pl",
-      "./js/montage-frame.js": "./js/montage-frame.js?v=2027-01-01pl"
-    } }
-  </script>
+  <script>cacheTag.importMap({
+      "three": "./js/vendor/three.js",
+      "./js/main.js": "./js/main.js",
+      "./js/panel.js": "./js/panel.js",
+      "./js/things-tabs.js": "./js/things-tabs.js",
+      "./js/scene.js": "./js/scene.js",
+      "./js/input.js": "./js/input.js",
+      "./js/config.js": "./js/config.js",
+      "./js/content.js": "./js/content.js",
+      "./js/state.js": "./js/state.js",
+      "./js/theme.js": "./js/theme.js",
+      "./js/sap1.js": "./js/sap1.js",
+      "./js/floorplan.js": "./js/floorplan.js",
+      "./js/fpcompare.js": "./js/fpcompare.js",
+      "./js/logo.js": "./js/logo.js",
+      "./js/looks.js": "./js/looks.js",
+      "./js/walk.js": "./js/walk.js",
+      "./js/sitenav.js": "./js/sitenav.js",
+      "./js/timefilter.js": "./js/timefilter.js",
+      "./js/timebands.js": "./js/timebands.js",
+      "./js/boring.js": "./js/boring.js",
+      "./js/grid.js": "./js/grid.js",
+      "./js/environment.js": "./js/environment.js",
+      "./js/screens.js": "./js/screens.js",
+      "./js/yearlayout.js": "./js/yearlayout.js",
+      "./js/yearshapes.js": "./js/yearshapes.js",
+      "./js/yearscreens.js": "./js/yearscreens.js",
+      "./js/refused.js": "./js/refused.js",
+      "./js/lists.js": "./js/lists.js",
+      "./js/sap1-timeline.js": "./js/sap1-timeline.js",
+      "./js/percolate.js": "./js/percolate.js",
+      "./js/riddle.js": "./js/riddle.js",
+      "./js/views.js": "./js/views.js",
+      "./js/trail.js": "./js/trail.js",
+      "./js/forks.js": "./js/forks.js",
+      "./js/keys.js": "./js/keys.js",
+      "./js/montage.js": "./js/montage.js",
+      "./js/montage-plan.js": "./js/montage-plan.js",
+      "./js/montage-text.js": "./js/montage-text.js",
+      "./js/montage-frame.js": "./js/montage-frame.js"
+    });</script>
   <!-- Modules wait for the page to finish loading, so this is safe in <head> -->
-  <script type="module" src="js/main.js?v=2027-01-01pl"></script>
+  <script>cacheTag.script("js/main.js", {type: "module"});</script>
 </head>
 
 <body>
@@ -193,7 +192,7 @@
     <p class="noscript">This site needs JavaScript to show its sections.</p>
   </noscript>
 
-<script type="module" src="js/yt-preview.js?v=2027-01-01pl"></script>
+<script>cacheTag.script("js/yt-preview.js", {type: "module"});</script>
 </body>
 
 </html>

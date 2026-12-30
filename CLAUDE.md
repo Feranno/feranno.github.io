@@ -3,11 +3,13 @@
 Static site on GitHub Pages; no build step. The general rules are in ../CLAUDE.md.
 
 ## Shipping
-- Ship with `/ship-site` (it runs `tools/ship.sh`). It bumps the cache tags, commits with the no-reply email, pushes, waits for Pages and checks that the live files match.
+- Ship with `/ship-site` (it runs `tools/ship.sh`). It bumps the cache tag in `cache-tag.js`, commits with the no-reply email, pushes, waits for Pages and checks that the live files match.
 - Untracked files (drafts, `*-drafts.md`, `poster-originals/`, `practice/`) are never added unless named.
 
 ## Cache tags
-- `index.html` (the sphere home, at the site root; the Letter to Yvonne home is `2026/index.html`, and `spheres.html` only forwards to the root) loads every script through an import map with one shared `?v=YYYY-MM-DD<letter>` tag. Any change under `js/` or `css/` needs a new tag on every occurrence, or visitors keep the old copy. `tools/ship.sh` handles this.
+- The cache tag (`YYYY-MM-DD<letter>`) lives on the first line of `cache-tag.js` at the site root and nowhere else. Every page loads that file first, with no `?v=` of its own, then writes its own scripts and styles through it: `cacheTag.css(href)`, `cacheTag.script(src, attrs)` and `cacheTag.importMap({...})`; inline code reads `CACHE_TAG`. Static `import` lines in a page name the plain file, and the page's `cacheTag.importMap` adds the tag. A new page copies that pattern; never type a `?v=` into HTML.
+- Any change under `js/` or `css/` needs a new tag. `tools/ship.sh` sets it: the next letter after the current tag (or `<today>a` when today is later), so a tag is never reused. For a pull request or web edit, the Bump cache tag workflow does the same after merge when `cache-tag.js` was not part of the push. A build that opens beside another changes only that one line.
+- `index.html` (the sphere home, at the site root; the Letter to Yvonne home is `2026/index.html`, and `spheres.html` only forwards to the root) lists every module in its import map; add a new module to that list.
 
 ## Previewing
 - Use the `site` server from `.claude/launch.json` (port 8787) to try things out, especially defaults like palette, grid or open section. Use URL params (`?open=…&palette=…&grid=…`) to compare options without pushing.

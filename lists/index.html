@@ -16,8 +16,9 @@
   <meta name="description" content="Links Feranno keeps coming back to.">
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="../js/page-theme.js?v=2026-12-31k" data-default="light" data-toggle="off"></script>
-  <link rel="stylesheet" href="../css/things-tabs.css?v=2026-12-31k">
+  <script src="../cache-tag.js"></script>
+<script>cacheTag.script("../js/page-theme.js", {"data-default": "light", "data-toggle": "off"});</script>
+  <script>cacheTag.css("../css/things-tabs.css");</script>
   <style>
     /* White paper, near-black ink, warm gray lines, one blue. Light only. */
     :root {
@@ -136,10 +137,11 @@
     </table>
   </main>
 
-  <script type="module">
-    import { oldestFirst, dateOf, formatDate, formatMinutes, lengthOf, isEstimate, KINDS, kindOf, isVideo, dailyLink, dailyPool, DAILY } from "../js/lists.js?v=2027-01-01pl";
+  <script>cacheTag.importMap({"../js/lists.js": "../js/lists.js", "../js/things-tabs.js": "../js/things-tabs.js"});</script>
+<script type="module">
+    import { oldestFirst, dateOf, formatDate, formatMinutes, lengthOf, isEstimate, KINDS, kindOf, isVideo, dailyLink, dailyPool, DAILY } from "../js/lists.js";
 
-    import { DOTS, thingsToggle } from "../js/things-tabs.js?v=2026-12-30b";
+    import { DOTS, thingsToggle } from "../js/things-tabs.js";
 
     // ---- Today's link ----
     // The same pick for everyone each day. This browser remembers which links
@@ -257,7 +259,7 @@
     render();
 
   </script>
-<script src="../js/abyss-cycle.js?v=2026-12-29m"></script>
-<script type="module" src="../js/yt-preview.js?v=2026-12-26a"></script>
+<script>cacheTag.script("../js/abyss-cycle.js", {});</script>
+<script>cacheTag.script("../js/yt-preview.js", {type: "module"});</script>
 </body>
 </html>
