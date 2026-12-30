@@ -16,7 +16,7 @@ import { initGrid } from "./grid.js";
 import { initKeys } from "./keys.js";
 import * as panelApi from "./panel.js";
 import * as themeApi from "./theme.js";
-import { state, shellSections } from "./state.js";
+import { state } from "./state.js";
 import { records } from "./views.js";
 import { initInput } from "./input.js";
 import { initTheme } from "./theme.js";
@@ -174,25 +174,6 @@ function lazyScene() {
 initSiteNav();
 initTimeFilter(scene);   // H peels the sphere's shells and the links they hold (js/timefilter.js)
 
-// Name only the shell under the pointer; the sphere itself stays free of tags.
-const shellLabel = document.createElement("span");
-shellLabel.className = "shell-label";
-shellLabel.hidden = true;
-document.body.append(shellLabel);
-function placeShellLabel() {
-  const i = scene.layers().indexOf(state.hovered);
-  const name = document.body.classList.contains("sphere-navigation") && i >= 0 && scene.shellVisible(i) ? shellSections[i] : null;
-  const section = name && panelApi.readingSections().find((s) => s.name === name);
-  shellLabel.hidden = !section;
-  if (section) {
-    shellLabel.textContent = section.label ?? section.name;
-    const x = Math.min(innerWidth - 100, Math.max(0, (state.mouse.x + 1) * innerWidth / 2 + 14));
-    const y = Math.min(innerHeight - 28, Math.max(0, (1 - state.mouse.y) * innerHeight / 2 + 14));
-    shellLabel.style.transform = `translate(${x}px, ${y}px)`;
-  }
-  requestAnimationFrame(placeShellLabel);
-}
-requestAnimationFrame(placeShellLabel);
 initLogo();   // press the logo for the next of three marks (js/logo.js)
 if (!PHONE) initMontage();   // the opening: a pretend cursor draws a panel and plays the site's montage, the video in a panel beside it (js/montage.js)
 
