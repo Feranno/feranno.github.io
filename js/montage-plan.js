@@ -5,7 +5,7 @@
 // js/montage.js plays it. Words live in js/montage-text.js, never here.
 // ================================================================
 
-export const WAIT_S = 0.2, DRAG_S = 1.0, SETTLE_S = 0.2, TOTAL_S = 22.9;
+export const WAIT_S = 0.2, DRAG_S = 1.0, SETTLE_S = 0.2, TOTAL_S = 21.4;
 
 // How long the cursor rests on a target before it presses: long enough for a first-time viewer to see where it is going (0.4 to 0.5 s)
 export const DWELL_S = 0.4;
@@ -29,22 +29,20 @@ export const SHOTS = [
     { at: 3.5, click: { find: "a[href^=\"projects/\"]", has: "document" }, dur: 0.45 },
     { at: 5.6, click: { find: "a.back" }, dur: 0.45 } ] },
   // the computer project: its card opens the page, the page scrolls down to the SAP-1 diagram, ▶ runs it, and the clock speed (a number) is dragged left to slow it
-  { id: "computer", from: 6.5, to: 12.4, steps: [
+  { id: "computer", from: 6.5, to: 12.8, steps: [
     { at: 6.5, click: computer, dur: 0.45 },
     { at: 7.4, scroll: play, dur: 1.2 },
     { at: 8.6, click: play, dur: 0.45 },
     { at: 10.2, drag: { find: ".sap-speed" }, dx: -42, span: 0.7, dur: 0.45 },
     { at: 11.9, click: { find: "dialog[open] button.detail-back" }, dur: 0.45 } ] },
-  { id: "thoughts", from: 12.4, to: 14.2, steps: [
-    { beat: "thoughts", at: 12.5, click: nav("Thoughts"), dur: 0.45 } ] },
   // Fiction's 2026 tab holds the Imagination card; pressing it loads Imagination's own page in the copy, whose "lists" link leads to Lists, whose "← home" link returns to the home page
-  { id: "pages", from: 14.2, to: 22.9, steps: [
-    { beat: "fiction", at: 14.3, click: nav("Fiction"), dur: 0.45 },
-    { beat: "fiction", at: 15.7, click: { find: "#read-anime button", text: "2026" }, dur: 0.45 },
-    { beat: "imagination", at: 17.0, click: { find: "#read-anime a.card", has: "imagination" }, dur: 0.45 },
-    { beat: "lists", at: 19.0, click: { find: "header a.home" }, dur: 0.45 },
-    { beat: "home", at: 21.0, click: { find: "a.home" }, dur: 0.45 },
-    { at: 22.2, leave: true, dur: 0.7 } ] },
+  { id: "pages", from: 12.8, to: 21.4, steps: [
+    { beat: "fiction", at: 12.8, click: nav("Fiction"), dur: 0.45 },
+    { beat: "fiction", at: 14.2, click: { find: "#read-anime button", text: "2026" }, dur: 0.45 },
+    { beat: "imagination", at: 15.5, click: { find: "#read-anime a.card", has: "imagination" }, dur: 0.45 },
+    { beat: "lists", at: 17.5, click: { find: "header a.home" }, dur: 0.45 },
+    { beat: "home", at: 19.5, click: { find: "a.home" }, dur: 0.45 },
+    { at: 20.7, leave: true, dur: 0.7 } ] },
 ];
 
 // The second a click step presses: the cursor moves for `dur`, then rests
