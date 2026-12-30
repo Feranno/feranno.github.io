@@ -10,6 +10,7 @@ import { DRAG_SPEED, CLICK_TOLERANCE, UI_ELEMENTS } from "./config.js";
 import { state, shellSections } from "./state.js";
 import { openSection, goHome, sectionFromMenu, readingSections } from "./panel.js";
 import { islandAt } from "./environment.js";
+import { isPhone } from "./montage-plan.js";
 
 // `scene` is what createScene() returned. We need its sectionAt() and canvas.
 export function initInput(scene) {
@@ -88,7 +89,7 @@ export function initInput(scene) {
     }
     // the year shapes' links, strands and children come before the spheres they sit on
     const tapped = scene.sectionAt(e.clientX, e.clientY);
-    const year = isOpenCenter(tapped) ? null : scene.yearAt(e.clientX, e.clientY);
+    const year = isOpenCenter(tapped) || isPhone(innerWidth, matchMedia("(pointer: coarse)").matches) ? null : scene.yearAt(e.clientX, e.clientY);
     if (year) { dispatchEvent(new CustomEvent("year-press", { detail: year })); return; }
     // not a sphere: maybe a world line or its tip (js/environment.js), which knows where it leads
     const island = tapped ? null : islandAt(e.clientX, e.clientY);

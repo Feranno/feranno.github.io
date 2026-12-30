@@ -67,28 +67,17 @@ export function initYearShapes(scene) {
     screens.show(rec);
   }
 
-  let tapped = null;                       // the node a phone tap is holding (its text shown, the animation stopped)
-  const untap = () => { if (tapped == null) return; tapped = null; scene.setHold(false); tip.hidden = true; };
   addEventListener("year-press", (e) => {
     if (!mode) return;
     const { rec } = e.detail;
     if (!rec) return;   // wire strands take no press
     if (!rec.url) return;
-    // phones: the first tap on a node shows its title and stops the animation; a second tap on the same node opens it
-    if (isPhone(innerWidth, matchMedia("(pointer: coarse)").matches)) {
-      if (tapped !== rec.id) {
-        tapped = rec.id;
-        scene.setHold(true);
-        const at = scene.yearLight(rec.id);
-        say(rec.title ?? "", at?.x ?? e.detail.x ?? innerWidth / 2, at?.y ?? e.detail.y ?? innerHeight / 2);
-        return;
-      }
-      untap();
-    }
+    // phones: cloud nodes take no taps (no text, no hold, no link)
+    if (isPhone(innerWidth, matchMedia("(pointer: coarse)").matches)) return;
     window.open(rec.url, "_blank", "noopener");
   });
   addEventListener("year-pick", (e) => { if (mode) toggle(e.detail); });
-  addEventListener("year-clear", () => { untap(); if (mode && picked) pick(null); });
+  addEventListener("year-clear", () => { if (mode && picked) pick(null); });
   addEventListener("arc-link", (e) => { if (mode) show(byId.get(e.detail)); });
   // a Things I like link pressed on the Links tab (js/panel.js): where the left boxes cannot show (the docked screen, a phone) the shapes
   // fill that screen and cancel the event so no tab opens, as js/environment.js does; elsewhere js/panel.js handles the row
@@ -109,7 +98,6 @@ export function initYearShapes(scene) {
   };
   const say = (text, x, y) => { tip.hidden = !text; if (text) { tip.textContent = text; place(x, y); } };
   addEventListener("pointermove", (e) => {
-    if (tapped != null) return;   // a held phone tap stays until another tap
     if (plain || e.pointerType !== "mouse" || e.target.closest?.("main, button, a, .looks, .yui-screen")) { scene.setHold(false); return say("", 0, 0); }
     const center = document.body.classList.contains("sphere-navigation") && !document.body.classList.contains("sphere-landing") &&
       state.current?.name === "thoughts" && state.hovered && scene.layers().indexOf(state.hovered) === scene.layers().length - 1;
