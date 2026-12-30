@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>fictional worlds</title>
-<link rel="stylesheet" href="../../css/project-surface.css?v=2026-12-31q">
+<link rel="stylesheet" href="../../css/project-surface.css?v=2026-12-31r">
 <script>
   if (window.frameElement?.classList.contains("detail-embed")) {
     document.documentElement.classList.add("embedded-project");
   } else {
-    import("../../js/theme.js?v=2026-12-31q").then(({ initTheme }) => initTheme());
+    import("../../js/theme.js?v=2026-12-31r").then(({ initTheme }) => initTheme());
   }
 </script>
 <style>
@@ -125,6 +125,7 @@
 
   /* narrow: pages stack, one under the other */
   @media (max-width: 680px) {
+    .diary { max-width: none; }   /* the height cap above is for side-by-side pages; in a short frame it went below zero and hid the diary */
     .spread { grid-template-columns: 1fr; aspect-ratio: auto; }
     .page { aspect-ratio: 16 / 20.8; }
     .page.l, .page.r { border-radius: 4px; box-shadow: none; }
