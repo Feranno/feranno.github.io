@@ -9,7 +9,7 @@
   body { margin: 0; background: transparent; color: var(--text, #dbe3ee); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 28px 20px 20px; }
   :root[data-theme="light"] { color-scheme: light; }
   html:not(.embedded-project) body { background: #0b1016; }
-  html.embedded-project body { background: color-mix(in srgb, var(--panel, #141829) 62%, transparent); }
+  html.embedded-project body { background: transparent; }
   h1 { font-size: 22px; line-height: 1.3; font-weight: 600; margin: 0 0 18px; }
 
   /* the diary: one spread per row, two paper pages with a gutter between them */
@@ -51,8 +51,8 @@
   .read { position: absolute; z-index: 30; display: none; bottom: calc(100% + 8px); transform: translateX(-50%); white-space: nowrap; pointer-events: none; font: 600 11px/1.35 ui-monospace, monospace; color: #2d3642; background: linear-gradient(#f7f9fb, #dde3ea); border: 1px solid #fff; box-shadow: 0 0 0 1px rgba(90,110,130,.4), 0 6px 16px rgba(0,0,0,.4); border-radius: 4px; padding: 5px 9px; }
   .read small { display: block; font: 400 10.5px/1.3 -apple-system, BlinkMacSystemFont, sans-serif; color: #55606e; }
   .stage { display: grid; grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 681px) { .stage { grid-template-columns: minmax(0, 820px) minmax(220px, 1fr); column-gap: clamp(14px, 2vw, 28px); align-items: start; } .stage .diary { grid-column: 1; } .stage .bar { grid-column: 1; } .stage .summary { grid-column: 2; grid-row: 1 / span 2; margin: 0; position: sticky; top: 20px; max-height: calc(100svh - 80px); overflow-y: auto; padding-right: 8px; } }
-  .summary { max-width: 1120px; margin: 12px 0 0; font: 14px/1.55 Georgia, serif; color: var(--soft, #c3cedc); }
+  @media (min-width: 681px) { .stage { grid-template-columns: minmax(0, min(820px, calc((100svh - 260px) * 16 / 10.4))) minmax(220px, 1fr); column-gap: clamp(14px, 2vw, 28px); align-items: start; } .stage .diary { grid-column: 1; } .stage .bar { grid-column: 1; } .stage .summary { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding-right: 8px; } }
+  .summary { max-width: 1120px; margin: 12px 0 0; font: 14px/1.55 Georgia, serif; color: var(--text, #dbe3ee); }
   .summary a { color: var(--muted, #9fb0c6); }
   .hint { position: absolute; top: 50%; z-index: 6; transform: translateY(-50%); font: 700 28px/1 sans-serif; color: var(--accent, #2b2a33); background: none; width: 38px; height: 38px; display: grid; place-items: center; pointer-events: none; }
   .hint.l { left: 4px; } .hint.r { right: 4px; }
@@ -149,7 +149,7 @@ const PLACES = ["Town of Beginnings", "Black Iron Palace", "Tolbana", "Taft", "S
 function rows(list) {
   const groups = [];
   list.forEach(p => { let g = groups.find(g => g.f === p.f); if (!g) groups.push(g = { f: p.f, items: [] }); g.items.push(p); });
-  const TAB = .1, X0 = .09, Y0 = .13, H = .81 * 1.3, PW = .84 - TAB - .015, GG = .03;
+  const TAB = .1, X0 = .09, Y0 = .23, H = .71 * 1.3, PW = .84 - TAB - .015, GG = .03;
   let best = null;
   for (let c = 1; c <= 12; c++) {
     const cw = Math.min(PW / c, .42), w = cw * .92, ph = w * .78 + cw * .05;
