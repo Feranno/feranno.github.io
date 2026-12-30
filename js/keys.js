@@ -10,8 +10,6 @@
 // Styles: css/style.css, "Keys".
 // ================================================================
 
-// The view a stop opens, by its name in js/looks.js (the same names the look picker shows)
-
 // Is this keydown the palette's key: ⌘K or Ctrl K, with no Shift or Alt
 export const isPaletteKey = (e) => (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === "k";
 
@@ -45,27 +43,15 @@ const el = (tag, attrs = {}, ...kids) => {
 
 // d: { state, SECTIONS, panel, looks, boring, theme, records }
 export function initKeys(d) {
-  const { state, panel, looks } = d;
+  const { panel } = d;
   const recs = d.records();
   const sections = () => panel.readingSections();
   function toSection(to) {
     if (!to) return false;
     panel.openSection(to);
   }
-  // A video link opens in the cloud's floating screens (js/yearshapes.js answers "arc-link-list" and cancels it, js/screens.js plays it muted
-  // and claims the one sound slot only when its sound button is pressed). Other looks go to the cloud first; a link the screens refuse opens in a new tab.
-  const isVideoUrl = (u) => /youtube\.com|youtu\.be|vimeo\.com/.test(u);
-  function openInCloud(r) {
-    if (looks.look() !== "cloud") looks.go("cloud");
-    let tries = 0;
-    const attempt = () => {
-      if (!dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + r.title, cancelable: true }))) return;
-      if (++tries < 25) setTimeout(attempt, 200); else window.open(r.url, "_blank", "noopener");
-    };
-    attempt();
-  }
   function openRecord(r) {
-    if (r.url) { if (isVideoUrl(r.url)) openInCloud(r); else window.open(r.url, "_blank", "noopener"); return; }
+    if (r.url) { window.open(r.url, "_blank", "noopener"); return; }
     if (r.item && (r.item.image || r.item.note || r.item.video || r.item.noteHref)) panel.openItem(r.item);   // (a card that only links to a page goes there)
     else if (r.item) { const s = d.SECTIONS.find((x) => x.name === r.section); if (s) panel.openSection(s); }
   }
