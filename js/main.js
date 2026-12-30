@@ -176,24 +176,3 @@ initTimeFilter(scene);   // H peels the sphere's shells and the links they hold 
 
 initLogo();   // press the logo for the next of three marks (js/logo.js)
 if (!PHONE) initMontage();   // the opening: a pretend cursor draws a panel and plays the site's montage, the video in a panel beside it (js/montage.js)
-
-// The montage entry sits under the section list; until a visitor has been here once, it is in the accent color and breathes
-// (styles: css/style.css, "Montage entry").
-if (!PHONE) {
-  const header = document.querySelector("header");
-  const playEntry = document.querySelector(".montage-entry");
-  if (header && playEntry) {
-    const nook = document.createElement("div");
-    nook.className = "entry-nook";
-    nook.append(playEntry);
-    header.append(nook);
-    let seen = false;
-    try { seen = localStorage.getItem("entries-seen") === "1"; } catch {}
-    if (!seen) {
-      nook.classList.add("first-visit");
-      const settle = () => { try { localStorage.setItem("entries-seen", "1"); } catch {} nook.classList.remove("first-visit"); };
-      nook.addEventListener("click", settle);
-      addEventListener("pagehide", () => { try { localStorage.setItem("entries-seen", "1"); } catch {} });
-    }
-  }
-}
