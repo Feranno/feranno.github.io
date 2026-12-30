@@ -2273,11 +2273,11 @@ body.boring .site-nav { display: none; }   /* the plain index has its own names 
 body[data-look="wire"] .entry-nook { display: none; }   /* no montage entry in wire */
 .search-hint { display: none !important; }   /* the ⌘K badge and search icon are not shown; the shortcut still works */
 
-/* Panel controls: a quiet bar above the video, bold glyphs (26 px in 44 px targets), borderless, blended into the palette */
+/* Panel controls: a quiet bar above the video, thin line icons (24 px in 44 px targets), borderless, blended into the palette */
 .yui-screen:not(.montage-panel) { --bar: 48px; border-color: color-mix(in srgb, var(--c) 28%, transparent); }
 .yui-screen:not(.montage-panel) .ys-bar { height: var(--bar); opacity: 1; background: color-mix(in srgb, var(--bg) 72%, transparent); padding: 0 6px; gap: 2px; }
 .yui-screen:not(.montage-panel) .ys-body, .yui-screen:not(.montage-panel) .ys-body iframe { inset: var(--bar) 0 0 0; height: calc(100% - var(--bar)); }
-.yui-screen:not(.montage-panel) .ys-bar button { display: flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; font: 700 26px/44px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text); opacity: 1; transition: opacity .15s, color .15s; }
+.yui-screen:not(.montage-panel) .ys-bar button { display: flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; color: var(--text); opacity: .85; transition: opacity .15s, color .15s; }
 .yui-screen:not(.montage-panel) .ys-bar button svg { display: block; }
 .yui-screen:not(.montage-panel) .ys-bar button:hover, .yui-screen:not(.montage-panel) .ys-bar button[aria-pressed="true"] { opacity: 1; color: var(--accent, var(--c)); }
 .yui-screen:not(.montage-panel) .ys-bar button:focus-visible { outline: 1px solid var(--text); outline-offset: -6px; }
