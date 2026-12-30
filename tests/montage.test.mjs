@@ -29,7 +29,7 @@ test("every step of a shot starts inside that shot and no step is out of order",
 
 test("the route reaches each page by pressing its real control, in the captain's order, ending Imagination, Lists, home", () => {
   assert.deepEqual(presses.map(label), [
-    ".site-nav button:Projects", "a[href^=\"projects/\"]~document", "a.back",
+    ".site-nav button:Blog", "a[href^=\"projects/\"]~document", "a.back",
     "#read-projects img[alt^=\"building a computer\"]", ".sap-controls [data-act=play]", ".sap-speed", "dialog[open] button.detail-back",
     ".site-nav button:Fiction", "#read-anime button:2026", "#read-anime a.card~imagination",
     "header a.home", "a.home"]);

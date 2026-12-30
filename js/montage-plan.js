@@ -23,8 +23,8 @@ const computer = { find: "#read-projects img[alt^=\"building a computer\"]" };
 const play = { find: ".sap-controls [data-act=play]" };
 export const SHOTS = [
   { id: "sections", from: 0, to: 3.4, steps: [
-    { beat: "projects", at: 2.55, click: nav("Projects"), dur: 0.45 } ] },
-  // a project's Document link opens its real page in the copy; that page's own "← Projects" link comes back
+    { beat: "projects", at: 2.55, click: nav("Blog"), dur: 0.45 } ] },
+  // a project's Document link opens its real page in the copy; that page's own "← Blog" link comes back
   { id: "project", from: 3.4, to: 6.5, steps: [
     { at: 3.5, click: { find: "a[href^=\"projects/\"]", has: "document" }, dur: 0.45 },
     { at: 5.6, click: { find: "a.back" }, dur: 0.45 } ] },

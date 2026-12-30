@@ -62,7 +62,7 @@ const SECTION_LIST = [
   },
   {
     name: "projects",
-    label: "Projects",               // the menu and the page title; links still use ?open=projects
+    label: "Blog",                   // the menu and the page title; links still use ?open=projects
     layout: "profile",               // ekzhang.com/projects style: contents band, then one section per project
     columns: 3,
     radius: 2.2,
