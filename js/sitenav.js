@@ -5,7 +5,7 @@ import { state, shellSections } from "./state.js";
 import { sectionColor, onThemeChange } from "./theme.js";
 import { openSection, readingSections } from "./panel.js";
 
-const NAV = ["about", "projects", "books", "anime", "thoughts", "links"];   // each dot takes its sphere layer's color (sectionColor, so it follows the palette)
+const NAV = ["about", "projects", "books", "anime", "thoughts"];   // each dot takes its sphere layer's color (sectionColor, so it follows the palette)
 
 export function initSiteNav() {
   const nav = document.createElement("div");
@@ -15,7 +15,6 @@ export function initSiteNav() {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = readingSections().find((s) => s.name === name).label;
-    if (name === "links") b.className = "site-nav-desktop";
     b.addEventListener("click", () => openSection(readingSections().find((s) => s.name === name)));
     nav.append(b);
     return [name, b];
