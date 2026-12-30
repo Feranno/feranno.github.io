@@ -32,6 +32,10 @@ export { DAILY };
 export const LISTS_DRAFT = "thoughts";          // chosen 2026-11-28 (B · Margin)
 
 export const LINKS = [
+  { tone: "serious", title: "Flowers For Algernon by Daniel Keyes", by: "Sourish Jasti",
+    url: "https://sourishjasti.com/p/flowers-for-algernon-by-daniel-keyes", published: "2026-05-24" },
+  { tone: "serious", title: "Construct beliefs actively", by: "Sidney Hough",
+    url: "https://sidney.com/blog/active-beliefs/", words: 514, published: "2021-07-07" },
   { tone: "serious", title: "Resentment is needing others to change so you can stay the same", by: "Carmen, Altered",
     url: "https://altered.substack.com/p/resentment", words: 1360, published: "2026-03-14",
     image: "https://substackcdn.com/image/fetch/$s_!V8GP!,w_1200,h_675,c_fill,f_jpg,q_auto:good,fl_progressive:steep,g_auto/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa965ae01-31eb-4d4e-a813-be050fdfe392_622x375.jpeg" },
