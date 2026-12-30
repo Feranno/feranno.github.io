@@ -1519,7 +1519,14 @@ async function openPopup(item, card) {
     popupEmbed.title = item.title;
     // replace, never assign src: a new src adds a history entry of its own, and Back would step inside the card
     try { popupEmbed.contentWindow.location.replace(new URL(item.embed, location.href).href); } catch { popupEmbed.src = item.embed; }
-    popupEmbed.onload = () => {                    // Escape inside it still closes the card
+    popupEmbed.onload = () => {                    // the page wears the site's palette, over the card's translucent overlay
+      try {
+        const doc = popupEmbed.contentDocument, theme = getComputedStyle(document.documentElement);
+        for (const name of ["--text", "--soft", "--muted", "--accent", "--line"]) doc.documentElement.style.setProperty(name, theme.getPropertyValue(name));
+        if (document.documentElement.dataset.theme === "light") doc.documentElement.dataset.theme = "light";
+        doc.documentElement.classList.add("embedded-project");
+      } catch {}
+      // Escape inside it still closes the card
       try { popupEmbed.contentWindow.addEventListener("keydown", (e) => { if (e.key === "Escape") closePopup(); }); } catch {}
       popupEmbed.focus();                          // so its arrow keys work straight away
     };
