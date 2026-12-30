@@ -1617,12 +1617,16 @@ function fitPoster() {
 }
 
 // An embedded page: 16:9, as wide as the card allows, short enough to leave the
-// title in view below it
+// title in view below it. In the one-column card (phones) a 16:9 frame is only
+// about 200px tall, so the frame takes most of the screen's height instead and
+// the page scrolls inside it.
+const oneColumn = matchMedia("(max-width: 800px)");
 function fitEmbed() {
   if (popupEmbed.hidden) return;
   const width = Math.min(popupEmbed.parentElement.clientWidth, (innerHeight - 200) * 16 / 9);
+  const height = oneColumn.matches ? Math.max(width * 9 / 16, innerHeight - 140) : width * 9 / 16;
   popupEmbed.style.width = `${Math.round(width)}px`;
-  popupEmbed.style.height = `${Math.round(width * 9 / 16)}px`;
+  popupEmbed.style.height = `${Math.round(height)}px`;
   popupEmbedOpen.style.width = popupEmbed.style.width;   // its right edge lines up with the page's
 }
 
