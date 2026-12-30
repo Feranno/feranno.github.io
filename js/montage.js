@@ -254,7 +254,8 @@ export function initMontage({ looks } = {}) {
       b.setAttribute("aria-pressed", String(on));
     };
     bPause.setAttribute("aria-pressed", "false");
-    const place = (p) => { pos = p; cursor.style.transform = `translate(${p.x}px, ${p.y}px)`; };
+    // the arrow's tip (5, 3 in its 24-unit drawing, drawn at 26 px) is the point that presses, so the drawing is shifted to put the tip on it
+    const place = (p) => { pos = p; cursor.style.transform = `translate(${p.x - 5.4}px, ${p.y - 3.25}px)`; };
     const moveTo = (target, dur) => {
       const d = reduced.matches ? 0 : dur;
       tween = { from: { ...pos }, to: target, t0: r.t, dur: d };   // `to` is a function: the cursor aims at where the control is now, not where it was when the step began
@@ -335,6 +336,8 @@ export function initMontage({ looks } = {}) {
         r.waited = 0;
       }]);
     };
+    // true while a step's control is not in the copy yet and it has waited under 5 s
+    const holds = (st) => { const spec = st.click ?? st.move ?? st.drag ?? st.scroll; return Boolean(spec) && !find(spec) && (r.waited ?? 0) < 5; };
     const setShot = (id) => {
       if (shown === id) return;
       shown = id;
@@ -349,9 +352,11 @@ export function initMontage({ looks } = {}) {
       r.last = now;
       // the shots wait for the copy to finish loading (at most 9 s after the start), so a slow load never plays them to nobody
       const gate = r.t < 2.3 || ready() || now - r.began > 9000;
-      // A step whose control is not on screen yet (the copy is loading another page) holds the clock, at most 5 s, so no press is skipped
-      const due = steps[next], spec = due && (due.click ?? due.move ?? due.drag ?? due.scroll);
-      const waiting = Boolean(spec) && due.at <= r.t && !find(spec) && (r.waited = (r.waited ?? 0) + dt) < 5;
+      // A step whose control is not on screen yet (the copy is loading another page, or the computer popup's diagram, which sap1.js
+      // builds a moment after the popup opens) holds the clock, at most 5 s, so no step is skipped: it fires once its control is there
+      const due = steps[next];
+      const waiting = Boolean(due) && due.at <= r.t && holds(due);
+      if (waiting && !r.paused) r.waited = (r.waited ?? 0) + dt;
       if (!r.paused && !r.done && gate && !waiting) r.t += dt;
       r.t = skipPast(r.t, phone());
       const t = r.t, rect = r.home;
@@ -369,7 +374,8 @@ export function initMontage({ looks } = {}) {
         P.cp.box.classList.add("in");
         if (!r.begun) { r.begun = true; cursor.hidden = false; place(drag ? { x: rect.x + rect.w, y: rect.y + rect.h } : { x: rect.x + rect.w * 0.5, y: rect.y + rect.h * 0.5 }); }
         setShot(shotAt(t)?.id ?? "");
-        while (!r.cpGone && next < steps.length && steps[next].at <= t) fire(steps[next++]);
+        // a due step whose control is missing waits here (the clock holds above) instead of firing at nothing and being dropped
+        while (!r.cpGone && next < steps.length && steps[next].at <= t && !holds(steps[next])) fire(steps[next++]);
         for (let i = later.length - 1; i >= 0; i--) if (later[i][0] <= t) { const [, fn] = later.splice(i, 1)[0]; fn(); }
         if (scrolling) {
           const p = Math.min(1, (t - scrolling.t0) / scrolling.dur);
