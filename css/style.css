@@ -2272,3 +2272,12 @@ body.boring .site-nav { display: none; }   /* the plain index has its own names 
 @media (max-width: 800px) { .entry-nook { display: none; } }
 body[data-look="wire"] .entry-nook { display: none; }   /* no montage entry in wire */
 .search-hint { display: none !important; }   /* the ⌘K badge and search icon are not shown; the shortcut still works */
+
+/* Panel controls: a solid bar above the video (not over it), 26 px glyphs, 44 px targets, full-strength text color, borderless */
+.yui-screen:not(.montage-panel) { --bar: 48px; }
+.yui-screen:not(.montage-panel) .ys-bar { height: var(--bar); opacity: 1; background: color-mix(in srgb, var(--bg) 96%, transparent); padding: 0 6px; gap: 4px; }
+.yui-screen:not(.montage-panel) .ys-body, .yui-screen:not(.montage-panel) .ys-body iframe { inset: var(--bar) 0 0 0; height: calc(100% - var(--bar)); }
+.yui-screen:not(.montage-panel) .ys-bar button { min-width: 44px; height: 44px; font: 700 26px/44px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text); opacity: 1; text-align: center; }
+.yui-screen:not(.montage-panel) .ys-bar button:hover, .yui-screen:not(.montage-panel) .ys-bar button[aria-pressed="true"] { color: var(--accent, var(--c)); }
+.yui-screen:not(.montage-panel) .ys-bar button:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
+.yui-screen:not(.montage-panel) .ys-card { padding-top: calc(var(--bar) + 8px); }

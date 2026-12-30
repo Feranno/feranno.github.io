@@ -109,7 +109,7 @@ function ensureRoot() {
 function make(i, rec) {
   const el = document.createElement("div");
   el.className = "yui-screen";
-  el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" aria-pressed="false">♪</button><button type="button" class="ys-out" aria-label="screen: open in a new tab">↗</button><button type="button" class="ys-x" aria-label="screen: close">×</button></div><div class="ys-body"></div><div class="ys-cover" aria-hidden="true"></div><div class="ys-grip"></div>`;
+  el.innerHTML = `<div class="ys-bar"><span></span><button type="button" class="ys-snd" aria-label="screen: sound" title="Sound on / off" aria-pressed="false">♪</button><button type="button" class="ys-out" aria-label="screen: open in a new tab" title="Open in a new tab">↗</button><button type="button" class="ys-x" aria-label="screen: close" title="Close">×</button></div><div class="ys-body"></div><div class="ys-cover" aria-hidden="true"></div><div class="ys-grip"></div>`;
   const s = { i, el, rec, frame: null, kind: null, since: 0, user: null, rect: slotRect(i) };
   el.addEventListener("pointerdown", (e) => e.stopPropagation());
   el.querySelector(".ys-x").onclick = () => { s.el.remove(); shots = shots.filter((o) => o !== s); if (sound === i) sound = -1; if (!shots.length) closeYearScreens(); };
