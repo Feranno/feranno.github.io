@@ -241,6 +241,7 @@ nav button.active::before {         /* colored dot before the open section */
   background: none;
   border: none;
   padding: 4px 12px;
+  min-height: 44px;
   color: var(--muted);
   font-size: 13px;
   cursor: pointer;
@@ -252,6 +253,7 @@ nav button.active::before {         /* colored dot before the open section */
 #looks-toggle:focus-visible,
 .looks-panel button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
 .looks-dots { display: flex; gap: 5px; }
+#looks-toggle[aria-expanded="false"] .looks-dots { display: none; }   /* the swatch dots show only while the picker is open */
 .looks-dots i {
   width: 7px;
   height: 7px;
