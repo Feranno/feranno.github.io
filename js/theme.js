@@ -51,6 +51,15 @@ export const PALETTES = {
 //   link     text in the section's color (links on hover, highlighted words)
 //            when that color is too dark to read on bg; see textColor below
 export const EXPERIMENTS = {
+  midnight: {
+    colors: ["#dbe8ff", "#b6cbed", "#91add8", "#7395c7", "#5f80b6", "#4d6fa4"],
+    bg: "#050c1c",
+    hot: "#ffffff",
+    link: "#b6cbed",
+    wire: [0.25, 0.9],
+    glow: [0.06, 0.15],
+    dots: { color: "#dbe8ff", halo: 0.15, core: 0.9 },
+  },
   // Sea glass (both). One hue in steps, from pale sea glass to deep water,
   // built on Bondi Blue (the iMac G3 color, inspired by beach glass) and
   // Yasuda's soft sea and sky; a stronger glow for the iMac's translucency.
@@ -69,6 +78,7 @@ export const EXPERIMENTS = {
 export const CHOICES = [
   { id: "cell", label: "cell", base: "midnight" },   // was "home"
   { id: "light", label: "light", base: "light" },
+  { id: "midnight", label: "midnight", base: "midnight" },
   { id: "seaglass", label: "sea glass", base: "midnight" },
 ];
 const paletteOf = (id) => EXPERIMENTS[id]
