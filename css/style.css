@@ -2096,8 +2096,8 @@ body.boring .year-tip { display: none; }
 mark.fav { background: none; color: inherit; font-style: italic; }
 @media (max-width: 800px) { .names { flex-wrap: wrap; overflow-x: visible; } .names-tabs, .names-sub { flex-wrap: nowrap; overflow-x: auto; gap: 20px; scrollbar-width: none; } }
 
-/* Hide the background while no shape is selected. */
-body.no-shape canvas.scene-canvas, body.no-shape canvas.environment, body.no-shape::before { display: none !important; }
+/* Hide the 3D shape while no shape is selected; the grid (::before) and mycelium (canvas.environment) are overlays and stay. */
+body.no-shape canvas.scene-canvas { display: none !important; }
 body.no-shape .peel-h, body.no-shape .names { display: none; }
 body.no-shape .site-nav { pointer-events: none; }   /* no shape: the section tags are plain text, no hover and no press */
 
