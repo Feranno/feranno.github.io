@@ -2274,8 +2274,8 @@ body[data-look="wire"] .entry-nook { display: none; }   /* no montage entry in w
 .search-hint { display: none !important; }   /* the ⌘K badge and search icon are not shown; the shortcut still works */
 
 /* Panel controls: a quiet bar above the video, thin line icons (24 px in 44 px targets), borderless, blended into the palette */
-.yui-screen:not(.montage-panel) { --bar: 48px; border-color: color-mix(in srgb, var(--c) 28%, transparent); }
-.yui-screen:not(.montage-panel) .ys-bar { height: var(--bar); opacity: 1; background: color-mix(in srgb, var(--bg) 72%, transparent); padding: 0 6px; gap: 2px; }
+.yui-screen:not(.montage-panel) { --bar: 48px; border-color: color-mix(in srgb, var(--c) 28%, transparent); background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.yui-screen:not(.montage-panel) .ys-bar { height: var(--bar); opacity: 1; background: transparent; padding: 0 6px; gap: 2px; }
 .yui-screen:not(.montage-panel) .ys-body, .yui-screen:not(.montage-panel) .ys-body iframe { inset: var(--bar) 0 0 0; height: calc(100% - var(--bar)); }
 .yui-screen:not(.montage-panel) .ys-bar button { display: flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; color: var(--text); opacity: .85; transition: opacity .15s, color .15s; }
 .yui-screen:not(.montage-panel) .ys-bar button svg { display: block; }
