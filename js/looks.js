@@ -6,9 +6,7 @@
 //   colors        cell, light, titanium, forest, sea glass (js/theme.js),
 //                 then skins that keep the palette: wire, dust, fractal (the spheres' old shapes)
 //   view          the tree, bottom up (levelOf, js/views.js); a load with no address opens on the wire sphere with the light palette and grid, scrolling page; phones open on the plain index in light, mycelium off.
-//                 concentric arcs  rings by year holding all 299 saved links
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
-//                 The line views are the cloud with the lines of js/environment.js behind it.
 // The plain index has a walk (js/walk.js): Shift ↑ ↓ go level to level.
 // The three shapes hold the year rings (js/yearshapes.js).
 // Nothing picked here is kept: every load with no address opens on the original cloud with the
@@ -23,15 +21,7 @@ import { view, page, setPageMode } from "./state.js";
 import { initYearShapes } from "./yearshapes.js";
 import { initWalk } from "./walk.js";
 
-// the views that draw lines (js/environment.js): the cloud with the lines behind it
-const LINE_LOOKS = { "concentric arcs": "arcs" };
-// The four stops, bottom up. The level names are placeholders for Feranno to write.
-const STOPS = [
-  { look: "concentric arcs", level: "arcs" },
-];
-const VIEWS = STOPS.map((s) => s.look);
-const ARCS = "concentric arcs";
-const FIRST = ARCS;                                             // where an unknown name opens (the default visit is wire, wanted() below)
+const FIRST = "original cloud";                                 // where an unknown name opens (a saved arcs or no shape look included)
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", dust: "dust", cloud: "wire", "original cloud": "wire", fractal: "fractal" };
 const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
@@ -40,12 +30,7 @@ const OVERLAYS = ["grid", "mycelium"];
 const overlaysAsked = () => new Set("grid".split(",").filter((o) => OVERLAYS.includes(o)));
 export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycelium: overlaysAsked().has("mycelium") });
 
-// A look asked for under an earlier name opens on the nearest of today's
-const OLD = { sections: "concentric arcs", "world lines": "concentric arcs", "trunk and forks": "concentric arcs", tone: "concentric arcs", "mirrored lens": "concentric arcs", plain: "concentric arcs", leaves: "concentric arcs", boring: "concentric arcs", list: "concentric arcs" };
-const nameOf = (look) => {
-  const n = OLD[look] ?? look;
-  return VIEWS.includes(n) || SKINS[n] || n === "none" ? n : FIRST;               // spheres, mycelium, one thought and the rest are gone
-};
+const nameOf = (look) => SKINS[look] || look === "list" ? look : FIRST;   // arcs, no shape and every earlier name open on the original cloud
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
 const wanted = () => "original cloud";   // every load opens on the original cloud, phones included
 
@@ -54,7 +39,7 @@ const wanted = () => "original cloud";   // every load opens on the original clo
 export function openingLook() {
   const name = nameOf(wanted());
   if (SKINS[name]) return { shape: SKINS[name], wonder: CLOUD.has(name), name };
-  return { shape: "wire", wonder: true, lines: LINE_LOOKS[name], name };
+  return { shape: "wire", wonder: true, name };
 }
 
 const el = (tag, attrs = {}, ...kids) => {
@@ -91,7 +76,7 @@ export function initLooks(scene) {
   const overlayButtons = OVERLAYS.map((o) => {
     const b = el("button", { type: "button", "aria-pressed": String(overlays[o]) }, o);
     b.dataset.overlay = o;
-    b.addEventListener("click", () => { if (look() === ARCS) return;   // arcs allows no overlay: the visitor's choices wait, untouched, until they leave
+    b.addEventListener("click", () => {
       overlays[o] = !overlays[o]; b.setAttribute("aria-pressed", String(overlays[o])); dispatchEvent(new CustomEvent("overlays", { detail: { ...overlays } })); });
     moreGroup.append(b);
     return b;
@@ -107,13 +92,10 @@ export function initLooks(scene) {
 
   const inPlain = () => document.body.classList.contains("boring");
   // (the shape is "boring" before js/boring.js has opened the plain index on a visit that starts there)
-  let lines = openingLook().lines || null;                        // a line shape on: wonder, with the lines for a background
-  let tab = openingLook().name ?? FIRST;                     // the line stop or skin a visit is on, apart from the list
+  let tab = openingLook().name ?? FIRST;                     // the skin a visit is on, apart from the list
   view.key = "section";
-  const linesOf = (name) => LINE_LOOKS[name];
   const yearShapes = initYearShapes(scene);                       // the year rings inside wire, fractal and cloud
   const look = () => inPlain() || scene.shape() === "boring" ? "list" : tab;
-  const setNoShape = (on) => { document.body.classList.toggle("no-shape", on); scene.setPaused?.(on); };
 
   const paletteButtons = CHOICES.map((c) => {
     const { bg, colors } = swatch(c.id, SECTIONS);
@@ -131,9 +113,9 @@ export function initLooks(scene) {
     return b;
   });
 
-  const LABELS = { [ARCS]: "arcs", list: "plain index", none: "no shape" };   // plain index: js/boring.js; no shape: no scene, only the grid and mycelium overlays
+  const LABELS = { list: "plain index" };   // plain index: js/boring.js
   const COMMON = new Set(["original cloud", "wire", "fractal", "list"]);   // the rest sit under "more"
-  const skinButtons = [ARCS, ...Object.keys(SKINS), "list", "none"].map((s) => {
+  const skinButtons = [...Object.keys(SKINS), "list"].map((s) => {
     const b = el("button", { type: "button", "aria-pressed": "false" }, LABELS[s] ?? s);
     b.dataset.look = s;
     b.addEventListener("click", () => open_(s));
@@ -149,8 +131,6 @@ export function initLooks(scene) {
     const now = look();
     if (next === now) return;
     if (!next) next = FIRST;
-    if (lines) { lines = null; dispatchEvent(new Event("worldlines-off")); }   // js/grid.js puts the mycelium back
-    if (now === "none") setNoShape(false);
     if (now === "list") dispatchEvent(new Event("boring-off"));   // unpauses the scene and puts back the shape from before
     if (scene.wonder()) {
       scene.setWonder(false);
@@ -160,39 +140,21 @@ export function initLooks(scene) {
       const before = scene.shape();
       scene.setShape("boring");
       dispatchEvent(new CustomEvent("boring-on", { detail: before }));
-    } else if (next === "none") {
-      tab = next;
-      view.key = "section";
-      scene.setShape("wire");
-      setNoShape(true);
     } else if (SKINS[next]) {
       tab = next;
       view.key = "section";
       scene.setShape(SKINS[next]);
       if (CLOUD.has(next)) { scene.setWonder(true, true); dispatchEvent(new Event("wonder-opened")); }
-    } else if (next) {
-      tab = next;
-      view.key = "section";
-      scene.setShape("wire");
-      scene.setWonder(true);
-      dispatchEvent(new Event("wonder-opened"));
-      lines = linesOf(next); dispatchEvent(new CustomEvent("worldlines-on", { detail: lines }));
     }
-    if (next === ARCS) dispatchEvent(new Event("filter-cancel"));   // a peeled sphere does not come into arcs
     refresh();
   }
 
-  let lastStop = ARCS;                                           // the stop a skin sits over, for "none"
   function refresh() {
     const palette = getTheme(), now = look();
-    if (!SKINS[now] && now !== "none") lastStop = now;
     for (const b of paletteButtons) b.setAttribute("aria-pressed", String(b.dataset.palette === palette));
     for (const d of dots.children) d.classList.toggle("on", d.dataset.palette === palette);
     for (const b of skinButtons) b.setAttribute("aria-pressed", String(b.dataset.look === now));
-    for (const b of overlayButtons) {                           // arcs draws no grid or mycelium; the buttons keep the earlier choice for when arcs ends
-      b.disabled = now === ARCS;
-      b.setAttribute("aria-pressed", String(overlays[b.dataset.overlay]));
-    }
+    for (const b of overlayButtons) b.setAttribute("aria-pressed", String(overlays[b.dataset.overlay]));
     const sphereNavigation = shellShape(now) && !inPlain();
     const wasSphereNavigation = document.body.classList.contains("sphere-navigation");
     document.body.classList.toggle("sphere-navigation", sphereNavigation);
@@ -225,7 +187,7 @@ export function initLooks(scene) {
   // Esc leaves to the shape from before, which is the dust orb on a visit that opened here, and
   // the lines are off either way: put the picker's stop back (the one before, else the first)
   addEventListener("boring-off", () => queueMicrotask(() => {
-    if (!inPlain() && !lines && !SKINS[tab]) { const back = LINE_LOOKS[tab] ? tab : ARCS; tab = ""; go(back); }
+    if (!inPlain() && !SKINS[tab]) { tab = ""; go(FIRST); }
     refresh();
   }));
 
@@ -234,13 +196,6 @@ export function initLooks(scene) {
 
   refresh();
 
-  // What js/keys.js drives: the stops bottom up, and the skins
-  return {
-    stops: STOPS.map((s) => ({ look: s.look, level: s.level })),
-    look,
-    go: open_,
-    skins: ["none", ...Object.keys(SKINS)],
-    skin: () => SKINS[look()] ? look() : "none",
-    setSkin: (name) => open_(name === "none" ? lastStop : name),
-  };
+  // What js/keys.js drives
+  return { look, go: open_ };
 }

@@ -36,7 +36,7 @@ export function initTimeFilter(scene) {
   };
   const inArcs = () => document.documentElement.dataset.grid === "worldlines";   // arcs allows no shell peeling
   // Plain shell shapes only: not cloud or original cloud (wonder), arcs, or the plain index.
-  const wire = () => shellShape(scene.shape()) && !scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl, .no-shape");
+  const wire = () => shellShape(scene.shape()) && !scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl");
   function apply() {
     const shells = Math.max(0, n - 1);
     const kept = keptAfter(recs, shells);
@@ -78,7 +78,7 @@ export function initTimeFilter(scene) {
       const asked = location.hash.slice(1) || new URLSearchParams(location.search).get("open");
       if (!asked) { if (!history.state?.sphereLanding) document.body.classList.remove("sphere-landing"); n = scene.layers().length + 2; apply(); }
     }
-    button.hidden = !(wire() || (scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl, .no-shape")));   // the breadcrumb also shows in cloud and original cloud, where H does nothing
+    button.hidden = !(wire() || (scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl")));   // the breadcrumb also shows in cloud and original cloud, where H does nothing
     const where = (state.current?.label ?? "Home");   // the breadcrumb: Feranno L. / the section in view
     const crumb = document.body.matches(".sphere-landing, .cloud-landing") ? "Feranno L." : `Feranno L. / ${where}`;   // Home is just the name
     if (button.textContent !== crumb) button.textContent = crumb;

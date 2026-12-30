@@ -2078,7 +2078,6 @@ mark.fav { background: none; color: inherit; font-style: italic; }
 @media (max-width: 800px) { .names { flex-wrap: wrap; overflow-x: visible; } .names-tabs, .names-sub { flex-wrap: nowrap; overflow-x: auto; gap: 20px; scrollbar-width: none; } }
 
 /* ---------- No shape (js/looks.js): the scene is hidden, the grid and mycelium stay ---------- */
-body.no-shape canvas.scene-canvas { display: none !important; }   /* !important: the renderer sets display: block inline */
 
 /* ---------- Phone: plain index and touch controls ---------- */
 @media (max-width: 640px) {
@@ -2109,7 +2108,7 @@ body.sphere-navigation.sphere-landing #reading, body.cloud-landing #reading { di
   pointer-events: none;
   text-shadow: 0 0 8px var(--bg), 0 0 4px var(--bg);
 }
-.shell-label[hidden], body.no-shape .peel-h { display: none; }
+.shell-label[hidden] { display: none; }
 /* ---------- Keys (js/keys.js): the Cmd-K lookup, borderless ---------- */
 .keys-palette {
   width: min(560px, calc(100vw - 32px)); max-height: min(70vh, 520px); margin: 12vh auto 0; padding: 0;
@@ -2188,8 +2187,7 @@ nav button:focus-visible, #looks-toggle:focus-visible, .looks-panel button:focus
 .site-nav button:hover, .site-nav button[aria-current="true"] { color: var(--text); }
 .site-nav button:hover::before, .site-nav button[aria-current="true"]::before { opacity: 1; }
 .site-nav button:focus-visible { outline: 1px dotted var(--muted); outline-offset: 3px; }
-body.no-shape .site-nav { pointer-events: none; }   /* no shape: the section tags are plain text, no hover and no press */
-body.cloud-navigation .names, body.no-shape .names { display: none; }   /* phones too: the bottom row replaces Home and Inspiration and their subtabs */
+body.cloud-navigation .names { display: none; }   /* phones too: the bottom row replaces Home and Inspiration and their subtabs */
 @media (max-width: 640px) { body:not(.boring) .names { display: none; } }   /* every shape but the plain index (arcs, no shape): bottom row only on phones, as with the clouds */
 @media (max-width: 640px) {
   .site-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; flex-direction: row; align-items: flex-start; gap: 0; margin: 0; font-size: 13px; }   /* flush to the edge: the tab boxes run down through the safe area, so a tap low on the screen still lands */
