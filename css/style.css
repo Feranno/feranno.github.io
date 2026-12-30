@@ -2094,7 +2094,6 @@ mark.fav { background: none; color: inherit; font-style: italic; }
 /* Hide the 3D shape while no shape is selected; the grid (::before) and mycelium (canvas.environment) are overlays and stay. */
 body.no-shape canvas.scene-canvas { display: none !important; }
 body.no-shape .peel-h, body.no-shape .names { display: none; }
-body.no-shape .site-nav { pointer-events: none; }   /* no shape: the section tags are plain text, no hover and no press */
 
 /* ---------- Phone: plain index and touch controls ---------- */
 @media (max-width: 640px) {
@@ -2324,3 +2323,4 @@ body.about-copyright-visible:not(.boring):not(.sphere-landing):not(:has(dialog[o
 
 /* The sound symbol identifies the state even without color. */
 .ys-snd[aria-pressed="false"] .ys-waves, .ys-snd[aria-pressed="true"] .ys-muted { display: none; }
+body.no-shape .year-tip, body.no-shape .year-labels { display: none; }

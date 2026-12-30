@@ -27,6 +27,7 @@ export function initInput(scene) {
   // Which sphere (if any) is under this pointer, and light it up
   function updateHover(e) {
     if (document.body.matches(".boring, .mapmode")) return;   // plain index and map: no spheres to point at
+    if (document.body.classList.contains("no-shape")) { state.hovered = null; scene.hoverYear(null); document.body.style.cursor = ""; return; }   // no shape: the hidden spheres and year rings give no hover tags
     state.pointerSeen = true;
     state.mouse.x = (e.clientX / innerWidth) * 2 - 1;
     state.mouse.y = -(e.clientY / innerHeight) * 2 + 1;
