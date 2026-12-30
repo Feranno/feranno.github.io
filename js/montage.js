@@ -300,8 +300,7 @@ export function initMontage({ looks } = {}) {
         // the page the copy shows (a project's popup) scrolls its own scroller until the control sits in the upper half of the copy; the cursor stays where it is
         let sc = target.parentElement;
         while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(target.ownerDocument.defaultView.getComputedStyle(sc).overflowY))) sc = sc.parentElement;
-        const by = target.getBoundingClientRect().top - r.rect.virtual.h * 0.45;
-        scrolling = { sc: sc ?? target.ownerDocument.scrollingElement, from: sc ? sc.scrollTop : 0, by, t0: r.t, dur: s.dur ?? 1 };
+        scrolling = { sc: sc ?? target.ownerDocument.scrollingElement, from: sc ? sc.scrollTop : 0, spec: s.scroll, target, t0: r.t, dur: s.dur ?? 1 };
         return;
       }
       bringIntoView(target);
@@ -374,7 +373,9 @@ export function initMontage({ looks } = {}) {
         for (let i = later.length - 1; i >= 0; i--) if (later[i][0] <= t) { const [, fn] = later.splice(i, 1)[0]; fn(); }
         if (scrolling) {
           const p = Math.min(1, (t - scrolling.t0) / scrolling.dur);
-          scrolling.sc.scrollTop = scrolling.from + scrolling.by * ease(p);
+          // the goal is read live: the popup keeps laying out (images, the diagram) after the step starts, so a distance measured then lands short
+          const live = find(scrolling.spec) ?? scrolling.target, goal = scrolling.sc.scrollTop + live.getBoundingClientRect().top - r.rect.virtual.h * 0.45;
+          scrolling.sc.scrollTop = scrolling.from + (goal - scrolling.from) * ease(p);
           if (p >= 1) scrolling = null;
         }
         if (tween) {
