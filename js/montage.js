@@ -386,6 +386,7 @@ export function initMontage() {
           r.done = true; cursor.hidden = true; setShot("");
           // the copy's year screens are looping videos; the finished panel stays up, so they stop here
           for (const f of doc()?.querySelectorAll(".yui-screens iframe") ?? []) f.remove();
+          setTimeout(() => { if (run === r) { stop(); entry.focus(); } }, 1500);   // the finished panel closes by itself 1.5 s later, unless the visitor already closed it or replayed (run is then null or another run)
         }
       }
       r.raf = requestAnimationFrame(frame);
