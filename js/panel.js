@@ -9,10 +9,10 @@ import { state } from "./state.js";
 import { textColor, onThemeChange } from "./theme.js";
 // js/sap1.js (the SAP-1 diagram) loads only when its card opens: see openPopup
 import { percolate } from "./percolate.js";
-import { openYearScreens, closeYearScreens, loadYearScreen, yearScreensOpen } from "./yearscreens.js";
+import { openYearScreens, closeYearScreens } from "./yearscreens.js";
 import { thingsGroups, thingsView, records } from "./views.js";
 import { DOTS, thingsToggle } from "./things-tabs.js";
-import { LINKS, WORDS_PER_MINUTE, isVideo, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage, lengthOf, isEstimate } from "./lists.js";
+import { LINKS, WORDS_PER_MINUTE, newestFirst, dateOf, formatDate, formatMonth, formatMinutes, formatLength, previewImage, lengthOf, isEstimate } from "./lists.js";
 
 // Page elements, looked up once
 const main = document.querySelector("main");
@@ -72,19 +72,14 @@ const ctxOf = (tile) => blocks.find((c) => (c === cx ? tiles : c.tiles).includes
 // ---------- Things I like: the saved links in five groups ----------
 // A tab per group (the list is the group's links, newest first, ten rows a page, numbered pages between the tab row and the first row).
 const ROWS = 10;
-// A row per link: its name and its date, no picture. A video opens in a box on the left; a text link opens in a new tab.
-function buildRows(links, open, withLength = false) {
+// A row per link: its name and date, opening the destination in a new tab.
+function buildRows(links, withLength = false) {
   const list = document.createElement("ol");
   list.className = "link-rows";
   for (const link of links) {
     const row = document.createElement("li");
     const a = document.createElement("a"); a.className = "link-row";
-    if (isVideo(link)) {
-      a.setAttribute("role", "button"); a.tabIndex = 0;
-      const go = () => open(link);
-      a.addEventListener("click", go);
-      a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-    } else { a.href = link.url; a.target = "_blank"; a.rel = "noopener"; }
+    a.href = link.url; a.target = "_blank"; a.rel = "noopener";
     const t = document.createElement("span"); t.className = "link-title"; t.textContent = link.title;
     const d = document.createElement("span"); d.className = "link-date"; d.textContent = formatDate(dateOf(link));
     a.append(t, d);
@@ -116,19 +111,11 @@ function buildThings(section) {
   const row = document.createElement("div"); row.className = "tab-row";
   const leftEdge = () => row.firstElementChild.getBoundingClientRect().left;
   const dot = () => DOTS[at % DOTS.length];
-  // a video row fills one of the boxes on the left. With no room for them the arcs wall (js/environment.js) or a year shape (js/yearshapes.js)
-  // takes it where it docks a screen (a phone); they cancel the event when they do, and otherwise the video opens in a new tab.
-  const openLink = (link) => {
-    if (yearScreensOpen() && loadYearScreen(link, { block: el, color: dot(), leftEdge })) return;   // a year's six boxes are up: the row replaces the oldest
-    if (!dispatchEvent(new CustomEvent("arc-link-list", { detail: "lists/" + link.title, cancelable: true }))) return;   // the one left box took it
-    if (loadYearScreen(link, { block: el, color: dot(), leftEdge })) return;
-    window.open(link.url, "_blank", "noopener");
-  };
   const show = () => {
     const [, recs] = groups[at];
     const pages = Math.max(1, Math.ceil(recs.length / ROWS));
     page = Math.min(page, pages - 1);
-    const ol = buildRows(recs.slice(page * ROWS, (page + 1) * ROWS).map((r) => LINKS.find((l) => l.title === r.title && l.url === r.url)), openLink);
+    const ol = buildRows(recs.slice(page * ROWS, (page + 1) * ROWS).map((r) => LINKS.find((l) => l.title === r.title && l.url === r.url)));
     list.replaceChildren();
     if (pages > 1) {
       const nav = document.createElement("div"); nav.className = "things-pages"; nav.setAttribute("role", "navigation"); nav.setAttribute("aria-label", "Pages"); // not <nav>: the site menu styles every nav
@@ -167,7 +154,7 @@ function buildThings(section) {
   const filter = (links) => {
     tabsDiv.hidden = !!links;
     if (!links) { show(); return; }
-    list.replaceChildren(buildRows(links, openLink, true));
+    list.replaceChildren(buildRows(links, true));
   };
   blocks.push({ section, el, tiles: [], wantedColumns: 6, shownColumns: 0, tab: null, kind: null, tabStyle: "marks", sectionTabs: [], expanded: null, cardsEl: list, tabsEl: tabsDiv, filter });
   return el;

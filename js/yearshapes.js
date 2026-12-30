@@ -5,7 +5,7 @@
 //   link screens     (js/screens.js): the same screens, hung from the link's point by a stem; none start by themselves here
 // What a press does, by shape:
 //   wire     a strand picks its year and opens it in the list panel; a bead fills a screen
-//   cloud    a point picks its year, whose points slide into an arc; a second press on one fills a screen; pointing at one names it (the link's own title)
+//   cloud    a point opens its link in a new tab; pointing at one names it (the link's own title)
 // A press on a picked year's label or list heading puts it back; so does a press on empty space (every shape).
 // The year labels and the pointer's name hide behind a reading page, as the screens do.
 // Events: "year-press" (js/input.js), "year-pick" (list heading), "year-clear" (empty press), "arc-link" (list row), "arc-link-list" (a Links tab row; taken only on the docked screen);
@@ -13,8 +13,7 @@
 // Styles: css/style.css, "Year shapes".
 // ================================================================
 
-import { createScreens, embedOf } from "./screens.js";
-import { REFUSED } from "./refused.js";
+import { createScreens } from "./screens.js";
 import { records } from "./views.js";
 import { goHome } from "./panel.js";
 import { state } from "./state.js";
@@ -69,11 +68,10 @@ export function initYearShapes(scene) {
 
   addEventListener("year-press", (e) => {
     if (!mode) return;
-    const { rec, name } = e.detail;
+    const { rec } = e.detail;
     if (!rec) return;   // wire strands take no press
     if (!rec.url) return;
-    if (!embedOf(rec.url) || REFUSED.has(rec.url)) { window.open(rec.url, "_blank", "noopener"); return; }   // a text link opens in a new tab on the first press
-    show(rec);                                                      // a video fills a screen on the first press
+    window.open(rec.url, "_blank", "noopener");
   });
   addEventListener("year-pick", (e) => { if (mode) toggle(e.detail); });
   addEventListener("year-clear", () => { if (mode && picked) pick(null); });
