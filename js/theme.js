@@ -1,7 +1,7 @@
 // ================================================================
 // THEME: which palette the site wears: cell (midnight with each section's
 // own color, the original), light (white, like anandmaj's), and the palette
-// experiments below (sea glass). The look picker in the
+// experiments below (forest, sea glass). The look picker in the
 // top-right chooses one (js/looks.js). The page opens on the address's
 // ?palette=…, else light (white); no pick is kept for the next load.
 // (index.html's theme-color, the picker's label and <html>'s inline
@@ -42,7 +42,7 @@ export const PALETTES = {
 };
 
 // ---------- Palette experiments (midnight only) ----------
-// Preview one with ?palette=cell | light | seaglass in
+// Preview one with ?palette=cell | light | forest | seaglass in
 // the address; without it the site opens on DEFAULT below.
 // Each uses a different color structure, not six hues like the original.
 //   colors   sphere colors, outermost sphere first
@@ -59,6 +59,18 @@ export const EXPERIMENTS = {
     wire: [0.25, 0.9],
     glow: [0.06, 0.15],
     dots: { color: "#dbe8ff", halo: 0.15, core: 0.9 },
+  },
+  // Forest (Michiyo Yasuda, after My Neighbor Totoro). Neighboring greens
+  // from sunlit leaf to deep camphor shade, evening gold at the core, on a
+  // night-forest green; warm gold dots like fireflies.
+  forest: {
+    colors: ["#cfe0a8", "#9cc27a", "#6f9f58", "#3f7a5e", "#2e5a4c", "#e6c46a"],
+    bg: "#121a14",
+    hot: "#f6e7a0",
+    link: "#e6c46a",                   // the evening gold
+    wire: [0.22, 0.85],
+    glow: [0.08, 0.2],
+    dots: { color: "#f6e7a0", halo: 0.18, core: 0.9 },
   },
   // Sea glass (both). One hue in steps, from pale sea glass to deep water,
   // built on Bondi Blue (the iMac G3 color, inspired by beach glass) and
@@ -79,6 +91,7 @@ export const CHOICES = [
   { id: "cell", label: "cell", base: "midnight" },   // was "home"
   { id: "light", label: "light", base: "light" },
   { id: "midnight", label: "midnight", base: "midnight" },
+  { id: "forest", label: "forest", base: "midnight" },
   { id: "seaglass", label: "sea glass", base: "midnight" },
 ];
 const paletteOf = (id) => EXPERIMENTS[id]

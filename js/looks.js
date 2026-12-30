@@ -3,7 +3,7 @@
 // pressing them opens one panel with every palette, the skins and the four
 // stops of the spine, so a visitor sees all the looks at once and picks any
 // of them with one press.
-//   colors        cell, light, sea glass (js/theme.js),
+//   colors        light, midnight (js/theme.js), and cell, forest, sea glass under more,
 //                 then skins that keep the palette: wire (the sphere's old shape)
 //   view          the tree, bottom up (levelOf, js/views.js); a load with no address opens on the wire sphere with the light palette and grid, scrolling page; phones open on the plain index in light, mycelium off.
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
@@ -70,6 +70,9 @@ export function initLooks(scene) {
   const more = el("details", { class: "looks-more" }, el("summary", {}, "more"));
   const moreGroup = group("more");
   more.append(moreGroup);
+  const moreColors = el("div", { class: "looks-colors", role: "group", "aria-label": "more colors" });   // cell, forest, sea glass
+  const MORE_COLORS = new Set(["cell", "forest", "seaglass"]);
+  more.firstChild.after(moreColors);
   colorGroup.after(el("p", { class: "looks-label" }, "shape"), shapeGroup, more);
   const overlays = openingOverlays();
   const overlayButtons = OVERLAYS.map((o) => {
@@ -100,7 +103,7 @@ export function initLooks(scene) {
     const b = el("button", { type: "button", "aria-pressed": "false" }, chip, c.label);
     b.dataset.palette = c.id;
     b.addEventListener("click", () => { choose(c.id); refresh(); });
-    colorGroup.append(b);
+    (MORE_COLORS.has(c.id) ? moreColors : colorGroup).append(b);
     return b;
   });
 
