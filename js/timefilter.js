@@ -37,7 +37,17 @@ export function initTimeFilter(scene) {
   const inArcs = () => document.documentElement.dataset.grid === "worldlines";   // arcs allows no shell peeling
   // Plain shell shapes only: not cloud or original cloud (wonder), arcs, or the plain index.
   const wire = () => shellShape(scene.shape()) && !scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl");
+  // Original cloud (wonder, no year rings): H lifts its clouds of sparks outermost first, with no captions.
+  const orig = () => document.body.dataset.look === "original cloud" && scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl");
+  const can = () => wire() || orig();
   function apply() {
+    if (orig()) {
+      scene.peelWonder(n);
+      live.textContent = String(n);
+      caption.textContent = ""; caption.hidden = true;
+      document.body.classList.toggle("peel-empty", false);
+      return;
+    }
     const shells = Math.max(0, n - 1);
     const kept = keptAfter(recs, shells);
     scene.setRings(n === 0);                          // press 1 draws every orbit ring in; the restore spreads them back
@@ -49,11 +59,11 @@ export function initTimeFilter(scene) {
     document.body.classList.toggle("peel-empty", n > shellSections.length + 1);   // the empty step: nothing of the sphere shows
   }
   function press() {
-    if (!wire()) return;
+    if (!can()) return;
     n = n > shellSections.length + 1 ? 0 : n + 1;   // the rings, then PEELS shells, beepboop, then nothing at all, then one more press restores
     apply();
   }
-  const cancel = () => { if (!n) return; n = 0; apply(); };
+  const cancel = () => { if (!n) return; n = 0; if (scene.wonder()) scene.peelWonder(0); apply(); };
   addEventListener("filter-cancel", cancel);
   // On phones a press of "Feranno L." closes the open tab: Home, nothing after the name, no bottom tab lit.
   const phone = () => matchMedia("(max-width: 640px)").matches && !document.body.classList.contains("boring");
@@ -71,8 +81,8 @@ export function initTimeFilter(scene) {
   // Keep the hint available in the same views as the shell control.
   function place() {
     requestAnimationFrame(place);
-    if (n && !wire()) cancel();
-    button.hidden = !(wire() || (scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl")));   // the breadcrumb also shows in cloud and original cloud, where H does nothing
+    if (n && !can()) cancel();
+    button.hidden = !(can() || (scene.wonder() && !inArcs() && !document.body.matches(".boring, .mapmode, .no-webgl")));   // the breadcrumb also shows in cloud and original cloud, where H does nothing
     const where = (state.current?.label ?? "Home");   // the breadcrumb: Feranno L. / the section in view
     const crumb = document.body.matches(".sphere-landing, .cloud-landing") ? "Feranno L." : `Feranno L. / ${where}`;   // Home is just the name
     if (button.textContent !== crumb) button.textContent = crumb;
