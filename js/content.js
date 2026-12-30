@@ -334,6 +334,7 @@ const SECTION_LIST = [
     // The pages 2026/inbox.html lists. A card with noteHref and no note opens its page directly.
     items: [
       { title: "Leorio Is Truth",                     noteHref: "2026/leorio-is-truth.html", image: "images/leorio-is-truth-crop.png", by: "Aleczandxr", words: 3009, wide: true },
+      { title: "Satoshi Kon - Editing Space & Time", noteHref: "2026/satoshi-kon-editing-space-and-time.html", by: "Every Frame a Painting", words: 994, wide: true },
       { title: "Rant on starting anime analysis",     noteHref: "2026/rant-on-starting-anime-analysis.html", image: "images/rant-on-starting-anime-analysis-crop.png", by: "Pause and Select", words: 1142, wide: true },
     ],
     body: [
