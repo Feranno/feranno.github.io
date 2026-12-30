@@ -16,7 +16,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Keep the ALUs Busy</title>
+<title>Build a GPU - Feranno Liu</title>
+<link rel="icon" type="image/png" sizes="192x192" href="../images/fl-favicon.png"><link rel="icon" type="image/svg+xml" sizes="any" href="../images/fl-favicon.svg">
 <meta name="description" content="Build a GPU in SystemVerilog, from an 8-bit breadboard computer to a design equivalent to tiny-gpu, then add what tiny-gpu leaves out: divergence handling, an instruction cache, coalescing, pipelining and warp scheduling.">
 <style>
 :root {
@@ -410,7 +411,7 @@ function show() {
   steps.forEach((x) => { x.hidden = x !== s; });
   $$("a", list).forEach((a, j) => { a.classList.toggle("done", !!saved["d-" + steps[j].id]); j === i ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current"); });
   $("summary", path).textContent = i > LAST ? s.dataset.t : i ? `Step ${i} of ${LAST}: ${s.dataset.t}` : `All ${LAST} steps`;
-  document.title = (i ? s.dataset.t + " · " : "") + "Keep the ALUs Busy";
+  document.title = (i ? s.dataset.t : "Build a GPU") + " - Feranno Liu";
   $$(".clocks", s).forEach(clocks); if (!$(".then", s)?.hidden) $$(".sim", s).forEach(mount);
   if (cur !== undefined && cur !== i) { scrollTo(0, 0); if (small.matches) path.open = false; }
   const on = $("[aria-current]", list); if (!small.matches) path.scrollTop = on.offsetTop > path.clientHeight - 60 ? on.offsetTop : 0;
