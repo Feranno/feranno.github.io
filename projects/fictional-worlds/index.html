@@ -4,12 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>fictional worlds</title>
+<link rel="stylesheet" href="../../css/project-surface.css?v=2026-12-31q">
+<script>
+  if (window.frameElement?.classList.contains("detail-embed")) {
+    document.documentElement.classList.add("embedded-project");
+  } else {
+    import("../../js/theme.js?v=2026-12-31q").then(({ initTheme }) => initTheme());
+  }
+</script>
 <style>
-  :root { color-scheme: dark; --paper: #efe7d6; --paper2: #e6dcc6; --ink: #2b2a33; --rule: rgba(70, 110, 160, .16); --hand: "Bradley Hand", "Segoe Print", "Comic Neue", "Marker Felt", cursive; --amber: #f2a33a; --glow: rgba(242,163,58,.55); }
-  body { margin: 0; background: transparent; color: var(--text, #dbe3ee); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 28px 20px 20px; }
-  :root[data-theme="light"] { color-scheme: light; }
-  html:not(.embedded-project) body { background: #0b1016; }
-  html.embedded-project body { background: transparent; }
+  :root { --paper: #efe7d6; --paper2: #e6dcc6; --ink: #2b2a33; --rule: rgba(70, 110, 160, .16); --hand: "Bradley Hand", "Segoe Print", "Comic Neue", "Marker Felt", cursive; --amber: #f2a33a; --glow: rgba(242,163,58,.55); }
+  body { margin: 0; background: transparent; color: var(--text); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 28px 20px 20px; }
+  /* The iframe uses the parent canvas; a different color scheme would make its canvas opaque. */
+  :root:not(.embedded-project) { color-scheme: dark; }
+  :root:not(.embedded-project)[data-theme="light"] { color-scheme: light; }
+  html:not(.embedded-project) body { background: var(--project-surface); min-height: 100vh; box-sizing: border-box; }
   h1 { font-size: 22px; line-height: 1.3; font-weight: 600; margin: 0 0 18px; }
 
   /* the diary: one spread per row, two paper pages with a gutter between them */
@@ -300,7 +309,10 @@ fetch("atlas.json").then(r => r.json()).then(atlas => {
     bar.querySelector("#cnt").textContent = "Spread " + (i + 1) + " / " + N + " \u00b7 episode " + spreads[i].e;
     sum.replaceChildren(document.createTextNode(SUMMARY[spreads[i].e - 1]), Object.assign(document.createElement("a"), { href: "#ref4", textContent: " [4]" }));
     bar.querySelector("#prev").disabled = i === 0; bar.querySelector("#next").disabled = i === N - 1;
-    history.replaceState(null, "", i ? "?spread=" + i : location.pathname);
+    const url = new URL(location.href);
+    if (i) url.searchParams.set("spread", i);
+    else url.searchParams.delete("spread");
+    history.replaceState(null, "", url);
     paint();
   };
   // the gauge (passed green, this one amber, an outline where the picked floor shows, a diamond under episodes with entries) and the ruler

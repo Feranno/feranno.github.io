@@ -1,0 +1,13 @@
+/* The home page, project overlays and standalone projects share these palette tokens. */
+:root {
+  --bg: #0b0d17;
+  --text: #ffffff;
+  --muted: #8a8fa8;
+  --project-surface: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --text: #171717;
+  --muted: #6b6b6b;
+}
