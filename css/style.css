@@ -2299,6 +2299,7 @@ body.boring .site-nav { display: none; }
 @media (prefers-reduced-motion: reduce) { .entry-nook.first-visit * { animation: none !important; } }
 @media (max-width: 800px) { .entry-nook { display: none; } }
 body[data-look="wire"] .entry-nook { display: none; }   /* no montage entry in wire */
+body[data-look="wire"] .montage-entry { display: none; }   /* nor the bottom-left one */
 .search-hint { display: none !important; }   /* the ⌘K badge and search icon are not shown; the shortcut still works */
 
 /* Panel controls: a quiet bar above the video, thin line icons (24 px in 44 px targets), borderless, blended into the palette */
