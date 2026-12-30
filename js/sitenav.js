@@ -35,6 +35,10 @@ export function initSiteNav() {
   (function tick() {
     requestAnimationFrame(tick);
     const landing = document.body.matches(".sphere-landing, .cloud-landing");
+    const sec = landing ? null : state.current;
+    const label = sec ? (sec.label ?? sec.name) : "";
+    const title = label ? `${label[0].toUpperCase()}${label.slice(1)} - Feranno Liu` : "Feranno Liu";   // tab title: section first
+    if (document.title !== title) document.title = title;
     for (const [name, b] of buttons) { if (!landing && state.current?.name === name) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }
   })();
 }
