@@ -744,13 +744,9 @@ export function openProjectPage(url, title = "beyond-tinygpu") {
   frame.src = page.href;
   dialog.append(frame);
   document.body.append(dialog);
-  frame.addEventListener("load", () => {
+  frame.addEventListener("load", () => {           // the page takes the palette itself, before its first paint (js/embedded-palette.js)
     const doc = frame.contentDocument;
     if (!doc) return;
-    const theme = getComputedStyle(document.documentElement);
-    for (const name of ["--text", "--soft", "--muted", "--accent", "--line"]) doc.documentElement.style.setProperty(name, theme.getPropertyValue(name));
-    if (document.documentElement.dataset.theme === "light") doc.documentElement.dataset.theme = "light";
-    doc.documentElement.classList.add("embedded-project");
     doc.querySelector(".back")?.addEventListener("click", (event) => { event.preventDefault(); dialog.close(); });
     doc.addEventListener("keydown", (event) => { if (event.key === "Escape") dialog.close(); });
   });
@@ -1518,13 +1514,7 @@ async function openPopup(item, card) {
     const embedUrl = new URL(item.embed, location.href);
     embedUrl.search = new URL(import.meta.url).search;
     popupEmbedOpen.href = embedUrl.href;
-    popupEmbed.onload = () => {                    // the page wears the site's palette, over the card's translucent overlay
-      try {
-        const doc = popupEmbed.contentDocument, theme = getComputedStyle(document.documentElement);
-        for (const name of ["--text", "--soft", "--muted", "--accent", "--line"]) doc.documentElement.style.setProperty(name, theme.getPropertyValue(name));
-        if (document.documentElement.dataset.theme === "light") doc.documentElement.dataset.theme = "light";
-        doc.documentElement.classList.add("embedded-project");
-      } catch {}
+    popupEmbed.onload = () => {                    // the page wears the site's palette itself, from its first paint (js/embedded-palette.js)
       // Escape inside it still closes the card
       try { popupEmbed.contentWindow.addEventListener("keydown", (e) => { if (e.key === "Escape") closePopup(); }); } catch {}
     };
