@@ -99,7 +99,7 @@ const paletteOf = (id) => EXPERIMENTS[id]
   : PALETTES[id === "light" ? "light" : "midnight"];
 
 // Desktop and phones open on light
-const DEFAULT = "light";
+const DEFAULT = "seaglass";
 // The palette picked earlier this visit (this tab), shared with /about/ (js/page-theme.js)
 let asked = null;
 try { asked = sessionStorage.getItem("feranno-palette"); } catch {}
