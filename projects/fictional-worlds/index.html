@@ -7,10 +7,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="../../images/fl-favicon.png"><link rel="icon" type="image/svg+xml" sizes="any" href="../../images/fl-favicon.svg">
 <script src="../../cache-tag.js"></script>
 <script>cacheTag.css("../../css/project-surface.css");</script>
+<script>cacheTag.script("../../js/embedded-palette.js");</script>
 <script>
-  if (window.frameElement?.classList.contains("detail-embed")) {
-    document.documentElement.classList.add("embedded-project");
-  } else {
+  if (!document.documentElement.classList.contains("embedded-project")) {
     import("../../js/theme.js?v=" + CACHE_TAG).then(({ initTheme }) => initTheme());
   }
 </script>
