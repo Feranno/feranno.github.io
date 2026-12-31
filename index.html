@@ -23,7 +23,7 @@
   Run locally (images and modules need a server, not file://):
     python3 -m http.server 8765      then open http://localhost:8765
 -->
-<html lang="en" style="--bg: #071a24; background: #071a24">  <!-- sea glass, the default palette (js/theme.js): set inline so it doesn't flash -->
+<html lang="en" style="--bg: #ffffff; background: #ffffff">  <!-- light, the default palette (js/theme.js): set inline so it doesn't flash -->
 
 <head>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QBD647KJDD"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-QBD647KJDD");</script>
@@ -32,8 +32,6 @@
   <script>document.documentElement.dataset.grid = "none";
     // The palette picked earlier this visit (also set by /about/), painted before the first frame
     try { let bg = { cell: "#0b0d17", light: "#ffffff", midnight: "#050c1c", seaglass: "#071a24" }[sessionStorage.getItem("feranno-palette")];
-      const phone = innerWidth <= 640 || matchMedia("(pointer: coarse)").matches;   // phones keep light
-      if (!bg && phone) bg = "#ffffff";
       if (bg) { document.documentElement.style.cssText = "--bg:" + bg + ";background:" + bg; } } catch {}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
@@ -55,7 +53,7 @@
   <script>cacheTag.css("css/style.css");</script>
   <script>cacheTag.css("css/things-tabs.css");</script>
 
-  <!-- The site opens on the sea glass palette, the cloud and the grid; the look picker
+  <!-- The site opens on the light palette, the cloud, the grid and mycelium; the look picker
        in the top-right changes both until the page reloads (js/looks.js, js/theme.js). -->
 
   <!-- Where imports download from.

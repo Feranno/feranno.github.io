@@ -31,7 +31,7 @@ const OVERLAYS = ["grid", "mycelium"];
 // The look kept for this visit (this tab), so /about/'s back link and the Back button return to it
 const KEY = "feranno-look";
 const saved = (() => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } })();
-const overlaysAsked = () => new Set(saved ? OVERLAYS.filter((o) => saved[o]) : ["grid"]);
+const overlaysAsked = () => new Set(saved ? OVERLAYS.filter((o) => saved[o]) : ["grid", "mycelium"]);
 export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycelium: overlaysAsked().has("mycelium") });
 
 const nameOf = (look) => SKINS[look] || look === "list" || look === "none" ? look : FIRST;   // arcs, no shape and every earlier name open on the cloud
