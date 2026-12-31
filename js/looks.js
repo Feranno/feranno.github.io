@@ -35,7 +35,7 @@ export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycel
 
 const nameOf = (look) => SKINS[look] || look === "list" || look === "none" ? look : FIRST;   // arcs, no shape and every earlier name open on the cloud
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
-const wanted = () => saved?.look ?? "cloud";   // the look kept this visit, else the cloud (with light, js/theme.js) on desktop and phones
+const wanted = () => saved?.look ?? "original cloud";   // the look kept this visit, else the original cloud (with light, js/theme.js) on desktop and phones
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
 // else wire
