@@ -14,6 +14,7 @@
 // Styles: css/style.css, "Look picker".
 // ================================================================
 
+import { isPhone } from "./montage-plan.js";
 import { CHOICES, getTheme, choose, swatch } from "./theme.js";
 import { shellShape } from "./config.js";
 import { SECTIONS } from "./content.js";
@@ -35,7 +36,7 @@ export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycel
 
 const nameOf = (look) => SKINS[look] || look === "list" || look === "none" ? look : FIRST;   // arcs, no shape and every earlier name open on the cloud
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
-const wanted = () => saved?.look ?? "original cloud";   // the look kept this visit, else the original cloud (with sea glass, js/theme.js) on desktop and phones
+const wanted = () => saved?.look ?? (isPhone(innerWidth, matchMedia("(pointer: coarse)").matches) ? "cloud" : "original cloud");   // the look kept this visit, else the original cloud (with sea glass, js/theme.js) on desktop; phones keep the cloud with light
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
 // else wire
