@@ -1,0 +1,18 @@
+# Every reference link in a project (its page under projects/ or its popup note) opens in a new tab.
+name: Reference links
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Project reference links open in a new tab
+        run: node --test tests/reference-links.test.mjs

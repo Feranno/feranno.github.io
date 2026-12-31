@@ -1552,7 +1552,7 @@ iframe.detail-embed { border: 0; max-height: none; background: transparent; bord
 }
 
 /* Note paragraphs, subheadings ("## " in content.js) and bold words
-   ("**words**"); built by noteBlocks() in panel.js */
+   ("**words**"); built by noteBlocks() in notes.js */
 #popup-note p {
   margin: 0 0 1.6em;
 }
