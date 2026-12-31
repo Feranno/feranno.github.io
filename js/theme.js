@@ -98,8 +98,8 @@ const paletteOf = (id) => EXPERIMENTS[id]
   ? { ...PALETTES.midnight, ...EXPERIMENTS[id], shades: EXPERIMENTS[id].colors, pageBackground: EXPERIMENTS[id].bg }
   : PALETTES[id === "light" ? "light" : "midnight"];
 
-// Desktop and phones open on light
-const DEFAULT = "light";
+// Desktop opens on sea glass; phones keep light
+const DEFAULT = (innerWidth <= 640 || matchMedia("(pointer: coarse)").matches) ? "light" : "seaglass";   // the phone test is isPhone (js/montage-plan.js)
 // The palette picked earlier this visit (this tab), shared with /about/ (js/page-theme.js)
 let asked = null;
 try { asked = sessionStorage.getItem("feranno-palette"); } catch {}
