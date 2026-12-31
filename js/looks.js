@@ -9,7 +9,7 @@
 //                 list             the plain index of the whole tree (leaves, branches, trunk, roots), no 3D scene (js/boring.js)
 // The plain index has a walk (js/walk.js): Shift ↑ ↓ go level to level.
 // The three shapes hold the year rings (js/yearshapes.js).
-// Nothing picked here is kept: every load with no address opens on the cloud with the
+// Nothing picked here is kept: every load with no address opens on the wire sphere with the
 // light palette and grid (scrolling page), and only an address (?shape=, ?palette=, ?overlays=) opens on another.
 // Styles: css/style.css, "Look picker".
 // ================================================================
@@ -35,7 +35,7 @@ export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycel
 
 const nameOf = (look) => SKINS[look] || look === "list" || look === "none" ? look : FIRST;   // arcs, no shape and every earlier name open on the cloud
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
-const wanted = () => saved?.look ?? "cloud";   // the look kept this visit, else the cloud (with light, js/theme.js) on desktop and phones
+const wanted = () => saved?.look ?? "wire";   // the look kept this visit, else the wire sphere (with light and the grid) on desktop and phones
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
 // else wire
