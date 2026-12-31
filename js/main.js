@@ -55,7 +55,18 @@ initGrid(scene);
 const asked = ({ things: "about", links: "about", home: "about", inspiration: "books" })[location.hash.slice(1) || new URLSearchParams(location.search).get("open")] ?? (location.hash.slice(1) || new URLSearchParams(location.search).get("open") || "about");   // every load opens About, as a first visit does
 const opening = panelApi.readingSections().find((section) => section.name === asked);   // (the reading page's sections, Things I like included)
 panelApi.initNames(looks);                                       // the names row: sections, then the two views
-if (opening) panelApi.land(opening, Boolean(location.hash.slice(1) || new URLSearchParams(location.search).get("open")));
+if (opening) {
+  const addressed = Boolean(location.hash.slice(1) || new URLSearchParams(location.search).get("open"));
+  panelApi.land(opening, addressed);
+  if (addressed) document.body.classList.remove("sphere-landing", "cloud-landing");   // an address names a section: show it, not the bare sphere
+}
+// ?open=projects&project=beyond-tinygpu (or computer) opens that project directly; old ?open=projects and #projects links still open the Blog
+{
+  const wantedProject = new URLSearchParams(location.search).get("project");
+  const blog = SECTIONS.find((s) => s.name === "projects");
+  const item = wantedProject && blog?.items.find((i) => i.text === wantedProject);
+  if (item) item.noteHref && item.title === "beyond-tinygpu" ? panelApi.openProjectPage(item.noteHref) : panelApi.openItem(item);
+}
 
 // The Cmd-K lookup over every page, card and saved link (js/keys.js)
 if (!PHONE) initKeys({ state, SECTIONS, panel: panelApi, looks, boring, theme: themeApi, records });
