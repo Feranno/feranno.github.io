@@ -2108,6 +2108,7 @@ body.no-shape .peel-h, body.no-shape .names { display: none; }
 }
 .b-sub { display: block; margin: 22px 0 2px; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; }
 .b-text { margin: 8px 0 0; color: var(--text); }
+.b-text a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Wire: name the shell under the pointer instead of labeling every shell. */
 body.sphere-navigation .names { display: none; }

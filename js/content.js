@@ -58,7 +58,8 @@ const SECTION_LIST = [
     //   { label, numbered }  a lead-in line, then a numbered list
     //   { image, alt }       a picture, the full width of the text
     body: [
-      { text: linked(PEEL.about, "feranno", "about/") },
+      { text: PEEL.about },
+      { text: [{ text: "more →", href: "about/" }] },
       { text: "Takahata understands that reality is a shared and individual experience all at once, so he doesn't need to explain when he wants to highlight an emotion, rather he lets us experience it with the protagonist" },
     ],
   },
