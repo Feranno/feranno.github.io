@@ -9,7 +9,7 @@ import { PEEL, HEADINGS } from "../js/captain-words.js";
 import { SECTIONS } from "../js/content.js";
 
 const GIVEN_PEEL = {
-  about: "hi! my name is feranno",
+  about: "hi! my name is feranno.",
   projects: "feranno likes taiwanese beef noodle soup",
   books: "feranno is on a mission to be culturally literate",
   anime: "feranno discovered anime in sixth grade",

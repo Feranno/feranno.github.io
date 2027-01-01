@@ -9,7 +9,7 @@
 // The peel captions: the line under each shell's tab title (js/content.js) and, word for word,
 // the caption at the bottom when H peels that shell (js/timefilter.js). Keyed by section name.
 export const PEEL = {
-  about: "hi! my name is feranno",
+  about: "hi! my name is feranno.",
   projects: "feranno likes taiwanese beef noodle soup",
   books: "feranno is on a mission to be culturally literate",
   anime: "feranno discovered anime in sixth grade",

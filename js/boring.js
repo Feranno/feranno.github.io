@@ -17,6 +17,7 @@
 // Styles: css/style.css, "Boring mode".
 // ================================================================
 
+import { PEEL } from "./captain-words.js";
 import { SECTIONS } from "./content.js";
 import { openItem, openProjectPage, TABS, readingSections } from "./panel.js";
 import { records, levelOf, byTone } from "./views.js";
@@ -75,7 +76,7 @@ export function initBoring(scene) {
     };
     // the same three tabs as the page's names row (js/panel.js): Home, Inspiration; no trunk or roots
     // Home's Contact section sits above Blog, on desktop and phone alike (one tab each)
-    const contact = () => [sub("Contact"), el("p", { class: "b-text" }, "hi! my name is ", el("a", { href: "about/" }, "feranno"), ".")];
+    const contact = () => [sub("Contact"), el("p", { class: "b-text" }, PEEL.about, " ", el("a", { href: "about/" }, "more →"))];
     const rowsOf = (t) => t.sections.flatMap((name) => (t.name === "home" && name === "projects" ? [...contact(), ...sectionRows(name)] : sectionRows(name)));
     return TABS.map((t) => ({ level: "leaves", name: t.label, id: t.name, rows: rowsOf(t) })).filter((g) => g.rows.length);
   };
