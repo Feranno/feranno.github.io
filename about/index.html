@@ -11,8 +11,6 @@
   <script src="../cache-tag.js"></script>
 <script>cacheTag.css("../css/project-surface.css");</script>
   <script>cacheTag.css("../css/style.css");</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo&display=swap">
   <style>
     body { min-height: 100vh; }
     .about { max-width: 864px; margin: 0 auto; padding: 56px 24px 72px; }
@@ -31,17 +29,6 @@
     .tabs-v a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: #666; text-decoration: none; font-size: 14.4px; font-weight: 400; }
     .tabs-v a:hover { color: var(--muted); }
     .about-copyright { margin: 16px 0 0; font-size: 12.8px; color: #aaa; }
-    .verse { display: block; margin: 40px auto 0; min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; cursor: pointer; text-align: center; font: 400 16px/1.5 "Nanum Myeongjo", serif; color: var(--accent, var(--text)); }
-    .verse:hover { opacity: .7; }
-    .about-copyright { text-align: center; }
-    dialog.verse-card { box-sizing: border-box; border: 0; background: var(--bg); color: var(--prose-text); max-width: 440px; width: calc(100% - 48px); padding: 32px 28px 16px; font-family: "Nanum Myeongjo", serif; }
-    dialog.verse-card:focus { outline: none; }
-    dialog.verse-card::backdrop { background: rgba(0,0,0,.45); }
-    .verse-card h2 { margin: 0 0 16px; font-family: "Nanum Myeongjo", serif; font-size: 16px; font-weight: 400; color: var(--accent, var(--text)); }
-    .verse-card p { margin: 0 0 12px; font-size: 18px; line-height: 1.7; }
-    .verse-card sup { font-size: 11px; margin-right: 4px; color: var(--muted); }
-    .verse-card .src { font-size: 12px; color: var(--muted); }
-    .verse-card button { min-height: 44px; min-width: 44px; padding: 0 8px 0 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
     @media (max-width: 720px) {
       .about { padding: 24px 24px 48px; }
       .back { margin-bottom: 24px; }
@@ -71,23 +58,8 @@
       <a href="../?open=anime">Fiction</a>
       <a href="../?open=thoughts">Thoughts</a>
     </div>
-    <button class="verse" id="verse" type="button" aria-haspopup="dialog">1 Thessalonians 5:16-18</button>
-    <dialog class="verse-card" id="verse-card" autofocus aria-labelledby="verse-title">
-      <h2 id="verse-title">1 Thessalonians 5:16-18</h2>
-      <p><sup>16</sup>Rejoice evermore.</p>
-      <p><sup>17</sup>Pray without ceasing.</p>
-      <p><sup>18</sup>In every thing give thanks: for this is the will of God in Christ Jesus concerning you.</p>
-      <p class="src">King James Version (public domain)</p>
-      <button type="button" id="verse-close">close</button>
-    </dialog>
     <p class="about-copyright">© 2026 Feranno Liu. All rights reserved.</p>
   </main>
-  <script>
-    const vc = document.getElementById("verse-card");
-    document.getElementById("verse").addEventListener("click", () => vc.showModal());
-    document.getElementById("verse-close").addEventListener("click", () => vc.close());
-    vc.addEventListener("click", (e) => { if (e.target === vc) vc.close(); });
-  </script>
   <script>cacheTag.importMap({"../js/percolate.js": "../js/percolate.js"});</script>
 <script type="module">
     import { percolate } from "../js/percolate.js";
