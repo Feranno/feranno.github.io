@@ -13,7 +13,7 @@ export const PEEL = {
   projects: "feranno likes taiwanese beef noodle soup",
   books: "feranno is on a mission to be culturally literate",
   anime: "feranno discovered anime in sixth grade",
-  thoughts: "my goal is to increase media literacy",
+  thoughts: "enjoy the little detours to the fullest, because that's where you'll find the things more important than what you want",
 };
 
 // Headings that sit inside a longer text: the file that shows each one, and the markup right around it there.
