@@ -1,4 +1,4 @@
-# feranno.github.io
+# wruferanno.github.io
 
 Static site on GitHub Pages; no build step. The general rules are in ../CLAUDE.md.
 

@@ -12,7 +12,7 @@
 #   tools/frame-check.sh        run against the live sites (about a minute)
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
-SITE=https://feranno.github.io
+SITE=https://wruferanno.github.io
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 
 node --input-type=module -e '

@@ -1,6 +1,6 @@
 # Letter to Yvonne (2026 site)
 
-A plain HTML and CSS site with no build step. Served at `feranno.github.io/2026/`.
+A plain HTML and CSS site with no build step. Served at `wruferanno.github.io/2026/`.
 
 ## Files
 

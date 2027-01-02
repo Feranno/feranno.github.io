@@ -1,7 +1,7 @@
 """Build projects/beyond-tinygpu/floorplan.json: the GPU card's fifth slide (js/floorplan.js).
 
 Inputs, all from the Tiny Tapeout build of the chip on the card
-(github.com/Feranno/tt-beyond-tinygpu, run 47830060044, artifact tt_submission):
+(github.com/wruferanno/tt-beyond-tinygpu, run 47830060044, artifact tt_submission):
   cells.json   every placed cell: name, type, outline      (gds_cells.py on the GDS)
   labels.json  the RTL module each working cell came from (label_cells.py on the netlist)
   rows.json    per-cycle states from the repo's own matadd test, run on the same RTL

@@ -1,6 +1,6 @@
 """Build projects/beyond-tinygpu/floorplan-warps.json: the two-warp chip for the comparison slide.
 
-Inputs, from the 8x2 Tiny Tapeout build (github.com/Feranno/tt-beyond-tinygpu, branch two-warps, run 48023766626):
+Inputs, from the 8x2 Tiny Tapeout build (github.com/wruferanno/tt-beyond-tinygpu, branch two-warps, run 48023766626):
   cells.json   every placed cell (gds_cells.py on the GDS)
   labels.json  the group each working cell came from (label_warps.py on the netlist)
   rows.json    per-cycle states from the repo's own matadd test on the same RTL (trace_warps.py)
