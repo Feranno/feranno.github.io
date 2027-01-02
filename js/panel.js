@@ -338,6 +338,7 @@ export function land(section, asked) {
   const c = blocks.find((b) => b.section === section);
   const kept = history.state?.y;
   jump(section, { push: false, write: asked && typeof kept !== "number" });
+  if (section.name === "about") document.body.classList.toggle("about-copyright-visible", !document.body.classList.contains("sphere-landing"));   // a bare load opens About with no address naming it
   const target = () => typeof kept === "number" ? kept : topOf(c);
   const go = () => { still = true; layout(c); scrollTo({ top: target(), behavior: "instant" }); markNames(inView() ?? section); requestAnimationFrame(() => { still = false; }); };
   go();
