@@ -17,7 +17,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QBD647KJDD"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-QBD647KJDD");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Build a GPU - Feranno Liu</title>
+<title>Build a GPU / feranno liu</title>
 <link rel="icon" type="image/png" sizes="192x192" href="../images/fl-favicon.png"><link rel="icon" type="image/svg+xml" sizes="any" href="../images/fl-favicon.svg">
 <meta name="description" content="Build a GPU in SystemVerilog, from an 8-bit breadboard computer to a design equivalent to tiny-gpu, then add what tiny-gpu leaves out: divergence handling, an instruction cache, coalescing, pipelining and warp scheduling.">
 <style>
@@ -134,7 +134,7 @@ th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-
 </head>
 <body>
 <div class="page">
-<a class="home" href="../?open=projects">home</a>
+<a class="home" href="../blog">home</a>
 <details class="path" id="path" open><summary>Steps</summary><div></div></details>
 <main>
 
@@ -412,7 +412,7 @@ function show() {
   steps.forEach((x) => { x.hidden = x !== s; });
   $$("a", list).forEach((a, j) => { a.classList.toggle("done", !!saved["d-" + steps[j].id]); j === i ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current"); });
   $("summary", path).textContent = i > LAST ? s.dataset.t : i ? `Step ${i} of ${LAST}: ${s.dataset.t}` : `All ${LAST} steps`;
-  document.title = (i ? s.dataset.t : "Build a GPU") + " - Feranno Liu";
+  document.title = (i ? s.dataset.t : "Build a GPU") + " / feranno liu";
   $$(".clocks", s).forEach(clocks); if (!$(".then", s)?.hidden) $$(".sim", s).forEach(mount);
   if (cur !== undefined && cur !== i) { scrollTo(0, 0); if (small.matches) path.open = false; }
   const on = $("[aria-current]", list); if (!small.matches) path.scrollTop = on.offsetTop > path.clientHeight - 60 ? on.offsetTop : 0;

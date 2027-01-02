@@ -83,7 +83,7 @@ export function initMontage({ looks } = {}) {
     P.cp.bar.querySelector(".m-pause").setAttribute("aria-pressed", "false");
     const bPause = P.cp.bar.querySelector(".m-pause");
     const frameWrap = P.cp.box;
-    const copy = el("iframe", { class: "montage-copy", src: `${location.pathname}?montage=1`, tabindex: "-1", title: "" });
+    const copy = el("iframe", { class: "montage-copy", src: "./?montage=1", tabindex: "-1", title: "" });
     copy.setAttribute("data-montage", "1");
     P.cp.body.inert = true;
     P.cp.body.append(copy);

@@ -4,6 +4,7 @@
 // ================================================================
 
 import { SECTIONS } from "./content.js";
+import { addressOf, sectionOfPath } from "./routes.js";
 import { noteBlocks } from "./notes.js";
 import { REDUCED_MOTION } from "./config.js";
 import { state } from "./state.js";
@@ -47,7 +48,7 @@ const lightboxCaption = document.querySelector("#lightbox-caption");
 // Each block keeps its own cards, filter tabs and enlarged photo; the functions below work on
 // the block loaded by use(). The names row above the page (initNames) jumps between blocks and
 // marks the one in view, by the rule js/boring.js uses for the plain index.
-// A jump pushes ?open=<section>; scrolling only replaces it. The back button belongs to the
+// A jump pushes the section's own address (/blog, /books…, js/routes.js); scrolling only replaces it. The back button belongs to the
 // wall (concentric arcs) and returns to the reading position it left.
 
 export const ORDER = ["about", "projects", "photos", "thoughts", "books", "anime"];
@@ -220,16 +221,18 @@ function markNames(section) {
   for (const t of tabButtons) { if (t.tab === tab) t.button.setAttribute("aria-current", "true"); else t.button.removeAttribute("aria-current"); }
   if (section && !filtering) { state.current = section; setAccent(); }   // while H filters, scrolling the panel leaves the camera's framing alone
 }
-const urlFor = (section) => { const u = new URL(location.href); u.searchParams.set("open", section.name); u.hash = section.name; return u; };
+const ROOT = new URL("./", location.href);        // the home page's folder, read before any address is rewritten
+const urlFor = (section) => addressOf(section.name, location.href, ROOT);
 // the old address of Links still lands there; a tab's name lands on its first section
 const OLD_NAMES = { things: "about", links: "about", ...Object.fromEntries(TABS.map((t) => [t.name, t.sections[0]])) };
-const open_ = () => { const v = location.hash.slice(1) || new URLSearchParams(location.search).get("open"); return OLD_NAMES[v] ?? v; };
+// About shares the bare address with the landing, so the history entry names its section too
+const open_ = () => { const v = location.hash.slice(1) || new URLSearchParams(location.search).get("open") || sectionOfPath(location.pathname) || history.state?.open; return OLD_NAMES[v] ?? v; };
 // Page mode (the looks panel, js/looks.js): "single" shows one tab at a time, the others hidden; otherwise every block is in one scrolling page
 function layout(c) { for (const b of blocks) b.el.hidden = b.section.name === "photos" || (b !== c); }
 // Scrolling only replaces the address; the history entry keeps the scroll position for Back and Forward
 function replaceHere(force) {
   if (main.hidden || (popup.open && !force) || document.body.matches(".boring, .sphere-landing") || !state.current) return;
-  history.replaceState({ y: Math.round(scrollY) }, "", urlFor(state.current));
+  history.replaceState({ y: Math.round(scrollY), open: state.current.name }, "", urlFor(state.current));
 }
 let still = false, frame = 0;
 function onScroll() {
@@ -253,7 +256,7 @@ function jump(section, { push = true, write = true } = {}) {
   scrollTo({ top: topOf(c), behavior: "instant" });
   markNames(section);
   const same = open_() === section.name && Math.abs(scrollY - was) < 4;
-  if (write) history[push && !same ? "pushState" : "replaceState"]({ y: Math.round(scrollY) }, "", urlFor(section));
+  if (write) history[push && !same ? "pushState" : "replaceState"]({ y: Math.round(scrollY), open: section.name }, "", urlFor(section));
   document.body.classList.toggle("about-copyright-visible", section.name === "about" && open_() === "about");
   requestAnimationFrame(() => requestAnimationFrame(() => { still = false; }));
   if (document.activeElement === document.body || document.activeElement === null) c.el.querySelector("h2").focus({ preventScroll: true });
@@ -292,10 +295,7 @@ export function goHome(keepPeel = false) {   // keepPeel: leaving an empty About
   document.body.classList.add("sphere-landing");
   document.body.classList.remove("about-copyright-visible");
   if (!keepPeel) dispatchEvent(new Event("filter-cancel"));   // Home shows the whole sphere again
-  const url = new URL(location.href);
-  url.searchParams.delete("open");
-  url.hash = "";
-  history.pushState({ sphereLanding: true }, "", url);
+  history.pushState({ sphereLanding: true }, "", addressOf("about", location.href, ROOT));   // the bare address, other settings kept
   scrollTo({ top: 0, behavior: "instant" });
 }
 function backToReading() {
@@ -1462,7 +1462,7 @@ async function openPopup(item, card) {
   }
 
   popup.showModal();
-  if (!history.state?.card) { replaceHere(true); history.pushState({ card: true, y: Math.round(scrollY) }, ""); }   // Back closes the card and lands where it was
+  if (!history.state?.card) { replaceHere(true); history.pushState({ card: true, y: Math.round(scrollY), open: state.current?.name }, ""); }   // Back closes the card and lands where it was
   fitPoster();
   fitEmbed();
   setupHover(item);

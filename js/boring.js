@@ -76,7 +76,7 @@ export function initBoring(scene) {
     };
     // the same three tabs as the page's names row (js/panel.js): Home, Inspiration; no trunk or roots
     // Home's Contact section sits above Blog, on desktop and phone alike (one tab each)
-    const contact = () => [sub("Contact"), el("p", { class: "b-text" }, PEEL.about, " ", el("a", { href: "about/" }, "more →"))];
+    const contact = () => [sub("Contact"), el("p", { class: "b-text" }, PEEL.about, " ", el("a", { href: "about" }, "more →"))];
     const rowsOf = (t) => t.sections.flatMap((name) => (t.name === "home" && name === "projects" ? [...contact(), ...sectionRows(name)] : sectionRows(name)));
     return TABS.map((t) => ({ level: "leaves", name: t.label, id: t.name, rows: rowsOf(t) })).filter((g) => g.rows.length);
   };

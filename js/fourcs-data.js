@@ -1,6 +1,6 @@
 // ================================================================
 // The 4Cs revision sheets: one page per C from the WRIT 340 handout.
-// Used by 2026/4cs.html, the Letter to Yvonne page linked from Thoughts.
+// Used by lettertoyvonne/4cs.html, the Letter to Yvonne page linked from Thoughts.
 // Edit the words here; the page builds itself from them.
 //
 // Each page has

@@ -28,7 +28,7 @@ const SKINS = { wire: "wire", cloud: "wire", "original cloud": "wire" };   // fr
 const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
 // Overlays, apart from the shape: the grid of squares and mycelium growing on it.
 const OVERLAYS = ["grid", "mycelium"];
-// The look kept for this visit (this tab), so /about/'s back link and the Back button return to it
+// The look kept for this visit (this tab), so /about's back link and the Back button return to it
 const KEY = "feranno-look";
 const PHONE = isPhone(innerWidth, matchMedia("(pointer: coarse)").matches);   // desktop opens on no shape with no grid; phones keep the cloud and grid
 const saved = (() => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } })();

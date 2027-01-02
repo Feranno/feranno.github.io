@@ -52,20 +52,20 @@ const SECTION_LIST = [
     // Text laid out in the panel instead of cards. One block per group:
     //   { lead, text }       a short first line, then a paragraph
     //                        text can also mix in links:
-    //                        ["see ", { text: "this page", href: "2026/article.html" }]
+    //                        ["see ", { text: "this page", href: "lettertoyvonne/article" }]
     //   { label, list }      a lead-in line, then one bullet per item
     //   { label, inline }    a lead-in line, then one bullet with the items separated by commas
     //   { label, numbered }  a lead-in line, then a numbered list
     //   { image, alt }       a picture, the full width of the text
     body: [
       { text: PEEL.about },
-      { text: [{ text: "more →", href: "about/" }] },
+      { text: [{ text: "more →", href: "about" }] },
       { text: "The things which we discard, thinking them as secondary, may be that which is most precious to us." },
     ],
   },
   {
     name: "projects",
-    label: "Blog",                   // the menu and the page title; links still use ?open=projects
+    label: "Blog",                   // the menu and the tab title; its address is in js/routes.js (old ?open=projects links still land)
     layout: "profile",               // ekzhang.com/projects style: contents band, then one section per project
     columns: 3,
     radius: 2.2,
@@ -187,7 +187,7 @@ const SECTION_LIST = [
   },
   {
     name: "books",
-    label: "Books",                  // the menu and the page title; links still use ?open=books
+    label: "Books",                  // the menu and the tab title; its address is in js/routes.js (old ?open=books links still land)
     columns: 4,
     radius: 1.5,
     color: "#f472b6",
@@ -209,7 +209,7 @@ const SECTION_LIST = [
   },
   {
     name: "photos",
-    label: "Photos",                 // the menu and the page title; links still use ?open=photos
+    label: "Photos",                 // the menu and the tab title; its address is in js/routes.js (old ?open=photos links still land)
     columns: 1,
     radius: 1.0,
     color: "#fbbf24",
@@ -236,7 +236,7 @@ const SECTION_LIST = [
   },
   {
     name: "anime",
-    label: "Fiction",                // the menu and the page title; links still use ?open=anime
+    label: "Fiction",                // the menu and the tab title; its address is in js/routes.js (old ?open=anime links still land)
     columns: 4,
     radius: 0.6,
     color: "#34d399",
@@ -269,7 +269,7 @@ const SECTION_LIST = [
       { tab: "past", tone: "mixed", title: "Showa Genroku Rakugo Shinju", image: "images/showa-genroku-rakugo-shinju.jpg" },
       { tab: "past", tone: "serious", title: "Orb",                         image: "images/orb.jpg" },
       { tab: "past", tone: "serious", title: "Attack on Titan",             image: "images/attack-on-titan.jpg",
-        note: "I rewatched Season 1 and wrote about it", noteHref: "2026/attack-on-titan-5-years-later.html" },
+        note: "I rewatched Season 1 and wrote about it", noteHref: "lettertoyvonne/attack-on-titan-5-years-later" },
       { tab: "past", tone: "mixed", title: "Mushoku Tensei",              image: "images/mushoku-tensei.jpg" },
       { tab: "past", tone: "serious", title: "Perfect Blue",                image: "images/perfect-blue.jpg" },
       { tab: "past", tone: "serious", title: "The Tale of the Princess Kaguya", image: "images/tale-of-the-princess-kaguya.jpg" },
@@ -335,15 +335,15 @@ const SECTION_LIST = [
     radius: 0.3,
     color: "#f87171",
     columns: 1,                // wide cards, one column, top to bottom
-    // The pages 2026/inbox.html lists. A card with noteHref and no note opens its page directly.
+    // The pages lettertoyvonne/inbox.html lists. A card with noteHref and no note opens its page directly.
     items: [
-      { title: "Leorio Is Truth",                     noteHref: "2026/leorio-is-truth.html", image: "images/leorio-is-truth-crop.png", by: "Aleczandxr", words: 3009, wide: true },
-      { title: "Satoshi Kon - Editing Space & Time", noteHref: "2026/satoshi-kon-editing-space-and-time.html", by: "Every Frame a Painting", words: 994, wide: true },
-      { title: "Rant on starting anime analysis",     noteHref: "2026/rant-on-starting-anime-analysis.html", image: "images/rant-on-starting-anime-analysis-crop.png", by: "Pause and Select", words: 1142, wide: true },
+      { title: "Leorio Is Truth",                     noteHref: "lettertoyvonne/leorio-is-truth", image: "images/leorio-is-truth-crop.png", by: "Aleczandxr", words: 3009, wide: true },
+      { title: "Satoshi Kon - Editing Space & Time", noteHref: "lettertoyvonne/satoshi-kon-editing-space-and-time", by: "Every Frame a Painting", words: 994, wide: true },
+      { title: "Rant on starting anime analysis",     noteHref: "lettertoyvonne/rant-on-starting-anime-analysis", image: "images/rant-on-starting-anime-analysis-crop.png", by: "Pause and Select", words: 1142, wide: true },
     ],
     body: [
       // The inbox opens directly in a new tab.
-      { text: linked(PEEL.thoughts, "media literacy", "2026/inbox.html", { blank: true }) },
+      { text: linked(PEEL.thoughts, "media literacy", "lettertoyvonne/inbox", { blank: true }) },
       // Hidden 2026-12-10 ("remove for now"). The pages still exist at lists/ and
       // imagination/; to bring them back, restore this block and placeLists in main.js.
       // { heading: "Collections" },
