@@ -40,7 +40,7 @@
 //           then each click on the large copy seeps the next picture through
 //           it (js/percolate.js), and once back on the photo, a click closes it.
 
-import { PEEL, linked } from "./captain-words.js";   // Feranno's exact captions: change them there, never here
+import { PEEL } from "./captain-words.js";   // Feranno's exact captions: change them there, never here
 
 const SECTION_LIST = [
   {
@@ -342,8 +342,7 @@ const SECTION_LIST = [
       { title: "Rant on starting anime analysis",     noteHref: "lettertoyvonne/rant-on-starting-anime-analysis", image: "images/rant-on-starting-anime-analysis-crop.png", by: "Pause and Select", words: 1142, wide: true },
     ],
     body: [
-      // The inbox opens directly in a new tab.
-      { text: linked(PEEL.thoughts, PEEL.thoughts, "lettertoyvonne/inbox", { blank: true }) },
+      { text: PEEL.thoughts },
       // Hidden 2026-12-10 ("remove for now"). The pages still exist at lists/ and
       // imagination/; to bring them back, restore this block and placeLists in main.js.
       // { heading: "Collections" },
