@@ -51,11 +51,12 @@
   }
   if (asked === "light" || asked === "midnight") palette = null;
   apply(theme);                                     // before first paint: no flash
-  // The home page's grid choice (js/looks.js, kept for this visit): no grid there, none here. No choice yet: phones grid, desktop none.
+  // The home page's grid and dots choices (js/looks.js, kept for this visit): no grid there, none here. No choice yet: phones grid, desktop none.
   try {
     const look = JSON.parse(sessionStorage.getItem("feranno-look"));
     const phone = innerWidth <= 640 || matchMedia("(pointer: coarse)").matches;
     if (!(look ? look.grid : phone)) root.dataset.grid = "none";
+    if (look?.dots) root.dataset.dots = "on";   // the dots too: on there, on here; off until picked
   } catch {}
 
   const css = `

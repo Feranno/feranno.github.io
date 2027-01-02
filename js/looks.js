@@ -26,14 +26,14 @@ const FIRST = "cloud";                                 // where an unknown name 
 // the spheres' old shapes, now skins beside the colors: the scene shape each one draws
 const SKINS = { wire: "wire", cloud: "wire", "original cloud": "wire" };   // fractal and dust were removed: a saved or asked fractal or dust opens on the original cloud (nameOf)
 const CLOUD = new Set(["cloud", "original cloud"]);                                // wonder's clouds of sparks, with no lines behind them ("original cloud" is the sparks as they were before the year rings: no rings, no hover names)
-// Overlays, apart from the shape: the grid of squares and mycelium growing on it.
-const OVERLAYS = ["grid", "mycelium"];
+// Overlays, apart from the shape: the grid of squares, mycelium growing on it, and a field of dots (css/style.css).
+const OVERLAYS = ["grid", "mycelium", "dots"];
 // The look kept for this visit (this tab), so /about's back link and the Back button return to it
 const KEY = "feranno-look";
 const PHONE = isPhone(innerWidth, matchMedia("(pointer: coarse)").matches);   // desktop opens on wire with no grid; phones open on the cloud with the grid
 const saved = (() => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } })();
 const overlaysAsked = () => new Set(saved ? OVERLAYS.filter((o) => saved[o]) : PHONE ? ["grid"] : []);
-export const openingOverlays = () => ({ grid: overlaysAsked().has("grid"), mycelium: overlaysAsked().has("mycelium") });
+export const openingOverlays = () => Object.fromEntries(OVERLAYS.map((o) => [o, overlaysAsked().has(o)]));   // dots start off everywhere
 
 const nameOf = (look) => SKINS[look] || look === "list" || look === "none" ? look : FIRST;   // arcs, no shape and every earlier name open on the cloud
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
