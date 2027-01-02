@@ -23,7 +23,6 @@ import { initTheme } from "./theme.js";
 import { initLogo } from "./logo.js";
 import { initTimeFilter } from "./timefilter.js";
 import { initSiteNav } from "./sitenav.js";
-import { initMontage } from "./montage.js";
 import { isPhone } from "./montage-plan.js";
 const PHONE = isPhone(innerWidth, matchMedia("(pointer: coarse)").matches);   // phones: no montage, search or music button
 
@@ -186,4 +185,3 @@ initSiteNav();
 initTimeFilter(scene);   // H peels the sphere's shells and the links they hold (js/timefilter.js)
 
 initLogo();   // press the logo for the next of three marks (js/logo.js)
-if (!PHONE) initMontage({ looks });   // the opening: a pretend cursor draws a panel and plays the site's montage, the video in a panel beside it (js/montage.js)
