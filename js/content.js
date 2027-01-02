@@ -60,7 +60,7 @@ const SECTION_LIST = [
     body: [
       { text: PEEL.about },
       { text: [{ text: "more →", href: "about/" }] },
-      { text: "Takahata understands that reality is a shared and individual experience all at once, so he doesn't need to explain when he wants to highlight an emotion, rather he lets us experience it with the protagonist" },
+      { text: "The things which we discard, thinking them as secondary, may be that which is most precious to us." },
     ],
   },
   {
