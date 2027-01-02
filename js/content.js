@@ -343,7 +343,7 @@ const SECTION_LIST = [
     ],
     body: [
       // The inbox opens directly in a new tab.
-      { text: linked(PEEL.thoughts, "media literacy", "lettertoyvonne/inbox", { blank: true }) },
+      { text: linked(PEEL.thoughts, PEEL.thoughts, "lettertoyvonne/inbox", { blank: true }) },
       // Hidden 2026-12-10 ("remove for now"). The pages still exist at lists/ and
       // imagination/; to bring them back, restore this block and placeLists in main.js.
       // { heading: "Collections" },
