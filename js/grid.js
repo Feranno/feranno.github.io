@@ -9,7 +9,7 @@
 import { initEnvironment } from "./environment.js";
 import { openingLook, openingOverlays } from "./looks.js";
 
-let overlays = openingOverlays();   // { grid, mycelium }, the picker's two toggles (js/looks.js)
+let overlays = openingOverlays();   // { grid, mycelium, dots }, the picker's toggles under more (js/looks.js)
 let lines = openingLook().lines ?? null;
 const BACKGROUND = () => lines ? kindOf(lines) : overlays.mycelium ? "mycelium" : "none";
 const PLAIN = () => overlays.mycelium ? "mycelium" : "flat";   // plain index: mycelium behind its text if on, else no background
@@ -23,6 +23,9 @@ export function initGrid(scene) {
   function apply(kind, plain = false) {
     if (kind === "flat" || plain) delete document.documentElement.dataset.grid;
     else document.documentElement.dataset.grid = kind.startsWith("worldlines") ? "worldlines" : overlays.grid ? "grid" : "none";   // CSS: the flat grid shows on "grid" only
+    // dots: their own layer (css/style.css), on wherever the toggle is on, except behind the world lines like the grid
+    if (overlays.dots && !kind.startsWith("worldlines")) document.documentElement.dataset.dots = "on";
+    else delete document.documentElement.dataset.dots;
     scene?.setGrid?.(plain ? "flat" : kind);
     environment.set(kind);
   }

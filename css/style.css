@@ -103,6 +103,21 @@ body::before {
 :root                     { --grid-line: rgba(255, 255, 255, 0.045); }
 :root[data-theme="light"] { --grid-line: rgba(0, 0, 0, 0.045); }
 
+/* Background dots (the dots toggle under more, js/looks.js): one round 1px dot every
+   18px on its own fixed layer, so it sits beside the grid and shows alone when the
+   grid is off. Faint black on light pages, faint white on dark. */
+html[data-dots] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--bg-dot) 1px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+:root                     { --bg-dot: rgba(255, 255, 255, 0.16); }
+:root[data-theme="light"] { --bg-dot: rgba(0, 0, 0, 0.2); }
+
 /* dotted: a floor of dotted lines inside the 3D scene (js/scene.js, "Floor"), not on the
    page's background now; when it shows, the flat grid goes away */
 html[data-grid="dotted"] body::before { display: none; }
