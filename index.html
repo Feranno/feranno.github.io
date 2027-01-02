@@ -31,7 +31,7 @@
   <!-- Background: mycelium (js/grid.js, js/environment.js), set before the first paint. -->
   <script>document.documentElement.dataset.grid = "none";
     // The palette picked earlier this visit (also set by /about), painted before the first frame
-    try { let bg = { cell: "#0b0d17", light: "#ffffff", midnight: "#050c1c", seaglass: "#071a24" }[sessionStorage.getItem("feranno-palette")];
+    try { let bg = { cell: "#0b0d17", light: "#ffffff", midnight: "#050c1c", seaglass: "#071a24" }[sessionStorage.getItem("feranno-palette") || (innerWidth <= 640 || matchMedia("(pointer: coarse)").matches ? "light" : "cell")];
       if (bg) { document.documentElement.style.cssText = "--bg:" + bg + ";background:" + bg; } } catch {}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">

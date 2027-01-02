@@ -1,3 +1,4 @@
+import { isPhone } from "./montage-plan.js";
 // ================================================================
 // THEME: which palette the site wears: cell (midnight with each section's
 // own color, the original), light (white, like anandmaj's), and the palette
@@ -98,8 +99,8 @@ const paletteOf = (id) => EXPERIMENTS[id]
   ? { ...PALETTES.midnight, ...EXPERIMENTS[id], shades: EXPERIMENTS[id].colors, pageBackground: EXPERIMENTS[id].bg }
   : PALETTES[id === "light" ? "light" : "midnight"];
 
-// Every first visit opens on the light palette
-const DEFAULT = "light";
+// A first visit opens on cell on desktop and light on phones
+const DEFAULT = isPhone(innerWidth, matchMedia("(pointer: coarse)").matches) ? "light" : "cell";
 // The palette picked earlier this visit (this tab), shared with /about (js/page-theme.js)
 let asked = null;
 try { asked = sessionStorage.getItem("feranno-palette"); } catch {}
