@@ -100,7 +100,7 @@ const paletteOf = (id) => EXPERIMENTS[id]
   : PALETTES[id === "light" ? "light" : "midnight"];
 
 // A first visit opens on midnight on desktop and light on phones
-const DEFAULT = isPhone(innerWidth, matchMedia("(pointer: coarse)").matches) ? "light" : "midnight";
+const DEFAULT = isPhone(innerWidth, matchMedia("(pointer: coarse)").matches) ? "light" : "light";
 // The palette picked earlier this visit (this tab), shared with /about (js/page-theme.js)
 let asked = null;
 try { asked = sessionStorage.getItem("feranno-palette"); } catch {}
