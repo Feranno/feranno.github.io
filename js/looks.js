@@ -32,12 +32,12 @@ const OVERLAYS = ["grid", "mycelium", "dots"];
 const KEY = "feranno-look";
 const PHONE = isPhone(innerWidth, matchMedia("(pointer: coarse)").matches);   // desktop opens on wire with the dots and no grid; phones open on the cloud with the grid
 const saved = (() => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } })();
-const overlaysAsked = () => new Set(saved ? OVERLAYS.filter((o) => saved[o]) : PHONE ? ["grid"] : ["dots"]);
+const overlaysAsked = () => new Set(saved ? OVERLAYS.filter((o) => saved[o]) : ["grid"]);
 export const openingOverlays = () => Object.fromEntries(OVERLAYS.map((o) => [o, overlaysAsked().has(o)]));   // dots start on on desktop, off on phones
 
 const nameOf = (look) => SKINS[look] || look === "list" || look === "none" ? look : FIRST;   // arcs, no shape and every earlier name open on the cloud
 // Every load opens on the default: a view picked earlier is not kept, only an address asks for another
-const wanted = () => saved?.look ?? (PHONE ? "cloud" : "wire");   // the look kept this visit, else wire on desktop (with midnight) and the cloud on phones (with light, js/theme.js)
+const wanted = () => saved?.look ?? ("cloud");   // the look kept this visit, else wire on desktop (with midnight) and the cloud on phones (with light, js/theme.js)
 
 // The look a visit opens on, as js/scene.js shapes: what the address asks,
 // else wire
