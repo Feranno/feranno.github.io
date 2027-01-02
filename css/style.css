@@ -2310,15 +2310,15 @@ body[data-look="wire"] .montage-entry, body[data-look="list"] .montage-entry { d
 /* The copyright belongs only to the About reading panel, not the sphere or other sections. */
 .site-copyright { display: none; }
 body.about-copyright-visible:not(.boring):not(.sphere-landing):not(:has(dialog[open])):has(main:not([hidden]) #read-about:not([hidden])) .site-copyright {
-  display: block; position: fixed; left: 0; right: 0; bottom: 10px; z-index: 5;
-  margin: 0; font-size: 12.8px; line-height: 20px; color: var(--muted); opacity: .8;
-  text-align: center; pointer-events: none;
+  display: block; position: fixed; left: 40px; bottom: 24px; z-index: 5;
+  margin: 0; font: 400 12px/16px "Nanum Gothic Coding", monospace; color: #99a1af;
+  text-align: left; pointer-events: none;
 }
 @media (max-width: 640px) {
   body.about-copyright-visible:not(.boring):not(.sphere-landing):not(:has(dialog[open])):has(main:not([hidden]) #read-about:not([hidden])) .site-nav { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
   body.about-copyright-visible:not(.boring):not(.sphere-landing):not(:has(dialog[open])):has(main:not([hidden]) #read-about:not([hidden])) .site-copyright {
-    bottom: 0; z-index: 100; height: calc(24px + env(safe-area-inset-bottom, 0px));
-    padding: 0 16px env(safe-area-inset-bottom, 0px); box-sizing: border-box; background: var(--bg);
+    left: 0; right: 0; bottom: 0; z-index: 100; height: calc(24px + env(safe-area-inset-bottom, 0px)); font-size: 10px;
+    padding: 4px 16px env(safe-area-inset-bottom, 0px); box-sizing: border-box; background: var(--bg);
   }
 }
 
