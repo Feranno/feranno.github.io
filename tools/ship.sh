@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ship feranno.github.io: bump cache tags, commit, push, wait for Pages, verify live.
+# Ship wruferanno.github.io: bump cache tags, commit, push, wait for Pages, verify live.
 #
 #   tools/ship.sh "commit message" [extra paths to add...]
 #   tools/ship.sh --dry-run "commit message"
@@ -8,8 +8,8 @@
 # and untracked folders never go up by accident.
 set -euo pipefail
 
-SITE=https://feranno.github.io
-REPO=Feranno/feranno.github.io
+SITE=https://wruferanno.github.io
+REPO=wruferanno/wruferanno.github.io
 EMAIL=30134883+Feranno@users.noreply.github.com
 DRY=0
 if [ "${1:-}" = "--dry-run" ]; then DRY=1; shift; fi
