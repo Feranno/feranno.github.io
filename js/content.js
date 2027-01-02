@@ -60,7 +60,6 @@ const SECTION_LIST = [
     body: [
       { text: PEEL.about },
       { text: [{ text: "more →", href: "about" }] },
-      { text: "The things which we discard, thinking them as secondary, may be that which is most precious to us." },
     ],
   },
   {
