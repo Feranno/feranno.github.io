@@ -43,7 +43,7 @@ const wanted = () => saved?.look ?? ("cloud");   // the look kept this visit, el
 // else wire
 export function openingLook() {
   const name = nameOf(wanted());
-  if (saved?.plain && !(name === "none")) return { shape: "boring", wonder: false, name };   // the plain index, with the skin behind it kept as its tab
+  if ((saved ? saved.plain : !PHONE) && !(name === "none")) return { shape: "boring", wonder: false, name };   // the plain index, with the skin behind it kept as its tab
   if (name === "none") return { shape: "wire", wonder: false, name: "wire", none: true };
   if (SKINS[name]) return { shape: SKINS[name], wonder: CLOUD.has(name), name };
   return { shape: "wire", wonder: true, name };
