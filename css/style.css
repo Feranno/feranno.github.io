@@ -103,21 +103,23 @@ body::before {
 :root                     { --grid-line: rgba(255, 255, 255, 0.045); }
 :root[data-theme="light"] { --grid-line: rgba(0, 0, 0, 0.045); }
 
-/* Background dots (the dots toggle under more, js/looks.js): one round 1px dot on each
-   grid crossing, on its own fixed layer, so it sits on the grid and shows alone when the
-   grid is off. Same 40px tile and origin as the grid above; the dot is drawn mid-tile
-   (where it is never cut) at the grid line's center, 0.5px past the tile's middle, and
-   the tile is shifted back half a tile, so it lands on the 1px lines' crossing at 0.5px.
-   Faint black on light pages, faint white on dark. */
+/* Background dots (the dots toggle under more, js/looks.js): nine round 1px dots in each
+   grid square, three by three: on its corners, the middle of each side and its center, so
+   every dot sits on a grid line or halfway between two. Their own fixed layer, so they sit
+   on the grid and show alone when the grid is off. A 20px tile, half the grid's 40px, with
+   the grid's origin; the dot is drawn mid-tile (where it is never cut) at the grid line's
+   center, 0.5px past the tile's middle, and the tile is shifted back half a tile, so dots
+   land every 20px on the 1px lines' centers at 0.5px. Faint black on light pages, faint
+   white on dark. */
 html[data-dots] body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(circle at 20.5px 20.5px, var(--bg-dot) 1px, transparent 1.5px);
-  background-size: 40px 40px;
-  background-position: -20px -20px;
+  background-image: radial-gradient(circle at 10.5px 10.5px, var(--bg-dot) 1px, transparent 1.5px);
+  background-size: 20px 20px;
+  background-position: -10px -10px;
 }
 :root                     { --bg-dot: rgba(255, 255, 255, 0.16); }
 :root[data-theme="light"] { --bg-dot: rgba(0, 0, 0, 0.2); }
