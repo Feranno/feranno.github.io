@@ -1,0 +1,20 @@
+<!doctype html>
+<!--
+  /fiction: the home page with Fiction open. The home page (index.html) is the one app;
+  this page hands it the section, keeping any other ?… and #…, and the home page
+  puts /fiction back in the address bar (js/routes.js).
+  replace() keeps this page out of history, so Back doesn't bounce.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>fiction / feranno liu</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="images/fl-favicon.png"><link rel="icon" type="image/svg+xml" sizes="any" href="images/fl-favicon.svg">
+  <link rel="canonical" href="https://wruferanno.github.io/fiction">
+  <script>var q = new URLSearchParams(location.search); q.delete("open"); location.replace("./?open=anime" + (String(q) ? "&" + q : "") + location.hash);</script>
+  <meta http-equiv="refresh" content="0; url=./?open=anime">
+</head>
+<body>
+  <p><a href="./?open=anime">wruferanno.github.io/fiction</a></p>
+</body>
+</html>

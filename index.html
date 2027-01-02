@@ -3,7 +3,7 @@
   MY UNIVERSE: a personal site where each section is a glowing 3D sphere.
 
   The site's home page. Old links to spheres.html land here: that page
-  forwards to this one. The "Letter to Yvonne" home is 2026/index.html.
+  forwards to this one. The "Letter to Yvonne" home is lettertoyvonne/index.html.
 
   Project layout:
     index.html        page structure (this file)
@@ -30,13 +30,13 @@
   <meta charset="utf-8">
   <!-- Background: mycelium (js/grid.js, js/environment.js), set before the first paint. -->
   <script>document.documentElement.dataset.grid = "none";
-    // The palette picked earlier this visit (also set by /about/), painted before the first frame
+    // The palette picked earlier this visit (also set by /about), painted before the first frame
     try { let bg = { cell: "#0b0d17", light: "#ffffff", midnight: "#050c1c", seaglass: "#071a24" }[sessionStorage.getItem("feranno-palette")];
       if (bg) { document.documentElement.style.cssText = "--bg:" + bg + ";background:" + bg; } } catch {}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="My Universe: a personal site where each section is a glowing 3D sphere.">
   <meta name="theme-color" content="#0b0d17">
-  <title>Feranno Liu</title>
+  <title>feranno liu</title>
   <!-- Tab icon: the Crossing FL mark on a transparent square, so it sits on
        the browser's own tab color. The SVG switches between near-black and
        white with the browser's light/dark theme; the PNG (near-black) is for
@@ -83,6 +83,7 @@
       "./js/looks.js": "./js/looks.js",
       "./js/walk.js": "./js/walk.js",
       "./js/sitenav.js": "./js/sitenav.js",
+      "./js/routes.js": "./js/routes.js",
       "./js/timefilter.js": "./js/timefilter.js",
       "./js/timebands.js": "./js/timebands.js",
       "./js/boring.js": "./js/boring.js",

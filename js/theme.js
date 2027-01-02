@@ -100,7 +100,7 @@ const paletteOf = (id) => EXPERIMENTS[id]
 
 // Every first visit opens on the light palette
 const DEFAULT = "light";
-// The palette picked earlier this visit (this tab), shared with /about/ (js/page-theme.js)
+// The palette picked earlier this visit (this tab), shared with /about (js/page-theme.js)
 let asked = null;
 try { asked = sessionStorage.getItem("feranno-palette"); } catch {}
 if (asked === "home") asked = "cell";                  // old links

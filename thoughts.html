@@ -1,0 +1,20 @@
+<!doctype html>
+<!--
+  /thoughts: the home page with Thoughts open. The home page (index.html) is the one app;
+  this page hands it the section, keeping any other ?… and #…, and the home page
+  puts /thoughts back in the address bar (js/routes.js).
+  replace() keeps this page out of history, so Back doesn't bounce.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>thoughts / feranno liu</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="images/fl-favicon.png"><link rel="icon" type="image/svg+xml" sizes="any" href="images/fl-favicon.svg">
+  <link rel="canonical" href="https://wruferanno.github.io/thoughts">
+  <script>var q = new URLSearchParams(location.search); q.delete("open"); location.replace("./?open=thoughts" + (String(q) ? "&" + q : "") + location.hash);</script>
+  <meta http-equiv="refresh" content="0; url=./?open=thoughts">
+</head>
+<body>
+  <p><a href="./?open=thoughts">wruferanno.github.io/thoughts</a></p>
+</body>
+</html>

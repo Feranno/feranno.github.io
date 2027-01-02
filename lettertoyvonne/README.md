@@ -1,11 +1,11 @@
 # Letter to Yvonne (2026 site)
 
-A plain HTML and CSS site with no build step. Served at `wruferanno.github.io/2026/`.
+A plain HTML and CSS site with no build step. Served at `wruferanno.github.io/lettertoyvonne/`; GitHub Pages serves each page without its `.html` (`/lettertoyvonne/inbox`, `/lettertoyvonne/courses`), and the pages link to each other that way. The old `2026/` folder holds one small page per old address that forwards to the new one.
 
 ## Files
 
 ```
-2026/
+lettertoyvonne/
 ├── index.html                    Home
 ├── about.html                    About
 ├── inbox.html                    Inbox: links to the two pieces under it
@@ -35,15 +35,15 @@ A plain HTML and CSS site with no build step. Served at `wruferanno.github.io/20
   one, and put `aria-current="page"` on the link to the page itself.
 - **Add an essay or creator:** in `article.html`, add an `<li>` to a list, or copy a
   whole `<details class="collapsible">` block.
-- **Add a page:** copy `about.html`, change the `<title>`, the content in `<main>`, and
+- **Add a page:** copy `about.html`, change the `<title>` (`page / feranno liu`), the content in `<main>`, and
   which menu link has `aria-current="page"`. Then add it to every page's menu.
 
 ## Preview locally
 
-From the repository root (the folder above `2026/`), start any local web server, for example:
+From the repository root (the folder above `lettertoyvonne/`), start a local web server that serves `page.html` at `/page` as GitHub Pages does, for example:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000/2026/`.
+Then visit `http://localhost:8000/lettertoyvonne/`. (`python3 -m http.server` does not drop `.html`, so the menu links need a server that does.)

@@ -24,6 +24,7 @@ import { initLogo } from "./logo.js";
 import { initTimeFilter } from "./timefilter.js";
 import { initSiteNav } from "./sitenav.js";
 import { isPhone } from "./montage-plan.js";
+import { sectionOfPath } from "./routes.js";
 const PHONE = isPhone(innerWidth, matchMedia("(pointer: coarse)").matches);   // phones: no montage, search or music button
 
 
@@ -50,12 +51,13 @@ initGrid(scene);
 
 
 
-// 5. A link can open a section directly: wruferanno.github.io/?open=anime
-const asked = ({ things: "about", links: "about", home: "about", inspiration: "books" })[location.hash.slice(1) || new URLSearchParams(location.search).get("open")] ?? (location.hash.slice(1) || new URLSearchParams(location.search).get("open") || "about");   // every load opens About, as a first visit does
+// 5. A link can open a section directly: wruferanno.github.io/fiction (fiction.html hands over ?open=anime), or an old ?open=anime
+const addressedAs = location.hash.slice(1) || new URLSearchParams(location.search).get("open") || sectionOfPath(location.pathname);
+const asked = ({ things: "about", links: "about", home: "about", inspiration: "books" })[addressedAs] ?? (addressedAs || "about");   // every load opens About, as a first visit does
 const opening = panelApi.readingSections().find((section) => section.name === asked);   // (the reading page's sections, Things I like included)
 panelApi.initNames(looks);                                       // the names row: sections, then the two views
 if (opening) {
-  const addressed = Boolean(location.hash.slice(1) || new URLSearchParams(location.search).get("open"));
+  const addressed = Boolean(addressedAs);
   panelApi.land(opening, addressed);
   if (addressed) document.body.classList.remove("sphere-landing", "cloud-landing");   // an address names a section: show it, not the bare sphere
 }

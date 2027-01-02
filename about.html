@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- About: laid out like a plain personal about page (photo beside a short intro, links underlined). The layup photo percolates on a click, as on the home page. -->
+<html lang="en">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QBD647KJDD"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-QBD647KJDD");</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>about / feranno liu</title>
+<link rel="icon" type="image/png" sizes="192x192" href="images/fl-favicon.png"><link rel="icon" type="image/svg+xml" sizes="any" href="images/fl-favicon.svg">
+  <script src="js/page-theme.js" data-default="light"></script>
+  <script src="cache-tag.js"></script>
+<script>cacheTag.css("css/project-surface.css");</script>
+  <script>cacheTag.css("css/style.css");</script>
+  <style>
+    body { min-height: 100vh; }
+    .about { max-width: 864px; margin: 0 auto; padding: 56px 24px 72px; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 44px; color: var(--text); text-decoration: none; font-size: 16px; }
+    .back:hover { color: var(--muted); }
+    .abt { display: flex; gap: 40px; align-items: center; }
+    .abt .photo-frame { flex: 0 0 344px; width: 344px; aspect-ratio: 1; cursor: pointer; overflow: hidden; border-radius: 9px; }
+    .abt .photo-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .words { flex: 1; min-width: 0; }
+    h1 { margin: 0 0 20px; font-size: 34px; line-height: 1.2; font-weight: 650; letter-spacing: -0.035em; color: var(--text); }
+    .words p { margin: 0 0 28px; font-size: 16px; line-height: 1.75; color: var(--prose-text); }
+    .words p:first-of-type { font-size: 32px; line-height: 1.38; letter-spacing: -0.035em; color: var(--text); }
+    .words a { color: var(--text); text-decoration: underline; text-decoration-color: #73a9df; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .words a:hover { color: var(--muted); }
+    .tabs-v { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 40px 0 0; padding-top: 32px; border-top: 1px solid #eee; }
+    .tabs-v a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: #666; text-decoration: none; font-size: 14.4px; font-weight: 400; }
+    .tabs-v a:hover { color: var(--muted); }
+    .about-copyright { margin: 16px 0 0; font-size: 12.8px; color: #aaa; }
+    @media (max-width: 720px) {
+      .about { padding: 24px 24px 48px; }
+      .back { margin-bottom: 24px; }
+      .abt { flex-direction: column; align-items: stretch; gap: 28px; }
+      .abt .photo-frame { flex: none; width: 100%; max-width: 344px; }
+      h1 { font-size: 30px; }
+      .words p:first-of-type { font-size: 27px; }
+      .words a { position: relative; display: inline-block; min-height: 44px; line-height: 44px; }
+      .words a::before { content: ""; position: absolute; left: 50%; top: 0; width: max(100%, 44px); height: 100%; transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+  <main class="about">
+    <a class="back" href="./?open=about">← home</a>
+    <div class="abt">
+      <div class="photo-frame" id="photo" title="click"><img src="photos/13-basketball-layup.jpg" alt="Feranno mid-layup in a red jersey"></div>
+      <div class="words">
+        <h1>Hi, I'm Feranno!</h1>
+        <p>I spend way too long finding the best version of everything, and then I tell everyone about it.</p>
+        <p>What's something you really love? I want to hear about it. <a href="mailto:ferannol@usc.edu">Email me</a> or <a href="https://calendly.com/feranno-liu/30min" target="_blank" rel="noopener">book a call</a>. I'm also on <a href="https://github.com/Feranno" target="_blank" rel="noopener">GitHub</a> and <a href="https://x.com/feranno_" target="_blank" rel="noopener">X</a>.</p>
+      </div>
+    </div>
+    <div class="tabs-v" role="navigation" aria-label="Sections">
+      <a href="blog">Blog</a>
+      <a href="books">Books</a>
+      <a href="fiction">Fiction</a>
+      <a href="thoughts">Thoughts</a>
+    </div>
+    <p class="about-copyright">© 2026 Feranno Liu. All rights reserved.</p>
+  </main>
+  <script>cacheTag.importMap({"./js/percolate.js": "./js/percolate.js"});</script>
+<script type="module">
+    import { percolate } from "./js/percolate.js";
+    const stages = [
+      { image: "photos/13-basketball-layup.jpg", caption: "layup" },
+      { image: "photos/13b-russell.jpg", caption: "russell" },
+      { image: "photos/13c-fujino.jpg", caption: "ayumu fujino" },
+    ];
+    const next = percolate(document.getElementById("photo"), document.createElement("span"), stages);
+    document.getElementById("photo").addEventListener("click", (e) => next(e));
+  </script>
+</body>
+</html>

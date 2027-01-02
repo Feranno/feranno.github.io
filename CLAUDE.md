@@ -9,7 +9,12 @@ Static site on GitHub Pages; no build step. The general rules are in ../CLAUDE.m
 ## Cache tags
 - The cache tag (`YYYY-MM-DD<letter>`) lives on the first line of `cache-tag.js` at the site root and nowhere else. Every page loads that file first, with no `?v=` of its own, then writes its own scripts and styles through it: `cacheTag.css(href)`, `cacheTag.script(src, attrs)` and `cacheTag.importMap({...})`; inline code reads `CACHE_TAG`. Static `import` lines in a page name the plain file, and the page's `cacheTag.importMap` adds the tag. A new page copies that pattern; never type a `?v=` into HTML.
 - Any change under `js/` or `css/` needs a new tag. `tools/ship.sh` sets it: the next letter after the current tag (or `<today>a` when today is later), so a tag is never reused. For a pull request or web edit, the Bump cache tag workflow does the same after merge when `cache-tag.js` was not part of the push. A build that opens beside another changes only that one line.
-- `index.html` (the sphere home, at the site root; the Letter to Yvonne home is `2026/index.html`, and `spheres.html` only forwards to the root) lists every module in its import map; add a new module to that list.
+- `index.html` (the sphere home, at the site root; the Letter to Yvonne home is `lettertoyvonne/index.html`, and `spheres.html` only forwards to the root) lists every module in its import map; add a new module to that list.
+
+## Addresses and tab titles
+- Every tab title reads `<page> / feranno liu` (the home landing is just `feranno liu`), and every page links `images/fl-favicon.svg` and `.png` as its tab icon. Menu and section names are lowercase in the title (`blog / feranno liu`); a piece's or project's own title keeps its case.
+- GitHub Pages serves `x.html` at `/x` with no redirect, so short addresses are root-level files. The home sections live at `/blog`, `/books`, `/fiction`, `/thoughts` (`js/routes.js`; About keeps the bare `/`): `blog.html` etc. hand the home page `?open=…`, and the home page writes the short path back. The about page is `about.html` at `/about`; Letter to Yvonne is `lettertoyvonne/` (`/lettertoyvonne/inbox`, `/lettertoyvonne/courses`). Link to the short forms.
+- Old addresses keep working: `about/index.html` and every file in `2026/` is a small page that forwards to the new address. Keep them.
 
 ## Previewing
 - Use the `site` server from `.claude/launch.json` (port 8787) to try things out, especially defaults like palette, grid or open section. Use URL params (`?open=…&palette=…&grid=…`) to compare options without pushing.
